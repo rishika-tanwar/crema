@@ -48,14 +48,15 @@ function submitAuth(e){
     setErr("authName", nErr); if (nErr) ok = false;
   }
   var eErr = !email ? "Please enter your email" : !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? "That email doesn't look right (example: you@gmail.com)" : "";
-  if (!eErr && !cloud.on() && authMode === "signup" && all[email]) eErr = "An account with this email already exists. Try signing in.";
-  if (!eErr && !cloud.on() && authMode === "signin" && !all[email]) eErr = "No account with this email yet. Tap \"Create account\".";
+  if (!eErr && !cloud.configured() && authMode === "signup" && all[email]) eErr = "An account with this email already exists. Try signing in.";
+  if (!eErr && !cloud.configured() && authMode === "signin" && !all[email]) eErr = "No account with this email yet. Tap \"Create account\".";
   setErr("authEmail", eErr); if (eErr) ok = false;
   var pErr = !pass ? "Please enter a password" : authMode === "signup" && pass.length < 6 ? "Use at least 6 characters" : authMode === "signup" && !/[0-9]/.test(pass) ? "Add at least one number" : "";
-  if (!pErr && !eErr && !cloud.on() && authMode === "signin" && all[email].pass !== hashPass(email, pass)) pErr = "Wrong password. Please try again.";
+  if (!pErr && !eErr && !cloud.configured() && authMode === "signin" && all[email].pass !== hashPass(email, pass)) pErr = "Wrong password. Please try again.";
   setErr("authPassword", pErr); if (pErr) ok = false;
   if (!ok) { var bad = $(".modal .field.invalid input"); if (bad) bad.focus(); return; }
 
+  if (cloud.configured() && !cloud.on()) { setErr("authEmail", "Couldn't connect to the Crema database, so no account was made. Check your internet, refresh the page and try again."); return; }
   if (cloud.on()) {
     var btn = $("#authSubmit"), label = btn.textContent, mode = authMode;
     btn.disabled = true; btn.textContent = "Please wait…";

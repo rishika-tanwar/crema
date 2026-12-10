@@ -57,13 +57,14 @@ var cloud = (function(){
       if (!on) return done();
       load().then(function(){
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        console.info("Crema: using Supabase project", SUPABASE_URL);
         return sb.auth.getSession();
       }).then(function(r){
         var s = r && r.data && r.data.session;
         if (!s) { store.set("session", null); return; }
         return loadProfile(s.user);
       }).then(loadPosts).then(function(){ ready = true; done(); })
-        .catch(function(e){ console.warn("Supabase:", e); toast("Couldn't reach the Crema database. Showing what's saved on this device."); sb = sb || null; done(); });
+        .catch(function(e){ console.warn("Supabase:", e); toast("Couldn't reach the Crema database. Check your internet and refresh the page."); done(); });
     },
     signUp: function(name, email, pass){
       return sb.auth.signUp({ email: email, password: pass, options: { data: { name: name } } }).then(function(r){

@@ -77,14 +77,15 @@ function submitGate(e){
     setErr("gateName", nErr); if (nErr) ok = false;
   }
   var eErr = !email ? "Please enter your email" : !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? "That email doesn't look right (example: you@gmail.com)" : "";
-  if (!eErr && !cloud.on() && up && all[email]) eErr = "An account with this email already exists. Tap \"Sign in\" below.";
-  if (!eErr && !cloud.on() && !up && !all[email]) eErr = "No account with this email yet. Tap \"Create an account\" below.";
+  if (!eErr && !cloud.configured() && up && all[email]) eErr = "An account with this email already exists. Tap \"Sign in\" below.";
+  if (!eErr && !cloud.configured() && !up && !all[email]) eErr = "No account with this email yet. Tap \"Create an account\" below.";
   setErr("gateEmail", eErr); if (eErr) ok = false;
   var pErr = !pass ? "Please enter a password" : up && pass.length < 6 ? "Use at least 6 characters" : up && !/[0-9]/.test(pass) ? "Add at least one number" : "";
-  if (!pErr && !eErr && !cloud.on() && !up && all[email].pass !== hashPass(email, pass)) pErr = "Wrong password. Please try again.";
+  if (!pErr && !eErr && !cloud.configured() && !up && all[email].pass !== hashPass(email, pass)) pErr = "Wrong password. Please try again.";
   setErr("gatePassword", pErr); if (pErr) ok = false;
   if (!ok) { var bad = $("#gateForm .field.invalid input"); if (bad) bad.focus(); return; }
 
+  if (cloud.configured() && !cloud.on()) { setErr("gateEmail", "Couldn't connect to the Crema database, so no account was made. Check your internet, refresh the page and try again."); return; }
   if (cloud.on()) {
     var btn = $("#gateSubmit"), label = btn.textContent;
     btn.disabled = true; btn.textContent = "Please wait…";
