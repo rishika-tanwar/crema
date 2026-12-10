@@ -12,5 +12,5 @@
 
 var GOOGLE_MAPS_KEY = "";
 // Supabase (optional): paste your Project URL and anon/publishable key to share accounts and reviews.
-var SUPABASE_URL = "https://kexycjhtcouijmwygwkv.supabase.co";
-var SUPABASE_KEY = "sb_publishable__qfukrnkE2ktBiS8q2wuIw_B2bT0Yui";
+var SUPABASE_URL = "https://fkvjncikymtbdpfgorvk.supabase.co";
+var SUPABASE_KEY = "sb_publishable_6Q2qnbpfl5NBXvNRTVAWLA_eEfUHJYp";
