@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crema · a cafe guide</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+
+  <!-- Styles: map library first, then Crema, one file per part of the app -->
+  <link rel="stylesheet" href="css/vendor/leaflet.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/explore.css">
+  <link rel="stylesheet" href="css/drawer.css">
+  <link rel="stylesheet" href="css/journal.css">
+  <link rel="stylesheet" href="css/share.css">
+  <link rel="stylesheet" href="css/splash.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="Crema home">
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" style="stroke:none">
+      <circle cx="24" cy="24" r="23" fill="#efe5d6"/>
+      <circle cx="24" cy="24" r="23" fill="none" stroke="#d9bf9f" stroke-width="1.5"/>
+      <circle cx="24" cy="24" r="17" fill="#fcfaf6" stroke="#e8ddcf" stroke-width="1"/>
+      <circle cx="24" cy="24" r="13.5" fill="#6f4e37"/>
+      <circle cx="24" cy="24" r="12" fill="#b07d52"/>
+      <path d="M24 31.5c-4.6-3-7.2-5.7-7.2-8.7a3.7 3.7 0 0 1 7.2-1.2 3.7 3.7 0 0 1 7.2 1.2c0 3-2.6 5.7-7.2 8.7Z" fill="#f7f1e8"/>
+      <path d="M41 24h4.2a2.6 2.6 0 0 1 0 5.2H40" fill="none" stroke="#d9bf9f" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    <span class="brand-text"><span class="brand-name">Cr<i>e</i>ma</span><span class="brand-sub">cafes worth the sip</span></span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#/" data-route="home">Home</a>
+    <a href="#/explore" data-route="explore">Explore</a>
+    <a href="#/favourites" data-route="favourites">My journal <span class="pill" id="favCount" hidden>0</span></a>
+  </nav>
+  <div class="topbar-right">
+    <div class="sound-wrap">
+    <button class="icon-btn sound-btn" id="soundBtn" type="button" aria-pressed="false" title="Cafe sounds" aria-label="Cafe sounds" aria-haspopup="true">
+      <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+    </button>
+    <div class="sound-bubble" id="soundInvite" role="dialog" aria-label="Café sounds" hidden>
+      <button type="button" class="sb-text" id="soundInviteGo"><b>Dive into the café world</b><small>Soft jazz &amp; espresso, one tap</small></button>
+      <button type="button" class="sb-x" id="soundInviteClose" aria-label="No thanks">×</button>
+    </div>
+    </div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Light or dark mode"></button>
+    <button class="profile-btn" id="profileBtn" aria-haspopup="true"></button>
+  </div>
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+<div class="profile-menu" id="profileMenu" hidden></div>
+
+<main>
+  <!-- ======================= HOME ======================= -->
+  <section class="page" id="page-home">
+    <div class="hero">
+      <div class="hero-img" role="img" aria-label="A warm cafe interior"></div>
+      <div class="steam" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hero-text">
+        <p class="eyebrow hero-eyebrow"><span></span>Hand-picked cafes, just for you</p>
+        <p class="hero-rated"><span class="hr-stars">★</span> Only 4★+ cafes</p>
+        <h1>Find the cafes<br>worth <em>the&nbsp;trip.</em></h1>
+        <p class="lead">New in town or tired of the usual? We hand-pick the best cafes in every city, so the right one is just a click away.</p>
+        <div class="row"><a href="#cities" class="btn btn-cream" id="heroCta">Choose your city</a><a href="#/explore" class="btn btn-ghost hero-ghost" id="heroMap">See the map</a></div>
+      </div>
+    </div>
+
+    <!-- Where are you looking? -->
+    <section class="find reveal" id="search" aria-labelledby="findTitle">
+      <div class="find-card">
+        <div class="find-head"><h2 id="findTitle">Where are you looking?</h2><p>Pick a place and a vibe. We'll do the hunting.</p></div>
+        <form id="searchForm" class="find-form" novalidate>
+          <label class="field"><span>State</span>
+            <select id="stateSelect" required><option value="">Choose a state</option></select>
+            <small class="field-error" id="stateSelectError"></small>
+          </label>
+          <label class="field"><span>City</span>
+            <select id="citySelect" required disabled><option value="">Pick a state first</option></select>
+            <small class="field-error" id="citySelectError"></small>
+          </label>
+          <label class="field"><span>Kind of cafe</span>
+            <select id="kindSelect"><option value="all">What's the plan?</option></select>
+          </label>
+          <button class="btn find-btn" type="submit">Explore cafes <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+      <ol class="cup-steps">
+        <li><svg class="cup-art" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cupClip1"><path d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17Z"/></clipPath></defs><rect class="cup-coffee" clip-path="url(#cupClip1)" x="10" y="40" width="40" height="40"/><path class="cup-line" d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17ZM46 26h3.5a6.5 6.5 0 0 1 0 13H45M6 57h46"/></svg><small>Step one</small><b>Pick a city and a mood</b>
+          <p>From a Jaipur rooftop at sunset to a quiet Bengaluru work nook.</p></li>
+        <li><svg class="cup-art" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cupClip2"><path d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17Z"/></clipPath></defs><rect class="cup-coffee" clip-path="url(#cupClip2)" x="10" y="31" width="40" height="40"/><path class="cup-line" d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17ZM46 26h3.5a6.5 6.5 0 0 1 0 13H45M6 57h46"/></svg><small>Step two</small><b>Explore on the map</b>
+          <p>Filter by vibe, open now or top rated, and get directions in a tap.</p></li>
+        <li><svg class="cup-art" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cupClip3"><path d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17Z"/></clipPath></defs><rect class="cup-coffee" clip-path="url(#cupClip3)" x="10" y="22" width="40" height="40"/><path class="cup-line" d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17ZM46 26h3.5a6.5 6.5 0 0 1 0 13H45M6 57h46"/><path class="cup-steam" d="M22 16c-2-3 2-5 0-8M29 16c-2-3 2-5 0-8M36 16c-2-3 2-5 0-8"/></svg><small>Step three</small><b>Sip and collect stamps</b>
+          <p>Log visits, keep private photos and fill your Cafe Passport.</p></li>
+      </ol>
+    </section>
+
+    <!-- Mood finder -->
+    <section class="moods reveal" id="moods">
+      <div class="section-head"><p class="eyebrow">Mood finder</p><h2>What are you in the mood for?</h2></div>
+      <div class="mood-grid" id="moodGrid"></div>
+    </section>
+
+    <!-- Choose your city -->
+    <section class="cities reveal" id="cities" aria-labelledby="citiesTitle">
+      <div class="section-head"><p class="eyebrow">Choose your city</p><h2 id="citiesTitle">One brew map, just for you</h2><p class="muted section-sub">Tap a city to see every cafe on the map.</p></div>
+      <div class="city-tiles" id="cityCards"></div>
+    </section>
+
+    <!-- Last call -->
+    <section class="final-cta reveal" aria-labelledby="finalTitle">
+      <div><h2 id="finalTitle">Your next favourite cafe is waiting.</h2><p>Browse every cafe on the map, filter by vibe and save the ones you love.</p></div>
+      <button type="button" class="btn final-btn" id="finalCta">Take me to Explore <span aria-hidden="true">→</span></button>
+    </section>
+
+  </section>
+
+  <!-- ======================= EXPLORE ======================= -->
+  <section class="page" id="page-explore" hidden>
+    <div class="explore-head">
+      <div>
+        <p class="eyebrow" id="exploreEyebrow">Explore</p>
+        <h1 id="exploreTitle">Cafes</h1>
+        <p class="muted" id="exploreSub"></p>
+      </div>
+      <label class="city-pick"><span>City</span>
+        <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <select id="cityPick" aria-label="Change city"></select>
+      </label>
+    </div>
+    <div class="toolbar">
+      <div class="kind-row">
+        <div class="kind-tabs" id="kindTabs" role="tablist" aria-label="Popular picks"></div>
+        <label class="mood-select"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.3L12 15.4 7.1 18.1l1.1-5.3-4-3.7 5.4-.6Z"/></svg>
+          <select id="moodSelect" aria-label="Your mood"><option value="">Your mood?</option></select></label>
+      </div>
+      <div class="toolbar-right">
+        <label class="toggle">Best only (4.5★+)<input type="checkbox" id="bestOnly"><span></span></label>
+        <label class="toggle">Open now<input type="checkbox" id="openNow"><span></span></label>
+        <select id="sortSelect" aria-label="Sort">
+          <option value="best">Sort: Best rated</option>
+          <option value="loved">Sort: Most loved by people</option>
+          <option value="price">Sort: Price, low to high</option>
+          <option value="name">Sort: A to Z</option>
+          <option value="near">Sort: Nearest to me</option>
+        </select>
+        <input type="search" id="filterInput" placeholder="Search name, area or dish" aria-label="Search cafes">
+        <button type="button" class="surprise" id="surpriseBtn" title="Open a random cafe from this list"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>Surprise me</button>
+      </div>
+    </div>
+    <div class="explore-body">
+      <div class="results" id="results"></div>
+      <div class="map-wrap">
+        <div class="finds-bar">
+          <span class="finds-title"><span class="finds-cup"><svg class="li" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/></svg></span><span><b>Crema finds</b><small id="findsWhere">Cafes</small></span></span>
+          <a class="finds-open" id="findsOpen" href="https://www.google.com/maps" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+          <button type="button" class="gear" id="mapSettingsBtn" title="Map settings" aria-label="Map settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+        </div>
+        <div class="map-stack" id="map">
+          <iframe id="gEmbed" title="Google map of cafes" referrerpolicy="no-referrer-when-downgrade" allowfullscreen hidden></iframe>
+          <div id="mapGoogle" hidden></div>
+          <div id="mapLeaflet" hidden></div>
+        </div>
+        <div class="finds-strip" id="findsStrip" aria-label="Cafes on the map"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FAVOURITES ======================= -->
+  <section class="page narrow" id="page-favourites" hidden>
+    <div class="journal-head">
+      <div>
+        <p class="eyebrow">Your cafe journal</p>
+        <h1 id="favTitle">Your cafe journal</h1>
+        <p class="muted">Your saved cafes, your photos, your little notes. Only you can see this.</p>
+      </div>
+      <div class="fav-stats" id="favStats"></div>
+    </div>
+    <div class="journal-switch" id="journalSwitch">
+      <button type="button" data-js="fav" class="active">❤ Favourites</button>
+      <button type="button" data-js="wish">🔖 Want to try <span id="wishCount"></span></button>
+    </div>
+    <section class="passport reveal" id="passport" hidden></section>
+    <div class="kind-tabs" id="favFilters" hidden style="margin-top:18px">
+      <button type="button" data-ff="all" class="active">All saved</button>
+      <button type="button" data-ff="visited">Visited</button>
+      <button type="button" data-ff="want">Want to go</button>
+    </div>
+    <div class="journal" id="favGrid"></div>
+  </section>
+</main>
+<!-- Login page: shown on open until you sign in -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-bg" aria-hidden="true"></div>
+  <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-art">
+      <span class="gate-brand"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" style="stroke:none"><circle cx="24" cy="24" r="23" fill="#efe5d6"/><circle cx="24" cy="24" r="17" fill="#fcfaf6"/><circle cx="24" cy="24" r="13.5" fill="#6f4e37"/><circle cx="24" cy="24" r="12" fill="#b07d52"/><path d="M24 31.5c-4.6-3-7.2-5.7-7.2-8.7a3.7 3.7 0 0 1 7.2-1.2 3.7 3.7 0 0 1 7.2 1.2c0 3-2.6 5.7-7.2 8.7Z" fill="#f7f1e8"/></svg><span>Cr<i>e</i>ma</span></span>
+      <div class="gate-pitch">
+        <p class="gate-kicker">Why Crema</p>
+        <h2>New in town? <em>Skip the guesswork.</em></h2>
+        <p>Any city, any town. We hand-pick the cafes worth the trip, all 4★+ and matched to your vibe, so the right one is just a click away.</p>
+      </div>
+      <ul class="gate-points">
+        <li><span>★</span>Only 4★+ cafes</li>
+        <li><span>♡</span>Your own journal</li>
+        <li><span>☕</span>City by city</li>
+      </ul>
+    </div>
+    <form class="gate-form" id="gateForm" novalidate>
+      <h1 id="gateTitle">Create your account</h1>
+      <p class="muted gate-sub" id="gateSub">It takes ten seconds. Then the cafes are all yours.</p>
+      <label class="field" id="gateNameField"><span>Name</span>
+        <input id="gateName" maxlength="40" placeholder="Your name" autocomplete="name">
+        <small class="field-error" id="gateNameError"></small>
+      </label>
+      <label class="field"><span>Email ID</span>
+        <input id="gateEmail" type="email" maxlength="80" placeholder="you@gmail.com" autocomplete="email">
+        <small class="field-error" id="gateEmailError"></small>
+      </label>
+      <label class="field"><span>Password</span>
+        <span class="pw-wrap"><input id="gatePassword" type="password" maxlength="64" placeholder="At least 6 characters, one number" autocomplete="new-password"><button type="button" class="pw-eye" id="gateEye" aria-label="Show password">Show</button></span>
+        <small class="field-error" id="gatePasswordError"></small>
+      </label>
+      <button class="btn gate-btn" type="submit" id="gateSubmit">Create account</button>
+      <p class="gate-switch"><span id="gateSwitchText">Already have an account?</span> <button type="button" class="link-btn" id="gateSwitch">Sign in</button></p>
+    </form>
+  </div>
+</div>
+
+<!-- Page-change quote: a soft blur on the way from Home to Explore -->
+<div class="veil" id="veil" aria-hidden="true" hidden><p class="veil-quote"><span class="qm">&ldquo;</span>Come for the coffee,<br><em>stay for the feeling.</em><span class="qm">&rdquo;</span></p></div>
+
+<div class="splash" id="splash" role="presentation">
+  <div class="splash-inner">
+    <span class="splash-cup" aria-hidden="true"><svg class="li" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path class="si-steam" d="M9 3.5c-.7.9-.7 1.6 0 2.5M12.5 3.5c-.7.9-.7 1.6 0 2.5"/></svg></span>
+    <p class="splash-eyebrow">Cr<i>e</i>ma</p>
+    <blockquote class="splash-quote" id="splashQuote"></blockquote>
+    <span class="splash-line"></span>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="sf-inner">
+    <div class="sf-brand"><b>Cr<i>e</i>ma</b><p>Hand-picked cafes worth the trip, city by city across India.</p></div>
+    <nav aria-label="Cities" class="sf-cities"><h5>Explore</h5><a href="#/explore?city=Jaipur&amp;kind=all">Jaipur</a><a href="#/explore?city=Delhi&amp;kind=all">Delhi</a><a href="#/explore?city=Mumbai&amp;kind=all">Mumbai</a><a href="#/explore?city=Pune&amp;kind=all">Pune</a><a href="#/explore?city=Goa&amp;kind=all">Goa</a><a href="#/explore?city=Bengaluru&amp;kind=all">Bengaluru</a><a href="#/explore?city=Hyderabad&amp;kind=all">Hyderabad</a><a href="#/explore?city=Chennai&amp;kind=all">Chennai</a><a href="#/explore?city=Kolkata&amp;kind=all">Kolkata</a><a href="#/explore?city=Chandigarh&amp;kind=all">Chandigarh</a><a href="#/explore?city=Ahmedabad&amp;kind=all">Ahmedabad</a></nav>
+    <nav aria-label="Your Crema"><h5>Your Crema</h5><a href="#/favourites">Journal &amp; passport</a><a href="#/" data-foot="moods">Mood finder</a><a href="#/" data-foot="cities">Choose your city</a></nav>
+    <div class="sf-note"><h5>Good to know</h5><p>Ratings, hours and prices are a guide, so check before you go. Photos marked “Vibe photo” show the feel; real cafe photos load from Google or Wikipedia where available. Your journal photos are private to your account.</p></div>
+  </div>
+  <div class="sf-bottom"><span>© 2026 Crema</span><span>Made for cafe lovers in India</span></div>
+</footer>
+
+<!-- cafe details -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Cafe details"><div id="drawerContent"></div></aside>
+
+<!-- sign in / create account -->
+<dialog class="modal" id="authModal">
+  <form class="modal-card" id="authForm" novalidate>
+    <div class="modal-head">
+      <h2 id="authTitle">Welcome to Crema</h2>
+      <button type="button" class="icon-btn" id="authClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="tabs2" role="tablist">
+      <button type="button" data-mode="signin" class="active">Sign in</button>
+      <button type="button" data-mode="signup">Create account</button>
+    </div>
+    <p class="muted" id="authReason">Sign in to save favourites and share your favourite dishes.</p>
+    <label class="field" id="nameField" hidden><span>Your name</span>
+      <input id="authName" maxlength="40" placeholder="e.g. Rishika" autocomplete="name">
+      <small class="field-error" id="authNameError"></small>
+    </label>
+    <label class="field"><span>Email</span>
+      <input id="authEmail" type="email" maxlength="80" placeholder="you@example.com" autocomplete="email">
+      <small class="field-error" id="authEmailError"></small>
+    </label>
+    <label class="field"><span>Password</span>
+      <input id="authPassword" type="password" maxlength="64" placeholder="At least 6 characters" autocomplete="current-password">
+      <small class="field-error" id="authPasswordError"></small>
+    </label>
+    <button class="btn btn-primary" type="submit" id="authSubmit">Sign in</button>
+    <p class="note">Accounts are saved privately in this browser on this computer.</p>
+  </form>
+</dialog>
+
+<dialog class="modal wide" id="keyModal">
+  <form class="modal-card" id="keyForm" novalidate>
+    <div class="modal-head"><h2>Map settings</h2>
+      <button type="button" class="icon-btn" id="keyClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="muted">The Google map already works without a key. Add your own key only if you want Crema's rating pins drawn on Google Maps.</p>
+    <label class="field"><span>Google Maps API key</span>
+      <input id="keyInput" placeholder="Paste your key (starts with AIza…)" autocomplete="off" spellcheck="false" maxlength="60">
+      <small class="field-error" id="keyInputError"></small>
+    </label>
+    <p class="key-msg" id="keyMsg"></p>
+    <div class="row"><button class="btn btn-primary" type="submit">Save key</button><button class="btn btn-ghost" type="button" id="keyRemove">Remove key</button></div>
+    <details><summary style="cursor:pointer;font-weight:600">How to get a key (about 10 minutes)</summary>
+      <ol class="steps" style="margin-top:10px">
+        <li>Open <a href="https://console.cloud.google.com/google/maps-apis/start" target="_blank" rel="noopener">Google Maps Platform</a> and sign in with your Google account.</li>
+        <li>Create a project (call it “Crema”) and add a billing account when asked. Google asks for a card, but a personal app like this normally stays inside the free monthly allowance.</li>
+        <li>Open <a href="https://console.cloud.google.com/apis/library/maps-backend.googleapis.com" target="_blank" rel="noopener">Maps JavaScript API</a> and click <b>Enable</b>.</li>
+        <li>Open <a href="https://console.cloud.google.com/google/maps-apis/credentials" target="_blank" rel="noopener">Keys &amp; Credentials</a> → <b>Create credentials</b> → <b>API key</b>. Copy it.</li>
+        <li>Click the new key. Under <b>API restrictions</b> pick “Restrict key” and tick only <b>Maps JavaScript API</b>. Leave “Application restrictions” as <b>None</b> (this file runs from your computer, not a website). Save.</li>
+        <li>Paste the key above and click <b>Save key</b>. The Google Maps tab will now show Crema's pins.</li>
+      </ol>
+    </details>
+  </form>
+</dialog>
+
+<dialog class="modal wide" id="shareModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Your cafe card</h2>
+      <button type="button" class="icon-btn" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="muted">Pick a design for your Instagram story. It uses your own photo, rating and favourite dish if you've added them.</p>
+    <div class="share-tpls" id="shareTpls" role="tablist" aria-label="Card design"></div>
+    <div class="share-stage"><img id="shareImg" class="share-img" alt="Shareable cafe card"></div>
+    <div class="share-acts">
+      <button type="button" class="btn btn-ghost" id="shareNative">Share to story</button>
+      <a class="btn btn-primary" id="shareDownload" download="crema.png">Download image</a>
+    </div>
+
+  </div>
+</dialog>
+
+<div class="lightbox" id="lightbox" hidden><button type="button" class="icon-btn" id="lightboxClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img id="lightboxImg" alt="Your photo"></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Libraries: Leaflet (maps) and Supabase (database) -->
+<script src="js/vendor/leaflet.js"></script>
+<script src="js/vendor/supabase.js"></script>
+
+<!-- Crema: these load in order, each file builds on the ones above it -->
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/home.js"></script>
+<script src="js/map.js"></script>
+<script src="js/explore.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/features.js"></script>
+<script src="js/passport.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/share.js"></script>
+<script src="js/drawer.js"></script>
+<script src="js/router.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/login.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

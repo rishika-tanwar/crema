@@ -1,0 +1,357 @@
+/* ==========================================================================
+   Crema · drawer.css
+   Cafe details drawer: info, menu, dish reviews, photos
+   ========================================================================== */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(43,29,22,.35);
+  backdrop-filter: blur(2px);
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(520px,100vw);
+  z-index: 1000;
+  background: var(--paper);
+  box-shadow: var(--shadow-lg);
+  overflow-y: auto;
+  transform: translateX(105%);
+  transition: transform .3s cubic-bezier(.2,.8,.2,1);
+}
+
+.drawer.open {
+  transform: none;
+}
+
+.d-hero {
+  position: relative;
+  height: 240px;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 64px;
+  color: rgba(255,255,255,.9);
+}
+
+.d-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.d-actions {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+
+.d-actions .icon-btn {
+  background: rgba(252,250,246,.94);
+  border: 0;
+}
+
+.d-actions .icon-btn.on {
+  color: var(--rose);
+}
+
+.d-actions .icon-btn.on svg {
+  fill: currentColor;
+}
+
+.drawer-body {
+  padding: 20px 22px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.drawer-body h2 {
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.drawer-body h3 {
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.score-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.score {
+  flex: 1 1 140px;
+  background: var(--cream);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.score small {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.score div {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.score div span {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.info-list>div {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.info-list svg {
+  margin-top: 2px;
+  color: var(--caramel);
+}
+
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 12px;
+  background: var(--foam);
+  color: var(--mocha);
+  padding: 3px 9px;
+  border-radius: 7px;
+}
+
+.dish-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dish-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--cream);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.dish-row b {
+  flex: 1;
+}
+
+.dish-row span {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.dish-form {
+  background: var(--cream);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.star-input {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.star-input button {
+  border: 0;
+  background: none;
+  padding: 2px;
+  color: var(--line);
+}
+
+.star-input button svg {
+  width: 30px;
+  height: 30px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.star-input button.on {
+  color: var(--gold);
+}
+
+.star-input button:focus-visible {
+  outline: 2px solid var(--caramel);
+  border-radius: 6px;
+}
+
+.posts {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.post {
+  border-top: 1px solid var(--line);
+  padding: 14px 0 0;
+  display: flex;
+  gap: 12px;
+}
+
+.post:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.post-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.post-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.post-head small {
+  color: var(--ink-3);
+}
+
+.post p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.post .stars-line {
+  color: var(--gold);
+  letter-spacing: 1px;
+  font-size: 13px;
+}
+
+.post .loved {
+  font-size: 13.5px;
+  margin-top: 2px;
+}
+
+.star-input.sm button svg {
+  width: 24px;
+  height: 24px;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(30,20,15,.88);
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  opacity: 0;
+  transition: opacity .25s;
+}
+
+.lightbox.show {
+  opacity: 1;
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+}
+
+.lightbox .icon-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+
+.d-actions .icon-btn.wish-on {
+  color: var(--gold);
+}
+
+.menu-card {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 20px;
+  position: relative;
+}
+
+.menu-card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.menu-title {
+  text-align: center;
+  font-family: "DM Serif Display",Georgia,serif;
+  font-style: italic;
+  color: var(--caramel);
+  margin-bottom: 10px;
+  font-size: 17px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0;
+  font-weight: 500;
+}
+
+.menu-item i {
+  flex: 1;
+  border-bottom: 1.5px dotted var(--latte);
+  transform: translateY(-4px);
+}
+
+.menu-item small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.menu-foot {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  margin-top: 10px;
+  letter-spacing: .3px;
+}

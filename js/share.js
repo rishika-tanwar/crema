@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Crema · share.js
+   Instagram-story share cards
+   ========================================================================== */
+
+/* ---------- Shareable cafe card ---------- */
+function loadImg(src){ return new Promise(function(res){ if (!src) return res(null); var i = new Image(); i.onload = function(){ res(i); }; i.onerror = function(){ res(null); }; i.src = src; }); }
+function wrapText(ctx, text, x, y, maxW, lh, maxLines){
+  var words = text.split(" "), line = "", lines = [];
+  words.forEach(function(w){ var t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
+  if (line) lines.push(line);
+  lines = lines.slice(0, maxLines);
+  lines.forEach(function(l, i){ ctx.fillText(l, x, y + i * lh); });
+  return y + lines.length * lh;
+}
+/* ---------- Share card: Instagram-story cards in four designs, all signed by Crema ---------- */
+var SHARE_TPLS = [
+  { id: "polaroid", name: "Polaroid" },
+  { id: "espresso", name: "Espresso night" },
+  { id: "receipt",  name: "Cafe receipt" },
+  { id: "stamp",    name: "Postcard stamp" }
+];
+var shareData = null, shareTpl = store.get("shareTpl", "polaroid");
+var PF = '"Playfair Display", Georgia, serif', SANS = 'Inter, "Segoe UI", Arial, sans-serif', MONO = '"Courier New", Courier, monospace';
+
+function makeShareCard(cafeId){
+  var c = cafeById(cafeId), u = currentUser();
+  var mem = u ? memoryOf(u, cafeId) : {};
+  var post = u ? postsFor(cafeId).filter(function(p){ return p.email === u.email; })[0] : null;
+  var photoP = u ? photoDB.list(u.email).then(function(all){ var mine = all.filter(function(p){ return p.owner === ownerKey(u, cafeId); }); return mine.length ? mine[mine.length - 1].data : null; }).catch(function(){ return null; }) : Promise.resolve(null);
+  var fontsP = document.fonts && document.fonts.load ? Promise.all([
+    document.fonts.load('600 80px "Playfair Display"'), document.fonts.load('italic 400 60px "Playfair Display"'),
+    document.fonts.load('600 28px Inter'), document.fonts.load('400 28px Inter')]).catch(function(){}) : Promise.resolve();
+  Promise.all([photoP, fontsP]).then(function(r){ return loadImg(r[0]); }).then(function(img){
+    var kind = c.kinds && c.kinds[0], mood = MOODS.filter(function(m){ return m.kind === kind; })[0];
+    shareData = {
+      c: c, img: img, mem: mem,
+      stars: mem.rating || (post && post.rating) || 0,
+      dish: (post && post.dish) || c.dishes[0],
+      loved: !!(post && post.dish),
+      note: mem.note || "",
+      mood: mood ? mood.title : (KINDS[kind] || "Good vibes"),
+      who: u ? u.name.split(" ")[0] : "",
+      date: mem.date ? new Date(mem.date + "T00:00") : new Date()
+    };
+    renderShareTabs(); drawShare();
+    $("#shareModal").showModal();
+  });
+}
+function renderShareTabs(){
+  $("#shareTpls").innerHTML = SHARE_TPLS.map(function(t){
+    return '<button type="button" role="tab" data-tpl="' + t.id + '" aria-selected="' + (t.id === shareTpl) + '" class="' + (t.id === shareTpl ? "active" : "") + '"><i class="sw sw-' + t.id + '"></i>' + esc(t.name) + "</button>";
+  }).join("");
+}
+function drawShare(){
+  if (!shareData) return;
+  var W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var x = cv.getContext("2d");
+  ({ polaroid: tplPolaroid, espresso: tplEspresso, receipt: tplReceipt, stamp: tplStamp }[shareTpl] || tplPolaroid)(x, W, H, shareData);
+  var url = cv.toDataURL("image/png");
+  $("#shareImg").src = url;
+  var a = $("#shareDownload"); a.href = url; a.download = "crema-" + shareData.c.id + "-" + shareTpl + ".png";
+  shareData.url = url;
+}
+function shareNative(){
+  if (!shareData || !shareData.url) return;
+  fetch(shareData.url).then(function(r){ return r.blob(); }).then(function(b){
+    var f = new File([b], "crema-" + shareData.c.id + ".png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: shareData.c.name + " · Crema" });
+    $("#shareDownload").click(); toast("Saved. Add it to your story from your photos.");
+  }).catch(function(){});
+}
+
+/* ---- drawing helpers ---- */
+function starText(n, rating){ return n ? "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n) : "★ " + rating.toFixed(1); }
+function fmtDate(d){ return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
+function spaced(x, text, cx, y, gap){
+  // letter-spaced text centred on cx
+  var w = 0, i; for (i = 0; i < text.length; i++) w += x.measureText(text[i]).width + (i < text.length - 1 ? gap : 0);
+  var px = cx - w / 2, al = x.textAlign; x.textAlign = "left";
+  for (i = 0; i < text.length; i++) { x.fillText(text[i], px, y); px += x.measureText(text[i]).width + gap; }
+  x.textAlign = al;
+}
+function drawLogo(x, cx, cy, r){
+  x.save(); x.translate(cx, cy); x.scale(r / 24, r / 24);
+  function circ(rad, fill){ x.beginPath(); x.arc(0, 0, rad, 0, Math.PI * 2); x.fillStyle = fill; x.fill(); }
+  circ(23, "#efe5d6"); circ(17, "#fcfaf6"); circ(13.5, "#6f4e37"); circ(12, "#b07d52");
+  x.translate(-24, -24);
+  x.fillStyle = "#f7f1e8"; x.fill(new Path2D("M24 31.5c-4.6-3-7.2-5.7-7.2-8.7a3.7 3.7 0 0 1 7.2-1.2 3.7 3.7 0 0 1 7.2 1.2c0 3-2.6 5.7-7.2 8.7Z"));
+  x.restore();
+}
+function drawBrandRow(x, cx, y, color, accent){
+  // logo + "Crema" wordmark, centred
+  x.font = "600 52px " + PF;
+  var w = x.measureText("Crema").width, total = 64 + 16 + w, left = cx - total / 2;
+  drawLogo(x, left + 32, y - 17, 32);
+  x.textAlign = "left"; x.fillStyle = color; x.fillText("Cr", left + 80, y);
+  var crw = x.measureText("Cr").width; x.font = "italic 600 52px " + PF; x.fillStyle = accent; x.fillText("e", left + 80 + crw, y);
+  var ew = x.measureText("e").width; x.font = "600 52px " + PF; x.fillStyle = color; x.fillText("ma", left + 80 + crw + ew, y);
+  x.textAlign = "center";
+}
+// A photo, or a drawn coffee illustration when there's no photo of your own
+function drawPicture(x, img, l, t, w, h, c){
+  if (img) { var k = Math.max(w / img.width, h / img.height), iw = img.width * k, ih = img.height * k; x.drawImage(img, l + (w - iw) / 2, t + (h - ih) / 2, iw, ih); return; }
+  var look = (typeof CITY_LOOK !== "undefined" && CITY_LOOK[c.city]) || { tint: "#8f6e58,#5b4332" }, tint = look.tint.split(",");
+  var g = x.createLinearGradient(l, t, l + w, t + h); g.addColorStop(0, tint[0]); g.addColorStop(1, tint[1]); x.fillStyle = g; x.fillRect(l, t, w, h);
+  var rg = x.createRadialGradient(l + w * .75, t + h * .15, 10, l + w * .75, t + h * .15, w * .8); rg.addColorStop(0, "rgba(255,236,200,.45)"); rg.addColorStop(1, "rgba(255,236,200,0)"); x.fillStyle = rg; x.fillRect(l, t, w, h);
+  // soft sunburst rings
+  x.save(); x.beginPath(); x.rect(l, t, w, h); x.clip();
+  var cx = l + w / 2, cy = t + h * .62, s = Math.min(w, h) / 600;
+  x.strokeStyle = "rgba(255,255,255,.09)"; x.lineWidth = 2;
+  for (var i = 1; i < 9; i++) { x.beginPath(); x.arc(cx, cy, 70 * i * s, 0, Math.PI * 2); x.stroke(); }
+  // saucer
+  x.fillStyle = "rgba(255,248,238,.95)"; x.beginPath(); x.ellipse(cx, cy + 92 * s, 210 * s, 40 * s, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = "rgba(0,0,0,.08)"; x.beginPath(); x.ellipse(cx, cy + 92 * s, 120 * s, 18 * s, 0, 0, Math.PI * 2); x.fill();
+  // cup body + handle
+  x.fillStyle = "#fffaf3";
+  x.beginPath(); x.moveTo(cx - 130 * s, cy - 40 * s); x.lineTo(cx + 130 * s, cy - 40 * s); x.bezierCurveTo(cx + 125 * s, cy + 60 * s, cx + 80 * s, cy + 95 * s, cx, cy + 95 * s); x.bezierCurveTo(cx - 80 * s, cy + 95 * s, cx - 125 * s, cy + 60 * s, cx - 130 * s, cy - 40 * s); x.fill();
+  x.strokeStyle = "#fffaf3"; x.lineWidth = 22 * s; x.beginPath(); x.arc(cx + 140 * s, cy + 2 * s, 40 * s, -Math.PI / 2.2, Math.PI / 2.2); x.stroke();
+  // coffee + latte heart
+  x.fillStyle = "#6f4e37"; x.beginPath(); x.ellipse(cx, cy - 40 * s, 122 * s, 24 * s, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = "#e9cfa9"; x.beginPath(); x.moveTo(cx, cy - 26 * s); x.bezierCurveTo(cx - 60 * s, cy - 44 * s, cx - 30 * s, cy - 70 * s, cx, cy - 52 * s); x.bezierCurveTo(cx + 30 * s, cy - 70 * s, cx + 60 * s, cy - 44 * s, cx, cy - 26 * s); x.fill();
+  // steam
+  x.strokeStyle = "rgba(255,255,255,.6)"; x.lineWidth = 9 * s; x.lineCap = "round";
+  [-50, 0, 50].forEach(function(dx, j){ var sx = cx + dx * s, sy = cy - 90 * s; x.beginPath(); x.moveTo(sx, sy); x.bezierCurveTo(sx - 30 * s, sy - 50 * s, sx + 30 * s, sy - 80 * s, sx, sy - (130 + j % 2 * 20) * s); x.stroke(); });
+  x.restore();
+}
+
+// A small rounded label, centred on cx
+function drawPill(x, text, cx, cy, fg, bg, border){
+  x.font = "600 26px " + SANS;
+  var w = x.measureText(text.toUpperCase()).width + text.length * 3 + 64;
+  roundRect(x, cx - w / 2, cy - 26, w, 52, 26); x.fillStyle = bg; x.fill();
+  x.strokeStyle = border; x.lineWidth = 2; x.stroke();
+  x.fillStyle = fg; spaced(x, text.toUpperCase(), cx, cy + 9, 3);
+}
+
+/* ---- 1. Polaroid: cream paper, taped instant photo ---- */
+function tplPolaroid(x, W, H, d){
+  var c = d.c;
+  x.fillStyle = "#f3eadd"; x.fillRect(0, 0, W, H);
+  [[160, 260, 520, "rgba(214,160,110,.30)"], [960, 1500, 640, "rgba(190,120,90,.22)"], [900, 220, 380, "rgba(240,200,140,.35)"]].forEach(function(b){
+    var g = x.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]); g.addColorStop(0, b[3]); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H); });
+  x.fillStyle = "rgba(111,78,55,.10)"; for (var gx = 40; gx < W; gx += 44) for (var gy = 40; gy < H; gy += 44) { x.beginPath(); x.arc(gx, gy, 2, 0, 7); x.fill(); }
+  x.textAlign = "center";
+  drawBrandRow(x, W / 2, 190, "#2b1d16", "#b07d52");
+  x.fillStyle = "#9a7b62"; x.font = "600 24px " + SANS; spaced(x, "CAFES WORTH THE SIP", W / 2, 245, 6);
+  // polaroid
+  x.save(); x.translate(W / 2, 900); x.rotate(-0.045);
+  x.shadowColor = "rgba(43,29,22,.28)"; x.shadowBlur = 60; x.shadowOffsetY = 26;
+  x.fillStyle = "#fffdf9"; x.fillRect(-400, -520, 800, 1000); x.shadowColor = "transparent";
+  x.save(); x.beginPath(); x.rect(-360, -480, 720, 720); x.clip(); drawPicture(x, d.img, -360, -480, 720, 720, c); x.restore();
+  x.fillStyle = "#2b1d16"; x.font = "italic 400 66px " + PF; wrapText(x, c.name, 0, 340, 700, 70, 1);
+  x.fillStyle = "#c99a3e"; x.font = "400 44px " + SANS; x.fillText(starText(d.stars, c.rating), 0, 415);
+  x.fillStyle = "#a89280"; x.font = "italic 400 28px " + PF; x.fillText(fmtDate(d.date), 0, 458);
+  x.restore();
+  drawPill(x, d.mood, W / 2, 1452, "#6f4e37", "rgba(255,253,249,.7)", "rgba(111,78,55,.25)");
+  // tape
+  [[-330, 375, -0.5], [330, 395, 0.45]].forEach(function(t){ x.save(); x.translate(W / 2 + t[0], t[1]); x.rotate(t[2]); x.fillStyle = "rgba(232,214,182,.78)"; x.fillRect(-90, -26, 180, 52); x.fillStyle = "rgba(255,255,255,.25)"; x.fillRect(-90, -26, 180, 10); x.restore(); });
+  // lines under
+  x.fillStyle = "#6f4e37"; x.font = "italic 400 50px " + PF;
+  var y = wrapText(x, (d.loved ? "Loved the " : "Must try: ") + d.dish, W / 2, 1550, 860, 60, 2);
+  x.fillStyle = "#9a7b62"; x.font = "600 26px " + SANS; spaced(x, (c.area + "  ·  " + c.city).toUpperCase(), W / 2, y + 36, 5);
+  // badge
+  x.font = "600 30px " + SANS; var label = "Found on Crema", bw = x.measureText(label).width + 140;
+  x.fillStyle = "#2b1d16"; roundRect(x, W / 2 - bw / 2, 1720, bw, 84, 42); x.fill();
+  drawLogo(x, W / 2 - bw / 2 + 50, 1762, 24); x.fillStyle = "#f7efe4"; x.textAlign = "left"; x.fillText(label, W / 2 - bw / 2 + 90, 1773); x.textAlign = "center";
+}
+
+/* ---- 2. Espresso night: dark, gold and an arched window ---- */
+function tplEspresso(x, W, H, d){
+  var c = d.c, gold = "#e2b26a";
+  x.fillStyle = "#18110d"; x.fillRect(0, 0, W, H);
+  var g = x.createRadialGradient(W / 2, 520, 0, W / 2, 520, 900); g.addColorStop(0, "rgba(176,110,60,.45)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(226,178,106,.55)"; x.lineWidth = 3; roundRect(x, 50, 50, W - 100, H - 100, 44); x.stroke();
+  x.strokeStyle = "rgba(226,178,106,.22)"; x.lineWidth = 1.5; roundRect(x, 70, 70, W - 140, H - 140, 32); x.stroke();
+  x.textAlign = "center";
+  drawBrandRow(x, W / 2, 205, "#f6ead9", gold);
+  // arch
+  var aw = 740, ah = 900, al = (W - aw) / 2, at = 290;
+  function arch(){ x.beginPath(); x.moveTo(al, at + aw / 2); x.arc(al + aw / 2, at + aw / 2, aw / 2, Math.PI, 0); x.lineTo(al + aw, at + ah); x.lineTo(al, at + ah); x.closePath(); }
+  x.save(); arch(); x.clip(); drawPicture(x, d.img, al, at, aw, ah, c);
+  var sh = x.createLinearGradient(0, at + ah - 260, 0, at + ah); sh.addColorStop(0, "rgba(24,17,13,0)"); sh.addColorStop(1, "rgba(24,17,13,.55)"); x.fillStyle = sh; x.fillRect(al, at, aw, ah); x.restore();
+  x.strokeStyle = gold; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(al - 18, at + aw / 2); x.arc(al + aw / 2, at + aw / 2, aw / 2 + 18, Math.PI, 0); x.lineTo(al + aw + 18, at + ah + 18); x.lineTo(al - 18, at + ah + 18); x.closePath(); x.stroke();
+  x.fillStyle = gold; x.font = "400 30px " + SANS; x.fillText("✦", W / 2, 1262);
+  x.fillStyle = gold; x.font = "600 26px " + SANS; spaced(x, (c.area + "  ·  " + c.city).toUpperCase(), W / 2, 1316, 7);
+  x.fillStyle = "#f6ead9"; x.font = "600 92px " + PF;
+  var y = wrapText(x, c.name, W / 2, 1410, 900, 96, 2);
+  x.fillStyle = gold; x.font = "400 46px " + SANS; x.fillText(starText(d.stars, c.rating), W / 2, y + 20);
+  x.fillStyle = "rgba(246,234,217,.85)"; x.font = "italic 400 46px " + PF;
+  wrapText(x, (d.loved ? "Loved the " : "Must try: ") + d.dish, W / 2, y + 100, 860, 56, 2);
+  x.fillStyle = "rgba(226,178,106,.8)"; x.font = "600 22px " + SANS; spaced(x, "A CREMA FIND  ·  CAFES WORTH THE SIP", W / 2, H - 120, 5);
+}
+
+/* ---- 3. Cafe receipt: a till slip of your visit ---- */
+function tplReceipt(x, W, H, d){
+  var c = d.c;
+  x.fillStyle = "#cdb193"; x.fillRect(0, 0, W, H);
+  var g = x.createRadialGradient(W * .3, H * .2, 0, W * .3, H * .2, 1100); g.addColorStop(0, "rgba(255,240,220,.45)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // coffee rings
+  [[150, 1720, 110], [930, 240, 90]].forEach(function(r){ x.strokeStyle = "rgba(111,70,40,.16)"; x.lineWidth = 10; x.beginPath(); x.arc(r[0], r[1], r[2], 0.3, Math.PI * 1.85); x.stroke(); x.lineWidth = 3; x.beginPath(); x.arc(r[0] + 4, r[1] + 3, r[2] - 14, 0, Math.PI * 2); x.stroke(); });
+  x.save(); x.translate(W / 2, H / 2); x.rotate(0.018); x.translate(-W / 2, -H / 2);
+  var l = 150, t = 120, w = W - 300, h = 1680, z = 18;
+  x.shadowColor = "rgba(60,35,20,.35)"; x.shadowBlur = 40; x.shadowOffsetY = 16;
+  x.fillStyle = "#fffdf7"; x.beginPath(); x.moveTo(l, t);
+  for (var i = 0; i < w / z; i++) x.lineTo(l + i * z + z / 2, t + (i % 2 ? 0 : z)), x.lineTo(l + (i + 1) * z, t);
+  x.lineTo(l + w, t + h);
+  for (i = 0; i < w / z; i++) x.lineTo(l + w - i * z - z / 2, t + h - (i % 2 ? 0 : z)), x.lineTo(l + w - (i + 1) * z, t + h);
+  x.closePath(); x.fill(); x.shadowColor = "transparent";
+  x.textAlign = "center";
+  drawBrandRow(x, W / 2, t + 120, "#2b1d16", "#b07d52");
+  x.fillStyle = "#6b5d52"; x.font = "600 24px " + MONO; x.fillText("CAFES WORTH THE SIP", W / 2, t + 170);
+  x.fillText("TABLE FOR " + (d.who ? d.who.toUpperCase() : "ONE") + "  ·  " + fmtDate(d.date).toUpperCase(), W / 2, t + 206);
+  function dash(y){ x.strokeStyle = "#bfb2a3"; x.lineWidth = 2; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(l + 50, y); x.lineTo(l + w - 50, y); x.stroke(); x.setLineDash([]); }
+  dash(t + 240);
+  x.save(); roundRect(x, l + 60, t + 270, w - 120, 520, 18); x.clip(); drawPicture(x, d.img, l + 60, t + 270, w - 120, 520, c); x.restore();
+  var rows = [["CAFE", c.name], ["AREA", c.area], ["CITY", c.city], ["ORDERED", d.dish], ["VIBE", d.mood], ["PRICE", PRICE_PP[c.price].replace(/\s/g, " ")], ["RATING", starText(d.stars, c.rating)]];
+  var y = t + 860; x.font = "600 30px " + MONO;
+  rows.forEach(function(r){
+    var v = r[1]; x.font = "600 30px " + MONO; while (x.measureText(v).width > w - 330 && v.length > 4) v = v.slice(0, -2) + "…";
+    x.fillStyle = "#9a8b7e"; x.textAlign = "left"; x.fillText(r[0], l + 60, y);
+    x.fillStyle = "#2b1d16"; x.textAlign = "right"; x.fillText(v.replace("……", "…"), l + w - 60, y); y += 56;
+  });
+  x.textAlign = "center"; dash(y - 18);
+  x.font = "700 40px " + MONO; x.fillStyle = "#2b1d16"; x.textAlign = "left"; x.fillText("TOTAL", l + 60, y + 44); x.textAlign = "right"; x.fillText("1 GOOD DAY", l + w - 60, y + 44); x.textAlign = "center";
+  // barcode
+  var bx = l + 120, bw = w - 240, by = y + 100; x.fillStyle = "#2b1d16";
+  for (var b = 0, px = bx, seed = hashStr(c.id); px < bx + bw; b++) { var bar = 2 + (seed >> (b % 24) & 3) * 2; x.fillRect(px, by, bar, 110); px += bar + 3 + (seed >> ((b + 5) % 24) & 1) * 4; }
+  x.fillStyle = "#6b5d52"; x.font = "600 24px " + MONO; x.fillText("THANK YOU FOR SIPPING WITH CREMA", W / 2, by + 160);
+  x.restore();
+}
+
+/* ---- 4. Postcard stamp: "Greetings from" the city ---- */
+function tplStamp(x, W, H, d){
+  var c = d.c, look = (CITY_LOOK[c.city] || { tint: "#93715a,#5b4332" }), tint = look.tint.split(",");
+  var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, tint[0]); g.addColorStop(1, tint[1]); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  var rg = x.createRadialGradient(W * .85, 120, 0, W * .85, 120, 900); rg.addColorStop(0, "rgba(255,236,205,.42)"); rg.addColorStop(1, "rgba(255,236,205,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(255,255,255,.07)"; x.lineWidth = 2; for (var r = 120; r < 1400; r += 90) { x.beginPath(); x.arc(W * .85, 120, r, 0, Math.PI * 2); x.stroke(); }
+  x.textAlign = "center";
+  drawBrandRow(x, W / 2, 170, "#fff8ef", "#f6d7a8");
+  // stamp with perforated edge
+  var sw = 760, sh = 900, sl = (W - sw) / 2, st = 270, p = 16;
+  // the stamp is drawn on its own sheet so the perforations punch clean holes
+  var sc = document.createElement("canvas"); sc.width = sw + 2 * p; sc.height = sh + 2 * p;
+  var y2 = sc.getContext("2d"), o = p;
+  y2.fillStyle = "#fffaf2"; y2.fillRect(o, o, sw, sh);
+  y2.globalCompositeOperation = "destination-out";
+  for (var i = o + p; i < o + sw; i += p * 2.2) { y2.beginPath(); y2.arc(i, o, p * .62, 0, 7); y2.fill(); y2.beginPath(); y2.arc(i, o + sh, p * .62, 0, 7); y2.fill(); }
+  for (i = o + p; i < o + sh; i += p * 2.2) { y2.beginPath(); y2.arc(o, i, p * .62, 0, 7); y2.fill(); y2.beginPath(); y2.arc(o + sw, i, p * .62, 0, 7); y2.fill(); }
+  y2.globalCompositeOperation = "source-over";
+  y2.save(); y2.beginPath(); y2.rect(o + 40, o + 40, sw - 80, sh - 180); y2.clip(); drawPicture(y2, d.img, o + 40, o + 40, sw - 80, sh - 180, c); y2.restore();
+  y2.textAlign = "center"; y2.fillStyle = "#2b1d16"; y2.font = "italic 400 48px " + PF; wrapText(y2, c.name, o + sw / 2, o + sh - 82, sw - 120, 52, 1);
+  x.save(); x.translate(W / 2, st + sh / 2); x.rotate(0.03);
+  x.shadowColor = "rgba(0,0,0,.3)"; x.shadowBlur = 40; x.shadowOffsetY = 18;
+  x.drawImage(sc, -sc.width / 2, -sc.height / 2); x.shadowColor = "transparent";
+  x.restore();
+  // postmark
+  x.save(); x.translate(sl + sw - 110, st + 30); x.rotate(-0.2); x.strokeStyle = "rgba(43,29,22,.75)"; x.fillStyle = "rgba(43,29,22,.75)"; x.lineWidth = 4;
+  x.beginPath(); x.arc(0, 0, 118, 0, 7); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 100, 0, 7); x.stroke();
+  x.font = "700 24px " + SANS; spaced(x, "CREMA", 0, -38, 6); x.font = "600 44px " + PF; x.fillText(c.city.toUpperCase().slice(0, 9), 0, 14);
+  x.font = "700 20px " + SANS; spaced(x, fmtDate(d.date).toUpperCase(), 0, 54, 2);
+  x.lineWidth = 4; for (var k = 0; k < 4; k++) { x.beginPath(); x.moveTo(-300, 60 + k * 26); x.bezierCurveTo(-250, 36 + k * 26, -200, 84 + k * 26, -130, 60 + k * 26); x.stroke(); }
+  x.restore();
+  // greeting
+  drawPill(x, d.mood, W / 2, 1238, "#fff8ef", "rgba(255,255,255,.12)", "rgba(255,248,239,.45)");
+  x.fillStyle = "rgba(255,248,239,.9)"; x.font = "italic 400 56px " + PF; x.fillText("Greetings from", W / 2, 1340);
+  x.fillStyle = "#fff8ef"; x.font = "600 150px " + PF; x.fillText(c.city, W / 2, 1480);
+  x.fillStyle = "#f6d7a8"; x.font = "400 44px " + SANS; x.fillText(starText(d.stars, c.rating), W / 2, 1565);
+  x.fillStyle = "rgba(255,248,239,.92)"; x.font = "italic 400 44px " + PF; wrapText(x, (d.loved ? "Loved the " : "Must try: ") + d.dish, W / 2, 1645, 880, 54, 2);
+  x.fillStyle = "rgba(255,248,239,.8)"; x.font = "600 22px " + SANS; spaced(x, "SENT WITH CREMA  ·  CAFES WORTH THE SIP", W / 2, H - 90, 5);
+}
+
+function roundRect(x, l, t, w, h, r){ x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }

@@ -1,0 +1,86 @@
+/* ==========================================================================
+   Crema · features.js
+   Line icons, mood finder and open-now
+   ========================================================================== */
+
+/* =================== Extras: moods, open now, passport, sounds, share card, theme =================== */
+
+/* Clean line icons (used instead of emoji) */
+var LI = (function(){
+  var P = {
+    heart:'<path d="M12 19.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10Z"/>',
+    candle:'<path d="M12 3c1.6 1.8 2 3 0 4.6C10 6 10.4 4.8 12 3Z"/><rect x="9" y="9" width="6" height="11" rx="1.5"/><path d="M6 20h12"/>',
+    laptop:'<rect x="4.5" y="5" width="15" height="10" rx="1.5"/><path d="M2.5 19h19M10 17.5h4"/>',
+    sunset:'<path d="M3 17h18M6 21h12"/><path d="M7 17a5 5 0 0 1 10 0"/><path d="M12 4v3M4.9 8.9l1.6 1.6M19.1 8.9l-1.6 1.6"/>',
+    cake:'<path d="M4 20h16M5 20v-7h14v7"/><path d="M5 15.5c1.5 1 2.8 1 4 0s2.6-1 4 0 2.6 1 4 0 1.5-.6 2 0"/><path d="M12 13V9.5M12 6.5c.9.9.9 1.9 0 3-.9-1.1-.9-2.1 0-3Z"/>',
+    columns:'<path d="M3 9 12 4l9 5H3Z"/><path d="M5 9v9M9.6 9v9M14.4 9v9M19 9v9M3 20h18"/>',
+    bean:'<ellipse cx="12" cy="12" rx="6" ry="8.5" transform="rotate(35 12 12)"/><path d="M8.2 17.4c2.6-2 4.8-7.2 7.6-10.8"/>',
+    leaf:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/>',
+    coin:'<circle cx="12" cy="12" r="8"/><path d="M9.5 9h5M9.5 12h5M11 9c2.5 0 2.5 6 0 6l3.5 3"/>',
+    cup:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M9 3.5c-.7.9-.7 1.6 0 2.5M12.5 3.5c-.7.9-.7 1.6 0 2.5"/>',
+    repeat:'<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/>',
+    map:'<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/>',
+    compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+    star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z"/>',
+    camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/>',
+    walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="m10 21 2-6-2-3 1-4 3 3 3 1M10 8l-3 2-1 3M12 15l3 2 1 4"/>',
+    lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+  };
+  return function(n){ return '<svg class="li" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + "</svg>"; };
+})();
+/* ---------- Mood finder ---------- */
+var MOODS = [
+  { kind:"romantic",  emoji:LI("candle"), title:"Cozy date",        line:"Soft lights, slow evenings",  t:"184,87,74" },
+  { kind:"work",      emoji:LI("laptop"), title:"Work & wifi",      line:"Plug points and long stays",  t:"74,110,145" },
+  { kind:"rooftop",   emoji:LI("sunset"), title:"Sunset rooftop",   line:"Golden hour with a view",     t:"214,128,62" },
+  { kind:"dessert",   emoji:LI("cake"), title:"Sweet tooth",      line:"Cakes, bakes and waffles",    t:"190,98,132" },
+  { kind:"heritage",  emoji:LI("columns"), title:"Old-world charm",  line:"Cafes with a story",          t:"150,112,62" },
+  { kind:"coffee",    emoji:LI("bean"), title:"Coffee nerd",      line:"Pour-overs and roasters",     t:"124,82,52" },
+  { kind:"aesthetic", emoji:LI("leaf"), title:"Pretty interiors", line:"Made for your camera roll",   t:"100,136,88" },
+  { kind:"budget",    emoji:LI("coin"), title:"Easy on the wallet", line:"Big flavour, small bill",   t:"196,150,52" }
+];
+function buildMoods(){
+  $("#moodGrid").innerHTML = MOODS.map(function(m){
+    var n = CAFES.filter(function(c){ return c.kinds.indexOf(m.kind) > -1; }).length;
+    return '<button type="button" class="mood" style="--t:' + m.t + '" data-mood="' + m.kind + '"><span class="mood-mark" aria-hidden="true">' + m.emoji + '</span><span class="mood-emoji">' + m.emoji + '</span><b>' + esc(m.title) + '</b><span>' + esc(m.line) + '</span><span class="mood-foot"><small>' + n + ' cafes</small><span class="mood-go">Explore →</span></span></button>';
+  }).join("");
+  $("#moodGrid").onclick = function(e){
+    var b = e.target.closest("[data-mood]"); if (!b) return;
+    var city = store.get("lastCity", "Jaipur");
+    var m = MOODS.filter(function(x){ return x.kind === b.dataset.mood; })[0];
+    toast(m.title + " in " + city + ". Use the city buttons to look elsewhere.");
+    goExplore(city, b.dataset.mood);
+  };
+}
+
+/* ---------- Open now ---------- */
+function parseClock(t, fallbackMer){
+  var m = /^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/i.exec(t.trim()); if (!m) return null;
+  var h = +m[1] % 12, min = +(m[2] || 0), mer = (m[3] || fallbackMer || "").toUpperCase();
+  if (mer === "PM") h += 12;
+  return { mins: h * 60 + min, mer: mer };
+}
+// Turns "8 AM – 11 PM" or "6 AM – 12 PM, 3 – 7 PM" into minute ranges. null = unknown.
+function hoursRanges(text){
+  if (/24 hours/i.test(text)) return [[0, 1440]];
+  var out = [], parts = text.split(",");
+  for (var i = 0; i < parts.length; i++) {
+    var p = parts[i].split(/\s*[–-]\s*/); if (p.length !== 2) return null;
+    var close = parseClock(p[1]); if (!close) return null;
+    var open = parseClock(p[0], close.mer); if (!open) return null;
+    if (!/AM|PM/i.test(p[0]) && open.mins > close.mins) open = parseClock(p[0], "AM");
+    var cm = close.mins === 0 ? 1440 : close.mins;         // "12 AM" closing = midnight
+    if (cm <= open.mins) { out.push([open.mins, 1440]); out.push([0, cm]); } else out.push([open.mins, cm]);
+  }
+  return out;
+}
+function openStatus(c){
+  var r = hoursRanges(c.hours); if (!r) return null;
+  var d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+  return r.some(function(x){ return now >= x[0] && now < x[1]; });
+}
+function openBadge(c){
+  var o = openStatus(c); if (o === null) return "";
+  return '<span class="open-dot ' + (o ? "is-open" : "is-closed") + '">' + (o ? "Open now" : "Closed") + "</span>";
+}
