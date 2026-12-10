@@ -10,7 +10,7 @@
                                 Google ratings. Leave it empty if you don't have one.
    ========================================================================== */
 
-var GOOGLE_MAPS_KEY = "";
+var GOOGLE_MAPS_KEY = "AIzaSyBT3qFc5Fvt7T6MV3boOJLv9p3Rxj4xnGE";
 // Supabase (optional): paste your Project URL and anon/publishable key to share accounts and reviews.
 var SUPABASE_URL = "https://fkvjncikymtbdpfgorvk.supabase.co";
 var SUPABASE_KEY = "sb_publishable_6Q2qnbpfl5NBXvNRTVAWLA_eEfUHJYp";
