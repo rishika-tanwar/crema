@@ -20,7 +20,30 @@ var CITY_LIST = [
   { city: "Chandigarh", state: "Chandigarh",  center: [30.740, 76.785] },
   { city: "Ahmedabad",  state: "Gujarat",     center: [23.030, 72.570] },
   { city: "Noida",      state: "Uttar Pradesh", center: [28.570, 77.340] },
-  { city: "Alwar",      state: "Rajasthan",   center: [27.556, 76.612] }
+  { city: "Alwar",      state: "Rajasthan",   center: [27.556, 76.612] },
+  { city: "Lucknow", state: "Uttar Pradesh", center: [26.850, 80.950] },
+  { city: "Indore", state: "Madhya Pradesh", center: [22.720, 75.860] },
+  { city: "Bhopal", state: "Madhya Pradesh", center: [23.259, 77.413] },
+  { city: "Kochi", state: "Kerala", center: [9.980, 76.280] },
+  { city: "Thiruvananthapuram", state: "Kerala", center: [8.524, 76.936] },
+  { city: "Gurugram", state: "Haryana", center: [28.459, 77.027] },
+  { city: "Dehradun", state: "Uttarakhand", center: [30.316, 78.032] },
+  { city: "Guwahati", state: "Assam", center: [26.144, 91.736] },
+  { city: "Shillong", state: "Meghalaya", center: [25.578, 91.893] },
+  { city: "Bhubaneswar", state: "Odisha", center: [20.296, 85.825] },
+  { city: "Patna", state: "Bihar", center: [25.594, 85.138] },
+  { city: "Visakhapatnam", state: "Andhra Pradesh", center: [17.687, 83.218] },
+  { city: "Raipur", state: "Chhattisgarh", center: [21.251, 81.630] },
+  { city: "Shimla", state: "Himachal Pradesh", center: [31.104, 77.173] },
+  { city: "Srinagar", state: "Jammu and Kashmir", center: [34.084, 74.797] },
+  { city: "Ranchi", state: "Jharkhand", center: [23.344, 85.310] },
+  { city: "Nagpur", state: "Maharashtra", center: [21.146, 79.088] },
+  { city: "Puducherry", state: "Puducherry", center: [11.934, 79.830] },
+  { city: "Coimbatore", state: "Tamil Nadu", center: [11.017, 76.956] },
+  { city: "Amritsar", state: "Punjab", center: [31.634, 74.872] },
+  { city: "Gangtok", state: "Sikkim", center: [27.339, 88.607] },
+  { city: "Leh", state: "Ladakh", center: [34.164, 77.585] },
+  { city: "Mysuru", state: "Karnataka", center: [12.300, 76.650] }
 ];
 // The city the visitor last looked at, if it is still listed.
 function lastCity(){ var c = store.get("lastCity", null); return c && cityInfo(c) ? c : "Jaipur"; }
@@ -184,6 +207,128 @@ var CAFES = [
   { id:"cg-willow", city:"Chandigarh", name:"The Willow Cafe", area:"Sector 10", address:"SCO 1, Sector 10-D", lat:30.7520, lng:76.7871, price:2, rating:4.3, hours:"9 AM – 11 PM", kinds:["aesthetic","romantic"], dishes:["Pasta","Cheesecake","Cappuccino"], about:"Bookshelves, soft lights and a quiet garden feel near the museum." },
   { id:"cg-virgin", city:"Chandigarh", name:"Virgin Courtyard", area:"Sector 7", address:"SCO 7, Sector 7-C", lat:30.7339, lng:76.8030, price:3, rating:4.4, hours:"12 PM – 11:30 PM", kinds:["romantic","aesthetic"], dishes:["Risotto","Thin-crust Pizza","Tiramisu"], about:"Mediterranean courtyard with fairy lights. Chandigarh's go-to date night." },
 
+  // ---------- Lucknow, Uttar Pradesh ----------
+  { id:"lk-roastery", city:"Lucknow", name:"Roastery Coffee House", area:"Gomti Nagar", address:"Vibhuti Khand, Gomti Nagar", lat:26.8660, lng:81.0060, price:2, rating:4.4, hours:"", kinds:["coffee","work"], dishes:["Pour Over","Cold Brew"], about:"Standalone roastery-cafe in the Vibhuti Khand cafe hub." },
+  { id:"lk-yellowhouse", city:"Lucknow", name:"The Yellow House", area:"Gomti Nagar", address:"Gomti Nagar", lat:26.8570, lng:81.0010, price:2, rating:4.4, hours:"", kinds:["coffee","aesthetic"], dishes:["Cappuccino","Bakes"], about:"Often called the best coffee spot in Lucknow." },
+  { id:"lk-jeera", city:"Lucknow", name:"Cafe Jeera", area:"Gomti Nagar", address:"Gomti Nagar", lat:26.8550, lng:80.9990, price:2, rating:4.3, hours:"", kinds:["cozy","work"], dishes:["Sandwiches","Cold Coffee"], about:"An all-rounder cafe, good for any time of day." },
+  { id:"lk-buttercup", city:"Lucknow", name:"Buttercup Bungalow", area:"Gomti Nagar", address:"Gomti Nagar", lat:26.8590, lng:81.0030, price:2, rating:4.3, hours:"", kinds:["aesthetic","dessert"], dishes:["Cakes","Hot Chocolate"], about:"Storybook bakery cafe that looks straight out of a fairy tale." },
+  { id:"lk-sharmatea", city:"Lucknow", name:"Sharma Tea", area:"Hazratganj", address:"Lalbagh, Hazratganj", lat:26.8490, lng:80.9450, price:1, rating:4.4, hours:"", kinds:["heritage","budget"], dishes:["Chai","Bun Makhan"], about:"A Hazratganj icon for chai and bun makhan." },
+  { id:"lk-royalcafe", city:"Lucknow", name:"Royal Cafe", area:"Hazratganj", address:"Hazratganj", lat:26.8510, lng:80.9460, price:2, rating:4.2, hours:"", kinds:["heritage","budget"], dishes:["Chicken Patty","Cold Coffee"], about:"Old bakery-style cafe; the patty and cold coffee are the draw." },
+  { id:"lk-criollo", city:"Lucknow", name:"Criollo Cafe", area:"Hazratganj", address:"Hazratganj", lat:26.8520, lng:80.9470, price:2, rating:4.3, hours:"", kinds:["coffee","aesthetic"], dishes:["Espresso","Croissant"], about:"Feels like a small European coffee house in the middle of Hazratganj." },
+  // ---------- Indore, Madhya Pradesh ----------
+  { id:"in-o2", city:"Indore", name:"O2 Cafe de la Ville", area:"New Palasia", address:"New Palasia", lat:22.7240, lng:75.8840, price:2, rating:4.2, hours:"", kinds:["romantic","budget"], dishes:["Pasta","Mocktails"], about:"Budget-friendly favourite for couples and birthday plans." },
+  { id:"in-terrazza", city:"Indore", name:"Cafe Terrazza", area:"Old Palasia", address:"100, Saket, Old Palasia", lat:22.7270, lng:75.8900, price:2, rating:4.3, hours:"", kinds:["rooftop","romantic"], dishes:["Pizza","Mocktails"], about:"Rooftop cafe, great for dates and evenings with friends." },
+  { id:"in-palette", city:"Indore", name:"Cafe Palette", area:"Saket Nagar", address:"Saket Nagar", lat:22.7280, lng:75.8930, price:2, rating:4.2, hours:"", kinds:["aesthetic","romantic"], dishes:["Pasta","Shakes"], about:"Lovely decor, with seating split into quieter sections." },
+  { id:"in-mclarens", city:"Indore", name:"McLaren's Cafe", area:"Vijay Nagar", address:"ED 173, Sector B, Scheme 94, Ring Road, Vijay Nagar", lat:22.7510, lng:75.8960, price:2, rating:4.2, hours:"", kinds:["cozy","work"], dishes:["Burgers","Cold Coffee"], about:"Rustic-style cafe on Ring Road." },
+  { id:"in-piccolo", city:"Indore", name:"Piccolo Cafe", area:"Scheme 54", address:"5th floor, The Emporio, MR 10 Road", lat:22.7530, lng:75.8950, price:2, rating:4.2, hours:"", kinds:["rooftop","aesthetic"], dishes:["Pizza","Coffee"], about:"Top-floor cafe at The Emporio." },
+  // ---------- Bhopal, Madhya Pradesh ----------
+  { id:"bp-atmosphere", city:"Bhopal", name:"Atmosphere", area:"Jahangirabad", address:"Jahangirabad", lat:23.2520, lng:77.4130, price:2, rating:4.3, hours:"", kinds:["rooftop","romantic"], dishes:["Pizza","Mocktails"], about:"One of Bhopal's best rooftop cafes." },
+  { id:"bp-chokolade", city:"Bhopal", name:"Cafe Chokolade", area:"Hoshangabad Road", address:"Hoshangabad Road", lat:23.2050, lng:77.4400, price:2, rating:4.2, hours:"", kinds:["dessert","cozy"], dishes:["Hot Chocolate","Brownie"], about:"Dessert-first cafe for chocolate lovers." },
+  { id:"bp-mojojojo", city:"Bhopal", name:"Cafe Mojo Jojo", area:"Central Bhopal", address:"Bhopal", lat:23.2330, lng:77.4340, price:2, rating:4.2, hours:"", kinds:["cozy","budget"], dishes:["Burgers","Shakes"], about:"Warm, popular hangout with a varied menu." },
+  { id:"bp-amado", city:"Bhopal", name:"Cafe Amado", area:"Bhopal", address:"Bhopal", lat:23.2350, lng:77.4300, price:2, rating:4.2, hours:"", kinds:["romantic","aesthetic"], dishes:["Pasta","Coffee"], about:"A favourite for couples." },
+  // ---------- Kochi, Kerala ----------
+  { id:"kc-kashi", city:"Kochi", name:"Kashi Art Café", area:"Fort Kochi", address:"Burgher Street, Fort Kochi", lat:9.9660, lng:76.2425, price:2, rating:4.4, hours:"", kinds:["aesthetic","heritage"], dishes:["Coffee","Chocolate Cake"], about:"Art-gallery cafe, the most famous in Fort Kochi." },
+  { id:"kc-loafers", city:"Kochi", name:"Loafers Corner Cafe", area:"Fort Kochi", address:"Princess Street, Fort Kochi", lat:9.9665, lng:76.2430, price:2, rating:4.3, hours:"", kinds:["cozy","heritage"], dishes:["Fish Curry","Coffee"], about:"Corner cafe with books, loved by locals and travellers alike." },
+  { id:"kc-pepperhouse", city:"Kochi", name:"Pepper House Café", area:"Fort Kochi", address:"Kalvathy Road, Fort Kochi", lat:9.9640, lng:76.2450, price:2, rating:4.4, hours:"", kinds:["aesthetic","work"], dishes:["Salads","Cakes"], about:"Waterfront cafe in a restored pepper warehouse." },
+  { id:"kc-quissa", city:"Kochi", name:"Qissa Cafe", area:"Fort Kochi", address:"Fort Kochi", lat:9.9670, lng:76.2440, price:2, rating:4.3, hours:"", kinds:["cozy","romantic"], dishes:["Breakfast","Cappuccino"], about:"Upscale little cafe in Fort Kochi." },
+  { id:"kc-eastindia", city:"Kochi", name:"East India Street Cafe", area:"Fort Kochi", address:"Fort Kochi", lat:9.9655, lng:76.2420, price:2, rating:4.2, hours:"", kinds:["budget","heritage"], dishes:["Seafood","Coffee"], about:"Reasonably priced cafe on Fort Kochi's old streets." },
+  // ---------- Thiruvananthapuram, Kerala ----------
+  { id:"tv-uniquebrew", city:"Thiruvananthapuram", name:"Cafe Uniquebrew", area:"Thiruvananthapuram", address:"Thiruvananthapuram", lat:8.5050, lng:76.9550, price:2, rating:4.3, hours:"", kinds:["cozy","coffee"], dishes:["Swiss Breakfast","Coffee"], about:"Said to serve the best breakfast in the city." },
+  { id:"tv-cafe1976", city:"Thiruvananthapuram", name:"1976 Cafe Bistro", area:"Pulimoodu", address:"Pulimoodu", lat:8.4920, lng:76.9480, price:2, rating:4.2, hours:"", kinds:["cozy"], dishes:["Burgers","Shakes"], about:"Evening cafe-bistro in Pulimoodu." },
+  { id:"tv-zamzam", city:"Thiruvananthapuram", name:"Zam Zam Bun Cafe", area:"Thiruvananthapuram", address:"Thiruvananthapuram", lat:8.5100, lng:76.9500, price:1, rating:4.2, hours:"", kinds:["budget","dessert"], dishes:["Bubble Waffles","Bun"], about:"Known for bubble waffles and buns." },
+  // ---------- Gurugram, Haryana ----------
+  { id:"gg-olly", city:"Gurugram", name:"Olly", area:"Cyber Hub", address:"DLF Cyber Hub", lat:28.4950, lng:77.0890, price:3, rating:4.4, hours:"", kinds:["aesthetic","romantic"], dishes:["Mediterranean Plates","Coffee"], about:"European-Mediterranean cafe in Cyber Hub." },
+  { id:"gg-cococafe", city:"Gurugram", name:"Coco Café by Cococart", area:"Cyber Hub", address:"DLF Cyber Hub", lat:28.4953, lng:77.0885, price:2, rating:4.3, hours:"", kinds:["dessert","budget"], dishes:["Iced Latte","Desserts"], about:"The quicker, cheaper pick at Cyber Hub." },
+  { id:"gg-bluetokai", city:"Gurugram", name:"Blue Tokai Coffee Roasters", area:"Cyber Hub", address:"Ground Floor, 21A, DLF Cyber Hub", lat:28.4948, lng:77.0893, price:2, rating:4.5, hours:"", kinds:["coffee","work"], dishes:["Pour Over","Cold Brew"], about:"Blue Tokai's Cyber Hub cafe." },
+  { id:"gg-wanderlust", city:"Gurugram", name:"Café Wanderlust", area:"Gurugram", address:"Gurugram", lat:28.4700, lng:77.0700, price:2, rating:4.2, hours:"", kinds:["cozy","aesthetic"], dishes:["Pasta","Coffee"], about:"Travel-themed cafe often recommended in Gurugram." },
+  // ---------- Dehradun, Uttarakhand ----------
+  { id:"dd-aristella", city:"Dehradun", name:"Aristella Café & Bar", area:"Rajpur Road", address:"Rajpur Road", lat:30.3420, lng:78.0610, price:3, rating:4.3, hours:"", kinds:["aesthetic","romantic"], dishes:["Pizza","Coffee"], about:"Stylish cafe on Rajpur Road." },
+  { id:"dd-foresta", city:"Dehradun", name:"Foresta Cafe", area:"Rajpur Road", address:"Rajpur Road", lat:30.3500, lng:78.0650, price:2, rating:4.3, hours:"", kinds:["cozy","aesthetic"], dishes:["Pasta","Tea"], about:"Nature-inspired, peaceful cafe with a multi-cuisine menu." },
+  { id:"dd-firstgear", city:"Dehradun", name:"First Gear Cafe", area:"Rajpur Road", address:"Rajpur Road", lat:30.3600, lng:78.0680, price:2, rating:4.4, hours:"", kinds:["aesthetic","cozy"], dishes:["Burgers","Shakes"], about:"Movie-set looks with vintage motorbike decor." },
+  { id:"dd-bluetokai", city:"Dehradun", name:"Blue Tokai Coffee Roasters", area:"Rajpur Road", address:"Rajpur Road", lat:30.3380, lng:78.0590, price:2, rating:4.5, hours:"", kinds:["coffee","work"], dishes:["Pour Over","Cold Brew"], about:"Blue Tokai on Dehradun's busiest road." },
+  // ---------- Guwahati, Assam ----------
+  { id:"gw-11thavenue", city:"Guwahati", name:"11th Avenue Cafe Bistro", area:"Uzan Bazar", address:"Uzan Bazar", lat:26.1900, lng:91.7520, price:2, rating:4.3, hours:"", kinds:["cozy","work"], dishes:["Pasta","Coffee"], about:"Relaxed international cafe, perfect for unwinding." },
+  { id:"gw-heights", city:"Guwahati", name:"Guwahati Heights (Mocha Café & Bar)", area:"Uzan Bazar", address:"Lamb Road, Uzan Bazar", lat:26.1890, lng:91.7510, price:2, rating:4.2, hours:"", kinds:["rooftop","aesthetic"], dishes:["Mocktails","Pizza"], about:"Claims to be the city's most Instagrammable cafe." },
+  { id:"gw-beanjournal", city:"Guwahati", name:"The Bean Journal", area:"Guwahati", address:"Guwahati", lat:26.1500, lng:91.7700, price:2, rating:4.3, hours:"", kinds:["coffee","aesthetic"], dishes:["Cappuccino","Sandwiches"], about:"Pretty interiors and good coffee." },
+  // ---------- Shillong, Meghalaya ----------
+  { id:"sh-breadcafe", city:"Shillong", name:"Bread Café", area:"Police Bazaar", address:"Police Bazaar", lat:25.5780, lng:91.8840, price:2, rating:4.3, hours:"", kinds:["dessert","cozy"], dishes:["Cheesecake","Chocolate Cake"], about:"Dessert lover's haven in the heart of Police Bazaar." },
+  { id:"sh-cherrybean", city:"Shillong", name:"Cherry Bean Café", area:"Police Bazaar", address:"Police Bazaar", lat:25.5775, lng:91.8835, price:2, rating:4.4, hours:"", kinds:["coffee","cozy"], dishes:["Pulled Pork Tacos","Coffee"], about:"One of Shillong's best and busiest coffee shops." },
+  { id:"sh-dylans", city:"Shillong", name:"Dylan's Café", area:"Shillong", address:"Shillong", lat:25.5700, lng:91.8900, price:2, rating:4.4, hours:"", kinds:["cozy","aesthetic"], dishes:["Burgers","Coffee"], about:"Music-themed cafe and a Shillong favourite." },
+  // ---------- Bhubaneswar, Odisha ----------
+  { id:"bb-blueberrys", city:"Bhubaneswar", name:"Blueberrys Cafe", area:"Patia", address:"Rooftop, KIIT Road, Patia", lat:20.3540, lng:85.8180, price:2, rating:4.2, hours:"", kinds:["rooftop","budget"], dishes:["Pizza","Shakes"], about:"Rooftop cafe on KIIT Road." },
+  { id:"bb-kruti", city:"Bhubaneswar", name:"Kruti Coffee", area:"Patia", address:"Patia", lat:20.3550, lng:85.8200, price:2, rating:4.4, hours:"", kinds:["coffee","work"], dishes:["Cold Brew","Pour Over"], about:"Local coffee brand; the Patia outlet is the pick." },
+  { id:"bb-gelhis", city:"Bhubaneswar", name:"Gelhi's Cafe", area:"Patia", address:"Patia", lat:20.3530, lng:85.8190, price:2, rating:4.2, hours:"", kinds:["cozy"], dishes:["Momos","Coffee"], about:"Popular Patia hangout." },
+  { id:"bb-bocca", city:"Bhubaneswar", name:"Bocca Cafe", area:"Ashok Nagar", address:"Ashok Nagar", lat:20.2700, lng:85.8400, price:2, rating:4.4, hours:"", kinds:["aesthetic","work","cozy"], dishes:["Coffee","Sandwiches"], about:"Bookstore, library and art gallery with a cafe menu." },
+  { id:"bb-cafe16", city:"Bhubaneswar", name:"Cafe 16", area:"Satyanagar", address:"Satyanagar", lat:20.2830, lng:85.8420, price:2, rating:4.2, hours:"", kinds:["cozy","work"], dishes:["Coffee","Pasta"], about:"In-house library and outdoor seating." },
+  // ---------- Patna, Bihar ----------
+  { id:"pt-vaishali", city:"Patna", name:"Vaishali Cafe", area:"Gandhi Maidan", address:"Hotel Maurya, South Gandhi Maidan", lat:25.6130, lng:85.1410, price:3, rating:4.2, hours:"", kinds:["cozy","work"], dishes:["Buffet","Coffee"], about:"All-day cafe inside Hotel Maurya." },
+  { id:"pt-chocroom", city:"Patna", name:"The Chocolate Room", area:"Fraser Road", address:"Patna Central Mall, Fraser Road", lat:25.6110, lng:85.1350, price:2, rating:4.1, hours:"", kinds:["dessert"], dishes:["Hot Chocolate","Waffles"], about:"Chocolate cafe in Patna Central Mall." },
+  // ---------- Visakhapatnam, Andhra Pradesh ----------
+  { id:"vz-kafa", city:"Visakhapatnam", name:"The Kafa", area:"Madhurawada", address:"Madhurawada", lat:17.8000, lng:83.3600, price:2, rating:4.4, hours:"", kinds:["coffee","work"], dishes:["Crafted Coffee","Sandwiches"], about:"For coffee lovers who want crafted drinks." },
+  { id:"vz-sugarr", city:"Visakhapatnam", name:"Sugarr", area:"Beach Road", address:"Hotel Novotel, Beach Road", lat:17.7120, lng:83.3160, price:3, rating:4.3, hours:"", kinds:["dessert","romantic"], dishes:["Cakes","Coffee"], about:"Elegant patisserie cafe inside Novotel." },
+  { id:"vz-baes", city:"Visakhapatnam", name:"Bae's Resto Café", area:"Visakhapatnam", address:"Visakhapatnam", lat:17.7300, lng:83.3200, price:3, rating:4.3, hours:"", kinds:["aesthetic","romantic"], dishes:["Pasta","Mocktails"], about:"Upscale cafe, among the city's top rated." },
+  { id:"vz-kaloreez", city:"Visakhapatnam", name:"Kaloreez", area:"Visakhapatnam", address:"Visakhapatnam", lat:17.7250, lng:83.3100, price:2, rating:4.3, hours:"", kinds:["budget","work"], dishes:["Salads","Smoothies"], about:"Healthy options and great value." },
+  { id:"vz-latte", city:"Visakhapatnam", name:"Latte Global Cafe", area:"MVP Colony", address:"MVP Colony", lat:17.7440, lng:83.3350, price:2, rating:4.2, hours:"", kinds:["coffee","cozy"], dishes:["Latte","Waffles"], about:"Neighbourhood coffee spot in MVP Colony." },
+  // ---------- Raipur, Chhattisgarh ----------
+  { id:"rp-musiccafe", city:"Raipur", name:"The Music Café", area:"Raipur", address:"Raipur", lat:21.2400, lng:81.6400, price:2, rating:4.2, hours:"", kinds:["cozy","aesthetic"], dishes:["Pizza","Mocktails"], about:"Lively cafe for music lovers." },
+  { id:"rp-ich", city:"Raipur", name:"Indian Coffee House", area:"Civil Lines", address:"Civil Lines", lat:21.2450, lng:81.6500, price:1, rating:4.2, hours:"", kinds:["heritage","budget"], dishes:["Filter Coffee","Masala Dosa"], about:"The classic coffee house, good for brunch." },
+  // ---------- Shimla, Himachal Pradesh ----------
+  { id:"sm-cafesol", city:"Shimla", name:"Cafe Sol", area:"Mall Road", address:"Hotel Combermere, Mall Road", lat:31.1040, lng:77.1720, price:2, rating:4.3, hours:"", kinds:["cozy","aesthetic"], dishes:["Pizza","Hot Chocolate"], about:"Often called the best cafe on Mall Road." },
+  { id:"sm-wakebake", city:"Shimla", name:"Wake & Bake", area:"Mall Road", address:"Mall Road", lat:31.1045, lng:77.1730, price:2, rating:4.3, hours:"", kinds:["cozy","coffee"], dishes:["Crepes","Coffee"], about:"Big windows over the pedestrian-only Mall Road." },
+  { id:"sm-hideout", city:"Shimla", name:"Hide Out Café", area:"Mall Road", address:"Near the Fire Station, Mall Road", lat:31.1035, lng:77.1710, price:2, rating:4.3, hours:"", kinds:["cozy","romantic"], dishes:["Coffee","Sandwiches"], about:"A local landmark and hidden gem." },
+  { id:"sm-sitaram", city:"Shimla", name:"Sita Ram & Sons", area:"Mall Road", address:"Mall Road", lat:31.1038, lng:77.1725, price:1, rating:4.4, hours:"", kinds:["heritage","budget"], dishes:["Chole Bhature"], about:"One of the oldest eateries on Mall Road." },
+  // ---------- Srinagar, Jammu and Kashmir ----------
+  { id:"sr-winterfell", city:"Srinagar", name:"Winterfell Café", area:"Boulevard Road", address:"Boulevard Road, Dal Lake", lat:34.0870, lng:74.8360, price:2, rating:4.3, hours:"", kinds:["aesthetic","cozy"], dishes:["Kahwa","Pizza"], about:"Playful themed cafe beside Dal Lake." },
+  { id:"sr-booksbricks", city:"Srinagar", name:"Books and Bricks Café", area:"Srinagar", address:"Srinagar", lat:34.0760, lng:74.8150, price:2, rating:4.4, hours:"", kinds:["cozy","work"], dishes:["Coffee","Waffles"], about:"Cosy literature-themed cafe." },
+  { id:"sr-chaijaai", city:"Srinagar", name:"Chai Jaai", area:"Srinagar", address:"Srinagar", lat:34.0780, lng:74.8200, price:2, rating:4.4, hours:"", kinds:["heritage","aesthetic"], dishes:["Kahwa","Kashmiri Bakes"], about:"Beautiful interiors, an art gallery and great kahwa." },
+  { id:"sr-14thavenue", city:"Srinagar", name:"14th Avenue Cafe Grill & Bakeshop", area:"Srinagar", address:"Srinagar", lat:34.0740, lng:74.8180, price:2, rating:4.3, hours:"", kinds:["cozy","dessert"], dishes:["Grills","Cakes"], about:"One of Srinagar's best-known cafes." },
+  { id:"sr-majlis", city:"Srinagar", name:"Majlis Eatery & Specialty Coffee", area:"Residency Road", address:"Residency Road", lat:34.0710, lng:74.8120, price:2, rating:4.4, hours:"", kinds:["coffee","aesthetic"], dishes:["Specialty Coffee","Kashmiri Plates"], about:"Specialty coffee on Residency Road." },
+  // ---------- Ranchi, Jharkhand ----------
+  { id:"rn-mocha", city:"Ranchi", name:"Mocha Cafe & Bar", area:"Lalpur", address:"Lalpur", lat:23.3740, lng:85.3360, price:2, rating:4.3, hours:"", kinds:["cozy","aesthetic"], dishes:["Pasta","Coffee"], about:"Often named among Ranchi's best cafes." },
+  { id:"rn-mint", city:"Ranchi", name:"Cafe Mint", area:"Doranda", address:"Doranda", lat:23.3350, lng:85.3200, price:2, rating:4.2, hours:"", kinds:["dessert"], dishes:["Pastries","Cakes"], about:"Handcrafted cakes and pastries." },
+  { id:"rn-hangout", city:"Ranchi", name:"Cafe Hangout", area:"Upper Bazar", address:"Upper Bazar", lat:23.3670, lng:85.3250, price:1, rating:4.1, hours:"", kinds:["budget"], dishes:["Burgers","Shakes"], about:"Easy-going hangout in Upper Bazar." },
+  { id:"rn-ich", city:"Ranchi", name:"Indian Coffee House", area:"HEC", address:"HEC, Dhurwa", lat:23.3100, lng:85.2800, price:1, rating:4.2, hours:"", kinds:["heritage","budget"], dishes:["Filter Coffee","Cutlet"], about:"Old-school coffee house." },
+  // ---------- Nagpur, Maharashtra ----------
+  { id:"ng-corridor7", city:"Nagpur", name:"Corridor Seven Coffee Roasters", area:"Dharampeth", address:"202, Cement Road, Shivaji Nagar, Dharampeth", lat:21.1410, lng:79.0650, price:2, rating:4.5, hours:"", kinds:["coffee","work"], dishes:["Pour Over","Cold Brew"], about:"Nagpur's specialty roaster." },
+  { id:"ng-threebeans", city:"Nagpur", name:"Three Beans Coffee", area:"Ramdaspeth", address:"Shankar Nagar, Ramdaspeth", lat:21.1360, lng:79.0770, price:2, rating:4.3, hours:"", kinds:["coffee","work"], dishes:["Espresso","Breakfast"], about:"Opens early, unlike most cafes around it." },
+  { id:"ng-leartisan", city:"Nagpur", name:"Le Artisan Boulangerie", area:"Nagpur", address:"Nagpur", lat:21.1300, lng:79.0700, price:2, rating:4.3, hours:"", kinds:["dessert","romantic"], dishes:["Croissants","Coffee"], about:"French-style bakery, lovely for couples." },
+  { id:"ng-villa167", city:"Nagpur", name:"Villa 167 Cafe", area:"Abhyankar Nagar", address:"Abhyankar Nagar", lat:21.1300, lng:79.0610, price:2, rating:4.3, hours:"", kinds:["aesthetic","cozy"], dishes:["Pasta","Coffee"], about:"Bungalow cafe in Abhyankar Nagar." },
+  { id:"ng-warehouse", city:"Nagpur", name:"The Warehouse Cafe", area:"Ganeshpeth", address:"Ganeshpeth", lat:21.1430, lng:79.1040, price:2, rating:4.2, hours:"", kinds:["cozy","budget"], dishes:["Pizza","Shakes"], about:"Around since 2012." },
+  // ---------- Puducherry, Puducherry ----------
+  { id:"py-desarts", city:"Puducherry", name:"Café des Arts", area:"White Town", address:"Suffren Street, White Town", lat:11.9330, lng:79.8350, price:2, rating:4.3, hours:"8 AM – 8 PM", kinds:["aesthetic","heritage"], dishes:["Crepes","Coffee"], about:"Bohemian cafe with vintage decor and art." },
+  { id:"py-lecafe", city:"Puducherry", name:"Le Café", area:"Beach Road", address:"Goubert Avenue (Beach Road)", lat:11.9320, lng:79.8380, price:1, rating:4.2, hours:"", kinds:["heritage","budget","romantic"], dishes:["Coffee","Croissant"], about:"The only seafront cafe in Puducherry." },
+  { id:"py-bakerstreet", city:"Puducherry", name:"Baker Street", area:"White Town", address:"Mission Street", lat:11.9340, lng:79.8330, price:2, rating:4.3, hours:"", kinds:["dessert"], dishes:["Quiche","Eclairs"], about:"French-style bakery cafe." },
+  { id:"py-coromandel", city:"Puducherry", name:"Coromandel Café", area:"White Town", address:"Romain Rolland Street", lat:11.9350, lng:79.8340, price:3, rating:4.4, hours:"", kinds:["aesthetic","romantic"], dishes:["Brunch","Coffee"], about:"Restored colonial bungalow with garden seating." },
+  { id:"py-breadchoc", city:"Puducherry", name:"Bread and Chocolate", area:"White Town", address:"Marine Street", lat:11.9345, lng:79.8355, price:2, rating:4.3, hours:"", kinds:["dessert","cozy"], dishes:["Croissants","Hot Chocolate"], about:"Croissants and chocolate treats." },
+  // ---------- Coimbatore, Tamil Nadu ----------
+  { id:"cb-frenchdoor", city:"Coimbatore", name:"The French Door", area:"RS Puram", address:"RS Puram", lat:11.0070, lng:76.9480, price:2, rating:4.4, hours:"", kinds:["dessert","aesthetic"], dishes:["Croissants","Crepes"], about:"European-style cafe and bakery." },
+  { id:"cb-roastery", city:"Coimbatore", name:"Roastery Coffee House", area:"RS Puram", address:"RS Puram", lat:11.0080, lng:76.9500, price:2, rating:4.3, hours:"", kinds:["coffee","heritage"], dishes:["Filter Coffee","South Indian Snacks"], about:"Filter coffee and snacks done well." },
+  { id:"cb-thambee", city:"Coimbatore", name:"Coffee Thambee", area:"Race Course", address:"Race Course", lat:11.0000, lng:76.9770, price:2, rating:4.4, hours:"", kinds:["coffee","aesthetic"], dishes:["Specialty Coffee"], about:"The premium pick around Race Course." },
+  { id:"cb-kaferepublic", city:"Coimbatore", name:"Kafe Republic", area:"Race Course", address:"Race Course", lat:11.0010, lng:76.9760, price:2, rating:4.2, hours:"", kinds:["work"], dishes:["Coffee","Sandwiches"], about:"Good for working." },
+  { id:"cb-totaram", city:"Coimbatore", name:"Café Totaram", area:"Race Course", address:"Race Course", lat:11.0020, lng:76.9780, price:2, rating:4.2, hours:"", kinds:["cozy"], dishes:["French Plates","Coffee"], about:"Casual cafe with French food." },
+  // ---------- Amritsar, Punjab ----------
+  { id:"am-bakesbeans", city:"Amritsar", name:"Bakes & Beans", area:"Ranjit Avenue", address:"Gumtala, off Ranjit Avenue", lat:31.6560, lng:74.8550, price:2, rating:4.2, hours:"", kinds:["dessert","coffee"], dishes:["Cakes","Coffee"], about:"A frequently recommended bakery cafe." },
+  { id:"am-pardeco", city:"Amritsar", name:"Pardeco Coffee Roasters", area:"Ranjit Avenue", address:"Ranjit Avenue", lat:31.6540, lng:74.8580, price:2, rating:4.7, hours:"", kinds:["coffee","romantic"], dishes:["Pour Over","Cold Brew"], about:"Specialty roaster, a date-night favourite." },
+  { id:"am-tyko", city:"Amritsar", name:"Tyko Coffee Co", area:"Ranjit Avenue", address:"Ranjit Avenue", lat:31.6535, lng:74.8590, price:2, rating:4.7, hours:"", kinds:["coffee","work"], dishes:["Espresso","Bakes"], about:"Highly rated coffee on Ranjit Avenue." },
+  { id:"am-rosies", city:"Amritsar", name:"Rosies Cafe", area:"Ranjit Avenue", address:"Ranjit Avenue", lat:31.6545, lng:74.8570, price:2, rating:4.2, hours:"", kinds:["romantic"], dishes:["Pizza","Pasta"], about:"Italian cafe on Ranjit Avenue." },
+  { id:"am-jebena", city:"Amritsar", name:"Jebena Speciality Coffee", area:"Ranjit Avenue", address:"Ranjit Avenue", lat:31.6550, lng:74.8600, price:2, rating:4.4, hours:"", kinds:["coffee"], dishes:["Specialty Coffee"], about:"Specialty coffee bar." },
+  // ---------- Gangtok, Sikkim ----------
+  { id:"gt-bakers", city:"Gangtok", name:"Baker's Cafe", area:"MG Marg", address:"MG Marg, opposite the Sikkim Tourism Office", lat:27.3300, lng:88.6120, price:2, rating:4.3, hours:"", kinds:["dessert","cozy"], dishes:["Blueberry Cheesecake","Cold Coffee"], about:"A favourite on MG Marg." },
+  { id:"gt-coffeeshop", city:"Gangtok", name:"The Coffee Shop", area:"MG Marg", address:"Above MG Marg", lat:27.3305, lng:88.6125, price:2, rating:4.2, hours:"", kinds:["cozy","rooftop"], dishes:["Coffee","Sandwiches"], about:"Terrace cafe above MG Marg." },
+  { id:"gt-zongri", city:"Gangtok", name:"Zongri Bakery and Cafe", area:"MG Marg", address:"Above Bhandari Brothers, MG Marg", lat:27.3298, lng:88.6118, price:1, rating:4.3, hours:"", kinds:["dessert","budget"], dishes:["Hot Chocolate","Brownies"], about:"Known for hot chocolate and gooey brownies." },
+  { id:"gt-liveloud", city:"Gangtok", name:"Cafe Live & Loud", area:"Gangtok", address:"Gangtok", lat:27.3320, lng:88.6130, price:2, rating:4.3, hours:"", kinds:["cozy","aesthetic"], dishes:["Wood-fired Pizza"], about:"Wood-fired pizzas and live music." },
+  { id:"gt-royale", city:"Gangtok", name:"Cafe Royale", area:"Gangtok", address:"Gangtok", lat:27.3290, lng:88.6110, price:2, rating:4.2, hours:"", kinds:["cozy"], dishes:["Coffee","Full Meals"], about:"Good for coffee or a full meal." },
+  // ---------- Leh, Ladakh ----------
+  { id:"lh-tibetan", city:"Leh", name:"The Tibetan Kitchen", area:"Leh", address:"Off the main market", lat:34.1620, lng:77.5830, price:2, rating:4.4, hours:"", kinds:["heritage","cozy"], dishes:["Thukpa","Momos"], about:"One of the most famous places to eat in Ladakh." },
+  { id:"lh-brazil", city:"Leh", name:"Brazil Cafe", area:"Main Market", address:"Main Bazaar, facing the Jama Masjid", lat:34.1645, lng:77.5850, price:2, rating:4.3, hours:"", kinds:["rooftop","coffee"], dishes:["Coffee","Cakes"], about:"Three floors, great views, perfect for afternoon tea." },
+  { id:"lh-lehvenda", city:"Leh", name:"Lehvenda Cafe", area:"Main Market", address:"2nd floor, Main Market", lat:34.1642, lng:77.5845, price:2, rating:4.3, hours:"", kinds:["rooftop","cozy"], dishes:["Coffee","Pizza"], about:"Traveller favourite with views of Shanti Stupa." },
+  { id:"lh-lehtown", city:"Leh", name:"Leh Town Cafe", area:"Fort Road", address:"Fort Road", lat:34.1640, lng:77.5860, price:2, rating:4.3, hours:"", kinds:["coffee"], dishes:["Cold Coffee","Cappuccino"], about:"Praised for its coffee." },
+  { id:"lh-neha", city:"Leh", name:"Neha Snacks", area:"Main Market", address:"Main Market", lat:34.1648, lng:77.5848, price:1, rating:4.2, hours:"", kinds:["budget","heritage"], dishes:["Snacks","North Indian Meals"], about:"A main-market mainstay since 1989." },
+  // ---------- Mysuru, Karnataka ----------
+  { id:"my-cuppa", city:"Mysuru", name:"Cuppa Redefined", area:"Gokulam", address:"Gokulam", lat:12.3300, lng:76.6300, price:2, rating:4.4, hours:"", kinds:["coffee","work"], dishes:["Coffee","Breakfast"], about:"Often called the best cafe in Mysore." },
+  { id:"my-chakra", city:"Mysuru", name:"Chakra House Cafe", area:"Gokulam", address:"Gokulam", lat:12.3320, lng:76.6280, price:2, rating:4.4, hours:"", kinds:["cozy","aesthetic"], dishes:["Vegan Bowls","Coffee"], about:"Plenty of vegetarian and vegan options." },
+  { id:"my-unplugged", city:"Mysuru", name:"Café Unplugged", area:"Mysuru", address:"Mysuru", lat:12.3100, lng:76.6400, price:2, rating:4.2, hours:"", kinds:["cozy"], dishes:["Sandwiches","Coffee"], about:"Vegetarian-friendly cafe." },
+  { id:"my-naturesbowl", city:"Mysuru", name:"Café Nature's Bowl", area:"Mysuru", address:"Mysuru", lat:12.3050, lng:76.6550, price:2, rating:4.2, hours:"", kinds:["work"], dishes:["Bowls","Juices"], about:"Good for a full, healthy meal." },
   // ---------- Alwar, Rajasthan ----------
   // Hours left blank where we couldn't confirm them; Google's rating and hours fill in on the next lookup.
   { id:"al-inderlok", city:"Alwar", name:"Inderlok Coffee World Café", area:"Company Bagh", address:"UG-10, Wonder Mall, Katla Road, behind Company Bagh", lat:27.5612, lng:76.6046, price:2, rating:4.2, hours:"", kinds:["coffee","work"], dishes:["Cappuccino","Paneer Cheese Burger"], about:"One of Alwar's best-loved coffee spots, tucked inside Wonder Mall near Company Bagh." },
