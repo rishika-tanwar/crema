@@ -22,6 +22,7 @@ function fancySelect(sel, opts){
   var btn = wrap.querySelector(".cdrop-btn"), label = wrap.querySelector(".cdrop-label"), menu = wrap.querySelector(".cdrop-menu"),
       list = wrap.querySelector(".cdrop-list"), search = wrap.querySelector(".cdrop-search input"), active = -1;
   btn.setAttribute("aria-label", sel.getAttribute("aria-label") || "Choose");
+  if (opts.buttonIcon) btn.insertAdjacentHTML("afterbegin", '<span class="cdrop-ic cdrop-btn-ic">' + opts.buttonIcon + "</span>");
   var uid = "cdrop" + Math.random().toString(36).slice(2, 8);
   list.id = uid;
   btn.setAttribute("aria-controls", uid);

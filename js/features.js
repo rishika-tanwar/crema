@@ -25,6 +25,8 @@ var LI = (function(){
     camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/>',
     walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="m10 21 2-6-2-3 1-4 3 3 3 1M10 8l-3 2-1 3M12 15l3 2 1 4"/>',
+    sort:'<path d="M4 7h16M7 12h10M10 17h4"/>',
+    az:'<path d="M3.5 18 7 6l3.5 12M4.7 14h4.6M14 6h6l-6 12h6"/>',
     lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
   };
   return function(n){ return '<svg class="li" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + "</svg>"; };

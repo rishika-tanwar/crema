@@ -12,7 +12,8 @@ bind();
 fancySelect($("#moodSelect"), { className: "cdrop--mood", emptyItem: "Any mood",
   icon: function(v){ var m = MOODS.filter(function(x){ return x.kind === v; })[0]; return m ? m.emoji : (v === "cozy" ? LI("heart") : LI("cup")); } });
 fancySelect($("#cityPick"), { className: "cdrop--city", search: "Search cities" });
-fancySelect($("#sortSelect"), { className: "cdrop--sort" });
+fancySelect($("#sortSelect"), { className: "cdrop--sort", buttonIcon: LI("sort"),
+  icon: function(v){ return LI({ best: "star", loved: "heart", price: "coin", name: "az", near: "pin" }[v] || "sort"); } });
 // ...and on the home page search
 fancySelect($("#stateSelect"), { className: "cdrop--field", search: "Search states", hideEmpty: true });
 fancySelect($("#citySelect"), { className: "cdrop--field", hideEmpty: true });

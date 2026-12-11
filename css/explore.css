@@ -1534,6 +1534,9 @@ html[data-theme="dark"] .cdrop--city .cdrop-btn { background: rgba(255,255,255,.
 .cdrop--sort .cdrop-btn { height: 42px; padding: 0 12px 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 14px; font-weight: 500; }
 .cdrop--sort .cdrop-btn:hover, .cdrop--sort.is-open .cdrop-btn { border-color: var(--latte); color: var(--ink); }
 html[data-theme="dark"] .cdrop--sort .cdrop-btn { background: rgba(255,255,255,.04); }
+.cdrop--sort .cdrop-btn { display: inline-flex; align-items: center; gap: 8px; }
+.cdrop-btn-ic { width: 16px; height: 16px; }
+.cdrop-btn-ic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The open list */
 .cdrop-menu {
