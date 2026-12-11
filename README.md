@@ -144,7 +144,7 @@ using the browser key in `js/config.js`:
 - Pages that are open update live when another visitor's browser adds cafes.
 - If Google's daily allowance runs out, browsers wait 3 hours before trying again; the cafes already
   saved stay up.
-- `supabase/major-cities.sql` keeps the list to the major cities of each state (84 of 207).
+- `supabase/major-cities.sql` keeps the list to the major cities of each state (208 cities, 5–13 per state; small states and union territories have fewer).
 
 When billing is set up, the nightly server sync takes over; set `GOOGLE_PER_CAFE_LOOKUPS = true` in
 `js/config.js` to also get real cafe photos.
