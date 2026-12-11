@@ -19,6 +19,7 @@ var CITY_LIST = [
   { city: "Madurai", state: "Tamil Nadu", center: [9.925, 78.120] },
   { city: "Mangaluru", state: "Karnataka", center: [12.914, 74.856] },
   { city: "Rishikesh", state: "Uttarakhand", center: [30.087, 78.268] },
+  { city: "Surat", state: "Gujarat", center: [21.170, 72.831] },
   { city: "Rajkot", state: "Gujarat", center: [22.303, 70.802] },
   { city: "Jabalpur", state: "Madhya Pradesh", center: [23.181, 79.987] },
   { city: "Gwalior", state: "Madhya Pradesh", center: [26.218, 78.183] },
@@ -708,6 +709,10 @@ var CAFES = [
   { id:"it-sunshine", city:"Itanagar", name:"Sunshine Cafe", area:"Itanagar", address:"Itanagar", lat:27.0711, lng:93.5983, price:2, rating:4.1, hours:"", kinds:["coffee"], dishes:["Coffee"], about:"Coffee shop." },
   { id:"it-essence", city:"Itanagar", name:"Essence Boba Cafe", area:"Itanagar", address:"Itanagar", lat:27.0895, lng:93.6200, price:2, rating:4.2, hours:"", kinds:["dessert"], dishes:["Bubble Tea"], about:"Bubble tea cafe." },
   { id:"it-hemp", city:"Itanagar", name:"Hemp Cafe", area:"Itanagar", address:"Itanagar", lat:27.0907, lng:93.5888, price:2, rating:4.2, hours:"", kinds:["aesthetic"], dishes:["Coffee"], about:"Coffee shop." },
+  // ---------- Surat, Gujarat (rooftops) ----------
+  { id:"su-unvind", city:"Surat", name:"Unvind Cafe", area:"Athwa", address:"6th Floor, Kalp Business Center, City Light Road, opposite Pantaloons", lat:21.1655, lng:72.7956, price:3, rating:4.6, hours:"", kinds:["rooftop","romantic","cozy"], dishes:["Coffee","Pizza"], about:"Sixth-floor rooftop cafe, a calm escape above City Light." },
+  { id:"su-zibrish", city:"Surat", name:"Zibrish", area:"Piplod", address:"Piplod", lat:21.1560, lng:72.7720, price:3, rating:4.3, hours:"", kinds:["rooftop","romantic"], dishes:["Continental","Mocktails"], about:"Rooftop dining lounge in Piplod." },
+  { id:"su-skydeck", city:"Surat", name:"Skydeck", area:"Adajan", address:"Vivanta Surat, Adajan Gam", lat:21.1960, lng:72.7950, price:4, rating:4.3, hours:"", kinds:["rooftop","romantic"], dishes:["Bar Plates","Mocktails"], about:"Rooftop lounge at Vivanta, more lounge than cafe." },
   // ---------- Alwar, Rajasthan ----------
   // Hours left blank where we couldn't confirm them; Google's rating and hours fill in on the next lookup.
   { id:"al-inderlok", city:"Alwar", name:"Inderlok Coffee World Café", area:"Company Bagh", address:"UG-10, Wonder Mall, Katla Road, behind Company Bagh", lat:27.5612, lng:76.6046, price:2, rating:4.2, hours:"", kinds:["coffee","work"], dishes:["Cappuccino","Paneer Cheese Burger"], about:"One of Alwar's best-loved coffee spots, tucked inside Wonder Mall near Company Bagh." },
@@ -719,6 +724,15 @@ var CAFES = [
   { id:"al-brew", city:"Alwar", name:"Brew Rooftop", area:"Nagli Circle", address:"Nagli Circle", lat:27.5700, lng:76.6090, price:3, rating:4.7, hours:"", kinds:["rooftop","romantic"], dishes:["Mocktails","Pizza"], about:"Alwar's favourite rooftop, praised for its setting and service." },
   { id:"al-saddafarzi", city:"Alwar", name:"Sadda Farzi Cafe", area:"Manu Marg", address:"Shop 3, Royal Square Building, Manu Marg, near New Tourist Hotel", lat:27.5582, lng:76.6002, price:1, rating:4.5, hours:"10 AM – 8 PM", kinds:["budget","cozy"], dishes:["Snacks","Cold Coffee"], about:"Friendly little cafe, well liked for its food and small get-togethers." },
   { id:"al-cafeconnect", city:"Alwar", name:"Cafe Connect", area:"Jyoti Nagar", address:"41, Shiv Complex, near Crosspoint Mall, Jyoti Nagar", lat:27.5642, lng:76.6128, price:2, rating:4.2, hours:"12 PM – 11 PM", kinds:["budget"], dishes:["Manchow Soup","Noodles"], about:"Casual cafe near Crosspoint Mall with an easy Chinese and Indian menu." },
+  { id:"al-wedesi", city:"Alwar", name:"Cafe Wedesi", area:"Lajpat Nagar", address:"Lajpat Nagar", lat:27.5485, lng:76.6205, price:2, rating:4.3, hours:"", kinds:["coffee","cozy","work"], dishes:["Coffee","Snacks"], about:"Coffee shop in Lajpat Nagar; one listing shows it open round the clock." },
+  { id:"al-bollywood", city:"Alwar", name:"Bollywood Cafe", area:"Manu Marg", address:"Near Kamla Nursing Home, Kabir Colony, Manu Marg", lat:27.5560, lng:76.6040, price:2, rating:4.1, hours:"", kinds:["aesthetic","cozy"], dishes:["Snacks","Shakes"], about:"Bollywood-themed cafe on Manu Marg." },
+  { id:"al-havmor", city:"Alwar", name:"Havmor", area:"Kala Kuan", address:"5/224, Kala Kuan Housing Board, Aravali Vihar", lat:27.5400, lng:76.6320, price:1, rating:4.2, hours:"", kinds:["dessert","budget"], dishes:["Ice Cream","Sundaes"], about:"Ice-cream cafe in Kala Kuan." },
+  { id:"al-nest", city:"Alwar", name:"Nest Cafe – Sparrow Inn", area:"Samola", address:"Sparrow Inn, Samola", lat:27.5750, lng:76.6000, price:2, rating:4.2, hours:"", kinds:["cozy","romantic"], dishes:["Snacks","Coffee"], about:"Cafe at Sparrow Inn, Samola." },
+  { id:"al-kitchen27", city:"Alwar", name:"Kitchen 27", area:"Lajpat Nagar", address:"12, Shivaji Park, Lajpat Nagar", lat:27.5490, lng:76.6215, price:2, rating:4.2, hours:"", kinds:["cozy"], dishes:["Snacks","Coffee"], about:"Neighbourhood cafe at Shivaji Park." },
+  { id:"al-gigil", city:"Alwar", name:"GIGIL Restaurant & Bistro Cafe", area:"Moti Dungri", address:"4, Moti Doongri", lat:27.5600, lng:76.6080, price:2, rating:4.3, hours:"", kinds:["cozy","coffee"], dishes:["Vegetarian Plates","Coffee"], about:"Vegetarian bistro cafe and coffee shop." },
+  { id:"al-cove", city:"Alwar", name:"The Cove", area:"Bhagat Singh Circle", address:"Nehru Garden Road, Bhagat Singh Circle", lat:27.5530, lng:76.6160, price:2, rating:4.2, hours:"", kinds:["cozy","aesthetic"], dishes:["Snacks","Mocktails"], about:"Open 11 AM to 11 PM per its listing." },
+  { id:"al-headquarter", city:"Alwar", name:"Headquarter Beer Cafe & Restro", area:"Bhagat Singh Circle", address:"Bhagat Singh Circle, opposite ICICI Bank", lat:27.5535, lng:76.6165, price:3, rating:4.1, hours:"", kinds:["romantic"], dishes:["Bar Snacks","Mocktails"], about:"Cafe-bar at Bhagat Singh Circle." },
+  { id:"al-jharoka", city:"Alwar", name:"Jharoka Rooftop", area:"Alwar", address:"Sarovar Premiere, Alwar", lat:27.5650, lng:76.6150, price:3, rating:4.3, hours:"", kinds:["rooftop","romantic"], dishes:["North Indian","Mocktails"], about:"Rooftop restaurant and bar at Sarovar Premiere." },
   // ---------- Noida, Uttar Pradesh ----------
   // Hours left blank where we couldn't confirm them; Google's rating and hours fill in on the next lookup.
   { id:"no-bluetokai", city:"Noida", name:"Blue Tokai Coffee Roasters", area:"Sector 18", address:"Ground floor, Sector 18 Market", lat:28.5704, lng:77.3221, price:2, rating:4.5, hours:"", kinds:["coffee","work"], dishes:["Pour Over","Cold Brew"], about:"Specialty roaster with an open terrace. A favourite for laptops and long coffees." },

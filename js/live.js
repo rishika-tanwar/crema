@@ -33,10 +33,18 @@ var live = (function(){
 
   function norm(s){ return String(s || "").toLowerCase().replace(/&/g, "and").replace(/\b(the|cafe|café|coffee|and|co)\b/g, "").replace(/[^a-z0-9]/g, ""); }
   // Is this Google place really the same as hand-picked cafe c?
+  // Our own pins are neighbourhood estimates, so we match against where we first put them
+  // (lat0/lng0) and, once Google confirms a cafe, move the pin to Google's exact spot.
+  HANDPICKED.forEach(function(c){ c.lat0 = c.lat; c.lng0 = c.lng; c.hours0 = c.hours; });
+  function onlyOne(c){ var n = norm(c.name); return HANDPICKED.filter(function(x){ return x.city === c.city && norm(x.name) === n; }).length === 1; }
   function sameCafe(c, r){
     if (c.city !== r.city) return false;
-    var d = km(c, r), n = norm(r.name), cn = norm(c.name);
-    return d < 0.06 || (d < 1.5 && !!n && !!cn && (n === cn || n.indexOf(cn) > -1 || cn.indexOf(n) > -1));
+    var d = km({ lat: c.lat0 != null ? c.lat0 : c.lat, lng: c.lng0 != null ? c.lng0 : c.lng }, r), n = norm(r.name), cn = norm(c.name);
+    if (d < 0.06) return true;
+    if (!n || !cn) return false;
+    if (d < 1.5 && (n === cn || n.indexOf(cn) > -1 || cn.indexOf(n) > -1)) return true;
+    // Same distinctive name a little further off: our estimate was off, not a different cafe.
+    return d < 8 && n === cn && n.length >= 4 && onlyOne(c);
   }
   // A Google find that's really one of our hand-picked cafes is not listed twice;
   // its Google rating is shown on the hand-picked cafe instead.
@@ -92,10 +100,19 @@ var live = (function(){
                        synced: c.last_synced_at ? Date.parse(c.last_synced_at) : 0 };
     });
     gRating = {};
+    HANDPICKED.forEach(function(c){ c.lat = c.lat0; c.lng = c.lng0; c.hours = c.hours0; c.verified = false; });
     var extra = (data.cafes || []).filter(function(r){
       if (!(r && r.id && r.name && seen[r.city] && isFinite(r.lat) && isFinite(r.lng) && Number(r.rating) >= 4)) return false;
       var hp = handpickedFor(r);
-      if (hp) { gRating[hp.id] = { rating: Number(r.rating), count: Number(r.rating_count) || 0 }; return false; }
+      if (hp) {
+        gRating[hp.id] = { rating: Number(r.rating), count: Number(r.rating_count) || 0 };
+        // Google knows exactly where it is and when it's open.
+        hp.lat = Number(r.lat); hp.lng = Number(r.lng); hp.verified = true;
+        var wk = Array.isArray(r.hours_week) ? r.hours_week : [];
+        if (wk[new Date().getDay()]) hp.hours = wk[new Date().getDay()];
+        if (r.maps_url) hp.mapsUrl = r.maps_url;
+        return false;
+      }
       return true;
     }).map(toCafe);
     CAFES.length = 0; Array.prototype.push.apply(CAFES, HANDPICKED.concat(extra));
@@ -242,7 +259,7 @@ var live = (function(){
             return chain.then(function(){
               if (stop) return;
               return search({ textQuery: c.name + ", " + c.area + ", " + c.city, maxResultCount: 1, locationBias: { lat: c.lat, lng: c.lng } })
-                .then(function(ps){ var p = ps[0]; if (keep(p, m, true) && km(c, { lat: p.location.lat(), lng: p.location.lng() }) < 1.5) { var r = toRow(p, m); rows[r.id] = r; } })
+                .then(function(ps){ var p = ps[0]; if (keep(p, m, true) && (function(d){ return d < 1.5 || (d < 8 && norm(p.displayName) === norm(c.name)); })(km({ lat: c.lat0, lng: c.lng0 }, { lat: p.location.lat(), lng: p.location.lng() }))) { var r = toRow(p, m); rows[r.id] = r; } })
                 .catch(function(e){ if (isQuota(e)) stop = true; });
             });
           }, Promise.resolve());
