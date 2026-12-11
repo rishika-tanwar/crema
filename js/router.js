@@ -4,7 +4,7 @@
    ========================================================================== */
 
 /* ---------------- Router ---------------- */
-function currentPage(){ var p = (location.hash.slice(1) || "/").split("?")[0]; return { "/": "home", "/explore": "explore", "/favourites": "favourites" }[p] || "home"; }
+function currentPage(){ var p = (location.hash.slice(1) || "/").split("?")[0]; return { "/": "home", "/explore": "explore", "/favourites": "favourites", "/inbox": "inbox" }[p] || "home"; }
 function refreshCurrentPage(){ var p = currentPage(); if (p === "explore") renderResults(); if (p === "favourites") renderFavourites(); renderProfile(); }
 // "Come for the coffee, stay for the feeling." drifts by when you go from Home to Explore
 var lastPage = null;
@@ -30,9 +30,10 @@ function route(){
   closeDrawer(true);
   if (page === "explore") renderExplore();
   if (page === "favourites") renderFavourites();
+  if (page === "inbox" && typeof inbox !== "undefined") inbox.render();
   observeReveals();
   window.scrollTo(0, 0);
-  document.title = page === "explore" ? "Cafes in " + state.city + " · Crema" : page === "favourites" ? "My favourites · Crema" : "Crema · a cafe guide";
+  document.title = page === "explore" ? "Cafes in " + state.city + " · Crema" : page === "favourites" ? "My favourites · Crema" : page === "inbox" ? "Inbox · Crema" : "Crema · a cafe guide";
 }
 
 /* ---------------- Events ---------------- */

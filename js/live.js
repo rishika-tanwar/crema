@@ -306,7 +306,8 @@ var live = (function(){
       return search({ textQuery: [name, area, m.city, m.state].filter(Boolean).join(", "), maxResultCount: 5, locationBias: { lat: m.center[0], lng: m.center[1] } })
         .then(function(ps){
           ps = ps.filter(function(p){ return p && p.id && p.location; });
-          var p = ps.filter(function(x){ var n = norm(x.displayName); return n && want && (n.indexOf(want) > -1 || want.indexOf(n) > -1); })[0] || ps[0];
+          // Only the place with that name: never list a different cafe Google happened to return.
+          var p = ps.filter(function(x){ var n = norm(x.displayName); return n && want && (n.indexOf(want) > -1 || want.indexOf(n) > -1); })[0];
           if (!p) return { reason: "not_found" };
           if (p.businessStatus && p.businessStatus !== "OPERATIONAL") return { reason: "closed" };
           if (Math.abs(p.location.lat() - m.center[0]) > m.span * 1.5 || Math.abs(p.location.lng() - m.center[1]) > m.span * 1.5) return { reason: "other_city" };

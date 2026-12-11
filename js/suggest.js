@@ -72,6 +72,22 @@ var suggest = (function(){
       .then(function(){ reviewing = false; paintList(); if (mine.some(function(s){ return s.status === "listed"; })) live.refresh(); },
             function(e){ reviewing = false; console.warn("Crema suggestions:", e); });
   }
+  // Anyone's suggestions still waiting: this browser checks a few on Google, so a
+  // suggestion never depends on its sender coming back. Only the cafe's name, city and
+  // area come down, nothing about who sent it.
+  var othersDone = false;
+  function reviewOthers(){
+    var c = sb();
+    if (othersDone || !c || !me() || !live.checkCafe || !(typeof googleKey === "function" && googleKey())) return;
+    othersDone = true;
+    q(c.rpc("crema_claim_suggestions", { p_limit: 3 })).then(function(list){
+      list = list || [];
+      var listed = 0;
+      return list.reduce(function(ch, s){
+        return ch.then(function(){ return review(s).then(function(st){ if (st === "listed") listed++; }); });
+      }, Promise.resolve()).then(function(){ if (listed) live.refresh(); });
+    }).catch(function(e){ console.warn("Crema suggestions:", e); });
+  }
   function pill(s){
     if (s.status === "listed") return '<span class="hc-pill ok">Listed ✓</span>';
     if (s.status === "not_listed") return '<span class="hc-pill no">Not listed</span>';
@@ -152,5 +168,7 @@ var suggest = (function(){
     $("#hcName").oninput = function(){ err("hcErr", ""); };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind); else bind();
-  return { welcome: welcome, render: render };
+  // A little after the app opens (once the city list from the database is in), check others' waiting suggestions.
+  setTimeout(function tryOthers(){ if (live.cityNames && live.cityNames().length && sb() && me()) reviewOthers(); else if (!othersDone) setTimeout(tryOthers, 15000); }, 12000);
+  return { welcome: welcome, render: render, reviewOthers: reviewOthers };
 })();
