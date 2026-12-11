@@ -686,22 +686,26 @@ html[data-theme="dark"] .help-crema h2 em { background-image: linear-gradient(10
 .hc-sub { font-size: 12.5px; line-height: 1.55; }
 
 /* ---------- Crema inbox (owner only) ---------- */
-#page-inbox h1 em { font-style: italic; color: var(--caramel, #b07a45); }
+#page-inbox h1 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: clamp(36px, 5vw, 52px); letter-spacing: -.4px; line-height: 1.05; }
+#page-inbox h1 em { font-style: italic; background: linear-gradient(100deg, #d9a46c 0%, #b07d52 60%, #8f5f38 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
+html[data-theme="dark"] #page-inbox h1 em { background-image: linear-gradient(100deg, #f0d4ae 0%, #d9a46c 55%, #c98a52 100%); }
 .ib-tabs, .ib-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
-.ib-tabs button, .ib-filter button { border: 1px solid var(--line); background: transparent; border-radius: 99px; padding: 8px 14px; font: inherit; font-size: 14px; color: var(--ink-2); cursor: pointer; }
-.ib-tabs button span { margin-left: 6px; font-size: 12px; opacity: .7; }
-.ib-tabs button.active, .ib-filter button.active { background: var(--ink, #2a1d14); border-color: var(--ink, #2a1d14); color: #fff; }
+.ib-tabs button, .ib-filter button { border: 1px solid var(--line); background: var(--paper); border-radius: 99px; padding: 8px 14px; font: inherit; font-size: 14px; color: var(--ink-2); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.ib-tabs button:hover, .ib-filter button:hover { border-color: var(--caramel); color: var(--ink); }
+.ib-tabs button span { margin-left: 6px; font-size: 12px; opacity: .75; }
+.ib-tabs button.active, .ib-filter button.active { background: #b07d52; border-color: #b07d52; color: #fff; }
+html[data-theme="dark"] .ib-tabs button.active, html[data-theme="dark"] .ib-filter button.active { background: #c98a52; border-color: #c98a52; color: #1d140e; }
 .ib-filter { margin-top: 0; }
 .ib-filter button { font-size: 13px; padding: 6px 12px; }
 .ib-body { display: grid; gap: 12px; }
-.ib-card { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: var(--foam, #f7f1e8); }
+.ib-card { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: var(--foam); }
 .ib-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-.ib-top b { display: block; font-size: 16px; }
+.ib-top b { display: block; font-size: 16px; color: var(--ink); }
 .ib-top small { display: block; font-size: 13px; color: var(--ink-3); }
-.ib-msg { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
+.ib-msg { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
+.ib-card > .ib-msg:first-child { margin-top: 0; }
 .ib-why { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
 .ib-meta { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-3); overflow-wrap: anywhere; }
 .ib-meta a { color: inherit; }
-.ib-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ib-note { font-size: 13px; color: var(--ink-3); margin: -4px 0 12px; }
 .ib-muted { color: var(--ink-3); font-size: 14px; padding: 18px 0; }
-#page-inbox.locked > * { visibility: hidden; }   /* nothing shows until the database says it is the owner */

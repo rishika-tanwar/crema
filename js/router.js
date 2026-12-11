@@ -4,7 +4,7 @@
    ========================================================================== */
 
 /* ---------------- Router ---------------- */
-function currentPage(){ var p = (location.hash.slice(1) || "/").split("?")[0]; return { "/": "home", "/explore": "explore", "/favourites": "favourites", "/inbox": "inbox" }[p] || "home"; }
+function currentPage(){ var p = (location.hash.slice(1) || "/").split("?")[0]; return { "/": "home", "/explore": "explore", "/favourites": "favourites" }[p] || (p === "/inbox" && typeof inbox !== "undefined" && inbox.isAdmin() ? "inbox" : "home"); }
 function refreshCurrentPage(){ var p = currentPage(); if (p === "explore") renderResults(); if (p === "favourites") renderFavourites(); renderProfile(); }
 // "Come for the coffee, stay for the feeling." drifts by when you go from Home to Explore
 var lastPage = null;
