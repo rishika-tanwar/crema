@@ -80,7 +80,7 @@ var suggest = (function(){
     var c = sb();
     if (othersDone || !c || !me() || !live.checkCafe || !(typeof googleKey === "function" && googleKey())) return;
     othersDone = true;
-    q(c.rpc("crema_claim_suggestions", { p_limit: 3 })).then(function(list){
+    q(c.rpc("crema_claim_suggestions", { p_limit: 5 })).then(function(list){
       list = list || [];
       var listed = 0;
       return list.reduce(function(ch, s){

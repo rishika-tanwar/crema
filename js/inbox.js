@@ -1,12 +1,12 @@
 /* ==========================================================================
    Crema · inbox.js  ·  The Crema inbox (#/inbox), for the owner only
    Every idea and piece of feedback people send, and every cafe they suggest
-   with what Google said about it. The database decides who may read it
+   with what Google said about it. Read-only. The database decides who may read it
    (supabase/inbox.sql: crema_admins + crema_inbox); for anyone else this page
    shows nothing and the menu link never appears.
    ========================================================================== */
 var inbox = (function(){
-  var admin = false, data = null, tab = "feedback", show = "all";
+  var admin = false, data = null, tab = "feedback", show = "all", pendingSignIn = false;
   var REASON = {
     not_found: "Not found on Google under that name", low_rating: "Under 4★ on Google", few_reviews: "Fewer than 30 Google reviews",
     closed: "Closed on Google", not_cafe: "Not a cafe on Google", other_city: "Google places it outside that city"
@@ -60,9 +60,8 @@ var inbox = (function(){
         return '<button type="button" data-show="' + x[0] + '" class="' + (show === x[0] ? "active" : "") + '">' + x[1] + " (" + (counts[x[0]] || 0) + ")</button>";
       }).join("") + "</div>" +
       (list.length ? list.map(function(s){
-        var why = s.status === "not_listed" ? (REASON[s.reason] || "Didn't qualify") : s.status === "listed" ? "Checked on Google and added to Crema" + (s.reviewed_at ? " · " + when(s.reviewed_at) : "") : "Gets checked on Google on the next visit with Google lookups available";
-        var act = s.status === "listed" && s.cafe_id ? '<button type="button" class="btn btn-ghost btn-sm" data-open="' + esc(s.cafe_id) + '">Open cafe</button>'
-                : s.status === "pending" ? '<button type="button" class="btn btn-primary btn-sm" data-check="' + esc(s.id) + '">Check on Google now</button>' : "";
+        var why = s.status === "not_listed" ? (REASON[s.reason] || "Didn't qualify") + (["few_reviews", "low_rating", "closed"].indexOf(s.reason) > -1 ? " · the app checks again every week" : "") : s.status === "listed" ? "Checked on Google and added to Crema" + (s.reviewed_at ? " · " + when(s.reviewed_at) : "") : "The app checks it on Google by itself, usually within a day";
+        var act = "";
         return '<article class="ib-card"><div class="ib-top"><div><b>' + esc(s.cafe_name) + "</b><small>" + esc([s.area, s.city].filter(Boolean).join(" · ")) + "</small></div>" + pill(s) + "</div>" +
           (s.note ? '<p class="ib-msg">“' + esc(s.note) + "”</p>" : "") +
           '<p class="ib-why">' + esc(why) + "</p>" +
@@ -70,27 +69,13 @@ var inbox = (function(){
       }).join("") : '<p class="ib-muted">Nothing here.</p>');
   }
 
-  function checkNow(id, btn){
-    var s = (data.suggestions || []).filter(function(x){ return x.id === id; })[0]; if (!s) return;
-    btn.disabled = true; btn.textContent = "Checking…";
-    live.checkCafe(s.cafe_name, s.area, s.city).then(function(res){
-      if (res.wait) { toast("Google lookups are paused for now (daily limit). Try again later."); return; }
-      return sb().rpc("crema_review_suggestion", { p_id: s.id, p_row: res.row || null, p_reason: res.reason || "" }).then(function(r){
-        if (r.error) throw r.error;
-        toast(r.data === "listed" ? "☕ " + s.cafe_name + " passed and is now on Crema" : "Checked: " + (REASON[res.reason] || "it doesn't qualify"));
-        if (r.data === "listed") live.refresh();
-        return load();
-      });
-    }).catch(function(e){ console.warn("Crema inbox:", e); toast("Couldn't check it. Try again."); })
-      .then(function(){ paint(); });
-  }
-
   function render(){
     var page = $("#page-inbox"); if (!page) return;
-    if (!signedIn()) { $("#inboxBody").innerHTML = '<p class="ib-muted">Sign in to see the inbox.</p>'; $("#inboxTabs").innerHTML = ""; return; }
+    if (!signedIn()) { $("#inboxBody").innerHTML = ""; $("#inboxTabs").innerHTML = ""; if (!pendingSignIn) { pendingSignIn = true; setTimeout(function(){ pendingSignIn = false; if (currentPage() === "inbox" && !signedIn()) location.replace("#/"); }, 4000); } return; }
     $("#inboxBody").innerHTML = '<p class="ib-muted">Loading…</p>';
     check().then(function(ok){
-      if (!ok) { $("#inboxTabs").innerHTML = ""; $("#inboxBody").innerHTML = '<p class="ib-muted">This page is only for the Crema team.</p>'; return; }
+      page.classList.toggle("locked", !ok);
+      if (!ok) { $("#inboxTabs").innerHTML = ""; $("#inboxBody").innerHTML = ""; location.replace("#/"); return; }
       return load().then(paint);
     }).catch(function(e){ console.warn("Crema inbox:", e); $("#inboxBody").innerHTML = '<p class="ib-muted">Couldn\'t load the inbox. Check your internet and try again.</p>'; });
   }
@@ -104,8 +89,6 @@ var inbox = (function(){
       var t;
       if ((t = e.target.closest("[data-tab]"))) { tab = t.dataset.tab; paint(); }
       else if ((t = e.target.closest("[data-show]"))) { show = t.dataset.show; paint(); }
-      else if ((t = e.target.closest("[data-check]"))) checkNow(t.dataset.check, t);
-      else if ((t = e.target.closest("[data-open]")) && cafeById(t.dataset.open)) { var c = cafeById(t.dataset.open); goExplore(c.city, "all"); setTimeout(function(){ openCafe(c.id); }, 450); }
       else if (e.target.closest("#inboxRefresh")) { data = null; paint(); load().then(paint).catch(function(){ toast("Couldn't refresh"); }); }
     });
     // "Crema inbox" in the profile menu, for the owner only.

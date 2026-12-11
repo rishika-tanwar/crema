@@ -30,9 +30,12 @@ begin
   return query
   with pick as (
     select s.id from public.cafe_suggestions s
-    where s.status = 'pending' and (s.claimed_at is null or s.claimed_at < now() - interval '15 minutes')
-    order by s.created_at
-    limit least(greatest(coalesce(p_limit, 3), 1), 5)
+    where (s.claimed_at is null or s.claimed_at < now() - interval '15 minutes')
+      and (s.status = 'pending'
+           -- Ones that might pass later (more reviews, better rating, reopened) get checked again weekly.
+           or (s.status = 'not_listed' and s.reason in ('few_reviews', 'low_rating', 'closed') and s.reviewed_at < now() - interval '7 days'))
+    order by (s.status = 'pending') desc, s.created_at
+    limit least(greatest(coalesce(p_limit, 5), 1), 10)
     for update skip locked
   )
   update public.cafe_suggestions s set claimed_by = auth.uid(), claimed_at = now()
@@ -58,7 +61,9 @@ begin
           or public.crema_is_admin()) then
     raise exception 'Unknown suggestion';
   end if;
-  if s.status <> 'pending' then return s.status; end if;
+  -- A finished one is only looked at again by the browser that claimed it for its weekly re-check.
+  if s.status = 'listed' then return s.status; end if;
+  if s.status = 'not_listed' and not (s.claimed_by = auth.uid() and s.claimed_at > now() - interval '15 minutes') then return s.status; end if;
 
   if r is null then
     update public.cafe_suggestions set status = 'not_listed', reviewed_at = now(),
@@ -108,12 +113,12 @@ begin
     'feedback', coalesce((select jsonb_agg(x order by x.created_at desc) from (
         select f.id, f.message, f.page, f.created_at, coalesce(nullif(p.name, ''), split_part(u.email, '@', 1)) as who, u.email
         from public.feedback f left join public.profiles p on p.id = f.user_id left join auth.users u on u.id = f.user_id
-        order by f.created_at desc limit 500) x), '[]'::jsonb),
+        order by f.created_at desc) x), '[]'::jsonb),
     'suggestions', coalesce((select jsonb_agg(x order by x.created_at desc) from (
         select s.id, s.cafe_name, s.city, s.area, s.note, s.status, s.reason, s.cafe_id, s.created_at, s.reviewed_at,
                coalesce(nullif(p.name, ''), split_part(u.email, '@', 1)) as who, u.email
         from public.cafe_suggestions s left join public.profiles p on p.id = s.user_id left join auth.users u on u.id = s.user_id
-        order by s.created_at desc limit 500) x), '[]'::jsonb)
+        order by s.created_at desc) x), '[]'::jsonb)
   );
 end $$;
 revoke all on function public.crema_inbox() from public;
