@@ -27,7 +27,7 @@ function route(){
   $$("main > .page").forEach(function(s){ var on = s.id === "page-" + page; s.hidden = !on; if (on) { s.classList.remove("enter"); void s.offsetWidth; s.classList.add("enter"); } });
   $$("[data-route]").forEach(function(a){ a.classList.toggle("active", a.dataset.route === page); });
   $(".topbar").classList.remove("open"); $("#profileMenu").hidden = true;
-  closeDrawer();
+  closeDrawer(true);
   if (page === "explore") renderExplore();
   if (page === "favourites") renderFavourites();
   observeReveals();

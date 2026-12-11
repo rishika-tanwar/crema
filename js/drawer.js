@@ -31,8 +31,19 @@ function openCafe(id){
   renderDrawer(c); realPhotos.hydrate($("#drawerContent"));
   $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false"); $("#scrim").hidden = false;
   $("#drawer").scrollTop = 0;
+  // An open cafe gets its own step in the browser's history, so the phone's Back
+  // button closes the cafe and leaves you on Explore instead of leaving the page.
+  if (!(history.state && history.state.crDrawer)) { try { history.pushState({ crDrawer: 1 }, "", location.href); } catch (e) {} }
 }
-function closeDrawer(){ $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); $("#scrim").hidden = true; }
+function closeDrawer(fromHistory){
+  var wasOpen = $("#drawer").classList.contains("open");
+  $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); $("#scrim").hidden = true;
+  // Closed with the X, the backdrop or Esc: take back the history step the cafe added.
+  if (wasOpen && fromHistory !== true && history.state && history.state.crDrawer) history.back();
+}
+window.addEventListener("popstate", function(){
+  if ($("#drawer").classList.contains("open") && !(history.state && history.state.crDrawer)) closeDrawer(true);
+});
 
 function renderDrawer(c){
   var com = community(c.id), u = currentUser(), list = postsFor(c.id).slice().reverse();
