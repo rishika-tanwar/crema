@@ -602,3 +602,33 @@ html[data-theme="dark"] .stamp {
   color: #e8c77f;
   opacity: 1;
 }
+
+/* ---------- Personal screens: their own fonts ----------
+   Profile menu, journal & lists, and the sign-up / log-in screens use a softer,
+   journal-like set: Cormorant Garamond for headings, DM Sans for text and
+   Caveat (handwritten) for small labels. The Crema logo keeps its own font. */
+:is(#profileMenu, #page-favourites, #gate, #authModal, .soc-modal) {
+  --serif: "Cormorant Garamond", "Fraunces", Georgia, serif;
+  --pf: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --sans: "DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --hand: "Caveat", "Segoe Print", cursive;
+  font-family: var(--sans);
+}
+:is(#profileMenu, #page-favourites, #gate, #authModal, .soc-modal) :is(input, select, textarea, button) { font-family: var(--sans); }
+:is(#profileMenu, #page-favourites, #gate, #authModal, .soc-modal) :is(h1, h2, h3, h4) {
+  font-family: var(--serif); font-weight: 600; letter-spacing: -.005em;
+}
+/* Cormorant runs smaller than the old fonts, so headings go up a little. */
+#gate .gate-form h1 { font-size: 35px; line-height: 1.1; }
+#gate .gate-pitch h2 { font-size: clamp(38px, 4.3vw, 52px); }
+#authModal .modal-head h2 { font-size: 29px; }
+#page-favourites .journal-head h1 { font-size: clamp(38px, 5vw, 54px); line-height: 1.02; }
+:is(#page-favourites .stat b, #page-favourites .passport-head h2, #page-favourites .stamp b, #gate .gate-pitch h2) {
+  font-family: var(--serif); font-weight: 700;
+}
+:is(#page-favourites, #gate, #authModal, #profileMenu, .soc-modal) .eyebrow {
+  font-family: var(--hand); font-size: 21px; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+#profileMenu .who b { font-family: var(--serif); font-size: 19px; font-weight: 700; }
+.soc-modal .modal-head h2 { font-family: var(--serif); font-weight: 600; font-size: 34px; }
+.soc-modal .soc-list-head h3 { font-family: var(--serif); font-weight: 600; font-size: 26px; }
