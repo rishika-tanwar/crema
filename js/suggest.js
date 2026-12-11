@@ -30,13 +30,18 @@ var suggest = (function(){
     var el = document.createElement("div");
     el.className = "hc-nudge"; el.setAttribute("role", "status");
     el.innerHTML = '<span class="hc-nudge-ic" aria-hidden="true">☕</span><div class="hc-nudge-txt"><b>Help us brew a better Crema</b><span>Share an idea, or a cafe we\'ve missed.</span></div>' +
-      '<button type="button" class="btn btn-primary btn-sm" data-go>Share</button><button type="button" class="hc-nudge-x" data-x aria-label="Close">×</button>';
+      '<button type="button" class="hc-nudge-x" data-x aria-label="Close">×</button>' +
+      '<div class="hc-nudge-btns"><button type="button" class="btn btn-ghost btn-sm" data-go>Scroll down ↓</button><button type="button" class="btn btn-primary btn-sm" data-fb>Share feedback</button></div>';
     document.body.appendChild(el);
     setTimeout(function(){ el.classList.add("in"); }, 700);
-    var gone = false, t = setTimeout(close, 7000);
+    var gone = false, t = setTimeout(close, 9000);
     function close(){ if (gone) return; gone = true; clearTimeout(t); el.classList.remove("in"); setTimeout(function(){ el.remove(); }, 400); }
     el.onclick = function(e){
       if (e.target.closest("[data-go]")) { var s = $("#helpCrema"); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); close(); }
+      else if (e.target.closest("[data-fb]")) {
+        var f = $("#hcFeedback"); if (f) { f.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ $("#hcMsg").focus({ preventScroll: true }); }, 600); }
+        close();
+      }
       else if (e.target.closest("[data-x]")) close();
     };
     window.addEventListener("hashchange", close, { once: true });
