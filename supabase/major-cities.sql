@@ -22,7 +22,13 @@ insert into public.cities (city, state, lat, lng, span, pages, sort) values
   ('Balasore','Odisha',21.494,86.933,0.05,1,316),
   ('Agatti','Lakshadweep',10.857,72.190,0.03,1,317),
   ('Shaheed Dweep','Andaman and Nicobar Islands',11.833,93.033,0.04,1,318),
-  ('Nubra','Ladakh',34.553,77.567,0.06,1,319)
+  ('Nubra','Ladakh',34.553,77.567,0.06,1,319),
+  ('Gandhinagar','Gujarat',23.223,72.650,0.05,1,320),
+  ('Dwarka','Gujarat',22.240,68.968,0.04,1,321),
+  ('Porbandar','Gujarat',21.642,69.609,0.04,1,322),
+  ('Navsari','Gujarat',20.951,72.923,0.04,1,323),
+  ('Valsad','Gujarat',20.599,72.934,0.04,1,324),
+  ('Mehsana','Gujarat',23.588,72.369,0.04,1,325)
 on conflict (city) do nothing;
 
 update public.cities set active = city in (
@@ -35,7 +41,7 @@ update public.cities set active = city in (
   -- Maharashtra, Goa, Gujarat
   'Mumbai','Pune','Nagpur','Nashik','Chhatrapati Sambhajinagar','Kolhapur','Lonavala','Solapur','Amravati','Mahabaleshwar',
   'Goa',
-  'Ahmedabad','Surat','Vadodara','Rajkot','Bhavnagar','Jamnagar','Junagadh','Anand','Bhuj',
+  'Ahmedabad','Surat','Vadodara','Rajkot','Bhavnagar','Jamnagar','Junagadh','Anand','Bhuj','Gandhinagar','Dwarka','Porbandar','Navsari','Valsad','Mehsana',
   -- Madhya Pradesh, Chhattisgarh
   'Indore','Bhopal','Gwalior','Jabalpur','Ujjain','Sagar','Satna','Pachmarhi','Khajuraho',
   'Raipur','Bhilai','Bilaspur','Durg','Korba','Jagdalpur',
@@ -71,3 +77,6 @@ update public.cities set active = city in (
   'Daman','Silvassa','Diu',
   'Kavaratti','Agatti'
 );
+
+-- Fill Gujarat first: browsers refresh due cities in "sort" order.
+update public.cities set sort = -100 + sort / 10 where state = 'Gujarat' and sort >= 0;
