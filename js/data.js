@@ -18,7 +18,8 @@ var CITY_LIST = [
   { city: "Chennai",    state: "Tamil Nadu",  center: [13.045, 80.262] },
   { city: "Kolkata",    state: "West Bengal", center: [22.540, 88.355] },
   { city: "Chandigarh", state: "Chandigarh",  center: [30.740, 76.785] },
-  { city: "Ahmedabad",  state: "Gujarat",     center: [23.030, 72.570] }
+  { city: "Ahmedabad",  state: "Gujarat",     center: [23.030, 72.570] },
+  { city: "Noida",      state: "Uttar Pradesh", center: [28.570, 77.340] }
 ];
 // The city the visitor last looked at, if it is still listed.
 function lastCity(){ var c = store.get("lastCity", null); return c && cityInfo(c) ? c : "Jaipur"; }
@@ -170,6 +171,15 @@ var CAFES = [
   { id:"cg-willow", city:"Chandigarh", name:"The Willow Cafe", area:"Sector 10", address:"SCO 1, Sector 10-D", lat:30.7520, lng:76.7871, price:2, rating:4.3, hours:"9 AM – 11 PM", kinds:["aesthetic","romantic"], dishes:["Pasta","Cheesecake","Cappuccino"], about:"Bookshelves, soft lights and a quiet garden feel near the museum." },
   { id:"cg-virgin", city:"Chandigarh", name:"Virgin Courtyard", area:"Sector 7", address:"SCO 7, Sector 7-C", lat:30.7339, lng:76.8030, price:3, rating:4.4, hours:"12 PM – 11:30 PM", kinds:["romantic","aesthetic"], dishes:["Risotto","Thin-crust Pizza","Tiramisu"], about:"Mediterranean courtyard with fairy lights. Chandigarh's go-to date night." },
 
+  // ---------- Noida, Uttar Pradesh ----------
+  // Hours left blank where we couldn't confirm them; Google's rating and hours fill in on the next lookup.
+  { id:"no-bluetokai", city:"Noida", name:"Blue Tokai Coffee Roasters", area:"Sector 18", address:"Ground floor, Sector 18 Market", lat:28.5704, lng:77.3221, price:2, rating:4.5, hours:"", kinds:["coffee","work"], dishes:["Pour Over","Cold Brew"], about:"Specialty roaster with an open terrace. A favourite for laptops and long coffees." },
+  { id:"no-readers", city:"Noida", name:"Reader's Coffee House", area:"Sector 18", address:"Sector 18 Market", lat:28.5699, lng:77.3233, price:2, rating:4.3, hours:"", kinds:["cozy","coffee","work"], dishes:["Cold Coffee","Sandwiches"], about:"Quiet, bookish coffee house in the heart of Sector 18." },
+  { id:"no-uch-rewind", city:"Noida", name:"United Coffee House Rewind", area:"Sector 18", address:"G-37, Sector 18", lat:28.5711, lng:77.3214, price:3, rating:4.3, hours:"11 AM – 11 PM", kinds:["heritage","romantic","aesthetic"], dishes:["Cappuccino","Continental Classics"], about:"A modern take on the classic United Coffee House: dark blue walls, low lights, old-world charm." },
+  { id:"no-bigchill", city:"Noida", name:"The Big Chill Cakery", area:"Sector 18", address:"DLF Mall of India, Sector 18", lat:28.5672, lng:77.3211, price:3, rating:4.4, hours:"", kinds:["dessert","cozy"], dishes:["Mississippi Mud Pie","Cheesecake"], about:"Big Chill's dessert cafe. The place to go for cake and shakes after the mall." },
+  { id:"no-kaeclairs", city:"Noida", name:"Ka Eclairs & Kafe", area:"Sector 50", address:"B-1/50, Central Market, Sector 50", lat:28.5714, lng:77.3664, price:2, rating:4.2, hours:"", kinds:["dessert","budget"], dishes:["Eclairs","Coffee"], about:"Neighbourhood bakery cafe known for its eclairs and fresh bakes." },
+  { id:"no-theos", city:"Noida", name:"Theos Cafe & Lounge", area:"Sector 41", address:"Shop 11-12, Ground Floor, Sector 41", lat:28.5640, lng:77.3540, price:2, rating:4.2, hours:"", kinds:["dessert","cozy"], dishes:["Pastries","Hot Chocolate"], about:"Patisserie cafe for pastries, cakes and a slow evening coffee." },
+  { id:"no-sayfontina", city:"Noida", name:"Say Fontina", area:"Sector 63", address:"H-201, Sector 63", lat:28.6260, lng:77.3790, price:2, rating:4.2, hours:"", kinds:["work","aesthetic"], dishes:["Pasta","Pizza"], about:"Italian-leaning cafe near the Sector 63 offices, good for lunch breaks." },
   // ---------- Ahmedabad, Gujarat ----------
   { id:"ah-agashiye", city:"Ahmedabad", name:"Agashiye", area:"Lal Darwaja", address:"House of MG, opp. Sidi Saiyyed Mosque, Lal Darwaja", lat:23.0249, lng:72.5816, price:3, rating:4.5, hours:"12 – 3 PM, 7 – 10:30 PM", kinds:["rooftop","heritage","romantic"], dishes:["Gujarati Thali","Hand-churned Ice Cream"], about:"Rooftop terrace of a 1920s mansion serving a famous unlimited Gujarati thali." },
   { id:"ah-greenhouse", city:"Ahmedabad", name:"The Green House", area:"Lal Darwaja", address:"House of MG, Lal Darwaja", lat:23.0248, lng:72.5814, price:1, rating:4.4, hours:"7:30 AM – 10:30 PM", kinds:["heritage","budget","aesthetic"], dishes:["Masala Chai","Handvo","Sev Khamani"], about:"Courtyard cafe in a heritage hotel. Gujarati snacks and chai in the old city." },
