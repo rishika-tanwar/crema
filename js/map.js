@@ -60,7 +60,7 @@ var CREMA_MAP_STYLE = [
   { featureType: "water", elementType: "geometry", stylers: [{ color: "#c9d6cf" }] },
   { featureType: "road", elementType: "geometry", stylers: [{ color: "#fffaf2" }] },
   { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#ead2a8" }] },
-  { featureType: "park", elementType: "geometry", stylers: [{ color: "#dde3c8" }] },
+  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#dde3c8" }] },
   { featureType: "poi.business", stylers: [{ visibility: "off" }] },
   { featureType: "transit", stylers: [{ visibility: "simplified" }] }
 ];
