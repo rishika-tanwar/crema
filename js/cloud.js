@@ -61,13 +61,18 @@ var cloud = (function(){
     });
   }
   // Live updates: when anyone adds or changes a dish review, every open page refreshes it.
-  var liveTimer = null, channel = null;
+  var liveTimer = null, cafeTimer = null, channel = null;
   function listen(){
     if (channel || !sb.channel) return;
     channel = sb.channel("crema-dish-posts")
       .on("postgres_changes", { event: "*", schema: "public", table: "dish_posts" }, function(){
         clearTimeout(liveTimer);
         liveTimer = setTimeout(function(){ loadPosts().then(function(){ refreshCurrentPage(); }).catch(function(){}); }, 800);
+      })
+      // ...and when any visitor's browser adds or refreshes a city's cafes.
+      .on("postgres_changes", { event: "*", schema: "public", table: "cafes" }, function(){
+        clearTimeout(cafeTimer);
+        cafeTimer = setTimeout(function(){ if (typeof live !== "undefined") live.refresh(); }, 2000);
       })
       .subscribe();
   }

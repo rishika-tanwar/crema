@@ -131,6 +131,24 @@ on the key in Google Cloud (**APIs & Services → Places API (New) → Quotas**)
 monthly allowance. To refresh every city every night instead, set `MAX_REQUESTS` to 250 (about 7,500
 requests a month, which costs money).
 
+### Without Google billing (demo / browser-only key)
+
+The nightly sync needs a server key with billing. Until then Crema fills cities from visitors' browsers,
+using the browser key in `js/config.js`:
+
+- While someone browses, their browser refreshes up to 2 cities that are due (never filled, or older than
+  20 hours), the city they're looking at first, and saves the 4★+ cafes for everyone
+  (`supabase/browser-lookups.sql`: one browser per city at a time, and every cafe is checked).
+- A city appears in the lists only once it has cafes, so nobody lands on an empty page.
+- Google ratings for hand-picked cafes are looked up about once a week and shared, not per visitor.
+- Pages that are open update live when another visitor's browser adds cafes.
+- If Google's daily allowance runs out, browsers wait 3 hours before trying again; the cafes already
+  saved stay up.
+- `supabase/major-cities.sql` keeps the list to the major cities of each state (84 of 207).
+
+When billing is set up, the nightly server sync takes over; set `GOOGLE_PER_CAFE_LOOKUPS = true` in
+`js/config.js` to also get real cafe photos.
+
 ## What the database keeps about people
 
 | Where                   | What                                                                 |

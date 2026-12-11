@@ -35,7 +35,7 @@ var realPhotos = (function(){
     if (mine[c.id]) return Promise.resolve({ url: mine[c.id], src: "mine" });
     if (mem[c.id] !== undefined) return Promise.resolve(mem[c.id]);
     if (pending[c.id]) return pending[c.id];
-    pending[c.id] = fromGoogle(c).then(function(g){ return g && g.url ? { url: g.url, src: "google" } : wiki(c.id).then(function(w){ return w ? { url: w, src: "wiki" } : null; }); })
+    pending[c.id] = (GOOGLE_PER_CAFE_LOOKUPS ? fromGoogle(c) : Promise.resolve(null)).then(function(g){ return g && g.url ? { url: g.url, src: "google" } : wiki(c.id).then(function(w){ return w ? { url: w, src: "wiki" } : null; }); })
       .then(function(r){ mem[c.id] = r; delete pending[c.id]; return r; });
     return pending[c.id];
   }
@@ -56,7 +56,10 @@ var realPhotos = (function(){
   function fillRatings(root){
     $$("[data-grating]", root).forEach(function(el){
       var c = cafeById(el.dataset.grating); if (!c) return;
-      fromGoogle(c).then(function(g){
+      // Google cafes already show their Google rating in the drawer's first box.
+      if (c.live && !el.classList.contains("g-pill")) return;
+      var shared = live.googleRating(c);
+      (shared ? Promise.resolve(shared) : GOOGLE_PER_CAFE_LOOKUPS ? fromGoogle(c) : Promise.resolve(null)).then(function(g){
         if (!g || !g.rating) return;
         var n = g.count >= 1000 ? (g.count / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(g.count);
         if (el.classList.contains("g-pill")) el.innerHTML = '<b>G</b> ' + g.rating.toFixed(1) + " <small>(" + n + ")</small>";

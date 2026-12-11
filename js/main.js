@@ -27,5 +27,6 @@ cloud.start(function(){
   if (!currentUser() && $("#gate").hidden) openGate("signup");
 });
 if (!currentUser()) openGate("signup");
-live.start(refreshLiveViews);   // newest cities and Google cafes (the sync refreshes them every 24 hours)
+// Newest cities and Google cafes. "busy" means this browser is checking Google for a city right now.
+live.start(function(why){ if (why === "busy") { if (currentPage() === "explore") renderResults(); } else refreshLiveViews(); });
 runSplash(function(){ if (currentUser()) showSoundInvite(); else $("#gateName").focus(); });

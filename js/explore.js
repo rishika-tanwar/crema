@@ -87,7 +87,7 @@ function renderKindPicker(){
 }
 function renderResults(){
   var list = filtered(), total = CAFES.filter(function(c){ return c.city === state.city; }).length;
-  $("#exploreSub").textContent = list.length + " of " + total + " cafes" + (state.kind !== "all" ? " · " + (TAB_NAME[state.kind] || KINDS[state.kind]) : "") + (state.best ? " · best only" : "") + (state.open ? " · open now" : "") + (live.lastSync() ? " · updated " + timeAgo(live.lastSync()) : "");
+  $("#exploreSub").textContent = list.length + " of " + total + " cafes" + (state.kind !== "all" ? " · " + (TAB_NAME[state.kind] || KINDS[state.kind]) : "") + (state.best ? " · best only" : "") + (state.open ? " · open now" : "") + (live.busyCity() === state.city ? " · checking Google for more…" : live.lastSync() ? " · updated " + timeAgo(live.lastSync()) : "");
   $("#results").innerHTML = list.length ? list.map(function(c){ return cardHtml(c).replace('class="cafe-card', 'class="cafe-card reveal'); }).join("")
     : total === 0
       // A city whose cafes haven't been gathered yet (the daily Google sync fills it in).
