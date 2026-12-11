@@ -20,7 +20,7 @@ function route(){
   // The Explore quote is a welcome: each person sees it once, on their first trip to Explore.
   if (lastPage === "home" && page === "explore") {
     var who = currentUser(), vk = "veilSeen:" + (who ? who.email : "guest");
-    if (!store.get(vk, false)) { store.set(vk, true); showVeil(); }
+    if (!store.get(vk, false) && !store.get("veilSeen", false)) { store.set(vk, true); store.set("veilSeen", true); showVeil(); }
   }
   if (page === "favourites" && lastPage !== "favourites" && typeof suggest !== "undefined") suggest.welcome();
   lastPage = page;

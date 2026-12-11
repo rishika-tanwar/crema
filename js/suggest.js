@@ -24,14 +24,22 @@ var suggest = (function(){
   function q(p){ return p.then(function(r){ if (r.error) throw r.error; return r.data; }); }
 
   /* ---------- The welcome line, like the quote on Home ---------- */
+  // A small card at the bottom of the screen (no blur), once per visit.
   function welcome(){
-    if (welcomed) return; welcomed = true;
-    var v = document.getElementById("journalVeil");
-    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    v.classList.remove("out"); v.hidden = false;
-    var done = function(){ v.classList.add("out"); setTimeout(function(){ v.hidden = true; v.classList.remove("out"); }, 600); };
-    var t = setTimeout(done, 2600);
-    v.onclick = function(){ clearTimeout(t); done(); };
+    if (welcomed || !me()) return; welcomed = true;
+    var el = document.createElement("div");
+    el.className = "hc-nudge"; el.setAttribute("role", "status");
+    el.innerHTML = '<span class="hc-nudge-ic" aria-hidden="true">☕</span><div class="hc-nudge-txt"><b>Help us brew a better Crema</b><span>Share an idea, or a cafe we\'ve missed.</span></div>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-go>Share</button><button type="button" class="hc-nudge-x" data-x aria-label="Close">×</button>';
+    document.body.appendChild(el);
+    setTimeout(function(){ el.classList.add("in"); }, 700);
+    var gone = false, t = setTimeout(close, 7000);
+    function close(){ if (gone) return; gone = true; clearTimeout(t); el.classList.remove("in"); setTimeout(function(){ el.remove(); }, 400); }
+    el.onclick = function(e){
+      if (e.target.closest("[data-go]")) { var s = $("#helpCrema"); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); close(); }
+      else if (e.target.closest("[data-x]")) close();
+    };
+    window.addEventListener("hashchange", close, { once: true });
   }
 
   /* ---------- Your suggestions ---------- */
