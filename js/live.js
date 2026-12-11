@@ -6,6 +6,28 @@
    pages open instantly and still work offline.
    ========================================================================== */
 var live = (function(){
+  /* Hand-picked cafes: add the moods their own write-up already points to
+     (a "rooftop" in the address, "books" or "Wi-Fi" in the note, cakes on the menu…). */
+  (function(){
+    var RULES = [
+      ["rooftop",  /rooftop|roof top|terrace|top floor|top-floor|sky lounge/],
+      ["work",     /\bwork|wi-?fi|laptop|librar|books?\b|bookstore|quiet|co-?working|meetings|specialty coffee|roaster|coffee bar|pour over|opens early/],
+      ["romantic", /date|couple|romantic|view|garden|lake|river|sea|beach|candle|sunset|fine dining|upscale|elegant/],
+      ["cozy",     /cos(y|ier)|coz(y|ier)|warm|homely|little|tiny|small|corner|nook|relaxed|laid-back|calm|bungalow|hideout|hangout/],
+      ["aesthetic",/\bart\b|arty|gallery|decor|interiors|pretty|stylish|instagram|design|chic|beautiful|lovely|themed|vintage/],
+      ["heritage", /\bold\b|oldest|since|heritage|colonial|legacy|classic|iconic|landmark|institution|indian coffee house|19\d\d|18\d\d|restored/],
+      ["dessert",  /cake|brownie|waffle|pastr|cheesecake|croissant|hot chocolate|dessert|bakery|bakes|donut|eclair|gelato|chocolate/],
+      ["coffee",   /specialty coffee|roaster|pour over|cold brew|espresso|filter coffee/]
+    ];
+    CAFES.forEach(function(c){
+      var text = [c.name, c.area, c.address, c.about, (c.dishes || []).join(" ")].join(" ").toLowerCase();
+      RULES.forEach(function(r){ if (r[1].test(text) && c.kinds.indexOf(r[0]) < 0) c.kinds.push(r[0]); });
+      if (c.kinds.indexOf("coffee") > -1 && c.kinds.indexOf("work") < 0) c.kinds.push("work");
+      if (c.kinds.indexOf("rooftop") > -1 && c.kinds.indexOf("romantic") < 0) c.kinds.push("romantic");
+      if (c.price >= 3 && c.kinds.indexOf("romantic") < 0) c.kinds.push("romantic");
+      if (c.price <= 1 && c.kinds.indexOf("budget") < 0) c.kinds.push("budget");
+    });
+  })();
   var KEY = "crema.live.v1", HANDPICKED = CAFES.slice(), BASE_CITIES = CITY_LIST.slice();
   var lastSync = null;
 
@@ -21,13 +43,39 @@ var live = (function(){
   function handpickedFor(r){ for (var i = 0; i < HANDPICKED.length; i++) if (sameCafe(HANDPICKED[i], r)) return HANDPICKED[i]; return null; }
   function isHandpicked(r){ return !!handpickedFor(r); }
   var meta = {}, gRating = {};
+  /* Google only tells us coffee / desserts / rooftop / budget. To make every mood tab useful,
+     guess the rest from what we do know: name, price, rating, review count and hours. */
+  function hour(t){ // "8:30 AM" -> 8.5, "12 AM" -> 24
+    var m = /(\d{1,2})(?::(\d\d))?\s*(AM|PM)?/i.exec(t || ""); if (!m) return null;
+    var h = Number(m[1]) % 12 + (Number(m[2]) || 0) / 60, ap = (m[3] || "").toUpperCase();
+    if (ap === "PM") h += 12; else if (ap === "AM" && h < 5) h += 24;
+    return h;
+  }
+  function guessKinds(r, base){
+    var n = String(r.name || "").toLowerCase(), price = Number(r.price) || 2, rating = Number(r.rating) || 4,
+        count = Number(r.rating_count) || 0, week = Array.isArray(r.hours_week) ? r.hours_week : [];
+    var early = week.some(function(d){ var o = hour(String(d).split("–")[0]); return o !== null && o <= 9; });
+    var late = week.some(function(d){ var c = hour(String(d).split("–")[1]); return c !== null && c >= 23.9; });
+    var k = base.slice(), add = function(x){ if (k.indexOf(x) < 0) k.push(x); };
+    if (/rooftop|roof top|terrace|sky|heights|\bon top\b/.test(n)) add("rooftop");
+    if (/coffee|roaster|brew|espresso|kaapi|third wave|blue tokai|starbucks|barista/.test(n)) add("coffee");
+    if (/bake|patisserie|dessert|cake|chocolate|waffle|gelato|creamery/.test(n)) add("dessert");
+    if (k.indexOf("coffee") > -1 || early || /book|librar|work|study|reserve|chapter|desk/.test(n)) add("work");
+    if (/haveli|heritage|palace|\bfort\b|mahal|indian coffee house|irani|since \d{4}|\b1[89]\d\d\b|\bold\b|vintage/.test(n)) add("heritage");
+    if (/\bart\b|studio|gallery|design|bloom|flower|bistro|patisserie|aesthetic|modern|story|stories|fenster|white/.test(n) || (rating >= 4.6 && count >= 200)) add("aesthetic");
+    if (price >= 3 || k.indexOf("rooftop") > -1 || /lounge|terrace|garden|bistro|view|lake|fine dine|patio|courtyard|candle/.test(n) || (late && rating >= 4.5)) add("romantic");
+    if (/house|home|nest|nook|corner|cottage|bungalow|garden|hut|\bden\b|attic|kafe|meet|pulp/.test(n) || (price <= 2 && rating >= 4.3)) add("cozy");
+    if (price <= 1) add("budget");
+    if (!k.length) add("cozy");
+    return k;
+  }
   function toCafe(r){
     var week = Array.isArray(r.hours_week) ? r.hours_week : [];
     var count = Number(r.rating_count) || 0;
     return {
       id: r.id, city: r.city, name: r.name, area: r.area || r.city, address: r.address || r.area || "",
       lat: Number(r.lat), lng: Number(r.lng), price: Math.min(4, Math.max(1, Number(r.price) || 2)), rating: Number(r.rating) || 4,
-      hours: week[new Date().getDay()] || "", kinds: Array.isArray(r.kinds) ? r.kinds.filter(function(k){ return KINDS[k]; }) : [],
+      hours: week[new Date().getDay()] || "", kinds: guessKinds(r, Array.isArray(r.kinds) ? r.kinds.filter(function(k){ return KINDS[k]; }) : []),
       dishes: [], about: "Rated " + (Number(r.rating) || 4).toFixed(1) + " on Google by " + count.toLocaleString("en-IN") + (count === 1 ? " person." : " people."),
       live: true, mapsUrl: r.maps_url || "", ratingCount: count
     };
@@ -173,6 +221,18 @@ var live = (function(){
       return search({ textQuery: "cafes in " + m.city + ", " + m.state, maxResultCount: 20, minRating: 4, locationRestriction: box })
         .then(function(places){
           places.forEach(function(p){ if (keep(p, m)) { var r = toRow(p, m); rows[r.id] = r; } });
+          // A second, smaller search finds the city's rooftop cafes, which names rarely give away.
+          return search({ textQuery: "rooftop cafes in " + m.city + ", " + m.state, maxResultCount: 10, minRating: 4, locationRestriction: box })
+            .then(function(tops){
+              tops.forEach(function(p){
+                if (!keep(p, m)) return;
+                var r = rows["g-" + p.id] || toRow(p, m);
+                if (r.kinds.indexOf("rooftop") < 0) r.kinds.push("rooftop");
+                rows[r.id] = r;
+              });
+            }, function(e){ if (isQuota(e)) throw e; });
+        })
+        .then(function(){
           // Google ratings for our hand-picked cafes here that the search didn't bring back.
           // Only those without one yet: a saved rating lasts about a week (the database drops
           // it after 7 days unseen), so each one costs a search once a week, not daily.

@@ -113,7 +113,12 @@ function renderMoodNote(){
 }
 function renderResults(){
   renderMoodNote();
-  var list = filtered(), total = CAFES.filter(function(c){ return c.city === state.city; }).length;
+  var list = filtered(), here = CAFES.filter(function(c){ return c.city === state.city; }), total = here.length;
+  // Fade the mood tabs that have no cafes in this city yet.
+  Array.prototype.forEach.call(document.querySelectorAll("#kindTabs button"), function(b){
+    var k = b.dataset.kind, none = k !== "all" && total > 0 && !here.some(function(c){ return c.kinds.indexOf(k) > -1; });
+    b.classList.toggle("none", none); b.title = none ? "No " + (TAB_NAME[k] || KINDS[k]).toLowerCase() + " cafes in " + state.city + " yet" : "";
+  });
   $("#exploreSub").textContent = list.length + " of " + total + " cafes" + (state.kind !== "all" ? " · " + moodName(state.kind) : "") + (state.best ? " · best only" : "") + (state.open ? " · open now" : "") + (live.busyCity() === state.city ? " · checking Google for more…" : "");
   $("#results").innerHTML = list.length ? list.map(function(c){ return cardHtml(c).replace('class="cafe-card', 'class="cafe-card reveal'); }).join("")
     : total === 0
@@ -121,7 +126,9 @@ function renderResults(){
       ? '<div class="empty">' + ICON.cup + "<h3>We're gathering the best cafes in " + esc(state.city) + "</h3>" +
         "<p>They'll appear here soon, all rated 4★ and above. Meanwhile, see what's nearby on the map.</p>" +
         '<a class="btn btn-ghost" style="margin-top:12px" target="_blank" rel="noopener" href="' + mapsSearchLink("cafes in " + state.city + ", " + stateOf(state.city)) + '">Open cafes in Google Maps ↗</a></div>'
-      : '<div class="empty">' + ICON.cup + '<h3>No cafes match</h3><p>Try another kind of cafe or turn off "Best only".</p></div>';
+      : (state.kind !== "all" && !state.best && !state.open && !(state.q || "").trim()
+        ? '<div class="empty">' + ICON.cup + "<h3>No " + esc(moodName(state.kind).toLowerCase()) + " cafes in " + esc(state.city) + " yet</h3><p>We haven't found one we'd recommend here. Try another kind of cafe, or see all " + total + " cafes.</p></div>"
+        : '<div class="empty">' + ICON.cup + '<h3>No cafes match</h3><p>Try another kind of cafe or turn off "Best only".</p></div>');
   drawMarkers(list);
   observeReveals();
   realPhotos.hydrate($("#results"));

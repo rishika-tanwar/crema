@@ -1586,3 +1586,6 @@ html[data-theme="dark"] .cdrop-item.is-on { color: #e9cfa9; }
 .mood-note span { font-family: var(--serif); font-style: italic; font-size: 15.5px; }
 @keyframes moodNoteIn { from { opacity: 0; transform: translateY(4px); } }
 html[data-theme="dark"] .mood-note b { color: #e2b98a; }
+
+/* A mood with no cafes in this city yet */
+.kind-tabs button.none:not(.active) { opacity: .45; }
