@@ -5,6 +5,7 @@
    <select> for its value and "change" event, hides it, and shows a styled
    button and list in its place.
    ========================================================================== */
+function coarse(){ return !!(window.matchMedia && matchMedia("(pointer: coarse)").matches); }
 function fancySelect(sel, opts){
   if (!sel || sel._fancy) return;
   opts = opts || {};
@@ -62,7 +63,8 @@ function fancySelect(sel, opts){
     if (search) search.value = "";
     render();
     menu.hidden = false; wrap.classList.add("is-open"); btn.setAttribute("aria-expanded", "true");
-    if (search) search.focus(); else menu.focus();
+    // On phones, focusing the search box would pop up the keyboard over the list; tap it to search.
+    if (search && !coarse()) search.focus(); else menu.focus({ preventScroll: true });
     var cur = list.querySelector(".is-on"); if (cur) cur.scrollIntoView({ block: "center" });
   }
   function close(focusBtn){
@@ -101,7 +103,10 @@ function fancySelect(sel, opts){
   if (search) search.addEventListener("input", render);
   else menu.tabIndex = -1;
   document.addEventListener("mousedown", function(e){ if (!wrap.contains(e.target)) close(); });
-  window.addEventListener("resize", function(){ close(); });
+  // Close when the window really changes size, but not when a phone's keyboard opens or
+  // its address bar slides away (those only change the height).
+  var lastW = window.innerWidth;
+  window.addEventListener("resize", function(){ if (Math.abs(window.innerWidth - lastW) > 40) close(); lastW = window.innerWidth; });
 
   // Keep the button in step when code changes the <select>'s value or its options.
   var proto = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
