@@ -17,7 +17,12 @@ function showVeil(){
 }
 function route(){
   var page = currentPage();
-  if (lastPage === "home" && page === "explore") showVeil();
+  // The Explore quote is a welcome: each person sees it once, on their first trip to Explore.
+  if (lastPage === "home" && page === "explore") {
+    var who = currentUser(), vk = "veilSeen:" + (who ? who.email : "guest");
+    if (!store.get(vk, false)) { store.set(vk, true); showVeil(); }
+  }
+  if (page === "favourites" && lastPage !== "favourites" && typeof suggest !== "undefined") suggest.welcome();
   lastPage = page;
   $$("main > .page").forEach(function(s){ var on = s.id === "page-" + page; s.hidden = !on; if (on) { s.classList.remove("enter"); void s.offsetWidth; s.classList.add("enter"); } });
   $$("[data-route]").forEach(function(a){ a.classList.toggle("active", a.dataset.route === page); });

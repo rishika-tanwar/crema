@@ -107,6 +107,7 @@ function renderWishlist(u){
 }
 function renderFavourites(){
   var u = currentUser(), grid = $("#favGrid");
+  if (typeof suggest !== "undefined") suggest.render();
   $$("#journalSwitch button").forEach(function(b){ b.classList.toggle("active", b.dataset.js === journalTab); });
   $("#wishCount").textContent = u && u.wish && u.wish.length ? "(" + u.wish.length + ")" : "";
   if (u && journalTab === "wish") return renderWishlist(u);

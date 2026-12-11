@@ -988,3 +988,7 @@ html[data-theme="dark"] .veil-quote {
 .field.invalid .cdrop--field .cdrop-btn { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(184,87,74,.1); }
 .cdrop--field .cdrop-menu { width: 100%; max-width: none; }
 html[data-theme="dark"] .cdrop--field .cdrop-btn { background: transparent; border-color: rgba(255,255,255,.14); }
+
+.veil-sub { display: block; margin-top: 14px; font-family: Inter, "Segoe UI", sans-serif; font-style: normal; font-size: 14.5px; color: var(--ink-2); letter-spacing: .01em; }
+html[data-theme="dark"] .veil-sub { color: rgba(246, 234, 217, .8); }
+#journalVeil { pointer-events: auto; cursor: pointer; }

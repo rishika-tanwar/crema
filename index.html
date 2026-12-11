@@ -13,10 +13,10 @@
   <link rel="stylesheet" href="css/vendor/leaflet.css">
   <link rel="stylesheet" href="css/base.css?v=20261211e">
   <link rel="stylesheet" href="css/layout.css?v=20261211q">
-  <link rel="stylesheet" href="css/home.css?v=20261211e">
+  <link rel="stylesheet" href="css/home.css?v=20261211t">
   <link rel="stylesheet" href="css/explore.css?v=20261211m">
   <link rel="stylesheet" href="css/drawer.css?v=20261211e">
-  <link rel="stylesheet" href="css/journal.css?v=20261211g">
+  <link rel="stylesheet" href="css/journal.css?v=20261211u">
   <link rel="stylesheet" href="css/share.css?v=20261211q">
   <link rel="stylesheet" href="css/splash.css?v=20261211e">
   <link rel="stylesheet" href="css/login.css?v=20261211e">
@@ -196,6 +196,33 @@
       <button type="button" data-ff="want">Want to go</button>
     </div>
     <div class="journal" id="favGrid"></div>
+
+    <!-- Help shape Crema: suggest a cafe we've missed, or send an idea -->
+    <section class="help-crema" id="helpCrema" hidden>
+      <p class="eyebrow">Help shape Crema</p>
+      <h2>Know a cafe <em>we've missed?</em></h2>
+      <p class="muted">Tell us about an underrated cafe, or anything that would make Crema better.</p>
+      <div class="hc-grid">
+        <form class="hc-card" id="hcSuggest" novalidate>
+          <h3>Suggest a cafe</h3>
+          <p class="hc-sub">We check it on Google right away. If it's open and rated 4★+ by at least 30 people, it goes live for everyone.</p>
+          <label class="field"><span>Cafe name</span><input id="hcName" maxlength="120" placeholder="e.g. The Hidden Brew" autocomplete="off"></label>
+          <label class="field"><span>City</span><select id="hcCity" aria-label="City"></select></label>
+          <label class="field"><span>Area <small>(optional)</small></span><input id="hcArea" maxlength="120" placeholder="e.g. C-Scheme" autocomplete="off"></label>
+          <label class="field"><span>Why you love it <small>(optional)</small></span><textarea id="hcNote" maxlength="500" rows="2" placeholder="Best cold coffee in town, quiet corner seats…"></textarea></label>
+          <p class="soc-err" id="hcErr" hidden></p>
+          <button class="btn btn-primary" type="submit">Send for review</button>
+          <div class="hc-mine" id="hcMine"></div>
+        </form>
+        <form class="hc-card" id="hcFeedback" novalidate>
+          <h3>Ideas and feedback</h3>
+          <p class="hc-sub">Something to fix, a feature you'd love, a city we should add? The Crema team reads every note.</p>
+          <label class="field"><span>Your note</span><textarea id="hcMsg" maxlength="2000" rows="6" placeholder="I'd love it if Crema…"></textarea></label>
+          <p class="soc-err" id="hcFbErr" hidden></p>
+          <button class="btn btn-primary" type="submit">Send feedback</button>
+        </form>
+      </div>
+    </section>
   </section>
 </main>
 <!-- Login page: shown on open until you sign in -->
@@ -237,6 +264,7 @@
 </div>
 
 <!-- Page-change quote: a soft blur on the way from Home to Explore -->
+<div class="veil" id="journalVeil" aria-hidden="true" hidden><p class="veil-quote"><span class="qm">&ldquo;</span>Help us brew<br><em>a better Crema.</em><span class="qm">&rdquo;</span><span class="veil-sub">Share your ideas and the cafes we've missed, at the end of your journal.</span></p></div>
 <div class="veil" id="veil" aria-hidden="true" hidden><p class="veil-quote"><span class="qm">&ldquo;</span>Come for the coffee,<br><em>stay for the feeling.</em><span class="qm">&rdquo;</span></p></div>
 
 <div class="splash" id="splash" role="presentation">
@@ -348,23 +376,24 @@
 <script src="js/data.js?v=20261211e"></script>
 <script src="js/core.js?v=20261211e"></script>
 <script src="js/cloud.js?v=20261211e"></script>
-<script src="js/live.js?v=20261211e"></script>
+<script src="js/live.js?v=20261211t"></script>
 <script src="js/auth.js?v=20261211e"></script>
 <script src="js/home.js?v=20261211e"></script>
 <script src="js/map.js?v=20261211e"></script>
 <script src="js/dropdown.js?v=20261211p"></script>
 <script src="js/explore.js?v=20261211q"></script>
-<script src="js/journal.js?v=20261211e"></script>
+<script src="js/journal.js?v=20261211t"></script>
 <script src="js/features.js?v=20261211e"></script>
 <script src="js/passport.js?v=20261211e"></script>
 <script src="js/sound.js?v=20261211e"></script>
 <script src="js/share.js?v=20261211r"></script>
 <script src="js/drawer.js?v=20261211e"></script>
-<script src="js/router.js?v=20261211q"></script>
+<script src="js/router.js?v=20261211t"></script>
 <script src="js/photos.js?v=20261211e"></script>
 <script src="js/login.js?v=20261211e"></script>
 <script src="js/main.js?v=20261211e"></script>
 <script src="js/social.js?v=20261211s"></script>
 <script src="js/locate.js?v=1"></script>
+<script src="js/suggest.js?v=1"></script>
 </body>
 </html>

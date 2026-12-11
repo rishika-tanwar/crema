@@ -219,6 +219,28 @@ var live = (function(){
     boot: function(){ apply(readCache()); },
     lastSync: function(){ return lastSync; },
     // Download fresh data now, then again every few hours while the page stays open.
+    // Look up one cafe someone suggested. Resolves { row } when it qualifies, { reason } when
+    // it doesn't, or { wait: true } when Google can't be asked right now (daily limit).
+    checkCafe: function(name, area, city){
+      var m = meta[city];
+      if (!m) return Promise.resolve({ reason: "other_city" });
+      if (quotaOut() || !(typeof googleKey === "function" && googleKey())) return Promise.resolve({ wait: true });
+      var want = norm(name);
+      return search({ textQuery: [name, area, m.city, m.state].filter(Boolean).join(", "), maxResultCount: 5, locationBias: { lat: m.center[0], lng: m.center[1] } })
+        .then(function(ps){
+          ps = ps.filter(function(p){ return p && p.id && p.location; });
+          var p = ps.filter(function(x){ var n = norm(x.displayName); return n && want && (n.indexOf(want) > -1 || want.indexOf(n) > -1); })[0] || ps[0];
+          if (!p) return { reason: "not_found" };
+          if (p.businessStatus && p.businessStatus !== "OPERATIONAL") return { reason: "closed" };
+          if (Math.abs(p.location.lat() - m.center[0]) > m.span * 1.5 || Math.abs(p.location.lng() - m.center[1]) > m.span * 1.5) return { reason: "other_city" };
+          if (typeof p.rating !== "number" || p.rating < 4) return { reason: "low_rating" };
+          if ((p.userRatingCount || 0) < 30) return { reason: "few_reviews" };
+          var types = p.types || [];
+          if (types.length && !(CAFE_TYPES.indexOf(p.primaryType) > -1 || types.some(function(x){ return CAFE_TYPES.indexOf(x) > -1 || /restaurant|food|meal_takeaway/.test(x); }) || CAFE_WORDS.test(String(p.displayName || "")))) return { reason: "not_cafe" };
+          return { row: toRow(p, m) };
+        }, function(e){ isQuota(e); return { wait: true }; });
+    },
+    cityNames: function(){ return Object.keys(meta).sort(function(a, b){ return a.localeCompare(b); }).map(function(k){ return { city: k, state: meta[k].state }; }); },
     start: function(onChange){
       if (!(SUPABASE_URL && SUPABASE_KEY)) return;
       onChangeCb = function(why){ onChange(why); };
