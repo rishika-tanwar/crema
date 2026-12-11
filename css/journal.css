@@ -672,3 +672,14 @@ html[data-theme="dark"] .help-crema h2 em { background-image: linear-gradient(10
 .hc-nudge-btns { flex: 1 1 100%; display: flex; gap: 8px; justify-content: flex-end; }
 .hc-nudge-btns .btn { white-space: nowrap; }
 @media (max-width: 600px) { .hc-nudge-btns .btn { flex: 1; justify-content: center; } }
+
+/* Card titles and the pop-up title: same family as the section heading */
+.hc-card h3, .hc-nudge-txt b { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; letter-spacing: -.2px; }
+.hc-card h3 { font-size: 26px; line-height: 1.1; }
+.hc-card h3 em, .hc-nudge-txt b em { font-style: italic; color: var(--caramel); }
+.hc-nudge-txt b { font-size: 17px; line-height: 1.2; }
+.hc-nudge-txt span { font-size: 13px; margin-top: 2px; }
+.hc-sub { margin: -4px 0 4px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.hc-card .field > span { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mocha, var(--ink-2)); }
+.hc-card .field > span small { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 12px; }
+.hc-card input::placeholder, .hc-card textarea::placeholder { font-style: italic; color: var(--ink-3); }

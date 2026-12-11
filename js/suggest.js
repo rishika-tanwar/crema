@@ -29,7 +29,7 @@ var suggest = (function(){
     if (welcomed || !me()) return; welcomed = true;
     var el = document.createElement("div");
     el.className = "hc-nudge"; el.setAttribute("role", "status");
-    el.innerHTML = '<span class="hc-nudge-ic" aria-hidden="true">☕</span><div class="hc-nudge-txt"><b>Help us brew a better Crema</b><span>Share an idea, or a cafe we\'ve missed.</span></div>' +
+    el.innerHTML = '<span class="hc-nudge-ic" aria-hidden="true">☕</span><div class="hc-nudge-txt"><b>Help us brew a <em>better Crema</em></b><span>Share an idea, or a cafe we\'ve missed.</span></div>' +
       '<button type="button" class="hc-nudge-x" data-x aria-label="Close">×</button>' +
       '<div class="hc-nudge-btns"><button type="button" class="btn btn-ghost btn-sm" data-go>Scroll down ↓</button><button type="button" class="btn btn-primary btn-sm" data-fb>Share feedback</button></div>';
     document.body.appendChild(el);
