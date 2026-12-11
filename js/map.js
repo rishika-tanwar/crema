@@ -30,7 +30,7 @@ function mapsSearchLink(q){ return "https://www.google.com/maps/search/?api=1&qu
 function renderFindsStrip(){
   var el = $("#findsStrip"); if (!el) return;
   el.innerHTML = '<button type="button" data-find="" class="' + (state.activeId ? "" : "active") + '">All cafes</button>' +
-    lastList.map(function(c){ return '<button type="button" data-find="' + c.id + '" class="' + (c.id === state.activeId ? "active" : "") + '">' + esc(c.name) + "<i>★" + c.rating.toFixed(1) + "</i></button>"; }).join("");
+    lastList.map(function(c){ return '<button type="button" data-find="' + c.id + '" class="' + (c.id === state.activeId ? "active" : "") + '">' + esc(c.name) + "<i>★" + ratingLabel(c) + "</i></button>"; }).join("");
   var a = el.querySelector(".active"); if (a && a.dataset.find) a.scrollIntoView({ block: "nearest", inline: "center" });
 }
 function drawMarkers(list){
@@ -93,11 +93,11 @@ function ensureLeaflet(){
   return true;
 }
 function pinHtml(c){
-  return '<span class="pin' + (isFav(c.id) ? " fav" : "") + (c.id === state.activeId ? " hl" : "") + '" data-pin="' + c.id + '">★ ' + c.rating.toFixed(1) + "</span>";
+  return '<span class="pin' + (isFav(c.id) ? " fav" : "") + (c.id === state.activeId ? " hl" : "") + '" data-pin="' + c.id + '">★ ' + ratingLabel(c) + "</span>";
 }
 function popupEl(c){
   var d = document.createElement("div"); d.className = "map-popup";
-  d.innerHTML = "<b>" + esc(c.name) + "</b>★ " + c.rating.toFixed(1) + " · " + priceText(c.price) + " · " + esc(c.area) + '<br><button type="button">View cafe</button>';
+  d.innerHTML = "<b>" + esc(c.name) + "</b>★ " + ratingLabel(c) + (c.price ? " · " + priceText(c.price) : "") + " · " + esc(c.area) + '<br><button type="button">View cafe</button>';
   d.querySelector("button").onclick = function(){ openCafe(c.id); };
   return d;
 }
@@ -112,7 +112,7 @@ function drawLeaflet(list){
     });
     if (list.length > 1) lmap.fitBounds(list.map(function(c){ return [c.lat, c.lng]; }), { padding: [60, 50], maxZoom: 15 });
     else if (list.length === 1) lmap.setView([list[0].lat, list[0].lng], 15);
-    else if (state.city) lmap.setView(cityInfo(state.city).center, 12);
+    else if (state.city && cityInfo(state.city)) lmap.setView(cityInfo(state.city).center, 12);
   }, 30);
 }
 
@@ -128,7 +128,7 @@ function drawGoogleMarkers(list){
   var b = new google.maps.LatLngBounds();
   list.forEach(function(c){
     var m = new google.maps.Marker({ map: gmap, position: { lat: c.lat, lng: c.lng }, title: c.name,
-      label: { text: c.rating.toFixed(1), color: "#fff", fontSize: "11px", fontWeight: "700" },
+      label: { text: ratingLabel(c), color: "#fff", fontSize: "11px", fontWeight: "700" },
       icon: { path: google.maps.SymbolPath.CIRCLE, scale: 15, fillColor: isFav(c.id) ? "#b8574a" : c.id === state.activeId ? "#c99a3e" : "#6f4e37", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 } });
     m.addListener("click", function(){ gInfo.setContent(popupEl(c)); gInfo.open(gmap, m); });
     gMarkers[c.id] = m; b.extend(m.getPosition());

@@ -1497,3 +1497,75 @@ html[data-theme="dark"] .surprise {
   color: #e9cfa9;
   border-color: rgba(255, 255, 255, .2);
 }
+
+/* Cafes found by the daily Google sync */
+.dish-tag.via-google { background: transparent; color: var(--muted, #8a7a6c); padding-left: 0; }
+
+/* ---------- Crema dropdowns (js/dropdown.js) ---------- */
+.cdrop-native { display: none !important; }
+.cdrop { position: relative; display: inline-flex; }
+.mood-select .li, .city-pick .li { z-index: 2; }
+.cdrop-btn {
+  display: inline-flex; align-items: center; gap: 10px; width: 100%;
+  font-family: var(--sans); font-weight: 600; color: var(--ink-2);
+  background: transparent; border: 0; cursor: pointer; white-space: nowrap; text-align: left;
+  transition: color .2s, border-color .2s, background-color .2s, box-shadow .2s;
+}
+.cdrop-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.cdrop-caret { width: 15px; height: 15px; flex: none; fill: none; stroke: var(--caramel); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.cdrop.is-open .cdrop-caret { transform: rotate(180deg); }
+.cdrop-btn:focus-visible { outline: 0; box-shadow: 0 0 0 4px rgba(176,125,82,.18); }
+
+/* Your mood? */
+.cdrop--mood .cdrop-btn { height: 40px; padding: 0 14px 0 40px; border-left: 1.5px solid var(--line); font-size: 14px; }
+.cdrop--mood .cdrop-btn:hover, .mood-select.on .cdrop-btn { color: var(--mocha); }
+html[data-theme="dark"] .mood-select.on .cdrop-btn { color: #e9cfa9; }
+
+/* City */
+.cdrop--city .cdrop-btn {
+  height: 46px; min-width: 220px; padding: 0 14px 0 38px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--paper); font-size: 15.5px; color: var(--ink);
+}
+.cdrop--city .cdrop-btn:hover, .cdrop--city.is-open .cdrop-btn { border-color: var(--caramel); }
+.cdrop--city.is-open .cdrop-btn { box-shadow: 0 0 0 4px rgba(176,125,82,.14); }
+html[data-theme="dark"] .cdrop--city .cdrop-btn { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.14); }
+
+/* Sort */
+.cdrop--sort .cdrop-btn { height: 42px; padding: 0 12px 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 14px; font-weight: 500; }
+.cdrop--sort .cdrop-btn:hover, .cdrop--sort.is-open .cdrop-btn { border-color: var(--latte); color: var(--ink); }
+html[data-theme="dark"] .cdrop--sort .cdrop-btn { background: rgba(255,255,255,.04); }
+
+/* The open list */
+.cdrop-menu {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 80;
+  min-width: 100%; width: max-content; max-width: min(320px, 90vw);
+  padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper);
+  box-shadow: 0 2px 6px rgba(43,29,22,.06), 0 18px 44px rgba(43,29,22,.16);
+  animation: cdropIn .16s ease-out; outline: 0;
+}
+.cdrop--city .cdrop-menu { left: auto; right: 0; width: 100%; }
+@keyframes cdropIn { from { opacity: 0; transform: translateY(-4px); } }
+.cdrop-list { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--latte) transparent; }
+.cdrop-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
+  font-family: var(--sans); font-size: 14px; font-weight: 500; color: var(--ink-2); cursor: pointer; user-select: none;
+}
+.cdrop-item > span:not(.cdrop-ic) { flex: 1; }
+.cdrop-item.is-active { background: var(--foam); color: var(--ink); }
+.cdrop-item.is-on { color: var(--mocha); font-weight: 600; }
+html[data-theme="dark"] .cdrop-item.is-on { color: #e9cfa9; }
+.cdrop-ic { display: inline-flex; width: 18px; height: 18px; color: var(--caramel); flex: none; }
+.cdrop-ic svg { width: 18px; height: 18px; }
+.cdrop-tick { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--caramel); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cdrop-none { padding: 14px 12px; font-size: 13.5px; color: var(--ink-3); text-align: center; }
+.cdrop-search { padding: 2px 2px 6px; }
+.cdrop-search input {
+  width: 100%; height: 38px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--cream); font: 500 14px var(--sans); color: var(--ink);
+}
+.cdrop-search input:focus { outline: 0; border-color: var(--caramel); }
+@media (max-width: 700px) {
+  .city-pick .cdrop { flex: 1; }
+  .cdrop--city .cdrop-btn { min-width: 0; }
+}
+.mood-select .cdrop-ic .li, .cdrop-ic svg { position: static; left: auto; top: auto; z-index: auto; color: var(--caramel); }

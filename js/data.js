@@ -20,6 +20,8 @@ var CITY_LIST = [
   { city: "Chandigarh", state: "Chandigarh",  center: [30.740, 76.785] },
   { city: "Ahmedabad",  state: "Gujarat",     center: [23.030, 72.570] }
 ];
+// The city the visitor last looked at, if it is still listed.
+function lastCity(){ var c = store.get("lastCity", null); return c && cityInfo(c) ? c : "Jaipur"; }
 function cityInfo(city){ return CITY_LIST.filter(function(c){ return c.city === city; })[0] || null; }
 function citiesIn(state){ return CITY_LIST.filter(function(c){ return c.state === state; }).map(function(c){ return c.city; }); }
 function allStates(){ var seen = {}; return CITY_LIST.map(function(c){ return c.state; }).filter(function(st){ return seen[st] ? false : (seen[st] = true); }).sort(); }

@@ -8,6 +8,17 @@ applyTheme(store.get("theme", "light"));
 buildHome();
 buildMoods();
 bind();
+// Crema-styled dropdowns on Explore (instead of the browser's own lists)
+fancySelect($("#moodSelect"), { className: "cdrop--mood", emptyItem: "Any mood",
+  icon: function(v){ var m = MOODS.filter(function(x){ return x.kind === v; })[0]; return m ? m.emoji : (v === "cozy" ? LI("heart") : LI("cup")); } });
+fancySelect($("#cityPick"), { className: "cdrop--city", search: "Search cities" });
+fancySelect($("#sortSelect"), { className: "cdrop--sort" });
+// ...and on the home page search
+fancySelect($("#stateSelect"), { className: "cdrop--field", search: "Search states", hideEmpty: true });
+fancySelect($("#citySelect"), { className: "cdrop--field", hideEmpty: true });
+fancySelect($("#kindSelect"), { className: "cdrop--field", unsetValue: "all",
+  itemLabel: function(v, text){ return v === "all" ? "Any kind of cafe" : text; },
+  icon: function(v){ var m = MOODS.filter(function(x){ return x.kind === v; })[0]; return m ? m.emoji : LI(v === "cozy" ? "heart" : "cup"); } });
 renderProfile();
 route();
 cloud.start(function(){
@@ -15,4 +26,5 @@ cloud.start(function(){
   if (!currentUser() && $("#gate").hidden) openGate("signup");
 });
 if (!currentUser()) openGate("signup");
+live.start(refreshLiveViews);   // newest cities and Google cafes (the sync refreshes them every 24 hours)
 runSplash(function(){ if (currentUser()) showSoundInvite(); else $("#gateName").focus(); });

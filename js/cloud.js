@@ -28,13 +28,24 @@ var cloud = (function(){
   function loadProfile(user){
     return sb.from("profiles").select("*").eq("id", user.id).maybeSingle().then(function(r){
       if (r.error) throw r.error;
-      var row = r.data;
+      var row = r.data, email = user.email.toLowerCase(), local = users()[email];
+      var hasLocal = local && ((local.favs || []).length || (local.wish || []).length || Object.keys(local.memories || {}).length);
       if (!row) {
-        var local = users()[user.email.toLowerCase()];
-        row = { id: user.id, name: (user.user_metadata && user.user_metadata.name) || (local && local.name) || user.email.split("@")[0],
+        row = { id: user.id, email: email, name: (user.user_metadata && user.user_metadata.name) || (local && local.name) || email.split("@")[0],
                 favs: (local && local.favs) || [], wish: (local && local.wish) || [], memories: (local && local.memories) || {} };
-        return sb.from("profiles").insert(row).then(function(ins){ if (ins.error) throw ins.error; return row; });
+        return sb.from("profiles").insert(row).then(function(ins){
+          if (!ins.error) return row;
+          // Older database without the email column: save without it rather than fail the sign-in.
+          var plain = { id: row.id, name: row.name, favs: row.favs, wish: row.wish, memories: row.memories };
+          return sb.from("profiles").insert(plain).then(function(r2){ if (r2.error) throw r2.error; return row; });
+        });
       }
+      // The server makes an empty profile at sign-up; keep anything saved in this browser before that.
+      var empty = !(row.favs || []).length && !(row.wish || []).length && !Object.keys(row.memories || {}).length;
+      if (empty && hasLocal) { row.favs = local.favs || []; row.wish = local.wish || []; row.memories = local.memories || {}; }
+      var patch = { last_seen_at: new Date().toISOString(), email: email };
+      if (empty && hasLocal) { patch.favs = row.favs; patch.wish = row.wish; patch.memories = row.memories; }
+      sb.from("profiles").update(patch).eq("id", user.id).then(function(u){ if (u.error) console.warn("Supabase:", u.error); });
       return row;
     }).then(function(row){ cacheUser(user.email.toLowerCase(), row); });
   }
@@ -48,6 +59,17 @@ var cloud = (function(){
       });
       store.set("posts", map);
     });
+  }
+  // Live updates: when anyone adds or changes a dish review, every open page refreshes it.
+  var liveTimer = null, channel = null;
+  function listen(){
+    if (channel || !sb.channel) return;
+    channel = sb.channel("crema-dish-posts")
+      .on("postgres_changes", { event: "*", schema: "public", table: "dish_posts" }, function(){
+        clearTimeout(liveTimer);
+        liveTimer = setTimeout(function(){ loadPosts().then(function(){ refreshCurrentPage(); }).catch(function(){}); }, 800);
+      })
+      .subscribe();
   }
   function fail(msg){ return function(e){ console.warn("Supabase:", e); toast(msg); }; }
   return {
@@ -63,7 +85,7 @@ var cloud = (function(){
         var s = r && r.data && r.data.session;
         if (!s) { store.set("session", null); return; }
         return loadProfile(s.user);
-      }).then(loadPosts).then(function(){ ready = true; done(); })
+      }).then(loadPosts).then(function(){ ready = true; listen(); done(); })
         .catch(function(e){ console.warn("Supabase:", e); toast("Couldn't reach the Crema database. Check your internet and refresh the page."); done(); });
     },
     signUp: function(name, email, pass){

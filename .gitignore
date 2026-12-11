@@ -1,6 +1,10 @@
+node_modules/
+dist/
+.vercel/
+supabase/.temp/
+.env
+.env.*
+*.log
 .DS_Store
 Thumbs.db
 .vscode/
-.vercel/
-node_modules/
-.env*

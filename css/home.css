@@ -973,3 +973,18 @@ html[data-theme="dark"] .veil-quote {
 #page-home {
   padding-bottom: 0;
 }
+
+/* Home search: Crema dropdowns (js/dropdown.js) */
+.find-form .cdrop { display: flex; width: 100%; }
+.cdrop--field .cdrop-btn {
+  height: 56px; padding: 0 16px 0 18px; border: 1.5px solid var(--line); border-radius: 14px;
+  background: var(--cream); font-size: 16px; font-weight: 500; color: var(--ink);
+}
+.cdrop--field:not(.is-set) .cdrop-label { color: var(--ink-3); }
+.cdrop--field .cdrop-caret { stroke: var(--ink-3); }
+.cdrop--field .cdrop-btn:hover:not(:disabled) { border-color: var(--latte); }
+.cdrop--field.is-open .cdrop-btn, .cdrop--field .cdrop-btn:focus-visible { border-color: var(--caramel); box-shadow: 0 0 0 4px rgba(176,125,82,.15); }
+.cdrop--field .cdrop-btn:disabled { opacity: .6; cursor: not-allowed; }
+.field.invalid .cdrop--field .cdrop-btn { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(184,87,74,.1); }
+.cdrop--field .cdrop-menu { width: 100%; max-width: none; }
+html[data-theme="dark"] .cdrop--field .cdrop-btn { background: transparent; border-color: rgba(255,255,255,.14); }

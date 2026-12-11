@@ -81,7 +81,7 @@ function memoryHtml(c, m){
       '<span class="memory-stamp' + (m.visited ? " on" : "") + '">' + (m.visited ? "Visited" : "Want to go") + "</span>" +
     "</div>" +
     '<div class="memory-body">' +
-      '<div class="memory-top"><div><div class="cafe-name"><button type="button" class="linklike" data-open="' + c.id + '">' + esc(c.name) + '</button></div><div class="cafe-area">' + esc(c.city + " · " + c.area) + ' · ★ ' + c.rating.toFixed(1) + "</div></div>" +
+      '<div class="memory-top"><div><div class="cafe-name"><button type="button" class="linklike" data-open="' + c.id + '">' + esc(c.name) + '</button></div><div class="cafe-area">' + esc(c.city + " · " + c.area) + ' · ★ ' + ratingLabel(c) + "</div></div>" +
         '<button type="button" class="heart on inline" data-heart="' + c.id + '" aria-label="Remove from favourites" title="Remove from favourites">' + ICON.heart + "</button></div>" +
       '<label class="toggle">I\'ve been here<input type="checkbox" data-visited="' + c.id + '"' + (m.visited ? " checked" : "") + '><span></span></label>' +
       '<div class="memory-visit"' + (m.visited ? "" : " hidden") + ">" +

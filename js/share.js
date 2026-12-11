@@ -36,7 +36,7 @@ function makeShareCard(cafeId){
     shareData = {
       c: c, img: img, mem: mem,
       stars: mem.rating || (post && post.rating) || 0,
-      dish: (post && post.dish) || c.dishes[0],
+      dish: (post && post.dish) || c.dishes[0] || "",
       loved: !!(post && post.dish),
       note: mem.note || "",
       mood: mood ? mood.title : (KINDS[kind] || "Good vibes"),
@@ -72,7 +72,7 @@ function shareNative(){
 }
 
 /* ---- drawing helpers ---- */
-function starText(n, rating){ return n ? "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n) : "★ " + rating.toFixed(1); }
+function starText(n, rating){ return n ? "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n) : rating ? "★ " + rating.toFixed(1) : "A new find"; }
 function fmtDate(d){ return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
 function spaced(x, text, cx, y, gap){
   // letter-spaced text centred on cx
@@ -215,7 +215,7 @@ function tplReceipt(x, W, H, d){
   function dash(y){ x.strokeStyle = "#bfb2a3"; x.lineWidth = 2; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(l + 50, y); x.lineTo(l + w - 50, y); x.stroke(); x.setLineDash([]); }
   dash(t + 240);
   x.save(); roundRect(x, l + 60, t + 270, w - 120, 520, 18); x.clip(); drawPicture(x, d.img, l + 60, t + 270, w - 120, 520, c); x.restore();
-  var rows = [["CAFE", c.name], ["AREA", c.area], ["CITY", c.city], ["ORDERED", d.dish], ["VIBE", d.mood], ["PRICE", PRICE_PP[c.price].replace(/\s/g, " ")], ["RATING", starText(d.stars, c.rating)]];
+  var rows = [["CAFE", c.name], ["AREA", c.area], ["CITY", c.city], ["ORDERED", d.dish], ["VIBE", d.mood], ["PRICE", (PRICE_PP[c.price] || "—").replace(/\s/g, " ")], ["RATING", starText(d.stars, c.rating)]];
   var y = t + 860; x.font = "600 30px " + MONO;
   rows.forEach(function(r){
     var v = r[1]; x.font = "600 30px " + MONO; while (x.measureText(v).width > w - 330 && v.length > 4) v = v.slice(0, -2) + "…";

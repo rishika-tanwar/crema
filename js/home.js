@@ -35,7 +35,8 @@ var SKYLINES = {
 function buildHome(){
   $("#stateSelect").insertAdjacentHTML("beforeend", allStates().map(function(s){ return "<option>" + esc(s) + "</option>"; }).join(""));
   $("#kindSelect").innerHTML = Object.keys(KINDS).map(function(k){ return '<option value="' + k + '">' + (k === "all" ? "What's the plan?" : esc(KINDS[k])) + "</option>"; }).join("");
-  $("#cityCards").innerHTML = CITY_LIST.map(function(c){
+  // The illustrated tiles show the cities with a skyline drawing; every other city is in the state / city search.
+  $("#cityCards").innerHTML = CITY_LIST.filter(function(c){ return SKYLINES[c.city]; }).map(function(c){
     var look = CITY_LOOK[c.city] || { nick: c.state, tint: "#8a6a52,#5a4636" };
     var n = CAFES.filter(function(x){ return x.city === c.city; }).length;
     var t = look.tint.split(",");
@@ -49,7 +50,7 @@ function buildHome(){
   $("#citySelect").addEventListener("change", function(){ setErr("citySelect", ""); });
   $("#searchForm").addEventListener("submit", function(e){ e.preventDefault(); submitSearch(); });
   $("#cityCards").addEventListener("click", function(e){ var b = e.target.closest("[data-city]"); if (b) goExplore(b.dataset.city, "all"); });
-  $("#heroMap").addEventListener("click", function(e){ e.preventDefault(); goExplore(store.get("lastCity", "Jaipur"), "all"); });
+  $("#heroMap").addEventListener("click", function(e){ e.preventDefault(); goExplore(lastCity(), "all"); });
   $("#heroCta").addEventListener("click", function(e){ e.preventDefault(); $("#cities").scrollIntoView({ behavior: "smooth" }); });
 }
 function fillCities(){

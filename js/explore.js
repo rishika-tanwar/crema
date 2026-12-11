@@ -6,7 +6,7 @@
 /* ---------------- Explore ---------------- */
 function readExploreParams(){
   var q = (location.hash.split("?")[1] || "").split("&").reduce(function(o, kv){ var p = kv.split("="); if (p[0]) o[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ""); return o; }, {});
-  var city = q.city && stateOf(q.city) ? q.city : (store.get("lastCity", null) || "Jaipur");
+  var city = q.city && stateOf(q.city) ? q.city : lastCity();
   if (!stateOf(city)) city = "Jaipur";
   return { city: city, kind: KINDS[q.kind] ? q.kind : "all" };
 }
@@ -16,7 +16,7 @@ function filtered(){
   var list = CAFES.filter(function(c){
     if (c.city !== state.city) return false;
     if (state.kind !== "all" && c.kinds.indexOf(state.kind) < 0) return false;
-    if (state.best && c.rating < 4.5) return false;
+    if (state.best && ratingOf(c) < 4.5) return false;
     if (state.open && openStatus(c) !== true) return false;
     if (q) {
       var com = community(c.id);
@@ -26,9 +26,9 @@ function filtered(){
     return true;
   });
   var sorters = {
-    best: function(a, b){ return b.rating - a.rating || a.name.localeCompare(b.name); },
-    loved: function(a, b){ var x = community(a.id), y = community(b.id); return y.count - x.count || (y.avg || 0) - (x.avg || 0) || b.rating - a.rating; },
-    price: function(a, b){ return a.price - b.price || b.rating - a.rating; },
+    best: function(a, b){ return ratingOf(b) - ratingOf(a) || a.name.localeCompare(b.name); },
+    loved: function(a, b){ var x = community(a.id), y = community(b.id); return y.count - x.count || (y.avg || 0) - (x.avg || 0) || ratingOf(b) - ratingOf(a); },
+    price: function(a, b){ return (a.price || 9) - (b.price || 9) || ratingOf(b) - ratingOf(a); },
     name: function(a, b){ return a.name.localeCompare(b.name); },
     near: function(a, b){ return state.userLoc ? km(state.userLoc, a) - km(state.userLoc, b) : 0; }
   };
@@ -40,14 +40,15 @@ function cardHtml(c, showCity){
   return '<article class="cafe-card' + (c.id === state.activeId ? " hl" : "") + '" data-id="' + c.id + '" tabindex="0">' +
     '<div class="photo" style="background:' + grad(c.name) + '">' + esc(initials(c.name)) +
       photoHtml(c, 520, 325, true) +
-      (c.rating >= 4.6 ? '<span class="badge">Top pick</span>' : "") +
+      (!c.unrated && c.rating >= 4.6 ? '<span class="badge">Top pick</span>' : "") +
       '<button class="wish' + (isWish(c.id) ? " on" : "") + '" data-wish="' + c.id + '" aria-label="Want to try" title="Want to try">' + ICON.bookmark + "</button>" +
       '<button class="heart' + (fav ? " on" : "") + '" data-heart="' + c.id + '" aria-label="' + (fav ? "Remove from" : "Save to") + ' favourites">' + ICON.heart + "</button></div>" +
     '<div class="cafe-info"><div class="cafe-name">' + esc(c.name) + "</div>" +
-      '<div class="cafe-meta"><span class="stars-pill">' + ICON.star + c.rating.toFixed(1) + "</span>" + '<span class="g-pill" data-grating="' + c.id + '" hidden title="Google rating"></span>' + priceText(c.price) + '<span class="pp">' + PRICE_PP[c.price] + "</span>" +
+      '<div class="cafe-meta">' + (ratingOf(c) ? '<span class="stars-pill">' + ICON.star + ratingLabel(c) + "</span>" : '<span class="stars-pill new-find">New find</span>') + '<span class="g-pill" data-grating="' + c.id + '" hidden title="Google rating"></span>' + priceText(c.price) + '<span class="pp">' + PRICE_PP[c.price] + "</span>" +
         (com.count ? "<span>· " + com.count + (com.count === 1 ? " person rated" : " people rated") + "</span>" : "") + "</div>" +
       '<div class="cafe-area">' + esc((showCity ? c.city + " · " : "") + c.area) + dist + " " + openBadge(c) + "</div>" +
-      '<span class="dish-tag">❤ ' + (com.top ? "People love: " + esc(com.top) : "Try: " + esc(c.dishes[0])) + "</span>" +
+      (com.top || c.dishes[0] ? '<span class="dish-tag">❤ ' + (com.top ? "People love: " + esc(com.top) : "Try: " + esc(c.dishes[0])) + "</span>"
+        : '<span class="dish-tag via-google">' + (c.ratingCount ? c.ratingCount.toLocaleString("en-IN") + " Google reviews" : "Found on Google Maps") + "</span>") +
     "</div></article>";
 }
 function renderExplore(){
@@ -56,9 +57,9 @@ function renderExplore(){
   var st = stateOf(state.city);
   $("#exploreEyebrow").textContent = st;
   $("#exploreTitle").textContent = "Cafes in " + state.city;
-  $("#cityPick").innerHTML = allStates().map(function(st){
-    return '<optgroup label="' + esc(st) + '">' + citiesIn(st).map(function(c){ return "<option>" + esc(c) + "</option>"; }).join("") + "</optgroup>";
-  }).join("");
+  // Just the cities, A to Z (no state headings).
+  $("#cityPick").innerHTML = CITY_LIST.map(function(c){ return c.city; }).sort(function(a, b){ return a.localeCompare(b); })
+    .map(function(c){ return "<option>" + esc(c) + "</option>"; }).join("");
   $("#cityPick").value = state.city;
   renderKindPicker();
   renderResults();
@@ -71,18 +72,29 @@ function renderKindPicker(){
   var KIND_ICON = { all: "cup", rooftop: "sunset", cozy: "heart", romantic: "candle", work: "laptop" };
   $("#kindTabs").innerHTML = TOP_KINDS.map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === state.kind) + '" class="' + (k === state.kind ? "active" : "") + '" data-kind="' + k + '">' + LI(KIND_ICON[k]) + esc(TAB_NAME[k] || KINDS[k]) + "</button>"; }).join("");
   var sel = $("#moodSelect");
-  sel.innerHTML = '<option value="">Your mood?</option>' + Object.keys(KINDS).filter(function(k){ return k !== "all"; }).map(function(k){
+  // One entry per mood name: "romantic" is also called "Cozy date" on the home page, so the
+  // list keeps only the kind whose own name matches (cozy) and Romantic stays a tab above.
+  var moods = Object.keys(KINDS).filter(function(k){ return k !== "all"; }).map(function(k){
     var m = MOODS.filter(function(x){ return x.kind === k; })[0];
-    return '<option value="' + k + '">' + esc(m ? m.title : KINDS[k]) + "</option>";
-  }).join("");
+    return { kind: k, title: m ? m.title : KINDS[k] };
+  });
+  moods = moods.filter(function(x){
+    return !moods.some(function(y){ return y !== x && y.title === x.title && KINDS[y.kind] === y.title && KINDS[x.kind] !== x.title; });
+  });
+  sel.innerHTML = '<option value="">Your mood?</option>' + moods.map(function(x){ return '<option value="' + x.kind + '">' + esc(x.title) + "</option>"; }).join("");
   sel.value = state.kind !== "all" ? state.kind : "";
   sel.parentNode.classList.toggle("on", state.kind !== "all" && TOP_KINDS.indexOf(state.kind) < 0);
 }
 function renderResults(){
   var list = filtered(), total = CAFES.filter(function(c){ return c.city === state.city; }).length;
-  $("#exploreSub").textContent = list.length + " of " + total + " cafes" + (state.kind !== "all" ? " · " + (TAB_NAME[state.kind] || KINDS[state.kind]) : "") + (state.best ? " · best only" : "") + (state.open ? " · open now" : "");
+  $("#exploreSub").textContent = list.length + " of " + total + " cafes" + (state.kind !== "all" ? " · " + (TAB_NAME[state.kind] || KINDS[state.kind]) : "") + (state.best ? " · best only" : "") + (state.open ? " · open now" : "") + (live.lastSync() ? " · updated " + timeAgo(live.lastSync()) : "");
   $("#results").innerHTML = list.length ? list.map(function(c){ return cardHtml(c).replace('class="cafe-card', 'class="cafe-card reveal'); }).join("")
-    : '<div class="empty">' + ICON.cup + '<h3>No cafes match</h3><p>Try another kind of cafe or turn off "Best only".</p></div>';
+    : total === 0
+      // A city whose cafes haven't been gathered yet (the daily Google sync fills it in).
+      ? '<div class="empty">' + ICON.cup + "<h3>We're gathering the best cafes in " + esc(state.city) + "</h3>" +
+        "<p>They'll appear here soon, all rated 4★ and above. Meanwhile, see what's nearby on the map.</p>" +
+        '<a class="btn btn-ghost" style="margin-top:12px" target="_blank" rel="noopener" href="' + mapsSearchLink("cafes in " + state.city + ", " + stateOf(state.city)) + '">Open cafes in Google Maps ↗</a></div>'
+      : '<div class="empty">' + ICON.cup + '<h3>No cafes match</h3><p>Try another kind of cafe or turn off "Best only".</p></div>';
   drawMarkers(list);
   observeReveals();
   realPhotos.hydrate($("#results"));

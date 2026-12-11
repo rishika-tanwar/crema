@@ -47,7 +47,7 @@ function buildMoods(){
   }).join("");
   $("#moodGrid").onclick = function(e){
     var b = e.target.closest("[data-mood]"); if (!b) return;
-    var city = store.get("lastCity", "Jaipur");
+    var city = lastCity();
     var m = MOODS.filter(function(x){ return x.kind === b.dataset.mood; })[0];
     toast(m.title + " in " + city + ". Use the city buttons to look elsewhere.");
     goExplore(city, b.dataset.mood);

@@ -52,7 +52,7 @@ function bind(){
   $("#bestOnly").onchange = function(e){ state.best = e.target.checked; renderResults(); };
   $("#openNow").onchange = function(e){ state.open = e.target.checked; renderResults(); };
   $("#soundBtn").onclick = toggleSound; bindSound();
-  $("#finalCta").onclick = function(){ goExplore(store.get("lastCity", "Jaipur"), "all"); };
+  $("#finalCta").onclick = function(){ goExplore(lastCity(), "all"); };
   $$(".site-footer [data-foot]").forEach(function(a){ a.onclick = function(){ var id = a.dataset.foot === "moods" ? "#moods" : "#cities"; setTimeout(function(){ var el = $(id); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 150); }; });
   $("#themeBtn").onclick = toggleTheme;
   $("#passport").addEventListener("click", function(e){ var b = e.target.closest("[data-open]"); if (b) { openCafe(b.dataset.open); return; } var g = e.target.closest("[data-go]"); if (g) badgeGo(g.dataset.go); });

@@ -14,7 +14,7 @@ function renderPassport(u, photoCount){
   var v = visitedList(u), byCity = {}, rated = 0;
   v.forEach(function(x){ byCity[x.cafe.city] = (byCity[x.cafe.city] || 0) + 1; if (x.mem.rating) rated++; });
   var cities = Object.keys(byCity).length;
-  var nextCity = CITY_LIST.map(function(x){ return x.city; }).filter(function(c){ return !byCity[c]; })[0] || store.get("lastCity", "Jaipur");
+  var nextCity = CITY_LIST.map(function(x){ return x.city; }).filter(function(c){ return !byCity[c]; })[0] || lastCity();
   var badges = [
     { icon:LI("cup"), name:"First sip", need:1, have:v.length, catchy:"Every love story starts with one cup.", how:"Save any cafe, then tick “I've been here”.", go:"journal" },
     { icon:LI("repeat"), name:"Regular", need:5, have:v.length, catchy:"They know your order by now.", how:"Mark 5 cafes as visited.", go:"journal" },
@@ -60,7 +60,7 @@ function badgeGo(go){
   if (go.indexOf("city:") === 0) { var c = go.slice(5); toast("Find a cafe in " + c + ", save it, then tick “I've been here”."); goExplore(c, "all"); return; }
   var u = currentUser();
   if (journalTab !== "fav") { journalTab = "fav"; renderFavourites(); }
-  if (!u || !u.favs.length) { toast("Save a cafe with the ♥ first, then come back to tick it off."); goExplore(store.get("lastCity", "Jaipur"), "all"); return; }
+  if (!u || !u.favs.length) { toast("Save a cafe with the ♥ first, then come back to tick it off."); goExplore(lastCity(), "all"); return; }
   var first = $("#favGrid .memory"); if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); first.classList.add("pulse-hl"); setTimeout(function(){ first.classList.remove("pulse-hl"); }, 1600); }
   toast("Tick “I've been here”, give your stars and add a photo.");
 }

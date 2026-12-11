@@ -4,8 +4,8 @@
    ========================================================================== */
 
 /* ---------- Price per person & menu highlights ---------- */
-var PRICE_PP = { 1: "₹150 – 300", 2: "₹300 – 600", 3: "₹600 – 1,200", 4: "₹1,200+" };
-function perPerson(c){ return PRICE_PP[c.price] + " per person"; }
+var PRICE_PP = { 0: "", 1: "₹150 – 300", 2: "₹300 – 600", 3: "₹600 – 1,200", 4: "₹1,200+" };
+function perPerson(c){ return c.price ? PRICE_PP[c.price] + " per person" : ""; }
 
 /* ---------- Want to try (wishlist) ---------- */
 function isWish(id){ var u = currentUser(); return !!(u && (u.wish || []).indexOf(id) > -1); }
@@ -38,7 +38,7 @@ function renderDrawer(c){
   var com = community(c.id), u = currentUser(), list = postsFor(c.id).slice().reverse();
   var mine = u ? postsFor(c.id).filter(function(p){ return p.email === u.email; })[0] : null;
   var dir = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(c.name + ", " + c.address + ", " + c.city);
-  var gmap = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.name + ", " + c.address + ", " + c.city);
+  var gmap = c.mapsUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.name + ", " + c.address + ", " + c.city);
   $("#drawerContent").innerHTML =
     '<div class="d-hero" style="background:' + grad(c.name) + '">' + esc(initials(c.name)) +
       photoHtml(c, 1000, 480) +
@@ -47,23 +47,25 @@ function renderDrawer(c){
       '<div><p class="eyebrow">' + esc(c.area + ", " + c.city) + "</p><h2>" + esc(c.name) + '</h2><p class="muted" style="margin:8px 0 0">' + esc(c.about) + "</p></div>" +
       '<div class="tags">' + c.kinds.map(function(k){ return '<span class="tag">' + esc(KINDS[k]) + "</span>"; }).join("") + "</div>" +
       '<div class="score-row">' +
-        '<div class="score"><small>Crema guide rating</small><div>' + c.rating.toFixed(1) + " <span>★ out of 5</span></div></div>" +
+        (c.unrated ? '<div class="score"><small>Rating</small><div><span>Not rated yet</span></div></div>'
+          : '<div class="score"><small>' + (c.live ? "Google rating" : "Crema guide rating") + '</small><div>' + c.rating.toFixed(1) + " <span>★ out of 5</span></div></div>") +
         '<div class="score"><small>People\'s rating</small><div>' + (com.count ? com.avg.toFixed(1) + " <span>★ · " + com.count + (com.count === 1 ? " person" : " people") + "</span>" : "<span>Be the first to rate</span>") + "</div></div>" +
         '<div class="score g-score" data-grating="' + c.id + '" hidden><small>Google rating</small><div></div></div>' +
       "</div>" +
       '<div class="row"><a class="btn btn-primary" href="' + dir + '" target="_blank" rel="noopener">' + ICON.route + 'Directions</a><a class="btn btn-ghost" href="' + gmap + '" target="_blank" rel="noopener">Open in Google Maps</a><button type="button" class="btn btn-ghost" id="dShare">' + ICON.share + 'Share card</button></div>' +
-      '<div class="info-list"><div>' + ICON.pin + "<span>" + esc(c.address + ", " + c.city) + "</span></div><div>" + ICON.clock + "<span>" + esc(c.hours) + " " + openBadge(c) + ' <span class="note">(check before you go)</span></span></div><div><span style="width:18px;text-align:center;color:var(--caramel)">₹</span><span>' + ["", "Budget", "Moderate", "Premium", "Luxury"][c.price] + " " + priceText(c.price) + " · approx. " + perPerson(c) + "</span></div></div>" +
-      '<section><h3>Menu highlights</h3><div class="menu-card"><div class="menu-title">— ' + esc(c.name) + ' —</div>' + c.dishes.map(function(d, i){ return '<div class="menu-item"><span>' + esc(d) + '</span><i></i><small>' + (i === 0 ? "House favourite" : "Popular") + "</small></div>"; }).join("") + '<div class="menu-foot">Around ' + PRICE_PP[c.price] + " per person</div></div></section>" +
+      '<div class="info-list"><div>' + ICON.pin + "<span>" + esc(c.address + ", " + c.city) + "</span></div><div>" + ICON.clock + "<span>" + esc(c.hours || "Hours not listed") + " " + openBadge(c) + ' <span class="note">(check before you go)</span></span></div>' + (c.price ? '<div><span style="width:18px;text-align:center;color:var(--caramel)">₹</span><span>' + ["", "Budget", "Moderate", "Premium", "Luxury"][c.price] + " " + priceText(c.price) + " · approx. " + perPerson(c) + "</span></div>" : "") +
+        (c.website ? '<div><span style="width:18px;text-align:center;color:var(--caramel)">↗</span><span><a href="' + esc(c.website) + '" target="_blank" rel="noopener nofollow">Website</a></span></div>' : "") + "</div>" +
+      (!c.dishes.length ? "" : '<section><h3>Menu highlights</h3><div class="menu-card"><div class="menu-title">— ' + esc(c.name) + ' —</div>' + c.dishes.map(function(d, i){ return '<div class="menu-item"><span>' + esc(d) + '</span><i></i><small>' + (i === 0 ? "House favourite" : "Popular") + "</small></div>"; }).join("") + '<div class="menu-foot">Around ' + PRICE_PP[c.price] + " per person</div></div></section>") +
       "<section><h3>Favourite dishes here</h3>" +
         (com.count ? '<div class="dish-board">' + com.dishes.slice(0, 6).map(function(d, i){ return '<div class="dish-row"><span>' + (i === 0 ? "🏆" : "🍽") + "</span><b>" + esc(d.dish) + "</b><span>" + d.votes + (d.votes === 1 ? " vote" : " votes") + " · ★ " + d.avg.toFixed(1) + "</span></div>"; }).join("") + "</div>"
-          : '<p class="muted" style="margin:0">No one has shared a favourite yet. Known for: <b>' + esc(c.dishes.join(", ")) + "</b>.</p>") +
+          : '<p class="muted" style="margin:0">No one has shared a favourite yet. ' + (c.dishes.length ? 'Known for: <b>' + esc(c.dishes.join(", ")) + "</b>." : "Been here? Share what you loved.") + "</p>") +
       "</section>" +
       "<section><h3>" + (mine ? "Update your pick" : "Been here? Share your favourite dish") + "</h3>" +
         '<form class="dish-form" id="dishForm" novalidate>' +
           '<div class="field"><span>Your rating</span><div class="star-input" role="radiogroup" aria-label="Your rating">' +
             [1,2,3,4,5].map(function(n){ return '<button type="button" data-v="' + n + '" role="radio" aria-checked="false" aria-label="' + n + ' star' + (n > 1 ? "s" : "") + '">' + ICON.star + "</button>"; }).join("") +
           '</div><small class="field-error" id="ratingError"></small></div>' +
-          '<label class="field"><span>Favourite dish</span><input id="dishInput" maxlength="60" list="dishSuggest" placeholder="e.g. ' + esc(c.dishes[0]) + '" value="' + esc(mine ? mine.dish : "") + '"><datalist id="dishSuggest">' + c.dishes.map(function(d){ return '<option value="' + esc(d) + '">'; }).join("") + '</datalist><small class="field-error" id="dishInputError"></small></label>' +
+          '<label class="field"><span>Favourite dish</span><input id="dishInput" maxlength="60" list="dishSuggest" placeholder="e.g. ' + esc(c.dishes[0] || "Cappuccino") + '" value="' + esc(mine ? mine.dish : "") + '"><datalist id="dishSuggest">' + c.dishes.map(function(d){ return '<option value="' + esc(d) + '">'; }).join("") + '</datalist><small class="field-error" id="dishInputError"></small></label>' +
           '<label class="field"><span>A short note (optional)</span><textarea id="noteInput" rows="2" maxlength="300" placeholder="What made it good?">' + esc(mine ? mine.note : "") + '</textarea><small class="field-error" id="noteInputError"></small></label>' +
           '<button class="btn btn-primary" type="submit">' + (mine ? "Update my pick" : "Post my pick") + "</button>" +
         "</form></section>" +
