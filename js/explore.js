@@ -55,7 +55,7 @@ function renderExplore(){
   var p = readExploreParams();
   state.city = p.city; state.kind = p.kind;
   var st = stateOf(state.city);
-  $("#exploreEyebrow").textContent = st;
+  $("#exploreEyebrow").textContent = st + (typeof nearMe !== "undefined" && nearMe.city() === state.city ? " · Near you" : "");
   $("#exploreTitle").textContent = "Cafes in " + state.city;
   // Just the cities, A to Z (no state headings).
   $("#cityPick").innerHTML = CITY_LIST.map(function(c){ return c.city; }).sort(function(a, b){ return a.localeCompare(b); })

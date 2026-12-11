@@ -59,6 +59,8 @@ function bind(){
   $("#shareClose").onclick = function(){ $("#shareModal").close(); };
   $("#shareTpls").onclick = function(e){ var b = e.target.closest("[data-tpl]"); if (!b) return; shareTpl = b.dataset.tpl; store.set("shareTpl", shareTpl); renderShareTabs(); drawShare(); };
   $("#shareNative").onclick = shareNative;
+  $("#sharePhotoInput").onchange = function(e){ sharePickPhoto(e.target.files && e.target.files[0]); e.target.value = ""; };
+  $("#sharePhotoRemove").onclick = shareRemovePhoto;
   var t; $("#filterInput").oninput = function(e){ clearTimeout(t); t = setTimeout(function(){ state.q = e.target.value.trim(); renderResults(); }, 120); };
   $("#sortSelect").onchange = function(e){
     var v = e.target.value;

@@ -43,7 +43,8 @@ function makeShareCard(cafeId){
       who: u ? u.name.split(" ")[0] : "",
       date: mem.date ? new Date(mem.date + "T00:00") : new Date()
     };
-    renderShareTabs(); drawShare();
+    shareData.baseImg = img;
+    renderShareTabs(); drawShare(); sharePhotoUi();
     $("#shareModal").showModal();
   });
 }
@@ -61,6 +62,36 @@ function drawShare(){
   $("#shareImg").src = url;
   var a = $("#shareDownload"); a.href = url; a.download = "crema-" + shareData.c.id + "-" + shareTpl + ".png";
   shareData.url = url;
+}
+/* ---- Your own photo on the card (from the phone's gallery or camera). It stays on the device. ---- */
+function sharePhotoUi(){
+  var own = !!(shareData && shareData.own);
+  $("#sharePhotoBtn span").textContent = own ? "Change photo" : "Add photo";
+  $("#sharePhotoRemove").hidden = !own;
+}
+function sharePickPhoto(file){
+  if (!file || !shareData) return;
+  if (!/^image\//.test(file.type)) { toast("Please pick a photo"); return; }
+  var r = new FileReader();
+  r.onload = function(){
+    loadImg(r.result).then(function(img){
+      if (!img) { toast("Couldn't open that photo. Try another one."); return; }
+      // Shrink big phone photos so the card draws quickly.
+      var max = 1600, s = Math.min(1, max / Math.max(img.width, img.height));
+      var cv = document.createElement("canvas"); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      return loadImg(cv.toDataURL("image/jpeg", .9)).then(function(small){
+        shareData.img = small || img; shareData.own = true;
+        drawShare(); sharePhotoUi(); toast("Photo added to your card");
+      });
+    });
+  };
+  r.readAsDataURL(file);
+}
+function shareRemovePhoto(){
+  if (!shareData) return;
+  shareData.img = shareData.baseImg || null; shareData.own = false;
+  drawShare(); sharePhotoUi();
 }
 function shareNative(){
   if (!shareData || !shareData.url) return;
