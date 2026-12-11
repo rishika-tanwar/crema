@@ -1572,3 +1572,17 @@ html[data-theme="dark"] .cdrop-item.is-on { color: #e9cfa9; }
   .cdrop--city .cdrop-btn { min-width: 0; }
 }
 .mood-select .cdrop-ic .li, .cdrop-ic svg { position: static; left: auto; top: auto; z-index: auto; color: var(--caramel); }
+
+/* Mood line under "Cafes in <city>": a thin rule, the mood's name and a short italic line. */
+.mood-note {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  margin: 10px 0 0; padding: 1px 0 1px 13px;
+  border-left: 1.5px solid var(--caramel);
+  color: var(--ink-2);
+}
+.mood-note[hidden] { display: none; }
+.mood-note.in { animation: moodNoteIn .7s cubic-bezier(.2,.7,.2,1) both; }
+.mood-note b { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mocha); }
+.mood-note span { font-family: var(--serif); font-style: italic; font-size: 15.5px; }
+@keyframes moodNoteIn { from { opacity: 0; transform: translateY(4px); } }
+html[data-theme="dark"] .mood-note b { color: #e2b98a; }

@@ -85,9 +85,35 @@ function renderKindPicker(){
   sel.value = state.kind !== "all" ? state.kind : "";
   sel.parentNode.classList.toggle("on", state.kind !== "all" && TOP_KINDS.indexOf(state.kind) < 0);
 }
+// One line for each mood, shown under "Cafes in <city>" when that mood is chosen.
+var MOOD_LINES = {
+  rooftop:   "Open sky, city lights, golden hour",
+  cozy:      "Warm lamps and unhurried evenings",
+  romantic:  "Soft light and quiet corners for two",
+  work:      "Calm tables, good Wi-Fi, plug points",
+  aesthetic: "Beautiful rooms, made for your camera roll",
+  heritage:  "Old walls, long stories, timeless cups",
+  dessert:   "Cakes, bakes and something sweet to share",
+  coffee:    "Single origins, pour-overs and serious roasters",
+  budget:    "Big flavour, small bill"
+};
+// The name people picked a mood by: the tab name, or the "Your mood" menu name.
+function moodName(k){
+  var m = MOODS.filter(function(x){ return x.kind === k; })[0];
+  return TOP_KINDS.indexOf(k) > -1 ? (TAB_NAME[k] || KINDS[k]) : (m ? m.title : KINDS[k]);
+}
+function renderMoodNote(){
+  var el = $("#moodNote"); if (!el) return;
+  var k = state.kind, line = MOOD_LINES[k];
+  if (!line) { el.hidden = true; el.innerHTML = ""; return; }
+  var html = "<b>" + esc(moodName(k)) + "</b><span>" + esc(line) + "</span>";
+  if (el.innerHTML !== html) { el.innerHTML = html; el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); }
+  el.hidden = false;
+}
 function renderResults(){
+  renderMoodNote();
   var list = filtered(), total = CAFES.filter(function(c){ return c.city === state.city; }).length;
-  $("#exploreSub").textContent = list.length + " of " + total + " cafes" + (state.kind !== "all" ? " · " + (TAB_NAME[state.kind] || KINDS[state.kind]) : "") + (state.best ? " · best only" : "") + (state.open ? " · open now" : "") + (live.busyCity() === state.city ? " · checking Google for more…" : live.lastSync() ? " · updated " + timeAgo(live.lastSync()) : "");
+  $("#exploreSub").textContent = list.length + " of " + total + " cafes" + (state.kind !== "all" ? " · " + moodName(state.kind) : "") + (state.best ? " · best only" : "") + (state.open ? " · open now" : "") + (live.busyCity() === state.city ? " · checking Google for more…" : live.lastSync() ? " · updated " + timeAgo(live.lastSync()) : "");
   $("#results").innerHTML = list.length ? list.map(function(c){ return cardHtml(c).replace('class="cafe-card', 'class="cafe-card reveal'); }).join("")
     : total === 0
       // A city whose cafes haven't been gathered yet (the daily Google sync fills it in).
