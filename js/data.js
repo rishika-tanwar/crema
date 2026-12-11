@@ -19,7 +19,8 @@ var CITY_LIST = [
   { city: "Kolkata",    state: "West Bengal", center: [22.540, 88.355] },
   { city: "Chandigarh", state: "Chandigarh",  center: [30.740, 76.785] },
   { city: "Ahmedabad",  state: "Gujarat",     center: [23.030, 72.570] },
-  { city: "Noida",      state: "Uttar Pradesh", center: [28.570, 77.340] }
+  { city: "Noida",      state: "Uttar Pradesh", center: [28.570, 77.340] },
+  { city: "Alwar",      state: "Rajasthan",   center: [27.556, 76.612] }
 ];
 // The city the visitor last looked at, if it is still listed.
 function lastCity(){ var c = store.get("lastCity", null); return c && cityInfo(c) ? c : "Jaipur"; }
@@ -171,6 +172,14 @@ var CAFES = [
   { id:"cg-willow", city:"Chandigarh", name:"The Willow Cafe", area:"Sector 10", address:"SCO 1, Sector 10-D", lat:30.7520, lng:76.7871, price:2, rating:4.3, hours:"9 AM – 11 PM", kinds:["aesthetic","romantic"], dishes:["Pasta","Cheesecake","Cappuccino"], about:"Bookshelves, soft lights and a quiet garden feel near the museum." },
   { id:"cg-virgin", city:"Chandigarh", name:"Virgin Courtyard", area:"Sector 7", address:"SCO 7, Sector 7-C", lat:30.7339, lng:76.8030, price:3, rating:4.4, hours:"12 PM – 11:30 PM", kinds:["romantic","aesthetic"], dishes:["Risotto","Thin-crust Pizza","Tiramisu"], about:"Mediterranean courtyard with fairy lights. Chandigarh's go-to date night." },
 
+  // ---------- Alwar, Rajasthan ----------
+  // Hours left blank where we couldn't confirm them; Google's rating and hours fill in on the next lookup.
+  { id:"al-inderlok", city:"Alwar", name:"Inderlok Coffee World Café", area:"Company Bagh", address:"UG-10, Wonder Mall, Katla Road, behind Company Bagh", lat:27.5612, lng:76.6046, price:2, rating:4.2, hours:"", kinds:["coffee","work"], dishes:["Cappuccino","Paneer Cheese Burger"], about:"One of Alwar's best-loved coffee spots, tucked inside Wonder Mall near Company Bagh." },
+  { id:"al-citrus", city:"Alwar", name:"Citrus Café by Lemon Tree", area:"Malviya Nagar", address:"Lemon Tree Hotel, Shanti Kunj, Malviya Nagar", lat:27.5452, lng:76.6098, price:3, rating:4.2, hours:"", kinds:["cozy","romantic","work"], dishes:["Cappuccino","Buffet"], about:"The Lemon Tree hotel cafe. Calm, polished and good for a long coffee or a quiet date." },
+  { id:"al-tija", city:"Alwar", name:"Tija Cafe", area:"Katla", address:"Sector 7, Alwar", lat:27.5603, lng:76.6062, price:1, rating:4.1, hours:"", kinds:["budget","cozy"], dishes:["Burger","Cold Coffee"], about:"A popular local hangout with thousands of reviews. Burgers and cold coffee done right." },
+  { id:"al-humbae", city:"Alwar", name:"Cafe HumBae Bakery", area:"Arya Nagar", address:"62 A, Arya Nagar", lat:27.5598, lng:76.6215, price:1, rating:4.2, hours:"", kinds:["dessert","budget"], dishes:["Pastries","Coffee"], about:"Neighbourhood bakery cafe for fresh bakes, cakes and a quick coffee." },
+  { id:"al-chaisutta", city:"Alwar", name:"Chai Sutta Bar", area:"Lajpat Nagar", address:"158, near Golgappa Circle, Lajpat Nagar", lat:27.5695, lng:76.6185, price:1, rating:4.0, hours:"", kinds:["budget"], dishes:["Kulhad Chai","Maggi"], about:"Kulhad chai and snacks at student prices. Always buzzing in the evening." },
+  { id:"al-jitters", city:"Alwar", name:"Jitters", area:"Lajpat Nagar", address:"413, Lajpat Nagar", lat:27.5688, lng:76.6170, price:2, rating:4.1, hours:"", kinds:["dessert","coffee"], dishes:["Cold Coffee","Desserts"], about:"Small dessert and coffee spot for something sweet with your brew." },
   // ---------- Noida, Uttar Pradesh ----------
   // Hours left blank where we couldn't confirm them; Google's rating and hours fill in on the next lookup.
   { id:"no-bluetokai", city:"Noida", name:"Blue Tokai Coffee Roasters", area:"Sector 18", address:"Ground floor, Sector 18 Market", lat:28.5704, lng:77.3221, price:2, rating:4.5, hours:"", kinds:["coffee","work"], dishes:["Pour Over","Cold Brew"], about:"Specialty roaster with an open terrace. A favourite for laptops and long coffees." },
