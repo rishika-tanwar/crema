@@ -79,6 +79,7 @@ var cloud = (function(){
   function fail(msg){ return function(e){ console.warn("Supabase:", e); toast(msg); }; }
   return {
     on: function(){ return on && !!sb; },
+    client: function(){ return sb; },   // used by social.js (alerts, leaderboard, lists)
     configured: function(){ return on; },
     start: function(done){
       if (!on) return done();

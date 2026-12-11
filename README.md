@@ -149,6 +149,13 @@ using the browser key in `js/config.js`:
 When billing is set up, the nightly server sync takes over; set `GOOGLE_PER_CAFE_LOOKUPS = true` in
 `js/config.js` to also get real cafe photos.
 
+### Saved lists
+
+Signed-in people can save cafes to their own lists ("Date spots", "Work cafes") from a cafe's details,
+see them under their name → "My lists", and share a list by link or WhatsApp. A shared link
+(`#/list/<id>`) opens for anyone. Code: `js/social.js`, `css/social.css`; database: `supabase/social.sql`
+(to remove the feature: `supabase/social-remove.sql`).
+
 ## What the database keeps about people
 
 | Where                   | What                                                                 |
