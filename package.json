@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "Crema cafe guide",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "build": "node build.mjs"
