@@ -51,7 +51,7 @@ function setGateMode(m){
   $("#gateSwitchText").textContent = up ? "Already have an account?" : "New to Crema?";
   $("#gateSwitch").textContent = up ? "Sign in" : "Create an account";
   $("#gatePassword").setAttribute("autocomplete", up ? "new-password" : "current-password");
-  $("#gatePassword").placeholder = up ? "At least 6 characters, one number" : "Your password";
+  $("#gatePassword").placeholder = up ? "6+ characters, with a number" : "Your password";
   var msg = $("#gateMsg"); if (msg) msg.remove();
   ["gateName","gateEmail","gatePassword"].forEach(function(id){ setErr(id, ""); });
 }

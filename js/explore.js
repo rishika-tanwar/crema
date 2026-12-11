@@ -83,6 +83,7 @@ function renderKindPicker(){
   });
   sel.innerHTML = '<option value="">Your mood?</option>' + moods.map(function(x){ return '<option value="' + x.kind + '">' + esc(x.title) + "</option>"; }).join("");
   sel.value = state.kind !== "all" ? state.kind : "";
+  if (sel.selectedIndex < 0) sel.value = "";   // a tab-only mood (e.g. Romantic) isn't in this menu
   sel.parentNode.classList.toggle("on", state.kind !== "all" && TOP_KINDS.indexOf(state.kind) < 0);
 }
 // One line for each mood, shown under "Cafes in <city>" when that mood is chosen.

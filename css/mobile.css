@@ -1,0 +1,67 @@
+/* ---------------- Phone polish ----------------
+   Loaded last, and only touches small screens, so the computer layout is unchanged. */
+
+/* Headings never leave one lonely word on the last line. */
+h1, h2, h3 { text-wrap: balance; }
+
+@media (max-width: 600px) {
+  /* ---------- Home ---------- */
+  .hero-eyebrow { letter-spacing: 1.6px; font-size: 11px; }
+
+  /* City cards: one swipeable row instead of eleven tall cards stacked. */
+  .city-tiles {
+    display: flex; gap: 12px;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-left: 16px;
+    margin: 0 -16px; padding: 4px 16px 14px;
+    scrollbar-width: none;
+  }
+  .city-tiles::-webkit-scrollbar { display: none; }
+  .city-tiles > .city-tile,
+  .city-tiles > .city-tile:last-child:nth-child(odd) {
+    flex: 0 0 80%; height: 200px; scroll-snap-align: start; grid-column: auto;
+  }
+
+  /* Tighter gaps between home sections (desktop-size gaps feel empty on a phone). */
+  #page-home .cities { margin-top: 72px; }
+  #page-home .final-cta { margin-top: 64px; }
+
+  /* Mood cards: keep "27 cafes" on one line. */
+  .mood .mood-foot small { white-space: nowrap; }
+
+  /* ---------- Explore ---------- */
+  /* Mood tabs: one row you can swipe sideways. */
+  .kind-row { flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .kind-tabs {
+    flex: 1 1 100%; min-width: 0; max-width: 100%;
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    padding-bottom: 2px; scroll-snap-type: x proximity;
+    -webkit-mask: linear-gradient(90deg, #000 88%, transparent); mask: linear-gradient(90deg, #000 88%, transparent);
+  }
+  .kind-row .mood-select { flex: 1 1 100%; min-width: 0; border-left: 0; padding-left: 0; margin-left: 0; }
+  .kind-row .mood-select .cdrop, .kind-row .mood-select .cdrop-btn { width: 100%; }
+  .kind-tabs::-webkit-scrollbar { display: none; }
+  .kind-tabs button { flex: none; scroll-snap-align: start; }
+
+  /* Filters: search on top, then two neat columns. */
+  .toolbar-right {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; align-items: center;
+  }
+  .toolbar-right input[type=search] { grid-column: 1 / -1; order: -1; width: 100%; }
+  .toolbar-right .toggle { font-size: 12.5px; white-space: nowrap; gap: 8px; justify-content: space-between; }
+  .toolbar-right .cdrop, .toolbar-right select, .toolbar-right .surprise { width: 100%; min-width: 0; }
+  .toolbar-right .surprise { justify-content: center; white-space: nowrap; padding: 0 10px; }
+
+  /* Cafe cards: a slightly shorter photo so more cafes fit on screen. */
+  .cafe-card .photo { aspect-ratio: 16 / 9; }
+
+  /* Mood line: the italic line goes under the name when space is tight. */
+  .mood-note { gap: 2px 10px; }
+  .mood-note span { font-size: 14.5px; }
+
+  /* ---------- Cafe details ---------- */
+  /* Directions full width; the other two side by side. */
+  .drawer .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .drawer .row .btn { width: 100%; justify-content: center; padding-left: 10px; padding-right: 10px; white-space: nowrap; font-size: 13.5px; }
+  .drawer .row .btn-primary { grid-column: 1 / -1; }
+}
