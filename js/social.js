@@ -51,11 +51,21 @@ var social = (function(){
     });
   }
   function shareUrl(id){ return location.origin + location.pathname + "#/list/" + id; }
+  // "Date", "date" and " date " are the same list.
+  function sameName(a, b){ return String(a).trim().replace(/\s+/g, " ").toLowerCase() === String(b).trim().replace(/\s+/g, " ").toLowerCase(); }
+  function findList(name){ return lists.filter(function(l){ return sameName(l.name, name); })[0] || null; }
   function newList(name){
-    var u = me(); name = String(name || "").trim().slice(0, 60);
+    var u = me(); name = String(name || "").trim().replace(/\s+/g, " ").slice(0, 60);
     if (!name) return Promise.reject(new Error("empty"));
+    var have = findList(name);
+    if (have) { have.existed = true; return Promise.resolve(have); }
     return q(sb.from("saved_lists").insert({ name: name, owner_name: String(u.name || "").split(" ")[0].slice(0, 40) }).select("id,name,created_at").single())
-      .then(function(l){ lists.unshift(l); items[l.id] = []; return l; });
+      .then(function(l){ lists.unshift(l); items[l.id] = []; return l; })
+      .catch(function(e){
+        // Made already (say, in another tab): the database keeps one list per name, so use that one.
+        if (e && (e.code === "23505" || /duplicate|unique/i.test(e.message || ""))) return loadLists().then(function(){ var l = findList(name); if (l) { l.existed = true; return l; } throw e; });
+        throw e;
+      });
   }
   function toggleItem(listId, cafeId, on){
     var job = on ? sb.from("saved_list_items").insert({ list_id: listId, cafe_id: cafeId }) : sb.from("saved_list_items").delete().eq("list_id", listId).eq("cafe_id", cafeId);
@@ -78,7 +88,12 @@ var social = (function(){
         e.preventDefault();
         var inp = body.querySelector(".soc-new input");
         if (!inp.value.trim()) { body.querySelector(".soc-err").hidden = false; inp.focus(); return; }
-        newList(inp.value).then(function(l){ return toggleItem(l.id, cafeId, true).then(function(){ toast("Saved to " + l.name); paint(); paintListBtn(); }); }).catch(oops);
+        var btn = body.querySelector(".soc-new button"); if (btn.disabled) return; btn.disabled = true;
+        newList(inp.value).then(function(l){
+          var had = l.existed; delete l.existed;
+          if ((items[l.id] || []).indexOf(cafeId) > -1) { toast("Already in your list " + l.name); paint(); return; }
+          return toggleItem(l.id, cafeId, true).then(function(){ toast(had ? "You already have a list called " + l.name + ". Saved it there." : "Saved to " + l.name); paint(); paintListBtn(); });
+        }).catch(function(e){ btn.disabled = false; oops(e); });
       };
       body.querySelector(".soc-new input").oninput = function(){ body.querySelector(".soc-err").hidden = true; };
       $$("[data-list]", body).forEach(function(x){ x.onchange = function(){
