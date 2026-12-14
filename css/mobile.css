@@ -166,3 +166,59 @@ h1, h2, h3 { text-wrap: balance; }
   .gate-btn { margin-top: 14px; height: 50px; }
   .gate-switch { margin-top: 10px; }
 }
+
+/* ---------------- Shorter home page on phones ----------------
+   Same sections and words, less scrolling. */
+@media (max-width: 600px) {
+  /* Search: state and city share a row; tighter card. */
+  .find { margin-top: 22px; }
+  .find-card { padding: 20px 18px; border-radius: 24px; }
+  .find-head p { margin-top: 4px; }
+  .find-form { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px 10px; margin-top: 14px; }
+  .find-form .field > span { font-size: 13px; margin-bottom: 6px; }
+  .find-form .field:nth-child(3), .find-form .find-btn { grid-column: 1 / -1; }
+  .find-form select, .find-form .cdrop--field .cdrop-btn { height: 48px; font-size: 14px; padding-left: 13px; padding-right: 10px; gap: 4px; }
+  .find-form .field-error:empty { display: none; }
+
+  /* How it works: the three cups become one row you swipe. */
+  .cup-steps {
+    display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin: 14px -16px 0; padding: 2px 16px 8px; scrollbar-width: none;
+    background: none; border: 0; box-shadow: none; border-radius: 0;
+  }
+  .cup-steps::-webkit-scrollbar { display: none; }
+  .cup-steps li {
+    flex: 0 0 78%; scroll-snap-align: start;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+  }
+  .cup-steps li + li { border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+
+  /* Mood finder: smaller cards, same words. */
+  .moods .section-head h2 { font-size: 30px; }
+  .mood-grid { gap: 10px; }
+  .mood { min-height: 0; padding: 14px 14px 13px; gap: 3px; border-radius: 18px; }
+  .mood .mood-emoji, .mood-emoji { width: 40px; height: 40px; margin-bottom: 6px; box-shadow: none; }
+  .mood .mood-emoji .li { width: 20px; height: 20px; }
+  .mood b { font-size: 18px; line-height: 1.15; }
+  .mood span { font-size: 12.5px; line-height: 1.35; }
+  .mood-foot { padding-top: 8px; }
+  .mood .mood-mark { font-size: 70px; }
+
+  /* Gaps between sections. */
+  #page-home .moods { margin-top: 48px; }
+  #page-home .cities { margin-top: 48px; }
+  #page-home .final-cta { margin-top: 40px; }
+
+  /* Hero: no empty band above the words. */
+  .hero { min-height: 0; }
+  .hero-text { padding: 30px 26px 28px; }
+
+  /* Footer: cities in three short columns, links side by side. */
+  .site-footer { padding-top: 34px; }
+  .sf-inner { grid-template-columns: 1fr; gap: 22px; }
+  .sf-inner > nav:not(.sf-cities) { display: flex; flex-wrap: wrap; column-gap: 22px; }
+  .sf-inner > nav:not(.sf-cities) h5 { flex: 1 1 100%; }
+  .sf-cities { grid-template-columns: repeat(3, auto); justify-content: start; }
+  .site-footer nav a { padding: 5px 0; }
+  .sf-bottom { margin-top: 22px; }
+}
