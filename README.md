@@ -34,16 +34,6 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 - **Feedback and suggestions.** People can suggest a missing cafe; each one is checked on Google before it is listed.
 - **Little touches.** Light and dark themes, an optional cafe jazz soundtrack, and an opening quote.
 
-## Screenshots
-
-**On a phone**
-
-![Crema on a phone: sign up, home, mood finder, explore, cafe list, cafe details, journal and profile menu](docs/screenshots/phone-screens.jpg)
-
-**Share cards**
-
-![Four share card designs: Polaroid, Espresso night, Cafe receipt and Postcard stamp](docs/screenshots/share-cards.jpg)
-
 ## Install the app
 
 Crema is a Progressive Web App (PWA). Installing it adds an icon to your home screen or desktop; it then
@@ -95,7 +85,7 @@ crema/
 │   ├── main.js             starts the app
 │   └── vendor/             Leaflet and Supabase libraries
 ├── supabase/               database setup scripts and the cafe sync function
-└── docs/screenshots/       images used in this README
+└── docs/screenshots/       image used in this README
 ```
 
 ## Run it locally
