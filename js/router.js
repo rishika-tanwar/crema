@@ -41,6 +41,7 @@ function bind(){
   window.addEventListener("hashchange", route);
   $("#menuBtn").onclick = function(){ $(".topbar").classList.toggle("open"); };
   $("#profileBtn").onclick = function(e){ e.stopPropagation(); toggleProfileMenu(); };
+  $("#tabMe").onclick = function(e){ e.stopPropagation(); toggleProfileMenu(); };
   document.addEventListener("click", function(e){ if (!e.target.closest("#profileMenu")) $("#profileMenu").hidden = true; });
   $("#authForm").addEventListener("submit", submitAuth);
   $("#authClose").onclick = function(){ authAfter = null; $("#authModal").close(); };

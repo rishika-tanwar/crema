@@ -84,9 +84,12 @@ function signOut(){ cloud.signOut(); store.set("session", null); $("#profileMenu
 function toggleProfileMenu(){
   var u = currentUser(), m = $("#profileMenu");
   if (!u) { openGate("signin"); return; }
-  m.innerHTML = '<div class="who"><b>' + esc(u.name) + "</b>" + esc(u.email) + '</div><a href="#/favourites">My cafe journal (' + u.favs.length + ')</a><button type="button" id="signOutBtn">Sign out</button>';
+  m.innerHTML = '<div class="who"><b>' + esc(u.name) + "</b>" + esc(u.email) + '</div><a href="#/favourites">My cafe journal (' + u.favs.length + ')</a>' +
+    (canInstall() ? '<button type="button" id="installMenuBtn">Install the app</button>' : "") +
+    '<button type="button" id="signOutBtn">Sign out</button>';
   m.hidden = !m.hidden;
   $("#signOutBtn").onclick = signOut;
+  if ($("#installMenuBtn")) $("#installMenuBtn").onclick = function(){ m.hidden = true; installApp(); };
 }
 
 function isFav(id){ var u = currentUser(); return !!(u && u.favs.indexOf(id) > -1); }

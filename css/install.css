@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Crema · install.css
+   The small "Crema on your home screen" card (phones), and the installed app.
+   ========================================================================== */
+.install-card {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 12px 12px 12px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  animation: installIn .35s ease both;
+}
+.install-card[hidden] { display: none; }
+@keyframes installIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.install-card .ic-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  flex: none;
+}
+.install-card .ic-text { flex: 1; min-width: 0; line-height: 1.35; }
+.install-card .ic-text b {
+  display: block;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--ink);
+}
+.install-card .ic-text small { font-size: 13px; color: var(--ink-2); }
+.install-card .ic-text em { font-style: normal; font-weight: 600; color: var(--ink); }
+.install-card .ios-share {
+  width: 15px;
+  height: 15px;
+  vertical-align: -2px;
+  fill: none;
+  stroke: var(--mocha);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.install-card .ic-go {
+  flex: none;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 14px;
+  background: var(--espresso);
+  color: var(--cream);
+  font: 600 14px var(--sans);
+  cursor: pointer;
+}
+.install-card .ic-x {
+  flex: none;
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: 20px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+/* Opened from the home screen: no browser bars, so respect the notch and home bar. */
+@media (display-mode: standalone) {
+  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+  .footer { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}

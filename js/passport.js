@@ -39,7 +39,7 @@ function renderPassport(u, photoCount){
   }).join("");
   $("#passport").hidden = false;
   $("#passport").innerHTML =
-    '<div class="passport-head"><div><p class="eyebrow">Coffee passport</p><h2>' + v.length + (v.length === 1 ? " stamp" : " stamps") + " · " + earned + " of " + total + ' badges</h2><p class="passport-sub">Hover a badge to see how to earn it. Click it to start.</p></div><span class="passport-crest">' + LI("cup") + ' CREMA</span></div>' +
+    '<div class="passport-head"><div><p class="eyebrow">Coffee passport</p><h2>' + v.length + (v.length === 1 ? " stamp" : " stamps") + " · " + earned + " of " + total + ' badges</h2><p class="passport-sub">' + (matchMedia("(hover: none)").matches ? "Tap a badge to start earning it." : "Hover a badge to see how to earn it. Click it to start.") + '</p></div><span class="passport-crest">' + LI("cup") + ' CREMA</span></div>' +
     '<div class="passport-page"><div class="stamps">' + (stamps || '<p class="muted" style="margin:0">Your stamps land here. Tick “I\'ve been here” on a saved cafe to get your first one.</p>') + "</div></div>" +
     '<div class="badges">' + badges.map(function(b){
       var done = b.have >= b.need, pct = Math.min(100, Math.round(b.have / b.need * 100));

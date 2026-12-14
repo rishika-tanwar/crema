@@ -64,6 +64,7 @@ function gateWelcome(name, isNew){
   closeGate(); renderProfile(); refreshCurrentPage();
   toast(isNew ? "Welcome to Crema, " + name.split(" ")[0] + "!" : "Welcome back, " + name.split(" ")[0] + "!");
   setTimeout(function(){ if (window.showSoundInvite) showSoundInvite(); }, 600);
+  setTimeout(function(){ if (window.showInstallCard) showInstallCard(false); }, 6000);
 }
 function submitGate(e){
   e.preventDefault();

@@ -4,7 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crema · a cafe guide</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+  <!-- Installable app: icon, colours and name on the phone's home screen -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#2b1d16">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Crema">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Hand-picked cafes worth the trip, city by city.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
@@ -21,7 +30,8 @@
   <link rel="stylesheet" href="css/splash.css?v=20261211e">
   <link rel="stylesheet" href="css/login.css?v=20261211e">
   <link rel="stylesheet" href="css/social.css?v=20261211e">
-  <link rel="stylesheet" href="css/mobile.css?v=5">
+  <link rel="stylesheet" href="css/mobile.css?v=7">
+  <link rel="stylesheet" href="css/install.css?v=2">
 </head>
 <body>
 <header class="topbar">
@@ -285,6 +295,14 @@
   <div class="sf-bottom"><span>© 2026 Crema</span><span>Made for cafe lovers in India</span></div>
 </footer>
 
+<!-- Phone tab bar: the main places, always one tap away (hidden on computers) -->
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <a href="#/" data-route="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"/></svg><span>Home</span></a>
+  <a href="#/explore" data-route="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Explore</span></a>
+  <a href="#/favourites" data-route="favourites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10.5A1.5 1.5 0 0 1 18 5.5V20l-6-3.5L6 20Z"/></svg><span>Journal</span></a>
+  <button type="button" id="tabMe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>You</span></button>
+</nav>
+
 <!-- cafe details -->
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Cafe details"><div id="drawerContent"></div></aside>
@@ -364,6 +382,7 @@
 
 <div class="lightbox" id="lightbox" hidden><button type="button" class="icon-btn" id="lightboxClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img id="lightboxImg" alt="Your photo"></div>
 
+<div class="install-card" id="installCard" role="dialog" aria-label="Install Crema" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Libraries: Leaflet (maps) and Supabase (database) -->
@@ -383,11 +402,11 @@
 <script src="js/explore.js?v=20261212b"></script>
 <script src="js/journal.js?v=20261211t"></script>
 <script src="js/features.js?v=20261211e"></script>
-<script src="js/passport.js?v=20261211e"></script>
+<script src="js/passport.js?v=20261214a"></script>
 <script src="js/sound.js?v=20261211e"></script>
 <script src="js/share.js?v=20261211r"></script>
 <script src="js/drawer.js?v=20261211v"></script>
-<script src="js/router.js?v=20261212b"></script>
+<script src="js/router.js?v=20261214a"></script>
 <script src="js/photos.js?v=20261211e"></script>
 <script src="js/login.js?v=20261211e"></script>
 <script src="js/main.js?v=20261211e"></script>
@@ -395,5 +414,6 @@
 <script src="js/locate.js?v=1"></script>
 <script src="js/suggest.js?v=20261212d"></script>
 <script src="js/inbox.js?v=4"></script>
+<script src="js/install.js?v=1"></script>
 </body>
 </html>

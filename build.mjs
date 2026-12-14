@@ -46,6 +46,10 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT + "/assets", { recursive: true });
 cpSync("js/vendor", OUT + "/js/vendor", { recursive: true });
 cpSync("css/vendor", OUT + "/css/vendor", { recursive: true });
+// Installable app: manifest, icons and the offline helper keep their names (the browser looks for them).
+cpSync("icons", OUT + "/icons", { recursive: true });
+cpSync("manifest.webmanifest", OUT + "/manifest.webmanifest");
+cpSync("sw.js", OUT + "/sw.js");
 const NOTICE = "/*! \u00a9 2026 Crema. All rights reserved. Copying or reuse of this code is not permitted. */\n";
 writeFileSync(OUT + "/" + jsName, NOTICE + scrambled);
 writeFileSync(OUT + "/" + cssName, css);
