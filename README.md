@@ -11,6 +11,18 @@ Hand-picked cafes worth the trip, city by city. Plain HTML, CSS and JavaScript w
 Every time you push a change to GitHub, Vercel updates the live site on its own.
 After the first deploy, add your Vercel address in Supabase under **Authentication → URL Configuration → Site URL** so sign-in links point to the live site.
 
+## Install it on a phone (it's an app too)
+
+Crema is an installable web app. Open the live site on a phone and:
+
+- **Android (Chrome):** a small "Get the Crema app" card appears after signing in. Tap **Install**. You can also use **Install the app** in the profile menu, or Chrome's menu → **Install app**.
+- **iPhone (Safari):** tap **Share**, then **Add to Home Screen**. The card shows these steps too.
+
+It then opens full screen from its own icon, and pages already visited still open with no signal.
+The files behind this: `manifest.webmanifest` (name, colours, icons), `icons/`, `sw.js` (offline copy) and
+`js/install.js` + `css/install.css` (the install card). If an update ever seems stuck on phones, change
+`VERSION` at the top of `sw.js`.
+
 ## How the online version is made
 
 Vercel runs `npm run build` (see `build.mjs`) on every deploy. It merges Crema's own JavaScript into one
