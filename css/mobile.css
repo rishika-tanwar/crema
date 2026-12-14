@@ -143,3 +143,26 @@ h1, h2, h3 { text-wrap: balance; }
   /* Footer links: spaced for fingers, not a mouse. */
   .site-footer nav a { display: block; padding: 6px 0; }
 }
+
+/* ---------------- Sign-up page on phones ----------------
+   Same words, less height: the whole form fits on one screen, button included. */
+@media (max-width: 760px) {
+  .gate { padding: 12px; place-items: center; }
+  .gate-art { padding: 18px 22px 18px; gap: 10px; }
+  .gate-brand { font-size: 21px; }
+  .gate-brand .brand-mark { width: 30px; height: 30px; }
+  .gate-kicker { margin: 0 0 6px; font-size: 11px; }
+  .gate-pitch h2 { font-size: 25px; line-height: 1.12; }
+  .gate-pitch p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; }
+  .gate-form { padding: 18px 22px 16px; gap: 2px; }
+  .gate-form h1 { font-size: 24px; }
+  .gate-sub { margin: 2px 0 10px; font-size: 13.5px; }
+  .gate-form .field { gap: 5px; }
+  .gate-form .field > span:first-child { font-size: 13px; }
+  .gate-form input { height: 46px; font-size: 16px; }
+  .gate-form .field-error { min-height: 0; }
+  .gate-form .field-error:empty { display: none; }
+  .gate-form .field + .field { margin-top: 10px; }
+  .gate-btn { margin-top: 14px; height: 50px; }
+  .gate-switch { margin-top: 10px; }
+}
