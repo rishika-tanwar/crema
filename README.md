@@ -8,7 +8,7 @@
 
 </div>
 
-![Crema home page on a laptop](docs/screenshots/desktop-home.jpg)
+![Crema home page: Find the cafes worth the trip](docs/screenshots/desktop-home.jpg)
 
 ## About
 
