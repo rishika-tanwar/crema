@@ -229,3 +229,26 @@ h1, h2, h3 { text-wrap: balance; }
   .site-footer nav a { padding: 5px 0; }
   .sf-bottom { margin-top: 22px; }
 }
+
+/* ---------------- Phone type scale ----------------
+   One calm set of sizes for every screen: big headline, then clear steps down. */
+@media (max-width: 600px) {
+  body { font-size: 15px; -webkit-text-size-adjust: 100%; }
+  .hero h1 { font-size: 36px; line-height: 1.08; letter-spacing: -.5px; }
+  .hero .lead { font-size: 15px; line-height: 1.6; }
+  .eyebrow { font-size: 11px; letter-spacing: 1.8px; }
+
+  .section-head h2, .find-head h2, .final-cta h2, .moods .section-head h2, .cities .section-head h2 { font-size: 26px; line-height: 1.15; letter-spacing: -.3px; }
+  .section-head p, .section-sub, .cities .section-sub, .find-head p, .final-cta p, p.muted { font-size: 14.5px; line-height: 1.55; margin-top: 6px; }
+  .section-head { margin-bottom: 18px; }
+
+  .btn, .find-btn, .final-btn { font-size: 15px; }
+  .find-btn, .final-btn { height: 50px; }
+
+  .page-head h1, #page-explore h1, #page-favourites h1, .journal-head h1 { font-size: 28px; line-height: 1.12; }
+
+  .cup-steps b { font-size: 16.5px; }
+  .cup-steps p { font-size: 13px; }
+  .mood b { font-size: 17px; }
+  .ct-text b { font-size: 30px; }
+}
