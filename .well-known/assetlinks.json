@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.crema_eosin.twa",
+      "sha256_cert_fingerprints": [
+        "90:BF:2C:DC:A0:D6:61:ED:19:9F:F1:EE:19:C2:C9:16:6A:C5:74:BD:43:FD:1A:9A:8A:0F:87:81:06:29:04:2A"
+      ]
+    }
+  }
+]

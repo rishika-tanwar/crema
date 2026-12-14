@@ -553,3 +553,5 @@ html[data-theme="dark"] .sound-bubble::after {
   .near-ask { bottom: 12px; }
   .near-ask-btns .btn { flex: 1; justify-content: center; }
 }
+
+.sf-bottom a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
