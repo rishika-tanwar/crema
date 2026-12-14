@@ -209,9 +209,16 @@ h1, h2, h3 { text-wrap: balance; }
   #page-home .cities { margin-top: 48px; }
   #page-home .final-cta { margin-top: 40px; }
 
-  /* Hero: no empty band above the words. */
+  /* Hero: the cafe photo shows clearly at the top, the words sit on a darker fade below. */
   .hero { min-height: 0; }
-  .hero-text { padding: 30px 26px 28px; }
+  .hero-img {
+    background:
+      linear-gradient(180deg, rgba(43,29,22,.05) 0%, rgba(43,29,22,.2) 26%, rgba(43,29,22,.78) 46%, rgba(43,29,22,.93) 64%, rgb(43,29,22) 79%),
+      url("https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=70") 85% 0 / auto 80%;
+    background-repeat: no-repeat;
+    background-color: #2b1d16;
+  }
+  .hero-text { padding: 180px 24px 26px; }
 
   /* Footer: cities in three short columns, links side by side. */
   .site-footer { padding-top: 34px; }
