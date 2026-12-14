@@ -1,180 +1,181 @@
-# Crema · cafe guide
+<div align="center">
 
-Hand-picked cafes worth the trip, city by city. Plain HTML, CSS and JavaScript with a Supabase database. There is no build step: open `index.html` in a browser, or use VS Code's Live Server.
+# Crema
 
-## Put it online (Vercel)
+**Hand-picked cafes worth the trip, city by city.**
 
-1. Go to [vercel.com/new](https://vercel.com/new) and sign in with GitHub.
-2. Pick the **crema** repository and click **Import**.
-3. Leave every setting as it is (Framework: **Other**, no build command) and click **Deploy**.
+[Open Crema](https://crema-eosin.vercel.app) · [Install on your phone](#install-the-app) · [Run it locally](#run-it-locally)
 
-Every time you push a change to GitHub, Vercel updates the live site on its own.
-After the first deploy, add your Vercel address in Supabase under **Authentication → URL Configuration → Site URL** so sign-in links point to the live site.
+</div>
 
-## Install it on a phone (it's an app too)
+![Crema home page on a laptop](docs/screenshots/desktop-home.jpg)
 
-Crema is an installable web app. Open the live site on a phone and:
+## About
 
-- **Android (Chrome):** a small "Get the Crema app" card appears after signing in. Tap **Install**. You can also use **Install the app** in the profile menu, or Chrome's menu → **Install app**.
-- **iPhone (Safari):** tap **Share**, then **Add to Home Screen**. The card shows these steps too.
+Crema is a cafe guide for India. Pick a city and a mood, and it shows only cafes rated 4 stars or more,
+so the right one is a click away whether you are new in town or tired of the usual.
 
-It then opens full screen from its own icon, and pages already visited still open with no signal.
-The files behind this: `manifest.webmanifest` (name, colours, icons), `icons/`, `sw.js` (offline copy) and
-`js/install.js` + `css/install.css` (the install card). If an update ever seems stuck on phones, change
-`VERSION` at the top of `sw.js`.
+It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supabase.com), hosted on
+[Vercel](https://vercel.com), and installable on phones and laptops like a native app.
 
-## How the online version is made
+**Live site:** https://crema-eosin.vercel.app
 
-Vercel runs `npm run build` (see `build.mjs`) on every deploy. It merges Crema's own JavaScript into one
-scrambled file and its CSS into one minified file, in `dist/`, and only `dist/` is published. The readable
-source files, the `supabase` folder and this README are never online. To try the built version on your
-computer: `npm install`, then `npm run build`, then open `dist/index.html` through a local server.
+## Features
 
-## Folders
+- **Curated cafes.** 630+ hand-picked cafes across 57 cities, plus 4★+ cafes found on Google and kept up to date automatically.
+- **Mood finder.** Browse by vibe: cozy date, work and wifi, sunset rooftop, sweet tooth, romantic and more.
+- **Explore.** City picker, filters and sorting (best rated, open now, nearest, price), search by name, area or dish, a map, and a "Surprise me" button.
+- **Cafe details.** Ratings, address, hours, price range, menu highlights, directions and dish reviews from other people.
+- **Cafe journal.** Favourites, a want-to-try list, private notes and photos (photos stay on your own device).
+- **Coffee passport.** Stamps and badges for the cafes and cities you visit.
+- **Saved lists.** Make lists like "Date spots" and share them by link or WhatsApp.
+- **Share cards.** Four Instagram-story designs for any cafe.
+- **Accounts.** Sign up with email and password; your journal follows you across devices.
+- **Feedback and suggestions.** People can suggest a missing cafe; each one is checked on Google before it is listed.
+- **Little touches.** Light and dark themes, an optional cafe jazz soundtrack, and an opening quote.
+
+## Install the app
+
+Crema is a Progressive Web App (PWA). Installing it adds an icon to your home screen or desktop; it then
+opens full screen, and pages you have already visited still open without signal.
+
+| Device | How to install |
+|---|---|
+| **Android** (Chrome) | Open the live site and sign in. Tap **Install** on the "Get the Crema app" card, or use Chrome's menu → **Install app**. |
+| **iPhone / iPad** (Safari) | Open the live site, tap **Share**, then **Add to Home Screen**. |
+| **Laptop** (Chrome or Edge) | Open the live site and click the install icon at the right end of the address bar, or menu → **Install Crema**. |
+
+You can also install it any time from **Install the app** in the profile menu.
+
+## Tech stack
+
+| Part | What it uses |
+|---|---|
+| Front end | HTML, CSS and vanilla JavaScript (no framework) |
+| Database and accounts | Supabase (Postgres, Auth, Realtime, Edge Functions) |
+| Cafe data | Hand-picked list in `js/data.js`, plus Google Places (New) |
+| Maps | Google Maps embed and Leaflet |
+| Hosting | Vercel, deployed automatically from the `main` branch |
+| Build | `build.mjs` with esbuild (CSS) and javascript-obfuscator (JS) |
+| Offline and install | Web app manifest and a service worker (`sw.js`) |
+| Fonts | DM Serif Display, Playfair Display, Inter |
+
+## Project structure
 
 ```
 crema/
-├── index.html          the page (all the HTML)
-├── css/                styling, one file per part of the app
-│   ├── base.css        colours, fonts, buttons, fields, modals, animations
-│   ├── layout.css      top bar, profile menu, sound button, footer
-│   ├── home.css        hero, search panel, how it works, moods, photo strip, cities
-│   ├── explore.css     filters, cafe cards, map
-│   ├── drawer.css      cafe details panel
-│   ├── journal.css     my journal and coffee passport
-│   ├── share.css       share card picker
-│   ├── splash.css      opening quote
-│   ├── login.css       login page
-│   └── vendor/         Leaflet map library
-├── js/                 code, loaded in this order (see the bottom of index.html)
-│   ├── config.js       ← your Supabase project and optional Google key
-│   ├── data.js         ← cities and cafes (add new ones here)
-│   ├── core.js         helpers and browser storage
-│   ├── cloud.js        Supabase: accounts, journal, dish reviews (live)
-│   ├── live.js         cities and Google cafes from the daily sync
-│   ├── auth.js         sign in, favourites
-│   ├── home.js  map.js  explore.js  journal.js  features.js  passport.js
-│   ├── sound.js  share.js  drawer.js  router.js  photos.js  login.js
-│   ├── main.js         starts the app
-│   └── vendor/         Leaflet and Supabase libraries
-└── supabase/
-    ├── setup.sql       one-time database setup
-    ├── schedule.sql    turns on the nightly Google sync
-    └── functions/sync-cafes/index.ts   the sync itself
+├── index.html              the page (all the HTML)
+├── manifest.webmanifest    app name, colours and icons for installing
+├── sw.js                   service worker: offline copy of visited pages
+├── build.mjs               makes the online version in dist/
+├── vercel.json             Vercel build settings and security headers
+├── icons/                  app icons
+├── css/                    styling, one file per part of the app
+│   ├── base.css            colours, fonts, buttons, fields
+│   ├── layout.css          top bar, menus, footer
+│   ├── mobile.css          phone layout and bottom tab bar
+│   ├── home.css  explore.css  drawer.css  journal.css  login.css ...
+│   └── vendor/             Leaflet
+├── js/                     code, loaded in the order listed at the bottom of index.html
+│   ├── config.js           Supabase project and Google key
+│   ├── data.js             hand-picked cities and cafes (add new ones here)
+│   ├── cloud.js            Supabase: accounts, journal, reviews
+│   ├── live.js             Google cafes and city updates
+│   ├── home.js  explore.js  map.js  drawer.js  journal.js  passport.js ...
+│   ├── main.js             starts the app
+│   └── vendor/             Leaflet and Supabase libraries
+├── supabase/               database setup scripts and the cafe sync function
+└── docs/screenshots/       image used in this README
 ```
 
-## The database (Supabase)
+## Run it locally
 
-The app is already connected to your Supabase project (see `js/config.js`). It stores:
+You need nothing installed to look at the app; there is no build step for development.
 
-| Table        | What's in it                                                     | Who can see it      |
-|--------------|------------------------------------------------------------------|---------------------|
-| `auth.users` | Each person's login (email and password, handled by Supabase)    | Only Supabase       |
-| `profiles`   | Name, email, joined / last visit, favourites, want-to-try, journal | Only that person    |
-| `dish_posts` | Favourite-dish reviews shown on each cafe                        | Everyone (read)     |
-| `cities`     | Cities Crema covers (the daily sync reads this)                 | Everyone (read)     |
-| `cafes`      | 4★+ cafes found on Google by the daily sync                      | Everyone (read)     |
-| `sync_runs`  | A log of each nightly sync                                       | Only you (dashboard)|
+1. Download the repository (**Code → Download ZIP**) or clone it:
+   ```bash
+   git clone https://github.com/rishika-tanwar/crema.git
+   ```
+2. Open the `crema` folder in VS Code and start it with the **Live Server** extension
+   (right-click `index.html` → **Open with Live Server**).
+   Any local web server works too, for example `npx serve .`
 
-Journal photos stay private on the person's own device.
+To try the exact version that goes online:
 
-**One-time setup (2 minutes):**
-1. Open your project at supabase.com and go to **SQL Editor → New query**.
-2. Paste everything from `supabase/setup.sql` and click **Run**. It is safe to run again.
-3. Important: under **Authentication → Sign In / Providers → Email**, turn off **Confirm email** and click **Save**. Supabase's free built-in mailer only sends to your own team's addresses (and only a few emails an hour), so with it on most people can't sign up.
+```bash
+npm install
+npm run build        # writes the site to dist/
+npx serve dist
+```
 
-To see the data later, open **Table Editor** and look at `profiles` and `dish_posts`.
+## Deployment
 
-Use only the **publishable / anon** key in `config.js`. Never put the secret or service_role key in this app.
+The site is hosted on Vercel and connected to this repository. Every push to `main` rebuilds and
+publishes the site on its own. Vercel runs `npm run build`, which merges and scrambles Crema's own
+JavaScript, minifies the CSS, and publishes only the `dist/` folder. Source files, the `supabase/`
+folder and this README are never online.
 
-## Live cafes from Google (updates itself every 24 hours)
+If an app update seems stuck on phones, change `VERSION` at the top of `sw.js`.
 
-Every night at 3 AM (India time) a Supabase job asks Google Places for cafes in the cities that were
-refreshed longest ago, keeps the ones rated **4.0★ or more with at least 30 reviews**, and saves them in
-the `cafes` table. Each night uses at most **90 Google requests** (setting `MAX_REQUESTS`), so the
-~200 cities in the `cities` table take turns and each is refreshed every 2–3 days. Explore shows the
-cafes next to the hand-picked ones in `js/data.js`. A cafe Google stops listing for a week (closed, or
-below 4★) is removed. If Google or the internet fails one night, the site keeps the last good list.
+To deploy a copy of your own: go to [vercel.com/new](https://vercel.com/new), import the repository,
+keep the default settings and click **Deploy**. Then add the Vercel address in Supabase under
+**Authentication → URL Configuration → Site URL**.
 
-**One-time setup (2 minutes):**
-1. Open your project at supabase.com and go to **SQL Editor → New query**.
-2. Paste everything from `supabase/setup.sql` and click **Run**. It is safe to run again.
-3. Important: under **Authentication → Sign In / Providers → Email**, turn off **Confirm email** and click **Save**. Supabase's free built-in mailer only sends to your own team's addresses (and only a few emails an hour), so with it on most people can't sign up.
+## Supabase setup
 
-To see the data later, open **Table Editor** and look at `profiles` and `dish_posts`.
+The app is already connected to its Supabase project through `js/config.js`. That file holds only the
+project URL and the **publishable** key, which are safe to be public. Never put the secret or
+`service_role` key in this app.
 
-Use only the **publishable / anon** key in `config.js`. Never put the secret or service_role key in this app.
+### Database
 
-## Live cafes from Google (updates itself every 24 hours)
+1. In Supabase, open **SQL Editor → New query**.
+2. Paste all of `supabase/setup.sql` and click **Run**. It is safe to run again.
+3. Run the feature scripts the same way, as needed:
 
-Every night at 3 AM (India time) a Supabase job asks Google Places for the cafes in every city in the
-`cities` table (about 200 cities across all 36 states and union territories), keeps the ones rated
-**4.0★ or more with at least 30 reviews**, and saves them in the `cafes` table. Explore shows them next
-to the hand-picked cafes in `js/data.js`. Cafes that close or drop below 4★ disappear after 3 days. If
-Google or the internet fails one night, the site keeps showing the last good list.
+   | Script | What it adds |
+   |---|---|
+   | `social.sql` | Saved and shared cafe lists (`social-remove.sql` takes them out) |
+   | `lists-unique.sql` | One list per name per person |
+   | `suggestions.sql` | Feedback and "missing cafe" suggestions |
+   | `inbox.sql` | The owner's inbox for feedback and suggestions |
+   | `browser-lookups.sql` | Google cafe lookups shared from visitors' browsers |
+   | `major-cities.sql` | Keeps the city list to the major cities of each state |
+   | `schedule.sql` | Turns on the nightly Google sync (see below) |
 
-**One-time setup (about 15 minutes):**
-1. **Google key.** Use your free Maps demo key, or in [Google Cloud Console](https://console.cloud.google.com/), create a project, turn on
-   billing, enable **Places API (New)**, and create an API key. Under the key's *API restrictions* allow only
-   Places API (New). This key stays on the server; never put it in `config.js`.
-2. **Database.** In Supabase, go to **SQL Editor**, paste all of `supabase/setup.sql` and run it (it is safe to run again).
-3. **The sync function.** Go to **Edge Functions → Deploy a new function → Via editor**, name it `sync-cafes`,
-   paste `supabase/functions/sync-cafes/index.ts`, and deploy. Then open the function's settings and turn
-   **Verify JWT** off. The function checks its own secret instead.
-4. **Secrets.** Go to **Edge Functions → Secrets** and add `GOOGLE_PLACES_KEY` (your key) and
-   `CREMA_SYNC_SECRET` (any long random text, for example from a password generator).
-5. **Schedule.** Open `supabase/schedule.sql`, paste the same `CREMA_SYNC_SECRET` where it says so, then run it
-   in the SQL Editor. The first sync starts immediately, and cafes appear within a couple of minutes.
+4. Under **Authentication → Sign In / Providers**, turn off **Confirm email** so people can sign up
+   straight away (Supabase's free mailer only sends a few emails an hour).
 
-After that, nothing else is needed. To check on it:
-- **Table Editor → sync_runs** shows each night's run: how many cafes were saved per city, and any errors.
-- To run a sync right now, run `select public.crema_run_cafe_sync();` in the SQL Editor.
+### What is stored
 
-**Cities.** Add a city by adding a row in **Table Editor → cities** (name, state, latitude, longitude). The
-next sync covers it and the site lists it, with no code change. Set `active` to false to pause a city. `pages`
-(1 to 3) is how many cafes to fetch: 20, 40 or 60. Cities with a skyline drawing in `js/home.js` also
-get a tile on the home page.
+| Table | Contents | Who can read it |
+|---|---|---|
+| `auth.users` | Email and encrypted password (managed by Supabase) | Only Supabase |
+| `profiles` | Name, favourites, want-to-try list, journal notes | Only that person |
+| `dish_posts` | Dish reviews on each cafe | Everyone |
+| `cities`, `cafes` | Cities covered and Google cafes rated 4★+ | Everyone |
+| `saved_lists` | People's cafe lists | The owner, or anyone with the link |
+| `sync_runs` | A log of each nightly sync | Only the project owner |
 
-**Google cost.** 90 requests a night fits Google's free **Maps demo key**
-(https://mapsplatform.google.com/maps-demo-key/, 100 requests a day, no card, no charges). Google says
-that key is for testing only, so before a real launch create your own key with billing and replace the
-`GOOGLE_PLACES_KEY` secret (nothing else changes). Keep `MAX_REQUESTS` at 90 or less and set a daily cap
-on the key in Google Cloud (**APIs & Services → Places API (New) → Quotas**) to stay within the free
-monthly allowance. To refresh every city every night instead, set `MAX_REQUESTS` to 250 (about 7,500
-requests a month, which costs money).
+Journal photos are never uploaded; they stay on the person's own device.
 
-### Without Google billing (demo / browser-only key)
+### Live cafes from Google (optional)
 
-The nightly sync needs a server key with billing. Until then Crema fills cities from visitors' browsers,
-using the browser key in `js/config.js`:
+Crema can keep its cafe list fresh from Google Places:
 
-- While someone browses, their browser refreshes up to 2 cities that are due (never filled, or older than
-  20 hours), the city they're looking at first, and saves the 4★+ cafes for everyone
-  (`supabase/browser-lookups.sql`: one browser per city at a time, and every cafe is checked).
-- A city appears in the lists only once it has cafes, so nobody lands on an empty page.
-- Google ratings for hand-picked cafes are looked up about once a week and shared, not per visitor.
-- Pages that are open update live when another visitor's browser adds cafes.
-- If Google's daily allowance runs out, browsers wait 3 hours before trying again; the cafes already
-  saved stay up.
-- `supabase/major-cities.sql` keeps the list to the major cities of each state (208 cities, 5–13 per state; small states and union territories have fewer).
+- **Without Google billing** (the current setup), visitors' browsers fill in cities as they browse,
+  using the browser key in `js/config.js`, and save 4★+ cafes with 30+ reviews for everyone.
+- **With a billed server key**, a nightly Supabase Edge Function does this instead:
+  1. Deploy `supabase/functions/sync-cafes/index.ts` as an Edge Function named `sync-cafes`, with
+     **Verify JWT** turned off.
+  2. Under **Edge Functions → Secrets**, add `GOOGLE_PLACES_KEY` and `CREMA_SYNC_SECRET` (any long random text).
+  3. Put the same secret into `supabase/schedule.sql` and run it in the SQL Editor.
 
-When billing is set up, the nightly server sync takes over; set `GOOGLE_PER_CAFE_LOOKUPS = true` in
-`js/config.js` to also get real cafe photos.
+  Each run is logged in **Table Editor → sync_runs**. To run a sync now:
+  `select public.crema_run_cafe_sync();`
 
-### Saved lists
+To add a city, add a row in **Table Editor → cities** (name, state, latitude, longitude). No code change is needed.
 
-Signed-in people can save cafes to their own lists ("Date spots", "Work cafes") from a cafe's details,
-see them under their name → "My lists", and share a list by link or WhatsApp. A shared link
-(`#/list/<id>`) opens for anyone. Code: `js/social.js`, `css/social.css`; database: `supabase/social.sql`
-(to remove the feature: `supabase/social-remove.sql`).
+## License
 
-## What the database keeps about people
-
-| Where                   | What                                                                 |
-|-------------------------|----------------------------------------------------------------------|
-| `auth.users` (Supabase) | Email, encrypted password, sign-up date, last sign-in                |
-| `profiles`              | Name, email, joined date, last visit, favourites, want-to-try, journal notes |
-| `dish_posts`            | Their dish reviews (public)                                          |
-
-A profile is created by the database itself the moment someone signs up, so no account is ever left
-half-made. New dish reviews appear on every open page without a refresh.
+Copyright © 2026 Crema. All rights reserved. This code, design and content are private; see [LICENSE](LICENSE).
