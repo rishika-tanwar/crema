@@ -4,7 +4,6 @@
    ========================================================================== */
 
 /* ---------------- Helpers ---------------- */
-var CAFE_PHOTOS = ["photo-1554118811-1e0d58224f24","photo-1501339847302-ac426a4a7cbb","photo-1453614512568-c4024d13c247","photo-1445116572660-236099ec97a0","photo-1521017432531-fbd92d768814","photo-1559925393-8be0ec4767c8","photo-1600093463592-8e36ae95ef56","photo-1525610553991-2bede1a236e2","photo-1497515114629-f71d768fd07c","photo-1509042239860-f550ce710b93"];
 var GRADS = [["#6f4e37","#b07d52"],["#3a281e","#8a5a3c"],["#7d8c6a","#c8c09a"],["#b8574a","#d99a6c"],["#c99a3e","#e8cf98"],["#5a4636","#a08672"]];
 var ICON = {
   star:'<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>',
@@ -28,7 +27,6 @@ function hashStr(s){ var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 +
 function grad(s){ var g = GRADS[hashStr(s) % GRADS.length]; return "linear-gradient(135deg," + g[0] + "," + g[1] + ")"; }
 function initials(n){ return (n || "?").split(/\s+/).filter(function(w){ return /^[A-Za-z]/.test(w); }).slice(0, 2).map(function(w){ return w[0]; }).join("").toUpperCase() || "☕"; }
 function unsplash(id, w, h){ return "https://images.unsplash.com/" + id + "?auto=format&fit=crop&w=" + w + (h ? "&h=" + h : "") + "&q=70"; }
-function cafePhoto(c){ return CAFE_PHOTOS[hashStr(c.id) % CAFE_PHOTOS.length]; }
 function priceText(n){ return n ? '<span class="price">' + "₹".repeat(n) + "</span>" : ""; }
 function stars(n){ return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
 function km(a, b){ var R = 6371, r = function(d){ return d * Math.PI / 180; }; var x = Math.pow(Math.sin(r(b.lat - a.lat) / 2), 2) + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.pow(Math.sin(r(b.lng - a.lng) / 2), 2); return 2 * R * Math.asin(Math.sqrt(x)); }

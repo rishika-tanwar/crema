@@ -341,6 +341,20 @@ live.boot();
 
 // Star rating to show and sort by. Unrated cafes use visitors' average, if any.
 function ratingOf(c){ return c.unrated ? (community(c.id).avg || 0) : c.rating; }
+// For ranking: a few perfect reviews shouldn't beat thousands of great ones. Each rating is
+// pulled towards 4.4 as if it also had 150 average reviews; our own picks count as 150 reviews.
+function rankOf(c){
+  var g = live.googleRating(c), hasG = !!(g && g.rating), r = hasG ? g.rating : ratingOf(c); if (!r) return 0;
+  var n = hasG ? g.count || 0 : c.unrated ? community(c.id).count : 150;
+  return (r * n + 4.4 * 150) / (n + 150);
+}
+// "Top pick" is the best few in each city: one for every six cafes, five at most.
+function isTopPick(c){
+  var here = CAFES.filter(function(x){ return x.city === c.city; }), most = Math.min(5, Math.floor(here.length / 6));
+  return here.filter(function(x){ var g = live.googleRating(x); return (g && g.rating || ratingOf(x)) >= 4.5; })
+    .sort(function(a, b){ return rankOf(b) - rankOf(a) || a.name.localeCompare(b.name); })
+    .slice(0, most).indexOf(c) > -1;
+}
 function ratingLabel(c){ var r = ratingOf(c); return r ? r.toFixed(1) : "New"; }
 function timeAgo(iso){
   var s = (Date.now() - new Date(iso).getTime()) / 1000;

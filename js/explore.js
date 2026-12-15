@@ -26,7 +26,7 @@ function filtered(){
     return true;
   });
   var sorters = {
-    best: function(a, b){ return ratingOf(b) - ratingOf(a) || a.name.localeCompare(b.name); },
+    best: function(a, b){ return rankOf(b) - rankOf(a) || a.name.localeCompare(b.name); },
     loved: function(a, b){ var x = community(a.id), y = community(b.id); return y.count - x.count || (y.avg || 0) - (x.avg || 0) || ratingOf(b) - ratingOf(a); },
     price: function(a, b){ return (a.price || 9) - (b.price || 9) || ratingOf(b) - ratingOf(a); },
     name: function(a, b){ return a.name.localeCompare(b.name); },
@@ -40,7 +40,7 @@ function cardHtml(c, showCity){
   return '<article class="cafe-card' + (c.id === state.activeId ? " hl" : "") + '" data-id="' + c.id + '" tabindex="0">' +
     '<div class="photo" style="background:' + grad(c.name) + '">' + esc(initials(c.name)) +
       photoHtml(c, 520, 325, true) +
-      (!c.unrated && c.rating >= 4.6 ? '<span class="badge">Top pick</span>' : "") +
+      (isTopPick(c) ? '<span class="badge">Top pick</span>' : "") +
       '<button class="wish' + (isWish(c.id) ? " on" : "") + '" data-wish="' + c.id + '" aria-label="Want to try" title="Want to try">' + ICON.bookmark + "</button>" +
       '<button class="heart' + (fav ? " on" : "") + '" data-heart="' + c.id + '" aria-label="' + (fav ? "Remove from" : "Save to") + ' favourites">' + ICON.heart + "</button></div>" +
     '<div class="cafe-info"><div class="cafe-name">' + esc(c.name) + "</div>" +
