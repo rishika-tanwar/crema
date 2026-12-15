@@ -6,9 +6,11 @@
    database confirms the signed-in person is the owner (supabase/inbox.sql:
    crema_admins, crema_is_admin, crema_inbox). For everyone else #/inbox is
    just Home, there's no menu link, and the database refuses the data anyway.
+   "Daily updates" shows, day by day, how many cafes were added or updated and
+   in which cities (supabase/daily-updates.sql: cafe_changes, crema_daily_updates).
    ========================================================================== */
 var inbox = (function(){
-  var admin = false, data = null, tab = "feedback", show = "all";
+  var admin = false, data = null, days = null, tab = "feedback", show = "all";
   var REASON = {
     not_found: "Not found on Google under that name", low_rating: "Under 4★ on Google", few_reviews: "Fewer than 30 Google reviews",
     closed: "Closed on Google", not_cafe: "Not a cafe on Google", other_city: "Google places it outside that city"
@@ -48,7 +50,7 @@ var inbox = (function(){
       var t;
       if ((t = e.target.closest("[data-tab]"))) { tab = t.dataset.tab; paint(); }
       else if ((t = e.target.closest("[data-show]"))) { show = t.dataset.show; paint(); }
-      else if (e.target.closest("#inboxRefresh")) { data = null; paint(); load().then(paint).catch(function(){ toast("Couldn't refresh"); }); }
+      else if (e.target.closest("#inboxRefresh")) { data = null; days = null; paint(); load().then(paint).catch(function(){ toast("Couldn't refresh"); }); }
     });
     // Opened straight at #/inbox: now that the page exists, show it.
     if ((location.hash.slice(1) || "/").split("?")[0] === "/inbox" && typeof route === "function") route();
@@ -57,7 +59,45 @@ var inbox = (function(){
 
   function load(){
     var c = sb(); if (!c) return Promise.reject(new Error("offline"));
-    return c.rpc("crema_inbox").then(function(r){ if (r.error) throw r.error; data = r.data || { feedback: [], suggestions: [] }; return data; });
+    // The daily updates load alongside; if daily-updates.sql hasn't been run yet, that tab says so.
+    var d = c.rpc("crema_daily_updates", { p_days: 14 }).then(function(r){ days = r.error ? { off: true } : (r.data || []); }, function(){ days = { off: true }; });
+    return Promise.all([c.rpc("crema_inbox"), d]).then(function(a){ var r = a[0]; if (r.error) throw r.error; data = r.data || { feedback: [], suggestions: [] }; return data; });
+  }
+
+  /* ---------- Daily updates: cafes added / updated per day and city ---------- */
+  function dayKey(d){ return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function dayName(s){
+    var now = new Date(), y = new Date(now.getTime() - 864e5);
+    if (s === dayKey(now)) return "Today";
+    if (s === dayKey(y)) return "Yesterday";
+    var p = s.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" });
+  }
+  function counts(x){
+    var out = [];
+    if (x.added) out.push(x.added + " added");
+    if (x.updated) out.push(x.updated + " updated");
+    if (x.removed) out.push(x.removed + " dropped");
+    return out.join(" · ");
+  }
+  function cafeWord(n){ return n === 1 ? "1 cafe" : n + " cafes"; }
+  function todayTotal(){ if (!days || days.off || !days.length || dayName(days[0].day) !== "Today") return 0; return days[0].added + days[0].updated + days[0].removed; }
+  function paintDays(box){
+    if (!days) { box.innerHTML = '<p class="ib-muted">Loading…</p>'; return; }
+    if (days.off) { box.innerHTML = '<p class="ib-muted">Daily updates aren\'t switched on yet. Run <b>supabase/daily-updates.sql</b> once in Supabase → SQL Editor, and they start counting from then.</p>'; return; }
+    var html = '<p class="ib-note">What changed in Crema\'s cafe list each day, city by city. The Google sync runs every night at 3 AM.</p>';
+    if (!days.length || dayName(days[0].day) !== "Today") html += '<article class="ib-card ib-day"><div class="ib-top"><div><b>Today</b><small>No cafes added or updated yet today.</small></div></div></article>';
+    html += days.map(function(d){
+      var cities = d.cities || [], total = d.added + d.updated + d.removed;
+      return '<article class="ib-card ib-day"><div class="ib-top"><div><b>' + esc(dayName(d.day)) + "</b><small>" +
+        esc(cafeWord(total) + " in " + (cities.length === 1 ? "1 city" : cities.length + " cities")) + '</small></div><span class="ib-sum">' + esc(counts(d)) + "</span></div>" +
+        '<ul class="ib-cities">' + cities.map(function(c){
+          var names = (c.new_names || []).slice(0, 6), more = (c.new_names || []).length - names.length;
+          return "<li><span>" + esc(c.city) + "</span><span>" + esc(counts(c)) + "</span>" +
+            (names.length ? '<small>New: ' + esc(names.join(", ")) + (more > 0 ? " and " + more + " more" : "") + "</small>" : "") + "</li>";
+        }).join("") + "</ul></article>";
+    }).join("");
+    box.innerHTML = html;
   }
 
   function pill(s){
@@ -74,7 +114,9 @@ var inbox = (function(){
     sg.forEach(function(s){ counts[s.status] = (counts[s.status] || 0) + 1; });
     $("#inboxTabs").innerHTML =
       '<button type="button" data-tab="feedback" class="' + (tab === "feedback" ? "active" : "") + '">Ideas &amp; feedback <span>' + fb.length + "</span></button>" +
-      '<button type="button" data-tab="suggestions" class="' + (tab === "suggestions" ? "active" : "") + '">Cafe suggestions <span>' + sg.length + "</span></button>";
+      '<button type="button" data-tab="suggestions" class="' + (tab === "suggestions" ? "active" : "") + '">Cafe suggestions <span>' + sg.length + "</span></button>" +
+      '<button type="button" data-tab="daily" class="' + (tab === "daily" ? "active" : "") + '">Daily updates' + (todayTotal() ? " <span>" + todayTotal() + " today</span>" : "") + "</button>";
+    if (tab === "daily") { paintDays(box); return; }
     if (tab === "feedback") {
       box.innerHTML = fb.length ? fb.map(function(f){
         return '<article class="ib-card"><p class="ib-msg">' + esc(f.message).replace(/\n/g, "<br>") + '</p><p class="ib-meta">' + who(f) + " · " + esc(when(f.created_at)) + "</p></article>";
