@@ -53,7 +53,7 @@ cpSync("sw.js", OUT + "/sw.js");
 // Proves to Android that the Play Store app belongs to this website (no browser bar in the app).
 cpSync(".well-known", OUT + "/.well-known", { recursive: true });
 cpSync("privacy.html", OUT + "/privacy.html");
-const NOTICE = "/*! \u00a9 2026 Crema. All rights reserved. Copying or reuse of this code is not permitted. */\n";
+const NOTICE = "/*! Crema \u00a9 2026 Rishika Tanwar. MIT License. */\n";
 writeFileSync(OUT + "/" + jsName, NOTICE + scrambled);
 writeFileSync(OUT + "/" + cssName, css);
 writeFileSync(OUT + "/index.html", html);

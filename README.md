@@ -178,4 +178,4 @@ To add a city, add a row in **Table Editor → cities** (name, state, latitude, 
 
 ## License
 
-Copyright © 2026 Crema. All rights reserved. This code, design and content are private; see [LICENSE](LICENSE).
+Crema is open source under the [MIT License](LICENSE). Copyright © 2026 Rishika Tanwar.
