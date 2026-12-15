@@ -709,3 +709,11 @@ html[data-theme="dark"] .ib-tabs button.active, html[data-theme="dark"] .ib-filt
 .ib-meta a { color: inherit; }
 .ib-note { font-size: 13px; color: var(--ink-3); margin: -4px 0 12px; }
 .ib-muted { color: var(--ink-3); font-size: 14px; padding: 18px 0; }
+/* Daily updates: one card per day, a line per city */
+.ib-sum { font-size: 13px; color: var(--caramel); white-space: nowrap; font-weight: 500; }
+.ib-cities { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px dashed var(--line); }
+.ib-cities li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14px; color: var(--ink); }
+.ib-cities li:last-child { border-bottom: 0; padding-bottom: 0; }
+.ib-cities li > span:nth-child(2) { color: var(--ink-2); font-size: 13px; }
+.ib-cities li small { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+@media (max-width: 520px) { .ib-day .ib-top { flex-direction: column; gap: 4px; } }

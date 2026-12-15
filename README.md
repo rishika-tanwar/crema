@@ -139,6 +139,7 @@ project URL and the **publishable** key, which are safe to be public. Never put 
    | `lists-unique.sql` | One list per name per person |
    | `suggestions.sql` | Feedback and "missing cafe" suggestions |
    | `inbox.sql` | The owner's inbox for feedback and suggestions |
+   | `daily-updates.sql` | "Daily updates" in the inbox: cafes added and updated each day, by city |
    | `browser-lookups.sql` | Google cafe lookups shared from visitors' browsers |
    | `major-cities.sql` | Keeps the city list to the major cities of each state |
    | `schedule.sql` | Turns on the nightly Google sync (see below) |
