@@ -210,6 +210,13 @@
   transition: background .2s,color .2s;
 }
 
+@media (min-width: 761px) and (max-width: 900px) {
+  .a-own {
+    border-color: var(--caramel);
+    background-color: var(--line);
+  }
+}
+
 .brand-mark {
   transform-origin: 50% 50%;
 }
@@ -549,6 +556,10 @@ html[data-theme="dark"] .sound-bubble::after {
 .near-ask-txt b { display: block; font-family: var(--serif); font-size: 18px; color: var(--espresso); }
 .near-ask-txt span { display: block; font-size: 13.5px; color: var(--ink-2); margin-top: 2px; }
 .near-ask-btns { grid-column: 1 / -1; display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+@media (min-width: 761px) and (max-width: 900px) {
+  .near-ask-txt b { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 800; font-size: 23px; }
+  .near-ask-txt span { font-family: "Libre Baskerville", Georgia, serif; }
+}
 @media (max-width: 600px) {
   .near-ask { bottom: 12px; }
   .near-ask-btns .btn { flex: 1; justify-content: center; }
