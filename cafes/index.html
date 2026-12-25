@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- /cafes without the last slash would look for its files in the wrong folder -->
+  <script>if (location.pathname.endsWith("/cafes")) location.replace(location.pathname + "/" + location.hash);</script>
   <title>Crema for Cafes</title>
   <meta name="description" content="Scan a guest's Crema code, pour the coffee and see what you've earned. A demo with made-up cafes.">
   <meta name="robots" content="noindex">
