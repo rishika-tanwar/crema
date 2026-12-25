@@ -38,7 +38,7 @@
 
 /* The card keeps its own colours in light and dark mode. */
 .cp-card { gap: 14px; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.6; max-width: 460px; width: 100%; padding: 26px 28px; border-radius: var(--radius-lg); background: #35595a; box-shadow: var(--shadow-up); color: var(--milk); }
-.cp-daily { background: #61506f; }
+.cp-daily { background: #6b4a37; }
 .cp-card-top, .cp-card-foot { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
 .cp-card-top { font-weight: 600; }
 .cp-card-foot { color: rgb(var(--milk-rgb) / .82); }
@@ -70,7 +70,7 @@
 .cp-plate svg { position: static; align-self: center; width: 100%; max-width: 132px; height: auto; margin-bottom: 14px; stroke: none; }
 .cp-plate small { font-size: 14px; color: var(--ink-2); }
 .cp-plate b { margin-top: 2px; font-family: var(--display); font-weight: 600; font-size: 16.5px; line-height: 1.25; }
-.veil-pass { background: #40503b; }
+.veil-pass { background: #35595a; }
 .veil-pass .veil-quote { font-size: clamp(38px, 5.6vw, 72px); line-height: 1.15; }
 
 /* Cafes you can pick: a drawn table on top, its name below */
