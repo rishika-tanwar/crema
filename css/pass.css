@@ -1,0 +1,240 @@
+/* ==========================================================================
+   Crema · pass.css
+   Brew Pass page (demo) and its line on the home page
+   ========================================================================== */
+#page-pass { max-width: 1080px; }
+#page-pass h1 { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.05; letter-spacing: -1px; text-wrap: balance; }
+#page-pass h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.15; }
+#page-pass h1 em { font-style: normal; color: var(--crema); }
+#page-pass .muted { margin: 6px 0 0; }
+
+.cp-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.cp-bar .linklike { min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.cp-bar p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+.cp-intro, .cp-now { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px 64px; align-items: center; padding: 56px 0 8px; }
+.cp-now { grid-template-columns: 1fr 1.15fr; }
+.cp-head { padding-top: 56px; }
+.cp-lead { max-width: 52ch; margin: 18px 0 26px; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+.cp-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 18px; padding: 0; border: 0; }
+.cp-plans label, .cp-ask label { display: flex; align-items: flex-start; gap: 12px; padding: 16px; cursor: pointer; }
+:is(.cp-plans, .cp-ask) label:has(input:checked) { border-color: var(--crema); background: var(--sand); }
+:is(.cp-plans, .cp-ask) label:has(input:focus-visible) { outline: 2.5px solid var(--crema); outline-offset: 2px; }
+.cp-plans input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--crema-fill); }
+.cp-plans b, .cp-plans small { display: block; }
+.cp-plans small { margin-top: 2px; font-size: 14px; color: var(--ink-2); }
+.cp-start { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+.cp-start .field { flex: 1 1 200px; max-width: 280px; }
+
+/* The name is set like the Crema wordmark: same face, same leaning e */
+.cp-name { display: block; font-family: var(--logo); font-weight: 400; line-height: 1; letter-spacing: -.5px; white-space: nowrap; }
+.cp-name i { font-style: italic; color: var(--crema); }
+.cp-card .cp-name i { color: var(--gilt); }
+#page-pass h1 .cp-name { font-size: clamp(60px, 8.4vw, 104px); letter-spacing: -2px; }
+.cp-home h2 .cp-name { font-size: clamp(48px, 6vw, 72px); letter-spacing: -1px; }
+.cp-tag, .cp-home .cp-tag { margin: 16px 0 0; font-family: var(--display); font-size: clamp(20px, 2.2vw, 25px); line-height: 1.35; color: var(--ink); text-wrap: balance; }
+
+/* The pass. It keeps its own colours in both themes, and turns over when you tap it. */
+.cp-flip { --pass: #33463a; display: block; width: 100%; max-width: 480px; padding: 0; border: 0; background: none; color: var(--milk); text-align: left; font: inherit; perspective: 1500px; cursor: pointer; }
+.cp-flip.cp-daily { --pass: #4f3427; }
+.cp-turn { display: grid; transform-style: preserve-3d; transition: transform .9s var(--ease); }
+.cp-flip:hover .cp-turn { transform: rotateY(-7deg) rotateX(3deg); }
+.cp-flip.over .cp-turn { transform: rotateY(180deg); }
+.cp-flip.over:hover .cp-turn { transform: rotateY(173deg) rotateX(3deg); }
+.cp-flip:focus-visible { outline: 0; }
+.cp-flip:focus-visible .cp-card { outline: 2.5px solid var(--crema); outline-offset: 4px; }
+.cp-card { grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 296px; padding: 26px 28px 24px; overflow: hidden; border-radius: 22px; background: var(--pass); box-shadow: inset 0 0 0 1px rgb(217 180 111 / .55), inset 0 0 0 7px var(--pass), inset 0 0 0 8px rgb(217 180 111 / .35), var(--shadow-up); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cp-scene { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; }
+.cp-card > :not(.cp-scene) { position: relative; }
+.cp-card-top { display: flex; align-items: baseline; gap: 12px; font-size: 14px; font-weight: 500; }
+.cp-maker { font-family: var(--logo); font-weight: 400; font-size: 21px; }
+.cp-maker i { color: var(--gilt); }
+.cp-card-mid, .cp-card-price { display: block; }
+.cp-card-mid .cp-name { font-size: 46px; }
+.cp-card-price { margin: 10px 0 12px; font-weight: 500; font-size: 16px; line-height: 1.3; }
+.cp-cups { display: grid; grid-template-columns: repeat(5, 23px); gap: 7px 9px; }
+.cp-cups svg { width: 23px; height: 23px; fill: none; stroke: var(--gilt); stroke-width: 1.5; }
+.cp-cups .used { fill: var(--gilt); }
+.cp-days-left { font-size: 14.5px; color: var(--gilt); }
+.cp-card-foot { display: flex; gap: 18px; max-width: 58%; font-size: 14px; font-weight: 500; line-height: 1.3; font-variant-numeric: lining-nums tabular-nums; }
+.cp-card-foot > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-card-foot small { display: block; font-size: 12.5px; font-weight: 400; color: rgb(var(--milk-rgb) / .82); }
+.cp-back { flex-direction: row; align-items: center; justify-content: flex-start; gap: 62px; padding-left: 36px; transform: rotateY(180deg); }
+.cp-back-text { display: grid; gap: 10px; min-width: 0; font-size: 14.5px; line-height: 1.45; }
+.cp-back-text .cp-name { font-size: 27px; }
+.cp-back-text b { font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; }
+.cp-back-text small { font-size: 13px; color: rgb(var(--milk-rgb) / .82); }
+.cp-back-steps { display: grid; gap: 13px; }
+.cp-back-steps .cp-name { margin-bottom: 8px; font-size: 38px; }
+.cp-back-steps > span:not(.cp-name) { display: flex; align-items: center; gap: 13px; font-size: 16px; }
+.cp-back-steps > span > i:only-of-type { display: grid; place-items: center; width: 31px; height: 31px; border: 1.5px solid var(--gilt); border-radius: 50%; font-style: normal; font-weight: 600; color: var(--gilt); }
+.cp-back-steps .cp-name > i:only-of-type { display: inline; width: auto; height: auto; border: 0; font-style: italic; font-weight: 400; }
+
+/* The code, in a cup (js/counter.js). Always dark on white, so it scans in both themes. */
+.qr-cup { position: relative; flex: none; display: block; width: 188px; }
+.qr-mug { position: relative; display: block; padding: 8px 8px 30px; border-radius: 16px 16px 44px 44px; background: #fffdfa; }
+.qr-mug::after { content: ""; position: absolute; left: calc(100% - 5px); top: 20%; width: 42px; height: 42%; border: 11px solid #fffdfa; border-left: 0; border-radius: 0 40px 40px 0; }
+.qr-cup::after { content: ""; display: block; height: 9px; margin: 8px 6px 0; border-radius: 9px; background: #fffdfa; }
+.qr-cup .qr { width: 100%; height: auto; }
+.qr-steam { display: block; width: 56px; height: 24px; margin: 0 auto 5px; overflow: visible; fill: none; stroke: #fffdfa; stroke-width: 3; stroke-linecap: round; opacity: .75; }
+.qr-cup.cold { opacity: .25; }
+
+/* Show this at the counter */
+.ct-sheet { justify-items: center; text-align: center; background: #33463a; color: var(--milk); }
+.ct-sheet .modal-head { text-align: left; }
+.ct-sheet .modal-head h2 { color: inherit; }
+.ct-sheet .icon-btn { border-color: rgb(var(--milk-rgb) / .4); background: none; color: var(--milk); }
+.ct-sheet p { margin: 0; }
+.ct-what b { display: block; font: 400 28px/1.15 var(--logo); text-wrap: balance; }
+.ct-what span { display: block; margin-top: 4px; }
+.ct-sheet .qr-cup { width: 232px; margin: 4px auto 0; }
+.ct-number { font-weight: 600; font-size: 38px; line-height: 1.1; letter-spacing: 1px; font-variant-numeric: lining-nums tabular-nums; }
+.ct-left { font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.ct-left .linklike { min-height: 44px; color: var(--gilt); text-decoration: underline; }
+.ct-next { font-size: 15px; line-height: 1.5; text-wrap: balance; }
+.ct-demo { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; margin-top: 4px; padding-top: 12px; border-top: 1px solid rgb(var(--milk-rgb) / .28); font-size: 14px; }
+.ct-demo p { flex: 1 1 100%; }
+.ct-demo :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--honey); font: 500 14.5px/1.3 var(--sans); text-decoration: underline; text-underline-offset: 3px; }
+
+.cp-hint { max-width: 480px; margin: 14px 0 0; text-align: center; font-size: 14px; color: var(--ink-2); }
+
+.cp-idea { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.cp-idea > div { padding: 24px 26px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); }
+.cp-idea h3 { font-size: 21px; }
+.cp-idea ul { margin: 12px 0 0; padding-left: 20px; }
+.cp-idea li { padding: 4px 0; line-height: 1.5; }
+.cp-idea li::marker { color: var(--caramel); }
+
+.cp-block { margin-top: 72px; }
+.cp-calc { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 64px; align-items: center; margin-top: 22px; }
+.cp-range { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 10px 0; font-weight: 500; }
+.cp-range output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cp-range input { grid-column: 1 / -1; width: 100%; height: 32px; margin: 0; accent-color: var(--crema-fill); cursor: pointer; }
+.cp-answer { margin: 0; font-size: 19px; line-height: 1.55; color: var(--ink-2); }
+.cp-answer b { color: var(--ink); font-weight: 600; }
+.cp-block > .cp-answer { margin-top: 22px; }
+.cp-block > .row { margin-top: 22px; }
+
+/* A sample week. Each takes its --tone from the moods. */
+.cp-plates { display: grid; gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.cp-plate { border-radius: 20px; overflow: hidden; background: color-mix(in srgb, var(--tone) var(--wash, 24%), var(--paper)); }
+.cp-plates { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cp-plate { display: flex; flex-direction: column; padding: 16px 14px 18px; text-align: center; }
+.cp-plate svg { position: static; align-self: center; width: 100%; max-width: 132px; height: auto; margin-bottom: 14px; stroke: none; }
+.cp-plate small { font-size: 14px; color: var(--ink-2); }
+.cp-plate b { margin-top: 2px; font-family: var(--display); font-weight: 600; font-size: 16.5px; line-height: 1.25; }
+.veil-pass { background: var(--mark-deep); }
+html[data-theme="dark"] :is(.cp-plate, .cp-window, .of-tile, .of-coupon) { --wash: 46%; }
+.veil-pass .veil-quote { font-size: clamp(38px, 5.6vw, 72px); line-height: 1.15; }
+
+/* Cafes you can pick: a drawn table on top, its name below */
+.cp-cafes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.cp-cafe { display: flex; flex-direction: column; align-items: stretch; padding: 14px 14px 18px; border-radius: 24px; text-align: center; }
+/* Each cafe seen through its arched window */
+.cp-window { position: relative; display: block; height: 164px; overflow: hidden; border-radius: 999px 999px 14px 14px; background: color-mix(in srgb, var(--tone) var(--wash, 42%), var(--paper)); }
+.cp-window svg { position: absolute; left: 50%; bottom: -56px; right: auto; width: 172px; height: 172px; margin-left: -86px; stroke: none; transition: transform .7s var(--ease); }
+.cp-cafe:is(:hover, :focus-visible) svg { transform: translateY(-14px) rotate(-8deg); }
+.cp-cafe > span + span { display: flex; flex: 1; flex-direction: column; padding-top: 15px; }
+.cp-cafe b { font: 400 21px/1.12 var(--logo); text-wrap: balance; }
+.cp-cafe small { margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.cp-cafe em { margin-top: auto; padding-top: 10px; font-style: normal; font-weight: 600; font-size: 13.5px; color: var(--crema); }
+
+.cp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+.cp-days li { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 136px; padding: 16px 8px; border: 1px dashed var(--latte); border-radius: var(--radius); text-align: center; color: var(--ink-3); }
+.cp-days svg { width: 30px; height: 30px; }
+.cp-days b { font-size: 13.5px; font-weight: 500; line-height: 1.3; }
+.cp-days span { font-size: 14px; }
+.cp-days .today { border: 1.5px solid var(--crema); color: var(--ink); }
+.cp-days .had { border: 1px solid var(--mocha); background: var(--mocha); color: var(--milk); }
+
+.cp-week { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.cp-week li { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
+.cp-week li { padding: 12px 0; }
+.cp-week span { flex: 0 0 110px; color: var(--ink-2); }
+.cp-week b { flex: 1; font-weight: 500; }
+.cp-week em { font-style: normal; font-variant-numeric: tabular-nums; }
+
+.cp-ask { margin-top: 18px; }
+.cp-ask fieldset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 18px; padding: 0; border: 0; }
+.cp-ask input { width: 18px; height: 18px; margin: 0; accent-color: var(--crema-fill); }
+.cp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+
+/* Home page */
+.cp-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); align-items: center; gap: 32px 64px; margin-top: clamp(56px, 8vw, 104px); }
+.cp-home h2 { font-size: clamp(27px, 3.4vw, 42px); letter-spacing: -.6px; line-height: 1.16; }
+.cp-home p:not(.cp-tag) { margin: 12px 0 24px; max-width: 52ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+
+@media (min-width: 761px) and (max-width: 1020px) {
+  .cp-cafes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cp-card { min-height: 0; aspect-ratio: 1.45; padding: 20px; gap: 6px; }
+  .cp-card-mid .cp-name { font-size: 33px; }
+  .cp-card-price { margin: 6px 0 8px; font-size: 15px; }
+  .cp-cups { grid-template-columns: repeat(5, 18px); gap: 3px 6px; }
+  .cp-cups svg { width: 18px; height: 18px; }
+  .cp-card-foot { gap: 10px; font-size: 12.5px; }
+  .cp-back { gap: 38px; padding-left: 20px; }
+  .cp-back .qr-cup { width: 124px; }
+  .cp-back .qr-mug::after { width: 28px; border-width: 8px; }
+  .cp-back-steps { gap: 9px; }
+  .cp-back-steps .cp-name { font-size: 30px; }
+  .cp-back-text { gap: 6px; font-size: 13px; }
+  .cp-back-text .cp-name { font-size: 20px; }
+}
+@media (max-width: 760px) {
+  .tabbar { grid-template-columns: repeat(5, 1fr); }
+  .cp-intro, .cp-now, .cp-calc { grid-template-columns: 1fr; }
+  .cp-intro, .cp-now { gap: 32px; padding-top: 32px; }
+  .cp-head { padding-top: 32px; }
+  .cp-block { margin-top: 52px; }
+  .cp-lead { font-size: 16px; }
+  .cp-answer { font-size: 17px; }
+  .cp-plans { grid-template-columns: 1fr; }
+  .cp-start .field { flex-basis: 100%; max-width: none; }
+  .cp-start .btn, .cp-ask .btn { width: 100%; }
+  .cp-card { min-height: 0; aspect-ratio: 1.45; padding: 20px; gap: 6px; }
+  .cp-card-mid .cp-name { font-size: 35px; }
+  .cp-card-price { margin: 6px 0 8px; font-size: 15px; }
+  .cp-cups { grid-template-columns: repeat(5, 19px); gap: 3px 7px; }
+  .cp-cups svg { width: 19px; height: 19px; }
+  .cp-card-foot { gap: 10px; font-size: 12.5px; }
+  .cp-card-foot small { font-size: 12px; }
+  .cp-back { gap: 42px; padding-left: 22px; }
+  .cp-back .qr-cup { width: 134px; }
+  .cp-back .qr-steam { height: 14px; }
+  .qr-mug::after { width: 32px; border-width: 9px; }
+  .cp-back-steps { gap: 9px; }
+  .cp-back-steps .cp-name { margin-bottom: 4px; font-size: 32px; }
+  .cp-back-text { gap: 6px; font-size: 13px; }
+  .cp-back-text .cp-name { font-size: 22px; }
+  .cp-back-text b { font-size: 14px; }
+  .cp-back-text small { font-size: 12px; }
+  .cp-idea { grid-template-columns: 1fr; gap: 12px; }
+  .cp-week span { flex-basis: 92px; }
+  .cp-home { grid-template-columns: minmax(0, 1fr); }
+  .cp-plates { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 148px; overflow-x: auto; margin-inline: -20px; padding: 0 20px 8px; }
+  .cp-cafes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cp-cafe { padding: 10px 10px 14px; }
+  .cp-window { height: 138px; }
+  .cp-window svg { width: 144px; height: 144px; margin-left: -72px; bottom: -46px; }
+  .cp-cafe b { font-size: 19px; }
+  .cp-ask fieldset { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cp-days { grid-template-columns: 1fr; gap: 8px; }
+  .cp-days li { flex-direction: row; min-height: 0; padding: 10px 14px; text-align: left; }
+  .cp-days span { width: 40px; }
+  .cp-days svg { width: 22px; height: 22px; }
+}
+
+/* Small tablets: four links still fit on one line */
+@media (min-width: 761px) and (max-width: 900px) {
+  .topbar .nav { margin-left: 0; }
+  .topbar .nav a { padding-inline: 9px; white-space: nowrap; }
+  .topbar .brand-sub { display: none; }
+}
+
+/* The mood finder's wine colour reads as magenta over these larger areas */
+:is(.cp-plate, .cp-window, .of-tile, .of-coupon).mood-romantic { --tone: #94554a; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-turn { transition: none; }
+}

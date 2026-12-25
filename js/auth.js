@@ -192,9 +192,20 @@ function toggleProfileMenu() {
     u.favs.length +
     "</span></a>" +
     (canInstall() ? '<button type="button" id="installMenuBtn">' + LI("phone") + 'Install the app</button>' : "") +
+    '<button type="button" data-feedback>' + LI("chat") + 'Send feedback</button>' +
+    '<button type="button" id="toCafeBtn">' + LI("cup") + 'Own a cafe? Switch</button>' +
     '<button type="button" id="signOutBtn">' + LI("out") + 'Sign out</button>';
   m.hidden = !m.hidden;
   $("#signOutBtn").onclick = signOut;
+  $("#toCafeBtn").onclick = function () {
+    var b = this;
+    b.disabled = true;
+    (cloud.on() ? cloud.moveTo("cafe") : Promise.reject(new Error("offline"))).then(goToCafeSide).catch(function (e) {
+      console.warn("Crema:", e);
+      b.disabled = false;
+      toast("Couldn't switch. Check your internet and try again.");
+    });
+  };
   if ($("#installMenuBtn"))
     $("#installMenuBtn").onclick = function () {
       m.hidden = true;

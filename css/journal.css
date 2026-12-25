@@ -696,6 +696,7 @@ html[data-theme="dark"] .ib-tabs button.active, html[data-theme="dark"] .ib-filt
 .ib-top small { display: block; font-size: 13px; color: var(--ink-3); }
 .ib-msg { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
 .ib-card > .ib-msg:first-child { margin-top: 0; }
+.ib-from { margin: 0; }
 .ib-why { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
 .ib-meta { margin: 8px 0 0; font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
 .ib-meta a { color: inherit; }

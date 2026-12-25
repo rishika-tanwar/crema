@@ -50,6 +50,7 @@ fancySelect($("#kindSelect"), {
 renderProfile();
 route();
 cloud.start(function () {
+  if (goToCafeSide()) return; // they moved to the cafe side on another device
   if (cloud.configured()) {
     renderProfile();
     refreshCurrentPage();
@@ -64,5 +65,5 @@ live.start(function (why) {
 });
 runSplash(function () {
   if ($("#gate").hidden) showSoundInvite();
-  else $("#gateName").focus();
+  else focusGate();
 });

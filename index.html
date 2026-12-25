@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crema · a cafe guide</title>
+  <!-- One site, two sides: a signed-in cafe owner goes straight to Crema for Cafes -->
+  <script>
+    try { var who = JSON.parse(localStorage.getItem("crema.session")); if (who && JSON.parse(localStorage.getItem("crema.users"))[who].side === "cafe") location.replace("cafes/"); } catch (e) {}
+  </script>
   <!-- Installable app: icon, colours and name on the phone's home screen -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -20,22 +24,23 @@
 
   <!-- Styles: map library first, then Crema, one file per part of the app -->
   <link rel="stylesheet" href="css/vendor/leaflet.css">
-  <link rel="stylesheet" href="css/base.css?v=20261225p">
-  <link rel="stylesheet" href="css/layout.css?v=20261225p">
-  <link rel="stylesheet" href="css/home.css?v=20261225p">
-  <link rel="stylesheet" href="css/explore.css?v=20261225p">
-  <link rel="stylesheet" href="css/drawer.css?v=20261225p">
-  <link rel="stylesheet" href="css/journal.css?v=20261225p">
-  <link rel="stylesheet" href="css/share.css?v=20261225p">
-  <link rel="stylesheet" href="css/splash.css?v=20261225p">
-  <link rel="stylesheet" href="css/login.css?v=20261225p">
-  <link rel="stylesheet" href="css/social.css?v=20261225p">
-  <link rel="stylesheet" href="css/plan.css?v=20261225p">
-  <link rel="stylesheet" href="css/mobile.css?v=20261225p">
-  <link rel="stylesheet" href="css/install.css?v=20261225p">
-  <link rel="stylesheet" href="css/soon.css?v=20261225p">
+  <link rel="stylesheet" href="css/base.css?v=20261225q">
+  <link rel="stylesheet" href="css/layout.css?v=20261225q">
+  <link rel="stylesheet" href="css/home.css?v=20261225q">
+  <link rel="stylesheet" href="css/explore.css?v=20261225q">
+  <link rel="stylesheet" href="css/drawer.css?v=20261225q">
+  <link rel="stylesheet" href="css/journal.css?v=20261225q">
+  <link rel="stylesheet" href="css/share.css?v=20261225q">
+  <link rel="stylesheet" href="css/splash.css?v=20261225q">
+  <link rel="stylesheet" href="css/login.css?v=20261225q">
+  <link rel="stylesheet" href="css/social.css?v=20261225q">
+  <link rel="stylesheet" href="css/plan.css?v=20261225q">
+  <link rel="stylesheet" href="css/mobile.css?v=20261225q">
+  <link rel="stylesheet" href="css/install.css?v=20261225q">
+  <link rel="stylesheet" href="css/offers.css?v=20261225q">
+  <link rel="stylesheet" href="css/pass.css?v=20261225q">
   <!-- Ideas to try. Each is one idea-….js file below, and one part of ideas.css -->
-  <link rel="stylesheet" href="css/ideas.css?v=20261225p">
+  <link rel="stylesheet" href="css/ideas.css?v=20261225q">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the cafes</a>
@@ -55,6 +60,7 @@
   <nav class="nav" aria-label="Main">
     <a href="#/" data-route="home">Home</a>
     <a class="a-own" href="#/explore" data-route="explore">Explore</a>
+    <a href="#/pass" data-route="pass">Brew Pass</a>
     <a href="#/favourites" data-route="favourites">My journal <span class="pill" id="favCount" hidden>0</span></a>
   </nav>
   <div class="topbar-right">
@@ -152,8 +158,12 @@
       <div class="city-tiles" id="cityCards"></div>
     </section>
 
-    <!-- Brew Pass, coming soon (js/soon.js) -->
-    <section class="cp-home reveal" id="brewPass" aria-labelledby="cpHomeTitle"></section>
+    <!-- Brew Pass (demo) -->
+    <section class="cp-home reveal" aria-labelledby="cpHomeTitle">
+      <div><h2 id="cpHomeTitle"><span class="cp-name">Br<i>e</i>w Pass</span></h2><p class="cp-tag">One pass. Coffee at cafes across your city.</p><p>Pay for ten coffees at once, then have them at any cafe on the pass by showing one code. It isn’t on sale yet. This is a demo to play with, so tell us what you think.</p>
+        <a class="btn btn-primary" href="#/pass">Try the demo</a></div>
+      <div id="cpHomeCard"></div>
+    </section>
 
     <!-- Last call -->
     <section class="final reveal" aria-labelledby="finalTitle">
@@ -202,8 +212,8 @@
         <button type="button" class="surprise" id="surpriseBtn" title="Open a random cafe from this list"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>Surprise me</button>
       </div>
     </div>
-    <!-- Offers from cafes, coming soon (js/soon.js) -->
-    <section class="of-soon" id="offersSoon"></section>
+    <!-- Offers from cafes (demo), filled in by offers.js -->
+    <section class="of-strip" id="offerStrip" aria-labelledby="offerTitle"></section>
     <div class="explore-body">
       <div class="results" id="results"></div>
       <div class="map-wrap">
@@ -270,6 +280,14 @@
     </section>
   </section>
 
+  <!-- ======================= BREW PASS (demo) ======================= -->
+  <section class="page" id="page-pass" hidden>
+    <div class="cp-bar">
+      <p><b>This is a demo.</b> No cafes have joined, and nothing is charged.</p>
+      <button type="button" class="linklike" data-feedback>Tell us what you think</button>
+    </div>
+    <div id="passBody"></div>
+  </section>
 </main>
 <!-- Login page: shown when someone goes further than the home page -->
 <div class="gate" id="gate" hidden>
@@ -277,15 +295,20 @@
   <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
     <div class="gate-art">
       <span class="gate-brand"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" style="stroke:none"><circle cx="24" cy="24" r="23" fill="#efe5d6"/><circle cx="24" cy="24" r="17" fill="#fcfaf6"/><circle cx="24" cy="24" r="13.5" fill="#6f4e37"/><circle cx="24" cy="24" r="12" fill="#b07d52"/><path d="M24 31.5c-4.6-3-7.2-5.7-7.2-8.7a3.7 3.7 0 0 1 7.2-1.2 3.7 3.7 0 0 1 7.2 1.2c0 3-2.6 5.7-7.2 8.7Z" fill="#f7f1e8"/></svg><span>Cr<i>e</i>ma</span></span>
-      <div class="gate-pitch">
+      <div class="gate-pitch" id="gatePitch">
         <h2>New in town? <em>Skip the guesswork.</em></h2>
         <p>Any city, any town. We hand-pick the cafes worth the trip, all 4★+ and matched to your vibe, so the right one is just a click away.</p>
       </div>
-      <p class="gate-foot">Free to use, with your own private journal.</p>
+      <p class="gate-foot" id="gateFoot">Free to use, with your own private journal.</p>
     </div>
     <form class="gate-form" id="gateForm" novalidate>
       <button type="button" class="gate-back" id="gateBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to home</button>
-      <h1 id="gateTitle">Create your account</h1>
+      <h1 id="gateTitle" tabindex="-1">Create your account</h1>
+      <fieldset class="gate-side" id="gateSide"><legend>Which one are you?</legend>
+        <label><input type="radio" name="gateSide" value="coffee"><span class="mood-coffee"><i class="gs-art" data-art="coffee"></i><b>I’m here for coffee</b></span></label>
+        <label><input type="radio" name="gateSide" value="cafe"><span class="mood-aesthetic"><i class="gs-art" data-art="aesthetic"></i><b>I own a cafe</b></span></label>
+      </fieldset>
+      <div class="gate-fields" id="gateFields">
       <p class="muted gate-sub" id="gateSub">It takes ten seconds. Then the cafes are all yours.</p>
       <label class="field" id="gateNameField"><span>Name</span>
         <input id="gateName" maxlength="40" placeholder="Your name" autocomplete="name">
@@ -301,12 +324,14 @@
       </label>
       <button class="btn gate-btn" type="submit" id="gateSubmit">Create account</button>
       <p class="gate-switch"><span id="gateSwitchText">Already have an account?</span> <button type="button" class="link-btn" id="gateSwitch">Sign in</button></p>
+      </div>
     </form>
   </div>
 </div>
 
 <!-- Page-change quote: a soft blur on the way from Home to Explore -->
 <div class="veil" id="veil" aria-hidden="true" hidden><p class="veil-quote">Come for the coffee,<br><em>stay for the feeling.</em></p></div>
+<div class="veil veil-pass" id="passVeil" aria-hidden="true" hidden><p class="veil-quote">Wander a little.<br><em>Sip a lot.</em></p></div>
 
 <div class="splash" id="splash" role="presentation">
   <div class="splash-inner">
@@ -320,7 +345,7 @@
   <div class="sf-inner">
     <div class="sf-brand"><b>Cr<i>e</i>ma</b><p>Hand-picked cafes worth the trip, city by city across India.</p></div>
     <nav aria-label="Cities" class="sf-cities"><h5>Cities</h5><a href="#/explore?city=Jaipur&amp;kind=all">Jaipur</a><a href="#/explore?city=Delhi&amp;kind=all">Delhi</a><a href="#/explore?city=Mumbai&amp;kind=all">Mumbai</a><a href="#/explore?city=Pune&amp;kind=all">Pune</a><a href="#/explore?city=Goa&amp;kind=all">Goa</a><a href="#/explore?city=Bengaluru&amp;kind=all">Bengaluru</a><a href="#/explore?city=Hyderabad&amp;kind=all">Hyderabad</a><a href="#/explore?city=Chennai&amp;kind=all">Chennai</a><a href="#/explore?city=Kolkata&amp;kind=all">Kolkata</a><a href="#/explore?city=Chandigarh&amp;kind=all">Chandigarh</a><a href="#/explore?city=Ahmedabad&amp;kind=all">Ahmedabad</a></nav>
-    <nav aria-label="Your Crema"><h5>Your Crema</h5><a href="#/favourites">Journal &amp; passport</a><a href="#/" data-foot="moods">Mood finder</a><a href="#/" data-foot="cities">Choose your city</a></nav>
+    <nav aria-label="Your Crema"><h5>Your Crema</h5><a href="#/favourites">Journal &amp; passport</a><a href="#/" data-foot="moods">Mood finder</a><a href="#/" data-foot="cities">Choose your city</a><button type="button" class="linklike" data-feedback>Send feedback</button></nav>
     <div class="sf-note"><h5>Good to know</h5><p>Ratings, hours and prices are a guide, so check before you go. Photos marked “Vibe photo” show the feel; real cafe photos load from Google or Wikipedia where available. Your journal photos are private to your account.</p></div>
   </div>
   <div class="sf-bottom"><span>© 2026 Crema</span><span>Made for cafe lovers in India. <a href="privacy.html">Privacy</a></span></div>
@@ -330,6 +355,7 @@
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <a href="#/" data-route="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"/></svg><span>Home</span></a>
   <a href="#/explore" data-route="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Explore</span></a>
+  <a href="#/pass" data-route="pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Zm13 2h1.5a2.5 2.5 0 0 1 0 5H17"/></svg><span>Pass</span></a>
   <a href="#/favourites" data-route="favourites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10.5A1.5 1.5 0 0 1 18 5.5V20l-6-3.5L6 20Z"/></svg><span>Journal</span></a>
   <button type="button" id="tabMe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>You</span></button>
 </nav>
@@ -420,44 +446,53 @@
 <script src="js/vendor/leaflet.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/vendor/hairline.js"></script>
+<script src="js/vendor/qrcode.js"></script>
 
 <!-- Crema: these load in order, each file builds on the ones above it -->
-<script src="js/config.js?v=20261225p"></script>
-<script src="js/data.js?v=20261225p"></script>
-<script src="js/core.js?v=20261225p"></script>
-<script src="js/cloud.js?v=20261225p"></script>
-<script src="js/live.js?v=20261225p"></script>
-<script src="js/auth.js?v=20261225p"></script>
-<script src="js/skylines.js?v=20261225p"></script>
-<script src="js/tables.js?v=20261225p"></script>
-<script src="js/home.js?v=20261225p"></script>
-<script src="js/finder.js?v=20261225p"></script>
-<script src="js/cups.js?v=20261225p"></script>
-<script src="js/locate.js?v=20261225p"></script>
-<script src="js/now.js?v=20261225p"></script>
-<script src="js/visit.js?v=20261225p"></script>
-<script src="js/compare.js?v=20261225p"></script>
-<script src="js/map.js?v=20261225p"></script>
-<script src="js/dropdown.js?v=20261225p"></script>
-<script src="js/explore.js?v=20261225p"></script>
-<script src="js/journal.js?v=20261225p"></script>
-<script src="js/features.js?v=20261225p"></script>
-<script src="js/passport.js?v=20261225p"></script>
-<script src="js/sound.js?v=20261225p"></script>
-<script src="js/share.js?v=20261225p"></script>
-<script src="js/drawer.js?v=20261225p"></script>
-<script src="js/cupcheck.js?v=20261225p"></script>
-<script src="js/soon.js?v=20261225p"></script>
-<script src="js/idea-order.js?v=20261225p"></script>
-<script src="js/idea-talk.js?v=20261225p"></script>
-<script src="js/idea-around.js?v=20261225p"></script>
-<script src="js/router.js?v=20261225p"></script>
-<script src="js/photos.js?v=20261225p"></script>
-<script src="js/login.js?v=20261225p"></script>
-<script src="js/main.js?v=20261225p"></script>
-<script src="js/social.js?v=20261225p"></script>
-<script src="js/suggest.js?v=20261225p"></script>
-<script src="js/inbox.js?v=20261225p"></script>
-<script src="js/install.js?v=20261225p"></script>
+<script src="js/supabase-config.js?v=20261225q"></script>
+<script src="js/config.js?v=20261225q"></script>
+<script src="js/data.js?v=20261225q"></script>
+<script src="js/core.js?v=20261225q"></script>
+<script src="js/cloud.js?v=20261225q"></script>
+<script src="js/live.js?v=20261225q"></script>
+<script src="js/auth.js?v=20261225q"></script>
+<script src="js/skylines.js?v=20261225q"></script>
+<script src="js/tables.js?v=20261225q"></script>
+<script src="js/home.js?v=20261225q"></script>
+<script src="js/finder.js?v=20261225q"></script>
+<script src="js/cups.js?v=20261225q"></script>
+<script src="js/locate.js?v=20261225q"></script>
+<script src="js/now.js?v=20261225q"></script>
+<script src="js/visit.js?v=20261225q"></script>
+<script src="js/compare.js?v=20261225q"></script>
+<script src="js/map.js?v=20261225q"></script>
+<script src="js/dropdown.js?v=20261225q"></script>
+<script src="js/explore.js?v=20261225q"></script>
+<script src="js/journal.js?v=20261225q"></script>
+<script src="js/features.js?v=20261225q"></script>
+<script src="js/passport.js?v=20261225q"></script>
+<script src="js/sound.js?v=20261225q"></script>
+<script src="js/share.js?v=20261225q"></script>
+<script src="js/drawer.js?v=20261225q"></script>
+<script src="js/qr.js?v=20261225q"></script>
+<script src="js/counter.js?v=20261225q"></script>
+<script src="js/idea-stamps.js?v=20261225q"></script>
+<script src="js/how.js?v=20261225q"></script>
+<script src="js/cupcheck.js?v=20261225q"></script>
+<script src="js/idea-gift.js?v=20261225q"></script>
+<script src="js/offers.js?v=20261225q"></script>
+<script src="js/pass.js?v=20261225q"></script>
+<script src="js/idea-order.js?v=20261225q"></script>
+<script src="js/idea-talk.js?v=20261225q"></script>
+<script src="js/idea-around.js?v=20261225q"></script>
+<script src="js/router.js?v=20261225q"></script>
+<script src="js/photos.js?v=20261225q"></script>
+<script src="js/login.js?v=20261225q"></script>
+<script src="js/main.js?v=20261225q"></script>
+<script src="js/social.js?v=20261225q"></script>
+<script src="js/feedback.js?v=20261225q"></script>
+<script src="js/suggest.js?v=20261225q"></script>
+<script src="js/inbox.js?v=20261225q"></script>
+<script src="js/install.js?v=20261225q"></script>
 </body>
 </html>

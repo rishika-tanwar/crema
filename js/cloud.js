@@ -28,11 +28,23 @@ var cloud = (function () {
       document.head.appendChild(s);
     });
   }
-  function cacheUser(email, row) {
+  // Which side of Crema this account opens: "cafe" for Crema for Cafes, anything else for Crema.
+  // It lives in the account's own details in Supabase, so it needs no table.
+  function sideOf(user) {
+    return user.user_metadata && user.user_metadata.side === "cafe" ? "cafe" : "coffee";
+  }
+  function setSide(side) {
+    return sb.auth.updateUser({ data: { side: side } }).then(function (r) {
+      if (r.error) throw r.error;
+      return r.data.user;
+    });
+  }
+  function cacheUser(email, row, side) {
     var all = users();
     all[email] = {
       name: row.name || email.split("@")[0],
       email: email,
+      side: side,
       pass: "",
       uid: row.id,
       favs: row.favs || [],
@@ -114,7 +126,7 @@ var cloud = (function () {
         return row;
       })
       .then(function (row) {
-        cacheUser(user.email.toLowerCase(), row);
+        cacheUser(user.email.toLowerCase(), row, sideOf(user));
       });
   }
   function loadPosts() {
@@ -212,9 +224,9 @@ var cloud = (function () {
           done();
         });
     },
-    signUp: function (name, email, pass) {
+    signUp: function (name, email, pass, side) {
       return sb.auth
-        .signUp({ email: email, password: pass, options: { data: { name: name } } })
+        .signUp({ email: email, password: pass, options: { data: { name: name, side: side || "coffee" } } })
         .then(function (r) {
           if (r.error) throw r.error;
           if (!r.data.session) return { confirm: true };
@@ -225,14 +237,25 @@ var cloud = (function () {
             });
         });
     },
-    signIn: function (email, pass) {
+    // Picking the other side while signing in moves the account there
+    signIn: function (email, pass, side) {
       return sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
         if (r.error) throw r.error;
-        return loadProfile(r.data.user)
+        var user = r.data.user,
+          moved = side && side !== sideOf(user) ? setSide(side) : Promise.resolve(user);
+        return moved.then(loadProfile)
           .then(loadPosts)
           .then(function () {
             return { ok: true };
           });
+      });
+    },
+    moveTo: function (side) {
+      return setSide(side).then(function () {
+        var all = users(),
+          me = currentUser();
+        if (me) all[me.email].side = side;
+        store.set("users", all);
       });
     },
     signOut: function () {

@@ -1,0 +1,18 @@
+{
+  "id": "/cafes/",
+  "name": "Crema for Cafes",
+  "short_name": "Crema Cafes",
+  "description": "For cafe owners: scan a guest's Crema code, confirm, and see what you've earned.",
+  "start_url": "./#/counter",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e6d6c0",
+  "theme_color": "#40503b",
+  "categories": ["food", "business"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

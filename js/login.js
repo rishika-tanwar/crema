@@ -46,6 +46,13 @@ function runSplash(done) {
 /* ---------- Login page: name, email and password ----------
    The home page is open to everyone. Going further (a city, a mood, a cafe, the
    journal) asks for a login first, then carries on to what they tapped. */
+var CAFE_SIDE = "cafes/"; // Crema for Cafes, for people who own one
+function goToCafeSide() {
+  var u = currentUser();
+  if (!u || u.side !== "cafe") return false;
+  location.replace(CAFE_SIDE);
+  return true;
+}
 var gateMode = "signup",
   gateNext = null; // { go: what to do once they're in, says: "Tapri Central opens" }
 function loginFirst(says, go) {
@@ -60,7 +67,32 @@ function leaveGate() {
   closeGate();
   if (currentPage() !== "home") location.hash = "#/";
 }
-function openGate(mode) {
+/* First question: are you here for coffee, or do you own a cafe? The answer decides which
+   side of Crema opens. The last answer on this device is picked already. */
+function gateSide() {
+  var on = $("#gateSide input:checked");
+  return on ? on.value : "";
+}
+function setGateSide(side) {
+  $$("#gateSide input").forEach(function (i) {
+    i.checked = i.value === side;
+  });
+  paintGateSide();
+}
+function paintGateSide() {
+  var side = gateSide(),
+    cafe = side === "cafe";
+  $("#gateFields").hidden = !side;
+  $("#gate").classList.toggle("picked", !!side);
+  $("#gatePitch").innerHTML = cafe
+    ? "<h2>Own a cafe? <em>Meet your next regulars.</em></h2><p>See how Crema for Cafes would work at your counter: scan a guest’s code, put up an offer and see what you’d earn. It’s a demo for now, so nothing is real yet.</p>"
+    : "<h2>New in town? <em>Skip the guesswork.</em></h2><p>Any city, any town. We hand-pick the cafes worth the trip, all 4★+ and matched to your vibe, so the right one is just a click away.</p>";
+  $("#gateFoot").textContent = cafe ? "Free to try. No cafe has joined yet." : "Free to use, with your own private journal.";
+  $("#gateTitle").textContent = !side ? "Welcome to Crema" : gateMode === "signup" ? "Create your account" : "Welcome back";
+  gateGreeting();
+}
+function openGate(mode, side) {
+  setGateSide(side || store.get("side", ""));
   setGateMode(mode || "signup");
   ["gateName", "gateEmail", "gatePassword"].forEach(function (id) {
     $("#" + id).value = "";
@@ -73,8 +105,11 @@ function openGate(mode) {
   document.body.classList.add("gated");
   if ($("#splash").hidden)
     setTimeout(function () {
-      (gateMode === "signup" ? $("#gateName") : $("#gateEmail")).focus();
+      focusGate();
     }, 60);
+}
+function focusGate() {
+  (!gateSide() ? $("#gateTitle") : gateMode === "signup" ? $("#gateName") : $("#gateEmail")).focus();
 }
 function closeGate() {
   var g = $("#gate");
@@ -90,8 +125,7 @@ function setGateMode(m) {
   gateMode = m;
   var up = m === "signup";
   $("#gateNameField").hidden = !up;
-  $("#gateTitle").textContent = up ? "Create your account" : "Welcome back";
-  gateGreeting();
+  paintGateSide();
   $("#gateSubmit").textContent = up ? "Create account" : "Sign in";
   $("#gateSwitchText").textContent = up ? "Already have an account?" : "New to Crema?";
   $("#gateSwitch").textContent = up ? "Sign in" : "Create an account";
@@ -105,6 +139,10 @@ function setGateMode(m) {
 }
 // Say what's waiting: the cafe from a link, or whatever they just tapped
 function gateGreeting() {
+  if (gateSide() === "cafe") {
+    $("#gateSub").textContent = gateMode === "signup" ? "Then Crema for Cafes opens right up." : "Sign in and Crema for Cafes opens right up.";
+    return;
+  }
   var up = gateMode === "signup",
     cafe = !gateNext && currentPage() === "explore" && cafeById(readExploreParams().cafe),
     says = cafe ? cafe.name + " opens" : gateNext && gateNext.says;
@@ -125,6 +163,7 @@ function gateMessage(text) {
   msg.textContent = text;
 }
 function gateWelcome(name, isNew) {
+  if (goToCafeSide()) return;
   closeGate();
   renderProfile();
   var next = gateNext;
@@ -144,7 +183,10 @@ function gateWelcome(name, isNew) {
 }
 function submitGate(e) {
   e.preventDefault();
-  var up = gateMode === "signup";
+  var up = gateMode === "signup",
+    side = gateSide();
+  if (!side) return;
+  store.set("side", side);
   var name = $("#gateName").value.trim().replace(/\s+/g, " ");
   var email = $("#gateEmail").value.trim().toLowerCase();
   var pass = $("#gatePassword").value;
@@ -201,7 +243,7 @@ function submitGate(e) {
       label = btn.textContent;
     btn.disabled = true;
     btn.textContent = "Please wait…";
-    (up ? cloud.signUp(name, email, pass) : cloud.signIn(email, pass))
+    (up ? cloud.signUp(name, email, pass, side) : cloud.signIn(email, pass, side))
       .then(function (r) {
         btn.disabled = false;
         btn.textContent = label;
@@ -224,8 +266,9 @@ function submitGate(e) {
   }
   if (up) {
     all[email] = { name: name, email: email, pass: hashPass(email, pass), favs: [] };
-    saveUsers(all);
   }
+  all[email].side = side;
+  saveUsers(all);
   store.set("session", email);
   gateWelcome(up ? name : all[email].name, up);
 }
@@ -233,8 +276,12 @@ function bindGate() {
   $("#gateForm").addEventListener("submit", submitGate);
   $("#gateSwitch").onclick = function () {
     setGateMode(gateMode === "signup" ? "signin" : "signup");
-    (gateMode === "signup" ? $("#gateName") : $("#gateEmail")).focus();
+    focusGate();
   };
+  $$("#gateSide .gs-art").forEach(function (el) {
+    el.innerHTML = TABLES[el.dataset.art];
+  });
+  $("#gateSide").addEventListener("change", paintGateSide);
   $("#gateBack").onclick = leaveGate;
   $("#gate").addEventListener("keydown", function (e) {
     if (e.key === "Escape") leaveGate();

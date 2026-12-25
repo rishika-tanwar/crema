@@ -4,7 +4,7 @@
    - Crema's own files, icons and Google Fonts: show the saved copy, refresh it in the background.
    - Everything else (Supabase accounts, Google Maps and Places): never saved, always live.
    Change VERSION to throw away every saved file on the next visit. */
-var VERSION = "crema-v2";
+var VERSION = "crema-v3";
 var SHELL = ["./", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", function(e){
@@ -29,6 +29,8 @@ self.addEventListener("fetch", function(e){
   var ownSite = url.origin === self.location.origin;
   var fonts = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (!ownSite && !fonts) return;
+  // Crema for Cafes keeps its own copies (cafes/sw.js)
+  if (ownSite && url.pathname.indexOf("/cafes/") === 0) return;
 
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then(function(res){ return saveCopy("./", res); })

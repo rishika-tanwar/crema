@@ -41,11 +41,21 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 - **Cup Check.** Note a cafe's Wi-Fi, plugs, laptops and noise (`js/cupcheck.js`). Answers stay on the device; nobody else sees them yet.
 - **Cafe links.** Every cafe has its own address (`#/cafe/jaipur/tapri-central/jp-tapri`).
 
-### Coming later
+### Two sides, one site
 
-Brew Pass and offers from cafes show as "coming soon" (`js/soon.js`). The working demo of both, with the app for
-cafe owners in `cafes/`, is kept on the **`phase-2`** branch. The site as it was before this redesign is on
-`live-before-redesign`.
+The login page asks "I'm here for coffee" or "I own a cafe" (`js/login.js`). The answer is kept with the account
+(`side` in Supabase's user details, no table needed): owners get **Crema for Cafes** (`cafes/`), everyone else gets
+Crema, and either can switch from the account menu. `#/for-cafes` opens the login with "I own a cafe" picked.
+
+### Demos
+
+**Brew Pass** (`js/pass.js`), **offers** (`js/offers.js`), gifting and everything in Crema for Cafes are demos: made-up
+cafes, no payments, and they say so on screen. Feedback, "Would you pay?" and "I'd join" are real. They go to the
+`feedback` table, which only the sender and the owner's Crema inbox can read.
+
+### Saved versions
+
+`phase-2` (the two sites apart), `live-coming-soon` (Brew Pass as "coming soon") and `live-before-redesign`.
 
 ## Install the app
 
