@@ -7,7 +7,7 @@
 
 const PAY_PER_CUP = 120;   // Rupees Crema pays for a Brew Pass coffee (an estimate to test with cafes)
 const CUP_COST = 60;       // Rough cost of the ingredients in one cup
-const CUSTOMER_SITE = "https://crema-git-claude-project-thread-eugiuq-rt-a869.vercel.app";
+const CUSTOMER_SITE = "https://crema-git-phase-2-rt-a869.vercel.app";
 
 /* ---------- Small helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
