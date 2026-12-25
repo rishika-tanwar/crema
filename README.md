@@ -34,6 +34,17 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 - **Feedback and suggestions.** People can suggest a missing cafe; each one is checked on Google before it is listed.
 - **Little touches.** Light and dark themes, an optional cafe jazz soundtrack, and an opening quote.
 
+### In the redesign preview
+
+- **Search from the home page** for a cafe, city, area or dish, with the places you opened last
+- **Open now**: four cafes in your city that suit the hour and are open
+- **Plan a visit**: pick a time, see if the cafe should be open, send it on WhatsApp or add it to a calendar
+- **Compare** up to three cafes from your list, side by side
+- **Close by**: the nearest alternatives on every cafe's page
+
+There are two designs to choose between: the plain address shows Design 1, `?design=2` shows Design 2.
+`js/preview.js` explains how to remove the one that isn't picked.
+
 ## Install the app
 
 Crema is a Progressive Web App (PWA). Installing it adds an icon to your home screen or desktop; it then
@@ -58,7 +69,8 @@ You can also install it any time from **Install the app** in the profile menu.
 | Hosting | Vercel, deployed automatically from the `main` branch |
 | Build | `build.mjs` with esbuild (CSS) and javascript-obfuscator (JS) |
 | Offline and install | Web app manifest and a service worker (`sw.js`) |
-| Fonts | DM Serif Display, Playfair Display, Inter |
+| Fonts | Young Serif, Hanken Grotesk (Design 1); Gloock, Schibsted Grotesk (Design 2); DM Serif Display for the wordmark |
+| Line drawing | [Hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques, MIT |
 
 ## Project structure
 
@@ -81,7 +93,7 @@ crema/
 │   ├── data.js             hand-picked cities and cafes (add new ones here)
 │   ├── cloud.js            Supabase: accounts, journal, reviews
 │   ├── live.js             Google cafes and city updates
-│   ├── home.js  explore.js  map.js  drawer.js  journal.js  passport.js ...
+│   ├── home.js  finder.js  now.js  visit.js  compare.js  explore.js  drawer.js ...
 │   ├── main.js             starts the app
 │   └── vendor/             Leaflet and Supabase libraries
 ├── supabase/               database setup scripts and the cafe sync function

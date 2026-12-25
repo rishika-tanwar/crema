@@ -5,30 +5,6 @@
 h1, h2, h3 { text-wrap: balance; }
 
 @media (max-width: 600px) {
-  /* ---------- Home ---------- */
-  .hero-eyebrow { letter-spacing: 1.6px; font-size: 11px; }
-
-  /* City cards: one swipeable row instead of eleven tall cards stacked. */
-  .city-tiles {
-    display: flex; gap: 12px;
-    overflow-x: auto; overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory; scroll-padding-left: 16px;
-    margin: 0 -16px; padding: 4px 16px 14px;
-    scrollbar-width: none;
-  }
-  .city-tiles::-webkit-scrollbar { display: none; }
-  .city-tiles > .city-tile,
-  .city-tiles > .city-tile:last-child:nth-child(odd) {
-    flex: 0 0 80%; height: 200px; scroll-snap-align: start; grid-column: auto;
-  }
-
-  /* Tighter gaps between home sections (desktop-size gaps feel empty on a phone). */
-  #page-home .cities { margin-top: 72px; }
-  #page-home .final-cta { margin-top: 64px; }
-
-  /* Mood cards: keep "27 cafes" on one line. */
-  .mood .mood-foot small { white-space: nowrap; }
-
   /* ---------- Explore ---------- */
   /* Mood tabs: one row you can swipe sideways. */
   .kind-row { flex-wrap: wrap; gap: 8px; min-width: 0; }
@@ -48,7 +24,7 @@ h1, h2, h3 { text-wrap: balance; }
     display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; align-items: center;
   }
   .toolbar-right input[type=search] { grid-column: 1 / -1; order: -1; width: 100%; }
-  .toolbar-right .toggle { font-size: 12.5px; white-space: nowrap; gap: 8px; justify-content: space-between; }
+  .toolbar-right .toggle { font-size: 13px; white-space: nowrap; gap: 8px; justify-content: space-between; }
   .toolbar-right .cdrop, .toolbar-right select, .toolbar-right .surprise { width: 100%; min-width: 0; }
   .toolbar-right .surprise { justify-content: center; white-space: nowrap; padding: 0 10px; }
 
@@ -57,13 +33,12 @@ h1, h2, h3 { text-wrap: balance; }
 
   /* Mood line: the italic line goes under the name when space is tight. */
   .mood-note { gap: 2px 10px; }
-  .mood-note span { font-size: 14.5px; }
+  .mood-note span { font-size: 15px; }
 
   /* ---------- Cafe details ---------- */
   /* Directions full width; the other two side by side. */
   .drawer .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .drawer .row .btn { width: 100%; justify-content: center; padding-left: 10px; padding-right: 10px; white-space: nowrap; font-size: 13.5px; }
-  .drawer .row .btn-primary { grid-column: 1 / -1; }
+  .drawer .row .btn { width: 100%; justify-content: center; padding-left: 10px; padding-right: 10px; white-space: nowrap; font-size: 14px; }
 }
 
 /* ---------------- Phone tab bar ----------------
@@ -79,11 +54,11 @@ h1, h2, h3 { text-wrap: balance; }
     height: var(--tabbar); padding: 6px 8px env(safe-area-inset-bottom, 0px);
     background: var(--paper);
     border-top: 1px solid var(--line);
-    box-shadow: 0 -6px 24px rgba(43,29,22,.06);
+    box-shadow: 0 -6px 24px rgb(var(--shade) / .06);
   }
   .tabbar a, .tabbar button {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    min-height: 48px; border: 0; background: none; border-radius: 12px;
+    min-height: 48px; border: 0; background: none; border-radius: 10px;
     font: 500 11.5px var(--sans); letter-spacing: .2px; color: var(--ink-3); text-decoration: none;
     -webkit-tap-highlight-color: transparent; cursor: pointer;
   }
@@ -91,7 +66,7 @@ h1, h2, h3 { text-wrap: balance; }
     width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7;
     stroke-linecap: round; stroke-linejoin: round; transition: transform .2s;
   }
-  .tabbar .active { color: var(--mocha); font-weight: 600; }
+  .tabbar .active { color: var(--crema); font-weight: 600; }
   .tabbar .active svg { stroke-width: 2; transform: translateY(-1px); }
   .tabbar .active::after {
     content: ""; width: 16px; height: 2px; border-radius: 2px; background: var(--caramel); margin-top: 1px;
@@ -116,24 +91,9 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* ---------------- Phone fit and finish ---------------- */
 @media (max-width: 600px) {
-  /* Hero: the eyebrow fits on one line; both buttons share one row, same size. */
-  .hero-eyebrow { letter-spacing: 1.1px; font-size: 10.5px; white-space: nowrap; }
-  .hero-eyebrow span { width: 18px; }
-  .hero .hero-text .row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
-  .hero .hero-text .row .btn { width: 100%; min-width: 0; justify-content: center; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
-
-  /* How it works: cup beside the words, so the three steps take half the height. */
-  .cup-steps li {
-    display: grid; grid-template-columns: 46px 1fr; column-gap: 14px; align-items: start;
-    padding: 16px 18px;
-  }
-  .cup-steps .cup-art { grid-row: 1 / span 3; width: 44px; height: 44px; margin: 2px 0 0; }
-  .cup-steps b { font-size: 17.5px; margin: 0 0 4px; }
-  .cup-steps p { font-size: 13.5px; line-height: 1.5; }
-
   /* Explore: a shorter map so the cafes start sooner; easy-to-hit filters. */
   .map-wrap { height: 330px; }
-  .toolbar-right .toggle { min-height: 40px; font-size: 13.5px; }
+  .toolbar-right .toggle { min-height: 40px; font-size: 14px; }
   .finds-strip button { min-height: 36px; }
 
   /* Passport: the badge count gets the full width; the crest sits above it. */
@@ -151,13 +111,12 @@ h1, h2, h3 { text-wrap: balance; }
   .gate-art { padding: 18px 22px 18px; gap: 10px; }
   .gate-brand { font-size: 21px; }
   .gate-brand .brand-mark { width: 30px; height: 30px; }
-  .gate-kicker { margin: 0 0 6px; font-size: 11px; }
   .gate-pitch h2 { font-size: 25px; line-height: 1.12; }
-  .gate-pitch p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; }
+  .gate-pitch p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; }
   .gate-form { padding: 18px 22px 16px; gap: 2px; }
   .gate-form h1 { font-size: 24px; }
-  .gate-sub { margin: 2px 0 10px; font-size: 13.5px; }
-  .gate-form .field { gap: 5px; }
+  .gate-sub { margin: 2px 0 10px; font-size: 14px; }
+  .gate-form .field { gap: 4px; }
   .gate-form .field > span:first-child { font-size: 13px; }
   .gate-form input { height: 46px; font-size: 16px; }
   .gate-form .field-error { min-height: 0; }
@@ -167,88 +126,26 @@ h1, h2, h3 { text-wrap: balance; }
   .gate-switch { margin-top: 10px; }
 }
 
-/* ---------------- Shorter home page on phones ----------------
-   Same sections and words, less scrolling. */
+/* ---------------- Footer on phones ---------------- */
 @media (max-width: 600px) {
-  /* Search: state and city share a row; tighter card. */
-  .find { margin-top: 22px; }
-  .find-card { padding: 20px 18px; border-radius: 24px; }
-  .find-head p { margin-top: 4px; }
-  .find-form { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px 10px; margin-top: 14px; }
-  .find-form .field > span { font-size: 13px; margin-bottom: 6px; }
-  .find-form .field:nth-child(3), .find-form .find-btn { grid-column: 1 / -1; }
-  .find-form select, .find-form .cdrop--field .cdrop-btn { height: 48px; font-size: 14px; padding-left: 13px; padding-right: 10px; gap: 4px; }
-  .find-form .field-error:empty { display: none; }
-
-  /* How it works: the three cups become one row you swipe. */
-  .cup-steps {
-    display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
-    margin: 14px -16px 0; padding: 2px 16px 8px; scrollbar-width: none;
-    background: none; border: 0; box-shadow: none; border-radius: 0;
-  }
-  .cup-steps::-webkit-scrollbar { display: none; }
-  .cup-steps li {
-    flex: 0 0 78%; scroll-snap-align: start;
-    background: var(--paper); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
-  }
-  .cup-steps li + li { border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-
-  /* Mood finder: smaller cards, same words. */
-  .moods .section-head h2 { font-size: 30px; }
-  .mood-grid { gap: 10px; }
-  .mood { min-height: 0; padding: 14px 14px 13px; gap: 3px; border-radius: 18px; }
-  .mood .mood-emoji, .mood-emoji { width: 40px; height: 40px; margin-bottom: 6px; box-shadow: none; }
-  .mood .mood-emoji .li { width: 20px; height: 20px; }
-  .mood b { font-size: 18px; line-height: 1.15; }
-  .mood span { font-size: 12.5px; line-height: 1.35; }
-  .mood-foot { padding-top: 8px; }
-  .mood .mood-mark { font-size: 70px; }
-
-  /* Gaps between sections. */
-  #page-home .moods { margin-top: 48px; }
-  #page-home .cities { margin-top: 48px; }
-  #page-home .final-cta { margin-top: 40px; }
-
-  /* Hero: the cafe photo shows clearly at the top, the words sit on a darker fade below. */
-  .hero { min-height: 0; }
-  .hero-img {
-    background:
-      linear-gradient(180deg, rgba(43,29,22,.05) 0%, rgba(43,29,22,.2) 26%, rgba(43,29,22,.78) 46%, rgba(43,29,22,.93) 64%, rgb(43,29,22) 79%),
-      url("https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=70") 85% 0 / auto 80%;
-    background-repeat: no-repeat;
-    background-color: #2b1d16;
-  }
-  .hero-text { padding: 180px 24px 26px; }
-
   /* Footer: cities in three short columns, links side by side. */
   .site-footer { padding-top: 34px; }
   .sf-inner { grid-template-columns: 1fr; gap: 22px; }
   .sf-inner > nav:not(.sf-cities) { display: flex; flex-wrap: wrap; column-gap: 22px; }
   .sf-inner > nav:not(.sf-cities) h5 { flex: 1 1 100%; }
   .sf-cities { grid-template-columns: repeat(3, auto); justify-content: start; }
-  .site-footer nav a { padding: 5px 0; }
+  .site-footer nav a { padding: 4px 0; }
   .sf-bottom { margin-top: 22px; }
 }
 
 /* ---------------- Phone type scale ----------------
    One calm set of sizes for every screen: big headline, then clear steps down. */
 @media (max-width: 600px) {
-  body { font-size: 15px; -webkit-text-size-adjust: 100%; }
-  .hero h1 { font-size: 36px; line-height: 1.08; letter-spacing: -.5px; }
-  .hero .lead { font-size: 15px; line-height: 1.6; }
-  .eyebrow { font-size: 11px; letter-spacing: 1.8px; }
+  body { font-size: 16px; -webkit-text-size-adjust: 100%; }
+  p.muted { font-size: 15px; line-height: 1.55; margin-top: 6px; }
 
-  .section-head h2, .find-head h2, .final-cta h2, .moods .section-head h2, .cities .section-head h2 { font-size: 26px; line-height: 1.15; letter-spacing: -.3px; }
-  .section-head p, .section-sub, .cities .section-sub, .find-head p, .final-cta p, p.muted { font-size: 14.5px; line-height: 1.55; margin-top: 6px; }
-  .section-head { margin-bottom: 18px; }
-
-  .btn, .find-btn, .final-btn { font-size: 15px; }
-  .find-btn, .final-btn { height: 50px; }
+  .btn { font-size: 15px; }
 
   .page-head h1, #page-explore h1, #page-favourites h1, .journal-head h1 { font-size: 28px; line-height: 1.12; }
 
-  .cup-steps b { font-size: 16.5px; }
-  .cup-steps p { font-size: 13px; }
-  .mood b { font-size: 17px; }
-  .ct-text b { font-size: 30px; }
 }

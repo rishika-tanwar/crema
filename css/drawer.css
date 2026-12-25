@@ -7,7 +7,7 @@
   position: fixed;
   inset: 0;
   z-index: 900;
-  background: rgba(43,29,22,.35);
+  background: rgb(var(--shade) / .35);
   backdrop-filter: blur(2px);
 }
 
@@ -19,13 +19,15 @@
   width: min(520px,100vw);
   z-index: 1000;
   background: var(--paper);
-  box-shadow: var(--shadow-lg);
   overflow-y: auto;
   transform: translateX(105%);
-  transition: transform .3s cubic-bezier(.2,.8,.2,1);
+  visibility: hidden; /* closed: out of the Tab order too */
+  transition: transform .3s var(--ease), visibility .3s;
 }
 
 .drawer.open {
+  box-shadow: var(--shadow-lg);
+  visibility: visible;
   transform: none;
 }
 
@@ -34,7 +36,7 @@
   height: 240px;
   display: grid;
   place-items: center;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 64px;
   color: rgba(255,255,255,.9);
 }
@@ -57,7 +59,7 @@
 }
 
 .d-actions .icon-btn {
-  background: rgba(252,250,246,.94);
+  background: rgb(var(--milk-rgb) / .94);
   border: 0;
 }
 
@@ -94,28 +96,27 @@
 
 .score {
   flex: 1 1 140px;
-  background: var(--cream);
-  border-radius: 14px;
+  background: var(--foam);
+  border-radius: 10px;
   padding: 12px 14px;
 }
 
 .score small {
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: 12px;
   font-weight: 500;
 }
 
 .score div {
-  font-family: var(--serif);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   margin-top: 2px;
 }
 
 .score div span {
   font-family: var(--sans);
   font-size: 13px;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-weight: 500;
 }
 
@@ -147,8 +148,8 @@
 .tag {
   font-size: 12px;
   background: var(--foam);
-  color: var(--mocha);
-  padding: 3px 9px;
+  color: var(--crema);
+  padding: 3px 8px;
   border-radius: 7px;
 }
 
@@ -163,7 +164,7 @@
   align-items: center;
   gap: 12px;
   background: var(--cream);
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 10px 14px;
 }
 
@@ -178,7 +179,7 @@
 
 .dish-form {
   background: var(--cream);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -261,7 +262,7 @@
 }
 
 .post .loved {
-  font-size: 13.5px;
+  font-size: 14px;
   margin-top: 2px;
 }
 
@@ -289,7 +290,7 @@
 .lightbox img {
   max-width: 100%;
   max-height: 100%;
-  border-radius: 14px;
+  border-radius: 10px;
   box-shadow: var(--shadow-lg);
 }
 
@@ -306,52 +307,35 @@
 .menu-card {
   background: var(--cream);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 18px 20px;
   position: relative;
-}
-
-.menu-card::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  pointer-events: none;
-}
-
-.menu-title {
-  text-align: center;
-  font-family: "DM Serif Display",Georgia,serif;
-  font-style: italic;
-  color: var(--caramel);
-  margin-bottom: 10px;
-  font-size: 17px;
 }
 
 .menu-item {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding: 5px 0;
+  padding: 4px 0;
   font-weight: 500;
-}
-
-.menu-item i {
-  flex: 1;
-  border-bottom: 1.5px dotted var(--latte);
-  transform: translateY(-4px);
-}
-
-.menu-item small {
-  color: var(--ink-3);
-  font-size: 12px;
 }
 
 .menu-foot {
   text-align: center;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-2);
   margin-top: 10px;
   letter-spacing: .3px;
+}
+
+/* The first lines under the photo: where it is, then what it's like */
+.d-place {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+}
+
+.d-about {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
 }
