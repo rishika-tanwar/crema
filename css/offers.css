@@ -12,7 +12,7 @@
 .of-art { position: relative; align-self: stretch; overflow: hidden; }
 .of-art svg { position: absolute; left: -34px; top: 50%; width: 156px; height: 156px; margin-top: -78px; stroke: none; transition: transform .7s var(--ease); }
 .of-tile:is(:hover, :focus-visible) .of-art svg { transform: rotate(-10deg) scale(1.04); }
-.of-tag { position: absolute; left: 10px; top: 10px; padding: 4px 9px; border-radius: 8px; background: var(--green); color: #fff; font-size: 13px; font-weight: 600; }
+.of-tag { position: absolute; left: 10px; top: 10px; padding: 4px 9px; border-radius: 8px; background: var(--berry); color: #fff; font-size: 13px; font-weight: 600; }
 .of-text { display: grid; gap: 3px; padding: 14px 16px 14px 8px; font-size: 14.5px; line-height: 1.4; }
 .of-text b { font-family: var(--display); font-weight: 600; font-size: 18px; line-height: 1.2; }
 .of-text small { font-size: 13px; color: var(--ink-2); }

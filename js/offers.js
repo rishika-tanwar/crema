@@ -7,9 +7,9 @@
    ========================================================================== */
 var offers = (function(){
   var LIST = [
-    { id: "o1", art: "coffee", cafe: "Sample Street Coffee", tag: "10% off", what: "10% off your bill", fine: "On your whole bill", when: "Monday to Thursday", about: "A small bar for slow pour-overs, with four stools by the window.", paid: true },
-    { id: "o2", art: "dessert", cafe: "Test Kitchen Coffee", tag: "Free cookie", what: "A free cookie with any coffee", fine: "With any coffee", when: "Every day, 3 to 6 pm", about: "Bakes in the morning, sells out by evening.", paid: false },
-    { id: "o3", art: "rooftop", cafe: "Cafe Demo", tag: "2 for 1", what: "Two iced lattes for the price of one", fine: "On iced lattes", when: "Weekends until noon", about: "A rooftop with string lights and a long iced coffee list.", paid: true }
+    { id: "o1", code: "SAMPLE10", art: "coffee", cafe: "Sample Street Coffee", tag: "10% off", what: "10% off your bill", fine: "On your whole bill", when: "Monday to Thursday", about: "A small bar for slow pour-overs, with four stools by the window.", paid: true },
+    { id: "o2", code: "COOKIE", art: "dessert", cafe: "Test Kitchen Coffee", tag: "Free cookie", what: "A free cookie with any coffee", fine: "With any coffee", when: "Every day, 3 to 6 pm", about: "Bakes in the morning, sells out by evening.", paid: false },
+    { id: "o3", code: "ROOFTOP2", art: "rooftop", cafe: "Cafe Demo", tag: "2 for 1", what: "Two iced lattes for the price of one", fine: "On iced lattes", when: "Weekends until noon", about: "A rooftop with string lights and a long iced coffee list.", paid: true }
   ];
   function find(id){ return LIST.filter(function(o){ return o.id === id; })[0]; }
   function key(){ var u = currentUser(); return "cafeOffers:" + (u ? u.email : "guest"); }
@@ -25,10 +25,10 @@ var offers = (function(){
   function coupon(o){
     var c = load()[o.id];
     return '<div class="of-coupon mood-' + o.art + '"><div class="of-coupon-main"><b>' + esc(o.tag) + "</b><p>" + esc(o.fine) + "</p><small>" + esc(o.when) + '</small></div><div class="of-coupon-end">' +
-      (!c ? '<button type="button" class="btn btn-primary" data-of="get">Get my code</button>'
+      (!c ? '<button type="button" class="btn btn-primary" data-of="get">Show the code</button>'
         : c.used ? "<p>Used. Enjoy it.</p>"
-        : '<p class="of-code">' + esc(c.code) + "</p><p>Show this when you pay.</p>") + "</div></div>" +
-      (c ? '<button type="button" class="linklike" data-of="' + (c.used ? "again" : "use") + '">' + (c.used ? "Try the demo again" : "Demo: mark it used, as the cafe would") + "</button>" : "");
+        : '<p class="of-code">' + esc(o.code) + "</p><p>Show this when you pay.</p>") + "</div></div>" +
+      (c ? '<button type="button" class="linklike" data-of="' + (c.used ? "again" : "use") + '">' + (c.used ? "Try the demo again" : "Demo: tick it off, as the cafe would") + "</button>" : "");
   }
   function open(id){
     var o = find(id); if (!o) return;
@@ -41,7 +41,7 @@ var offers = (function(){
   function act(what){
     if (what === "close") { closeDrawer(); return; }
     var page = $("[data-offer-page]"), o = page && find(page.dataset.offerPage), all = load(); if (!o) return;
-    if (what === "get") all[o.id] = { code: "CREMA " + (1000 + Math.floor(Math.random() * 9000)), used: false };
+    if (what === "get") all[o.id] = { used: false };
     if (what === "use" && all[o.id]) all[o.id].used = true;
     if (what === "again") delete all[o.id];
     store.set(key(), all);

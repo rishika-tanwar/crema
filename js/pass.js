@@ -152,10 +152,10 @@ var coffeePass = (function(){
   /* ---------- For cafes: what an offer costs them ---------- */
   function offersView(){
     var got = offers.results();
-    return '<section class="cp-block" aria-labelledby="cpOffer"><h2 id="cpOffer">Or start with an offer</h2><p class="cp-lead">A cafe can also put an offer in front of people choosing where to go. Everyone gets their own code, so the cafe can see who came because of Crema.</p>' +
+    return '<section class="cp-block" aria-labelledby="cpOffer"><h2 id="cpOffer">Or start with an offer</h2><p class="cp-lead">A cafe can also put an offer in front of people choosing where to go. Each cafe has its own code and ticks it off at the counter, so it can count who came because of Crema.</p>' +
       (got.length ? '<ul class="cp-week">' + got.map(function(x){ return "<li><b>" + esc(x.cafe) + ": " + esc(x.what.toLowerCase()) + "</b><em>" + (x.used ? "Used" : "Code taken") + "</em></li>"; }).join("") + "</ul>"
         : '<p class="muted">Take a code from an offer in <a href="#/explore">Explore</a> and it shows up here.</p>') + "</section>" +
-      '<section class="cp-block" aria-labelledby="cpEarn"><h2 id="cpEarn">Monthly fee or commission?</h2><p class="muted">For planning only. These prices are guesses to test with cafes.</p><div class="cp-calc"><div>' +
+      '<section class="cp-block" aria-labelledby="cpEarn"><h2 id="cpEarn">Monthly fee or commission?</h2><p class="muted">The first month is free. After that, these prices are guesses to test with cafes. For planning only.</p><div class="cp-calc"><div>' +
         range("cpGuests", "People who use the code in a month", deal.guests, 1, 100, 1) + range("cpPer", "Commission for each of them", deal.per, 5, 100, 5) + range("cpMonthly", "Or a flat monthly fee", deal.monthly, 99, 999, 50) +
         '</div><p class="cp-answer" id="cpDeal" aria-live="polite"></p></div></section>';
   }

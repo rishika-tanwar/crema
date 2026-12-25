@@ -33,6 +33,12 @@
   --green-deep: #40503b;
   --green-soft: #dfe4d3;
 
+  /* Its partner, berry: for what's current, counted or marked. Soft tints for quiet panels. */
+  --berry: #84435a;
+  --berry-soft: #f0dadb;
+  --mustard-soft: #efe2bb;
+  --plum: #522f40;
+
   --rose: #9a4850;
 
   /* Same in both themes: for text and shapes on photos and solid colour */
@@ -164,7 +170,7 @@ h3 {
 }
 
 .pill {
-  background: var(--caramel);
+  background: var(--berry);
   color: var(--cream);
   border-radius: 8px;
   font-size: 12px;
@@ -575,6 +581,10 @@ html[data-theme="dark"] {
   --green: #5b6e54;
   --green-deep: #4b5d45;
   --green-soft: #2f3829;
+  --berry: #e0a3b3;
+  --berry-soft: #40272f;
+  --mustard-soft: #3b321c;
+  --plum: #472a38;
   --rose: #e0a0a2;
   --focus: 223 196 166;
   --shadow: none;

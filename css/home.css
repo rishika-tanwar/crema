@@ -474,9 +474,13 @@
   animation: steamUp 2.8s ease-in-out infinite;
 }
 
+.cup-steps li:nth-child(1) .step { background: var(--green-soft); }
+.cup-steps li:nth-child(2) .step { background: var(--mustard-soft); }
+.cup-steps li:nth-child(3) .step { background: var(--berry-soft); }
+
 .step small {
   font-size: 13.5px;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .step b {
@@ -518,33 +522,31 @@
 .mood-line {
   margin-top: 3px;
   font-size: 14.5px;
-  color: var(--ink-2);
+  color: inherit;
 }
 
 .mood-count {
   margin-top: 2px;
   font-size: 13.5px;
-  color: var(--ink-2);
+  color: inherit;
 }
 
-/* A wash of the mood's own colour, mixed into the tile so it works in both themes */
-.mood,
-.mood-tray {
-  background: color-mix(in srgb, var(--tone) var(--wash, 24%), var(--paper));
-}
-
+/* Each cafe has its own floor: a colour and a pattern. The pattern only ever darkens,
+   so the words on top stay easy to read. */
 .mood {
-  border-color: color-mix(in srgb, var(--tone) 34%, var(--paper));
+  border-color: transparent;
+  background: var(--tone) var(--floor);
+  color: var(--milk);
 }
 
-.mood-romantic { --tone: #a8696c; }
-.mood-work { --tone: #64818a; }
-.mood-rooftop { --tone: #84708f; }
-.mood-dessert { --tone: #bd8791; }
-.mood-heritage { --tone: #8a6047; }
-.mood-coffee { --tone: #a98f6c; }
-.mood-aesthetic { --tone: #738a66; }
-.mood-budget { --tone: #a59245; }
+.mood-romantic { --tone: #8a4359; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg fill-opacity='.17'%3E%3Ccircle cx='8' cy='8' r='4'/%3E%3Ccircle cx='24' cy='24' r='4'/%3E%3C/g%3E%3C/svg%3E"); }
+.mood-work { --tone: #38696f; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48'%3E%3Cpath d='M0 0h120v24H0z' fill-opacity='.08'/%3E%3Cpath d='M0 0h120M0 24h120M30 0v24M90 24v24' fill='none' stroke='%23000' stroke-opacity='.2' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.mood-rooftop { --tone: #634f80; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M0 0h28v28H0zM28 28h28v28H28z' fill-opacity='.13'/%3E%3C/svg%3E"); }
+.mood-dessert { --tone: #a2525f; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 0h20v40H0z' fill-opacity='.12'/%3E%3C/svg%3E"); }
+.mood-heritage { --tone: #7b4535; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill-opacity='.14'%3E%3Cpath d='M24 2C30 14 34 18 46 24 34 30 30 34 24 46 18 34 14 30 2 24 14 18 18 14 24 2Z'/%3E%3Ccircle r='5'/%3E%3Ccircle cx='48' r='5'/%3E%3Ccircle cy='48' r='5'/%3E%3Ccircle cx='48' cy='48' r='5'/%3E%3C/g%3E%3C/svg%3E"); }
+.mood-coffee { --tone: #4b3229; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 0 40 20 20 40 0 20Z' fill-opacity='.12'/%3E%3C/svg%3E"); }
+.mood-aesthetic { --tone: #57703f; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M0 12a12 12 0 0 1 24 0 12 12 0 0 0 24 0' fill='none' stroke='%23000' stroke-opacity='.17' stroke-width='5'/%3E%3C/svg%3E"); }
+.mood-budget { --tone: #7c6420; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='36'%3E%3Cpath d='m-4 26 14-14 14 14 14-14 14 14' fill='none' stroke='%23000' stroke-opacity='.17' stroke-width='6'/%3E%3C/svg%3E"); }
 
 /* The table peeks in from the corner and slides over when you point at it */
 .mood-table {
@@ -560,18 +562,19 @@
 .mood:hover .mood-table,
 .mood:focus-visible .mood-table,
 .mood[aria-expanded="true"] .mood-table {
-  transform: translate(-20px, -22px) rotate(-10deg);
+  transform: translate(-24px, -26px) rotate(-14deg) scale(1.04);
 }
 
 .mood[aria-expanded="true"] {
-  --wash: 40%;
-  border-color: var(--tone);
+  outline: 3px solid var(--tone);
+  outline-offset: 3px;
 }
 
 .mood-tray {
   grid-column: 1 / -1;
   padding: 26px;
   border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--tone) 26%, var(--paper));
   animation: pageIn .5s var(--ease);
 }
 
@@ -614,18 +617,18 @@
   color: var(--milk);
 }
 
-/* Every city has its own colour: dusky, so eleven of them still sit together */
-.city-jaipur { --roast: #955c58; }
-.city-delhi { --roast: #7a4a3f; }
-.city-mumbai { --roast: #5d7058; }
-.city-pune { --roast: #7c663d; }
-.city-goa { --roast: #45706c; }
-.city-bengaluru { --roast: #626a3f; }
-.city-hyderabad { --roast: #8a5e70; }
-.city-chennai { --roast: #836446; }
+/* Every city has its own colour. All about as dark as each other, so eleven of them still sit together */
+.city-jaipur { --roast: #a2525a; }
+.city-delhi { --roast: #7f4337; }
+.city-mumbai { --roast: #4c7157; }
+.city-pune { --roast: #80651f; }
+.city-goa { --roast: #2c7071; }
+.city-bengaluru { --roast: #5d6d2f; }
+.city-hyderabad { --roast: #8b4a6c; }
+.city-chennai { --roast: #3e6684; }
 .city-kolkata { --roast: #523a30; }
-.city-chandigarh { --roast: #5b6b80; }
-.city-ahmedabad { --roast: #6f5f88; }
+.city-chandigarh { --roast: #8a5a3e; }
+.city-ahmedabad { --roast: #69538f; }
 
 .skyline {
   position: absolute;
