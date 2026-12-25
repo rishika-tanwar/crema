@@ -22,7 +22,7 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 
 ## Features
 
-- **Curated cafes.** 630+ hand-picked cafes across 57 cities, plus 4★+ cafes found on Google and kept up to date automatically.
+- **Curated cafes.** 650+ hand-picked cafes across 58 cities, plus 4★+ cafes found on Google and kept up to date automatically.
 - **Mood finder.** Browse by vibe: cozy date, work and wifi, sunset rooftop, sweet tooth, romantic and more.
 - **Explore.** City picker, filters and sorting (best rated, open now, nearest, price), search by name, area or dish, a map, and a "Surprise me" button.
 - **Cafe details.** Ratings, address, hours, price range, menu highlights, directions and dish reviews from other people.

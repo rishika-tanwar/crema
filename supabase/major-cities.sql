@@ -28,7 +28,8 @@ insert into public.cities (city, state, lat, lng, span, pages, sort) values
   ('Porbandar','Gujarat',21.642,69.609,0.04,1,322),
   ('Navsari','Gujarat',20.951,72.923,0.04,1,323),
   ('Valsad','Gujarat',20.599,72.934,0.04,1,324),
-  ('Mehsana','Gujarat',23.588,72.369,0.04,1,325)
+  ('Mehsana','Gujarat',23.588,72.369,0.04,1,325),
+  ('Ghaziabad','Uttar Pradesh',28.670,77.400,0.065,2,326)
 on conflict (city) do nothing;
 
 update public.cities set active = city in (
@@ -37,7 +38,7 @@ update public.cities set active = city in (
   -- Delhi, Haryana, Chandigarh
   'Delhi','Chandigarh','Gurugram','Faridabad','Ambala','Karnal','Panipat','Hisar','Rohtak','Kurukshetra',
   -- Uttar Pradesh
-  'Lucknow','Noida','Agra','Varanasi','Kanpur','Prayagraj','Meerut','Mathura','Gorakhpur','Ayodhya','Bareilly',
+  'Lucknow','Noida','Ghaziabad','Agra','Varanasi','Kanpur','Prayagraj','Meerut','Mathura','Gorakhpur','Ayodhya','Bareilly',
   -- Maharashtra, Goa, Gujarat
   'Mumbai','Pune','Nagpur','Nashik','Chhatrapati Sambhajinagar','Kolhapur','Lonavala','Solapur','Amravati','Mahabaleshwar',
   'Goa',
