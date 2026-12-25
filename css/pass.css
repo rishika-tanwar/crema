@@ -98,12 +98,6 @@
 
 .cp-hint { max-width: 480px; margin: 14px 0 0; text-align: center; font-size: 14px; color: var(--ink-2); }
 
-.cp-idea { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.cp-idea > div { padding: 24px 26px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); }
-.cp-idea h3 { font-size: 21px; }
-.cp-idea ul { margin: 12px 0 0; padding-left: 20px; }
-.cp-idea li { padding: 4px 0; line-height: 1.5; }
-.cp-idea li::marker { color: var(--caramel); }
 
 .cp-block { margin-top: 72px; }
 .cp-calc { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 64px; align-items: center; margin-top: 22px; }
@@ -209,7 +203,6 @@ html[data-theme="dark"] :is(.cp-plate, .cp-window, .of-tile, .of-coupon) { --was
   .cp-back-text .cp-name { font-size: 22px; }
   .cp-back-text b { font-size: 14px; }
   .cp-back-text small { font-size: 12px; }
-  .cp-idea { grid-template-columns: 1fr; gap: 12px; }
   .cp-week span { flex-basis: 92px; }
   .cp-home { grid-template-columns: minmax(0, 1fr); }
   .cp-plates { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 148px; overflow-x: auto; margin-inline: -20px; padding: 0 20px 8px; }
