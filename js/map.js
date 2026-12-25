@@ -264,7 +264,7 @@ function drawGoogleMarkers(list) {
       icon: {
         path: google.maps.SymbolPath.CIRCLE,
         scale: 15,
-        fillColor: isFav(c.id) ? "#b23a48" : c.id === state.activeId ? "#c58a22" : "#a9541f",
+        fillColor: isFav(c.id) ? "#9a4850" : c.id === state.activeId ? "#2b1d16" : "#6b4637",
         fillOpacity: 1,
         strokeColor: "#fff",
         strokeWeight: 2

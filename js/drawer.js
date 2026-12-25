@@ -32,7 +32,7 @@ function toggleWish(id, done) {
     toast("Removed from Want to try");
   } else {
     me.wish.unshift(id);
-    toast(c.name + " is on your Want to try list");
+    toast(c.name + " added to Want to try");
   }
   saveUsers(all);
   renderProfile();
@@ -188,7 +188,7 @@ function renderDrawer(c) {
     "</div>" +
     (!c.dishes.length
       ? ""
-      : '<section><h3>What to order</h3><div class="menu-card">' +
+      : '<section><h3>Menu highlights</h3><div class="menu-card">' +
         c.dishes
           .map(function (d) {
             return '<div class="menu-item"><span>' + esc(d) + "</span></div>";
@@ -197,7 +197,7 @@ function renderDrawer(c) {
         '<div class="menu-foot">Around ' +
         PRICE_PP[c.price] +
         " per person</div></div></section>") +
-    "<section><h3>What Crema people order</h3>" +
+    "<section><h3>Favourite dishes here</h3>" +
     (com.count
       ? '<div class="dish-board">' +
         com.dishes
@@ -218,12 +218,12 @@ function renderDrawer(c) {
           })
           .join("") +
         "</div>"
-      : '<p class="muted" style="margin:0">Nobody has told us yet. ' +
-        "If you’ve been, what did you have?" +
+      : '<p class="muted" style="margin:0">No one has shared a favourite yet. ' +
+        "Been here? Share what you loved." +
         "</p>") +
     "</section>" +
     "<section><h3>" +
-    (mine ? "Update your pick" : "Been here? Tell us what you had") +
+    (mine ? "Update your pick" : "Been here? Share your favourite dish") +
     "</h3>" +
     '<form class="dish-form" id="dishForm" novalidate>' +
     '<div class="field"><span>Your rating</span><div class="star-input" role="radiogroup" aria-label="Your rating">' +
@@ -287,7 +287,7 @@ function renderDrawer(c) {
           })
           .join("") +
         "</div>"
-      : '<p class="muted" style="margin:0">No notes yet. Yours could be the first.</p>') +
+      : '<p class="muted" style="margin:0">No posts yet. Yours could be the first.</p>') +
     "</section>" +
     nearbyHtml(c) +
     "</div>";

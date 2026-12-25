@@ -252,7 +252,7 @@ function renderWishlist(u) {
       '<div class="fav-grid">' +
       list
         .map(function (c) {
-          return cardHtml(c, true).replace('class="cafe-card', 'class="cafe-card reveal');
+          return cardHtml(c, true).replace("cafe-card", "cafe-card reveal");
         })
         .join("") +
       "</div>"

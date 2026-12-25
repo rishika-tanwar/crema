@@ -16,11 +16,12 @@ var coffeePass = (function(){
   var GST = 0.18, FEES = 0.0353;
   // Invented names on purpose. Real cafes go here only after they have agreed to join.
   var SAMPLE_CAFES = [
-    { id: "s1", name: "Sample Street Coffee", note: "Cappuccino, latte or filter coffee" },
-    { id: "s2", name: "The Example Roastery", note: "Any black coffee or flat white" },
-    { id: "s3", name: "Placeholder & Sons", note: "Any hot coffee" },
-    { id: "s4", name: "Cafe Demo", note: "Hot or iced latte" },
-    { id: "s5", name: "Test Kitchen Coffee", note: "Cappuccino or cold brew" }
+    { id: "s1", art: "coffee", name: "Sample Street Coffee", note: "Cappuccino, latte or filter coffee" },
+    { id: "s2", art: "work", name: "The Example Roastery", note: "Any black coffee or flat white" },
+    { id: "s3", art: "romantic", name: "Placeholder & Sons", note: "Any hot coffee" },
+    { id: "s4", art: "rooftop", name: "Cafe Demo", note: "Hot or iced latte" },
+    { id: "s5", art: "dessert", name: "Test Kitchen Coffee", note: "Cappuccino or cold brew" },
+    { id: "s6", art: "heritage", name: "Pretend Tea House", note: "Masala chai or filter coffee" }
   ];
   var tab = "pass", chosen = "ten", code = null, tick = null;
   var calc = { price: 280, perWeek: 5 };
@@ -57,7 +58,7 @@ var coffeePass = (function(){
         '<p class="cp-lead">Pay once, then have your coffee at any cafe on the pass. Try somewhere new on Monday and go back to your favourite on Tuesday.</p>' +
         '<form id="cpStart"><fieldset class="cp-plans"><legend class="cp-sr">Choose a pass</legend>' + Object.keys(PLANS).map(function(k){
           var x = PLANS[k];
-          return '<label><input type="radio" name="cpPlan" value="' + k + '"' + (k === chosen ? " checked" : "") + "><span><b>" + esc(x.name) + ", " + rupees(x.price) + "</b><small>" + esc(x.note) + "</small></span></label>";
+          return '<label class="tile"><input type="radio" name="cpPlan" value="' + k + '"' + (k === chosen ? " checked" : "") + "><span><b>" + esc(x.name) + ", " + rupees(x.price) + "</b><small>" + esc(x.note) + "</small></span></label>";
         }).join("") + '</fieldset><div class="cp-start"><label class="field"><span>Your city</span><select id="cpCity" aria-label="Your city">' +
         cities.map(function(c){ return "<option" + (c === now ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") +
         '</select></label><button class="btn btn-primary" type="submit">Try the demo pass</button></div></form></div><div id="cpCard">' + card(null) + "</div></div>" +
@@ -85,25 +86,26 @@ var coffeePass = (function(){
       '<div class="row"><button type="button" class="btn btn-primary" data-cp="end">Start again</button></div></section>' + interest();
     var t = todays(p);
     return '<div class="cp-now">' + card(p) + "<div><h1>" + (t ? "Enjoy it. <em>See you tomorrow.</em>" : "Today's coffee is <em>ready.</em>") + "</h1>" +
-        '<p class="cp-lead">' + (t ? "You had today's coffee at " + esc(cafe(t.cafe).name) + (left(p) > 0 ? ". You can have the next one tomorrow." : ". It was the last one on this pass.") : "Pick a cafe below, then show the code at the counter.") + "</p>" +
+        '<p class="cp-lead">' + (t ? "You had today's coffee at " + esc(cafe(t.cafe).name) + (left(p) > 0 ? ". You can have the next one tomorrow." : ". It was the last one on this pass.") : "Pick a cafe, then show the code at the counter.") + "</p>" +
         '<div class="row">' + (t ? '<button type="button" class="btn btn-primary" data-cp="skip">Skip to tomorrow</button>' : '<button type="button" class="btn btn-ghost" data-cp="skip">Skip today</button>') +
         '<button type="button" class="btn btn-ghost" data-cp="end">End the demo</button></div></div></div>' +
-      (t ? "" : '<section class="cp-block" aria-labelledby="cpCafes"><h2 id="cpCafes">Where to today?</h2><p class="muted">Made-up cafes, so you can try it out.</p><ul class="cp-list">' +
+      (t ? "" : '<section class="cp-block" aria-labelledby="cpCafes"><h2 id="cpCafes">Where to today?</h2><p class="muted">Made-up cafes, so you can try it out.</p><div class="cp-cafes">' +
         SAMPLE_CAFES.map(function(c){
           var been = p.log.filter(function(x){ return x.cafe === c.id; }).length;
-          return "<li><div><b>" + esc(c.name) + "</b><small>" + esc(c.note) + (been ? " · " + (been === 1 ? "been once" : "been " + been + " times") : "") + '</small></div><button type="button" class="btn btn-ghost btn-sm" data-use="' + c.id + '" aria-label="Get my coffee at ' + esc(c.name) + '">Get my coffee</button></li>';
-        }).join("") + "</ul></section>") +
-      '<section class="cp-block" aria-labelledby="cpWeek7"><h2 id="cpWeek7">Your last seven days</h2>' + week(p) + totals(p) + "</section>" + interest();
+          return '<button type="button" class="tile cp-cafe" data-use="' + c.id + '">' + TABLES[c.art] + "<span><b>" + esc(c.name) + "</b><small>" + esc(c.note) + "</small><em>" + (been ? "Been " + (been === 1 ? "once" : been + " times") : "New to you") + "</em></span></button>";
+        }).join("") + "</div></section>") +
+      '<section class="cp-block" aria-labelledby="cpWeek7"><h2 id="cpWeek7">Your week in coffee</h2>' + week(p) + totals(p) + "</section>" + interest();
   }
+  // Seven days: the last six and today, or the first seven when the pass is new
   function week(p){
-    var out = "", d, i, day, hit;
-    for (i = 6; i >= 0; i--) {
-      d = dayOf(p); d.setDate(d.getDate() - i); day = iso(d);
-      if (day < p.start) continue;
+    var today = iso(dayOf(p)), first = dayOf(p), out = "", i, d, day, hit;
+    first.setDate(first.getDate() - Math.min(6, dayNumber(p) - 1));
+    for (i = 0; i < 7; i++) {
+      d = new Date(first); d.setDate(d.getDate() + i); day = iso(d);
       hit = p.log.filter(function(x){ return x.day === day; })[0];
-      out += "<li><span>" + pretty(day, { weekday: "long" }) + "</span><b>" + (hit ? esc(cafe(hit.cafe).name) : i ? "No coffee" : "Still to come") + "</b></li>";
+      out += '<li class="' + (hit ? "had" : day === today ? "today" : "") + '"><span>' + pretty(day, { weekday: "short" }) + "</span>" + ICON.cup + "<b>" + (hit ? esc(cafe(hit.cafe).name) : day === today ? "Today" : day < today ? "Skipped" : "To come") + "</b></li>";
     }
-    return '<ul class="cp-week">' + out + "</ul>";
+    return '<ol class="cp-days">' + out + "</ol>";
   }
   function totals(p){
     var seen = {}; p.log.forEach(function(x){ seen[x.cafe] = 1; });
@@ -113,7 +115,7 @@ var coffeePass = (function(){
   /* ---------- For cafes ---------- */
   function cafesView(p){
     var log = p ? p.log.slice().reverse() : [];
-    return '<div class="cp-head"><h1>New faces, <em>paid for.</em></h1><p class="cp-lead">Crema collects the monthly fee and pays the cafe for every coffee poured. If the guest orders food too, that money is all the cafe\'s.</p></div>' +
+    return '<div class="cp-head"><h1>New faces, <em>paid for.</em></h1><p class="cp-lead">Crema sells the pass and pays the cafe for every coffee poured. If the guest orders food too, that money is all the cafe\'s.</p></div>' +
       '<section class="cp-block" aria-labelledby="cpLog"><h2 id="cpLog">Coffees to be paid for</h2>' +
         (log.length ? '<ul class="cp-week">' + log.map(function(x){ return "<li><span>" + pretty(x.day) + "</span><b>" + esc(cafe(x.cafe).name) + "</b><em>" + rupees(plan.payout) + "</em></li>"; }).join("") +
           '</ul><p class="cp-answer">Crema would owe these cafes <b>' + rupees(log.length * plan.payout) + "</b>.</p>"
@@ -135,7 +137,7 @@ var coffeePass = (function(){
     if (store.get(key() + ":told", false)) return '<section class="cp-block"><h2>Thanks for telling us.</h2><p class="muted">Your answer is with the Crema team.</p></section>';
     return '<section class="cp-block" aria-labelledby="cpAsk"><h2 id="cpAsk">Would you pay for this?</h2><p class="muted">Your answer goes to the Crema team with your name and email. You aren\'t signing up for anything.</p>' +
       '<form id="cpInterest" class="cp-ask"><fieldset><legend class="cp-sr">A fair monthly price</legend>' +
-      ["Yes, 10 coffees for ₹1,599", "Yes, one a day for ₹2,999", "Yes, but only for less", "No, it's not for me"].map(function(t, i){ return '<label><input type="radio" name="cpWould" value="' + esc(t) + '"' + (i ? "" : " required") + "><span>" + esc(t) + "</span></label>"; }).join("") +
+      ["Yes, 10 coffees for ₹1,599", "Yes, one a day for ₹2,999", "Yes, but only for less", "No, it's not for me"].map(function(t, i){ return '<label class="tile"><input type="radio" name="cpWould" value="' + esc(t) + '"' + (i ? "" : " required") + "><span>" + esc(t) + "</span></label>"; }).join("") +
       '</fieldset><button type="submit" class="btn btn-primary">Send my answer</button></form></section>';
   }
   function sendInterest(e){

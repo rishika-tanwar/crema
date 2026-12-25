@@ -3,11 +3,39 @@
    Home page: city tiles, search panel
    ========================================================================== */
 
-/* The tile colours, dealt out in turn so no two neighbours match (see .city-tile in home.css) */
-const TILE_TONES = ["crema", "bean", "sand", "leaf", "mocha", "crema", "sand", "bean", "leaf"];
+/* ---------- What people call each city ---------- */
+const CITY_NICK = {
+  Jaipur: "The Pink City",
+  Mumbai: "City of Dreams",
+  Bengaluru: "Garden City",
+  Hyderabad: "City of Pearls",
+  Kolkata: "City of Joy",
+  Delhi: "The Capital",
+  Pune: "Oxford of the East",
+  Goa: "Land of Susegad",
+  Chennai: "Gateway to the South",
+  Chandigarh: "The City Beautiful",
+  Ahmedabad: "Heritage City"
+};
 
 const plural = (n, word) => `${n.toLocaleString("en-IN")} ${word}${n === 1 ? "" : "s"}`;
 const cafesIn = city => CAFES.filter(c => c.city === city);
+
+/* ---------- A cafe as a tile, used by "open now" and the mood trays ---------- */
+function cafeTile(cafe) {
+  const dish = (cafe.dishes || [])[0];
+  const hours = hoursLine(cafe);
+  return `
+    <button type="button" class="tile cafe-tile" data-cafe="${cafe.id}">
+      <span class="photo" style="background:${grad(cafe.name)}">${photoHtml(cafe, 480, 360, true)}</span>
+      <span class="cafe-tile-text">
+        <b>${esc(cafe.name)}</b>
+        <span>${ICON.star}${ratingLabel(cafe)} · ${esc(cafe.area)}</span>
+        ${dish ? `<span>Try the ${esc(dish)}</span>` : ""}
+        ${hours ? `<em class="${openStatus(cafe) ? "" : "later"}">${hours}</em>` : ""}
+      </span>
+    </button>`;
+}
 
 /* ---------------- Home ---------------- */
 function buildHome() {
@@ -16,7 +44,7 @@ function buildHome() {
     allStates().map(s => `<option>${esc(s)}</option>`).join("")
   );
   $("#kindSelect").innerHTML = Object.keys(KINDS)
-    .map(k => `<option value="${k}">${k === "all" ? "Any kind of cafe" : esc(KINDS[k])}</option>`)
+    .map(k => `<option value="${k}">${k === "all" ? "What's the plan?" : esc(KINDS[k])}</option>`)
     .join("");
 
   buildCityTiles();
@@ -32,6 +60,16 @@ function buildHome() {
     e.preventDefault();
     submitSearch();
   });
+  $("#heroCta").addEventListener("click", e => {
+    e.preventDefault();
+    $("#cities").scrollIntoView({ behavior: "smooth" });
+  });
+  // "How it works": the first step is on this page, the other two are pages of their own
+  $(".cup-steps").addEventListener("click", e => {
+    if (!e.target.closest('[href="#moods"]')) return;
+    e.preventDefault();
+    $("#moods").scrollIntoView({ behavior: "smooth" });
+  });
   $("#cityCards").addEventListener("click", e => {
     const tile = e.target.closest("[data-city]");
     if (tile) goExplore(tile.dataset.city, "all");
@@ -39,27 +77,36 @@ function buildHome() {
   });
 }
 
-// Cities with a skyline drawing get a tile. The last tile leads to all the others.
+// Cities with a skyline drawing get a tile. Point at one and a small plate slides
+// up with a cafe to start with. The last tile leads to all the other cities.
 function buildCityTiles() {
   const drawn = CITY_LIST.filter(c => SKYLINES[c.city]);
-  const tiles = drawn.map(
-    (c, i) => `
-      <button type="button" class="city-tile tone-${TILE_TONES[i % TILE_TONES.length]}" data-city="${esc(c.city)}">
-        <svg class="skyline" viewBox="0 0 300 130" aria-hidden="true">${SKYLINES[c.city]}</svg>
-        <span class="ct-text"><b>${esc(c.city)}</b><span>${plural(cafesIn(c.city).length, "cafe")}</span></span>
-      </button>`
-  );
+  const tiles = drawn.map(({ city }) => {
+    const first = cafesIn(city).sort((a, b) => rankOf(b) - rankOf(a))[0];
+    return `
+      <button type="button" class="tile city-tile city-${city.toLowerCase()}" data-city="${esc(city)}">
+        <svg class="skyline" viewBox="0 0 300 130" aria-hidden="true">${SKYLINES[city]}</svg>
+        <span class="ct-text">
+          <small>${CITY_NICK[city] || ""}</small>
+          <b>${esc(city)}</b>
+          <span class="ct-count">${cityCount(city)}</span>
+        </span>
+        ${first ? `<span class="ct-first" aria-hidden="true">Start with <b>${esc(first.name)}</b></span>` : ""}
+      </button>`;
+  });
   tiles.push(`
-      <button type="button" class="city-more" id="cityMore">
+      <button type="button" class="tile city-more" id="cityMore">
         <b>Somewhere else?</b>
-        <span>We cover ${CITY_LIST.length - drawn.length} more cities, from Agra to Imphal. Search for yours.</span>
+        <span>${CITY_LIST.length - drawn.length} more cities, from Agra to Imphal. Search for yours.</span>
+        ${TABLES.coffee}
       </button>`);
   $("#cityCards").innerHTML = tiles.join("");
 }
 
+const cityCount = city => `${plural(cafesIn(city).length, "cafe")} rated 4★+`;
+
 function renderHeroCount() {
-  $("#heroCount").textContent =
-    `${plural(CAFES.length, "cafe")} in ${CITY_LIST.length} cities. Nothing under 4 stars.`;
+  $("#heroCount").textContent = `${plural(CAFES.length, "cafe")} in ${CITY_LIST.length} cities. Only 4★+ cafes.`;
 }
 function fillCities() {
   var s = $("#stateSelect").value,
@@ -89,7 +136,7 @@ function submitSearch() {
     ok = false;
   } else setErr("stateSelect", "");
   if (!c) {
-    setErr("citySelect", s ? "Now choose a city" : "Pick the state first, then the city");
+    setErr("citySelect", s ? "Please choose a city" : "Pick the state first, then the city");
     ok = false;
   } else if (citiesIn(s).indexOf(c) < 0) {
     setErr("citySelect", c + " isn't in " + s);

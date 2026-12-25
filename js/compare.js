@@ -132,7 +132,7 @@ function nearbyHtml(cafe) {
         ${near
           .map(
             x => `
-          <button type="button" data-near="${x.c.id}">
+          <button type="button" class="tile" data-near="${x.c.id}">
             <b>${esc(x.c.name)}</b><span>${esc(x.c.area)}, ${about(x.km)} away</span><em>★ ${ratingLabel(x.c)}</em>
           </button>`
           )

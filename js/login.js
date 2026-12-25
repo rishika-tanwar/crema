@@ -5,13 +5,15 @@
 
 /* ---------- The opening line, a different one each visit ---------- */
 var COFFEE_QUOTES = [
-  "You bring the gossip.<br><em>We’ll find the table.</em>",
-  "One more coffee,<br><em>then we’ll go home.</em>",
-  "Somewhere near you,<br><em>the corner seat is free.</em>",
-  "Filter, flat white<br><em>or cutting chai?</em>",
-  "It’s a good day<br><em>for a new cafe.</em>",
-  "Rain outside.<br><em>Pakoras on the way.</em>",
-  "Leave the laptop.<br><em>Or don’t, there’s wifi.</em>"
+  "A little cafe,<br>picked <em>just for you.</em>",
+  "Find the cafe you'll love<br><em>to sip in.</em>",
+  "Somewhere in your city,<br>a cup is <em>waiting for you.</em>",
+  "Some moments are best<br>measured in <em>cups.</em>",
+  "Every cafe has a story.<br>Every cup, <em>a feeling.</em>",
+  "Slow mornings, warm cups<br>and <em>good company.</em>",
+  "The best conversations<br>begin over <em>coffee.</em>",
+  "Pour slowly. Sip softly.<br><em>Stay a while.</em>",
+  "Life is short.<br>Find the cafe <em>worth the trip.</em>"
 ];
 function runSplash(done) {
   var el = $("#splash"),
@@ -21,7 +23,7 @@ function runSplash(done) {
     i = Math.floor(Math.random() * COFFEE_QUOTES.length);
   } while (i === last && COFFEE_QUOTES.length > 1);
   store.set("lastQuote", i);
-  $("#splashQuote").innerHTML = COFFEE_QUOTES[i];
+  $("#splashQuote").innerHTML = `“${COFFEE_QUOTES[i]}”`;
   document.body.style.overflow = "hidden";
   var closed = false;
   function close() {

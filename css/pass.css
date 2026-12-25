@@ -19,8 +19,9 @@
 .cp-head { padding-top: 56px; }
 .cp-lead { max-width: 52ch; margin: 18px 0 26px; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
 .cp-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 18px; padding: 0; border: 0; }
-.cp-plans label { display: flex; gap: 12px; padding: 16px; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--paper); cursor: pointer; transition: border-color .3s; }
-.cp-plans label:has(input:checked) { border-color: var(--crema); }
+.cp-plans label, .cp-ask label { display: flex; align-items: flex-start; gap: 12px; padding: 16px; cursor: pointer; }
+:is(.cp-plans, .cp-ask) label:has(input:checked) { border-color: var(--crema); background: var(--sand); }
+:is(.cp-plans, .cp-ask) label:has(input:focus-visible) { outline: 2.5px solid var(--crema); outline-offset: 2px; }
 .cp-plans input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--crema-fill); }
 .cp-plans b, .cp-plans small { display: block; }
 .cp-plans small { margin-top: 2px; font-size: 14px; color: var(--ink-2); }
@@ -28,7 +29,7 @@
 .cp-start .field { flex: 1 1 200px; max-width: 280px; }
 
 /* The card keeps its own colours in light and dark mode. */
-.cp-card { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.6; max-width: 460px; width: 100%; padding: 26px 28px; border-radius: var(--radius); background: var(--bean); box-shadow: 0 0 0 1px rgb(var(--milk-rgb) / .14); color: var(--milk); }
+.cp-card { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.6; max-width: 460px; width: 100%; padding: 26px 28px; border-radius: var(--radius-lg); background: var(--mocha); box-shadow: var(--shadow-up); color: var(--milk); }
 .cp-card-top, .cp-card-foot { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
 .cp-card-top { font-weight: 600; }
 .cp-card-foot { color: rgb(var(--milk-rgb) / .82); }
@@ -45,19 +46,34 @@
 .cp-block > .cp-answer { margin-top: 22px; }
 .cp-block > .row { margin-top: 22px; }
 
-.cp-list, .cp-week { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--line); }
-.cp-list li, .cp-week li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.cp-list b { display: block; font-size: 17px; }
-.cp-list small { display: block; margin-top: 3px; font-size: 14px; color: var(--ink-2); }
-.cp-list .btn { flex: none; min-height: 44px; }
+/* Cafes you can pick: a drawn table on top, its name below */
+.cp-cafes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
+.cp-cafe { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.cp-cafe svg { position: static; align-self: center; width: 210px; height: 210px; margin: 22px 0 -64px; stroke: none; transition: transform .7s var(--ease); }
+.cp-cafe:is(:hover, :focus-visible) svg { transform: translateY(-10px) rotate(-8deg); }
+.cp-cafe > span { position: relative; flex: 1; padding: 16px 20px 18px; background: var(--paper); }
+.cp-cafe b, .cp-cafe small, .cp-cafe em { display: block; }
+.cp-cafe b { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.25; }
+.cp-cafe small { margin-top: 3px; font-size: 14px; color: var(--ink-2); }
+.cp-cafe em { margin-top: 8px; font-style: normal; font-weight: 600; font-size: 13.5px; color: var(--crema); }
+
+.cp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+.cp-days li { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 136px; padding: 16px 8px; border: 1px dashed var(--latte); border-radius: var(--radius); text-align: center; color: var(--ink-3); }
+.cp-days svg { width: 30px; height: 30px; }
+.cp-days b { font-size: 13.5px; font-weight: 500; line-height: 1.3; }
+.cp-days span { font-size: 14px; }
+.cp-days .today { border: 1.5px solid var(--crema); color: var(--ink); }
+.cp-days .had { border: 1px solid var(--mocha); background: var(--mocha); color: var(--milk); }
+
+.cp-week { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.cp-week li { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
 .cp-week li { padding: 12px 0; }
 .cp-week span { flex: 0 0 110px; color: var(--ink-2); }
 .cp-week b { flex: 1; font-weight: 500; }
 .cp-week em { font-style: normal; font-variant-numeric: tabular-nums; }
 
 .cp-ask { margin-top: 18px; }
-.cp-ask fieldset { margin: 0 0 18px; padding: 0; border: 0; }
-.cp-ask label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.cp-ask fieldset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 18px; padding: 0; border: 0; }
 .cp-ask input { width: 18px; height: 18px; margin: 0; accent-color: var(--crema-fill); }
 .cp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -66,10 +82,9 @@
 #cpModal .note { margin: 0; color: var(--ink-2); }
 
 /* Home page */
-.cp-home { display: flex; align-items: center; justify-content: space-between; gap: 24px 48px; max-width: 1240px; margin: 110px auto 0; padding: 36px 0; border-block: 1px solid var(--line); }
-.cp-home h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.12; }
-.cp-home p { margin: 10px 0 0; max-width: 56ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
-.cp-home .btn { flex: none; }
+.cp-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: center; gap: 32px 64px; margin-top: clamp(56px, 8vw, 104px); }
+.cp-home h2 { font-size: clamp(27px, 3.4vw, 42px); letter-spacing: -.6px; line-height: 1.16; }
+.cp-home p { margin: 12px 0 24px; max-width: 52ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
 
 @media (max-width: 760px) {
   .tabbar { grid-template-columns: repeat(5, 1fr); }
@@ -84,5 +99,21 @@
   .cp-start .btn, .cp-ask .btn { width: 100%; }
   .cp-card { padding: 22px; }
   .cp-week span { flex-basis: 92px; }
-  .cp-home { flex-direction: column; align-items: flex-start; margin-top: 48px; padding: 28px 0; }
+  .cp-home { grid-template-columns: minmax(0, 1fr); }
+  .cp-cafes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cp-cafe svg { width: 150px; height: 150px; margin: 14px 0 -44px; }
+  .cp-cafe > span { padding: 12px 14px 14px; }
+  .cp-cafe b { font-size: 16.5px; }
+  .cp-ask fieldset { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cp-days { grid-template-columns: 1fr; gap: 8px; }
+  .cp-days li { flex-direction: row; min-height: 0; padding: 10px 14px; text-align: left; }
+  .cp-days span { width: 40px; }
+  .cp-days svg { width: 22px; height: 22px; }
+}
+
+/* Small tablets: four links still fit on one line */
+@media (min-width: 761px) and (max-width: 900px) {
+  .topbar .nav { margin-left: 0; }
+  .topbar .nav a { padding-inline: 9px; white-space: nowrap; }
+  .topbar .brand-sub { display: none; }
 }

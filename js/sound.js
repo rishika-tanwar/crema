@@ -442,5 +442,5 @@ function toggleTheme() {
   var t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
   store.set("theme", t);
   applyTheme(t);
-  toast(t === "dark" ? "Lights down. Candlelit mode." : "Lights up. Daytime mode.");
+  toast(t === "dark" ? "Candlelit mode" : "Cream mode");
 }

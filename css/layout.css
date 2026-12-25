@@ -467,7 +467,7 @@ html[data-theme="dark"] .sound-bubble::after {
 .sb-text b {
   display: block;
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 16px;
   color: var(--ink);
   line-height: 1.2;
@@ -544,8 +544,8 @@ html[data-theme="dark"] .sound-bubble::after {
 .near-ask-txt span { display: block; font-size: 14px; color: var(--ink-2); margin-top: 2px; }
 .near-ask-btns { grid-column: 1 / -1; display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
 @media (min-width: 761px) and (max-width: 900px) {
-  .near-ask-txt b { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 23px; }
-  .near-ask-txt span { font-family: "Libre Baskerville", Georgia, serif; }
+  .near-ask-txt b { font-family: var(--display); font-weight: 600; font-size: 23px; }
+  .near-ask-txt span { font-family: var(--sans); }
 }
 @media (max-width: 600px) {
   .near-ask { bottom: 12px; }
