@@ -26,6 +26,7 @@ self.addEventListener("fetch", function(e){
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
+  if (url.pathname.indexOf("/cafes/") === 0) return; // Crema for Cafes is its own app, with its own sw.js
   var ownSite = url.origin === self.location.origin;
   var fonts = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (!ownSite && !fonts) return;
