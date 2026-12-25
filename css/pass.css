@@ -31,13 +31,14 @@
 /* The name is set like the Crema wordmark: same face, same leaning e */
 .cp-name { display: block; font-family: var(--logo); font-weight: 400; line-height: 1; letter-spacing: -.5px; white-space: nowrap; }
 .cp-name i { font-style: italic; color: var(--crema); }
-.cp-card .cp-name i { color: #cdb69b; }
+.cp-card .cp-name i { color: #e6cfb1; }
 #page-pass h1 .cp-name { font-size: clamp(60px, 8.4vw, 104px); letter-spacing: -2px; }
 .cp-home h2 .cp-name { font-size: clamp(48px, 6vw, 72px); letter-spacing: -1px; }
 .cp-tag, .cp-home .cp-tag { margin: 16px 0 0; font-family: var(--display); font-size: clamp(20px, 2.2vw, 25px); line-height: 1.35; color: var(--ink); text-wrap: balance; }
 
 /* The card keeps its own colours in light and dark mode. */
-.cp-card { gap: 14px; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.6; max-width: 460px; width: 100%; padding: 26px 28px; border-radius: var(--radius-lg); background: var(--mocha); box-shadow: var(--shadow-up); color: var(--milk); }
+.cp-card { gap: 14px; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.6; max-width: 460px; width: 100%; padding: 26px 28px; border-radius: var(--radius-lg); background: #35595a; box-shadow: var(--shadow-up); color: var(--milk); }
+.cp-daily { background: #61506f; }
 .cp-card-top, .cp-card-foot { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
 .cp-card-top { font-weight: 600; }
 .cp-card-foot { color: rgb(var(--milk-rgb) / .82); }
@@ -56,9 +57,25 @@
 .cp-block > .cp-answer { margin-top: 22px; }
 .cp-block > .row { margin-top: 22px; }
 
+/* How it works, and a sample week. Each takes its --tone from the moods. */
+.cp-steps, .cp-plates { display: grid; gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.cp-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cp-step, .cp-plate { border-radius: 20px; overflow: hidden; background: color-mix(in srgb, var(--tone) var(--wash, 24%), var(--paper)); }
+.cp-step { display: flex; flex-direction: column; justify-content: space-between; padding: 24px 24px 0; }
+.cp-step h3 { font-size: 23px; line-height: 1.2; }
+.cp-step p { margin: 8px 0 0; line-height: 1.5; color: var(--ink-2); }
+.cp-step svg { position: static; align-self: center; width: 220px; height: 220px; margin: 22px 0 -78px; stroke: none; }
+.cp-plates { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cp-plate { display: flex; flex-direction: column; padding: 16px 14px 18px; text-align: center; }
+.cp-plate svg { position: static; align-self: center; width: 100%; max-width: 132px; height: auto; margin-bottom: 14px; stroke: none; }
+.cp-plate small { font-size: 14px; color: var(--ink-2); }
+.cp-plate b { margin-top: 2px; font-family: var(--display); font-weight: 600; font-size: 16.5px; line-height: 1.25; }
+.veil-pass { background: #40503b; }
+.veil-pass .veil-quote { font-size: clamp(38px, 5.6vw, 72px); line-height: 1.15; }
+
 /* Cafes you can pick: a drawn table on top, its name below */
 .cp-cafes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
-.cp-cafe { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.cp-cafe { display: flex; flex-direction: column; padding: 0; overflow: hidden; background: color-mix(in srgb, var(--tone) var(--wash, 24%), var(--paper)); }
 .cp-cafe svg { position: static; align-self: center; width: 210px; height: 210px; margin: 22px 0 -64px; stroke: none; transition: transform .7s var(--ease); }
 .cp-cafe:is(:hover, :focus-visible) svg { transform: translateY(-10px) rotate(-8deg); }
 .cp-cafe > span { position: relative; flex: 1; padding: 16px 20px 18px; background: var(--paper); }
@@ -110,6 +127,10 @@
   .cp-card { padding: 22px; }
   .cp-week span { flex-basis: 92px; }
   .cp-home { grid-template-columns: minmax(0, 1fr); }
+  .cp-steps { grid-template-columns: 1fr; }
+  .cp-step { flex-direction: row; align-items: center; gap: 8px; padding: 18px 0 18px 20px; }
+  .cp-step svg { flex: none; width: 124px; height: 124px; margin: 0 -26px 0 0; }
+  .cp-plates { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 148px; overflow-x: auto; margin-inline: -20px; padding: 0 20px 8px; }
   .cp-cafes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .cp-cafe svg { width: 150px; height: 150px; margin: 14px 0 -44px; }
   .cp-cafe > span { padding: 12px 14px 14px; }

@@ -58,6 +58,9 @@ function openCafe(id) {
     drawMarkers(lastList);
   renderDrawer(c);
   realPhotos.hydrate($("#drawerContent"));
+  showDrawer();
+}
+function showDrawer() {
   $("#drawer").classList.add("open");
   $("#drawer").setAttribute("aria-hidden", "false");
   $("#scrim").hidden = false;

@@ -20,8 +20,8 @@ function refreshCurrentPage() {
 }
 // "Come for the coffee, stay for the feeling." drifts by when you go from Home to Explore
 var lastPage = null;
-function showVeil() {
-  var v = $("#veil");
+function showVeil(id) {
+  var v = $(id);
   if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   clearTimeout(showVeil.t1);
   clearTimeout(showVeil.t2);
@@ -44,9 +44,11 @@ function route() {
     if (!store.get(vk, false) && !store.get("veilSeen", false)) {
       store.set(vk, true);
       store.set("veilSeen", true);
-      showVeil();
+      showVeil("#veil");
     }
   }
+  // Brew Pass says hello each time you open it.
+  if (page === "pass" && lastPage && lastPage !== "pass") showVeil("#passVeil");
   if (page === "favourites" && lastPage !== "favourites" && typeof suggest !== "undefined") suggest.welcome();
   lastPage = page;
   $$("main > .page").forEach(function (s) {
