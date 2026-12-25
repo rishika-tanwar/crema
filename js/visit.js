@@ -1,7 +1,7 @@
 /* ==========================================================================
    Crema · visit.js
    "Plan a visit" on a cafe's page: pick a day and a time, see if it will be
-   open, then send it to a friend on WhatsApp or drop it in your calendar.
+   open, then send it to a friend on WhatsApp or add it to Google Calendar.
    Nothing is saved or sent by Crema; your own apps do that part.
    ========================================================================== */
 
@@ -105,36 +105,20 @@ const visit = (() => {
     else byHand();
   }
 
-  // A small .ics file: every calendar app can open one
+  // Google Calendar opens with the visit filled in; you press Save there
   function addToCalendar() {
     const start = chosenTime();
     const end = new Date(start.getTime() + 60 * 60 * 1000);
     const stamp = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
-    const text = s => String(s).replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n");
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Crema//Plan a visit//EN",
-      "BEGIN:VEVENT",
-      `UID:${cafe.id}-${start.getTime()}@crema`,
-      `DTSTAMP:${stamp(new Date())}`,
-      `DTSTART:${stamp(start)}`,
-      `DTEND:${stamp(end)}`,
-      `SUMMARY:${text("Coffee at " + cafe.name)}`,
-      `LOCATION:${text(`${cafe.name}, ${cafe.address}, ${cafe.city}`)}`,
-      `DESCRIPTION:${text(mapsLink(cafe))}`,
-      "END:VEVENT",
-      "END:VCALENDAR"
-    ].join("\r\n");
-    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "coffee.ics";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast("Open the file to add it to your calendar.");
+    const event = new URLSearchParams({
+      action: "TEMPLATE",
+      text: `Coffee at ${cafe.name}`,
+      dates: `${stamp(start)}/${stamp(end)}`,
+      location: `${cafe.name}, ${cafe.address}, ${cafe.city}`,
+      details: `Map: ${mapsLink(cafe)}`
+    });
+    window.open("https://calendar.google.com/calendar/render?" + event, "_blank", "noopener");
+    setStatus("Google Calendar is open in a new tab. Press Save there to keep it.", "ok");
   }
 
   function plan(id) {

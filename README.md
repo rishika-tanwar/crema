@@ -37,7 +37,7 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 - **Home page for everyone.** Anyone can look at the home page; a city, mood, cafe or the journal asks for a login first, then carries on there.
 - **Open right now.** Four cafes that suit the hour, in the visitor's city (with their permission) or one they pick.
 - **Mood tables.** Tap a mood and its best cafes open underneath. The eight tables are drawn in `js/tables.js`.
-- **Plan and compare.** Pick a time and send it on WhatsApp or add it to a calendar; compare up to three cafes side by side; see what's close by.
+- **Plan and compare.** Pick a time and send it on WhatsApp or add it to Google Calendar; compare up to three cafes side by side; see what's close by.
 - **Cup Check.** Note a cafe's Wi-Fi, plugs, laptops and noise (`js/cupcheck.js`). Answers stay on the device; nobody else sees them yet.
 - **Cafe links.** Every cafe has its own address (`#/cafe/jaipur/tapri-central/jp-tapri`).
 
@@ -108,6 +108,8 @@ crema/
 │   ├── home.js  finder.js  now.js  visit.js  compare.js  explore.js  drawer.js ...
 │   ├── main.js             starts the app
 │   └── vendor/             Leaflet and Supabase libraries
+├── cafes/                  Crema for Cafes, the side cafe owners see
+├── android/                wrapper for a future Play Store app
 ├── supabase/               database setup scripts and the cafe sync function
 └── docs/screenshots/       image used in this README
 ```
