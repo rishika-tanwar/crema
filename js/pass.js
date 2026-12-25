@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Crema · pass.js  ·  Coffee pass (DEMO)
+   One monthly pass, one coffee a day, at any cafe that joins.
+   Nothing here is real yet: the cafes are made up, no money is taken, and the
+   pass is kept only in this browser. The one thing that leaves the browser is
+   the "Would you use it?" note, which goes to the Crema inbox (public.feedback).
+   ========================================================================== */
+var coffeePass = (function(){
+  var PRICE = 2999, DAYS = 30, CODE_MINUTES = 5;
+  // Invented names on purpose. Real cafes go here only after they have agreed to join.
+  var SAMPLE_CAFES = [
+    { id: "s1", name: "Sample Street Coffee", note: "Cappuccino, latte or filter coffee" },
+    { id: "s2", name: "The Example Roastery", note: "Any black coffee or flat white" },
+    { id: "s3", name: "Placeholder & Sons", note: "Any hot coffee" },
+    { id: "s4", name: "Cafe Demo", note: "Hot or iced latte" },
+    { id: "s5", name: "Test Kitchen Coffee", note: "Cappuccino or cold brew" }
+  ];
+  var tab = "pass", code = null, tick = null;
+  var calc = { price: 280, perWeek: 5 };
+  var plan = { fee: PRICE, payout: 120, cups: 18 };
+
+  /* ---------- Small helpers ---------- */
+  function rupees(n){ return (n < 0 ? "−" : "") + "₹" + Math.abs(Math.round(n)).toLocaleString("en-IN"); }
+  function count(n, one, many){ return n + " " + (n === 1 ? one : many); }
+  function key(){ var u = currentUser(); return "coffeePass:" + (u ? u.email : "guest"); }
+  function load(){ return store.get(key(), null); }
+  function save(p){ store.set(key(), p); }
+  function dayOf(p){ var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + (p ? p.skip : 0)); return d; }
+  function iso(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function fromIso(s){ return new Date(s + "T12:00:00"); }
+  function dayNumber(p){ return Math.round((dayOf(p) - fromIso(p.start)) / 864e5) + 1; }
+  function todays(p){ var t = iso(dayOf(p)); return p.log.filter(function(x){ return x.day === t; })[0] || null; }
+  function cafe(id){ return SAMPLE_CAFES.filter(function(c){ return c.id === id; })[0]; }
+  function pretty(s, o){ return fromIso(s).toLocaleDateString("en-IN", o || { weekday: "short", day: "numeric", month: "short" }); }
+
+  /* ---------- My pass ---------- */
+  function card(p){
+    var n = p ? dayNumber(p) : 0, u = currentUser();
+    return '<div class="cp-card"><div class="cp-card-top"><span>Crema coffee pass</span><span>Demo</span></div>' +
+      '<p class="cp-card-price">' + rupees(PRICE) + "<small>a month</small></p>" +
+      '<div class="cp-card-foot"><span>' + esc(p ? (u ? u.name : "Guest") : "One coffee a day") + "</span><span>" + esc(p ? p.city + " · day " + n + " of " + DAYS : "Every cafe on the pass") + "</span></div></div>";
+  }
+  function startView(){
+    var cities = CITY_LIST.map(function(c){ return c.city; }).sort(), now = lastCity();
+    return '<div class="cp-intro"><div><h1>One pass.<br>A coffee <em>every day.</em></h1>' +
+        '<p class="cp-lead">Pay once a month and have one coffee a day at any cafe on the pass. A new place on Monday, an old favourite on Tuesday.</p>' +
+        '<form id="cpStart" class="cp-start"><label class="field"><span>Your city</span><select id="cpCity" aria-label="Your city">' +
+        cities.map(function(c){ return "<option" + (c === now ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") +
+        '</select></label><button class="btn btn-primary" type="submit">Try the demo pass</button></form></div>' + card(null) + "</div>" +
+      '<section class="cp-block" aria-labelledby="cpWorth"><h2 id="cpWorth">Is it worth it for you?</h2>' +
+        '<div class="cp-calc"><div>' +
+        range("cpPrice", "What you pay for a coffee", calc.price, 80, 500, 10) + range("cpWeek", "Coffees you buy in a week", calc.perWeek, 1, 7, 1) +
+        '</div><p class="cp-answer" id="cpAnswer" aria-live="polite"></p></div></section>' + interest();
+  }
+  function range(id, label, v, min, max, step){
+    return '<label class="cp-range" for="' + id + '"><span>' + label + '</span><output id="' + id + 'Out" for="' + id + '"></output><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"></label>';
+  }
+  function paintCalc(){
+    if (!$("#cpAnswer")) return;
+    var spend = calc.price * calc.perWeek * DAYS / 7, diff = Math.round(spend) - PRICE;
+    $("#cpPriceOut").textContent = rupees(calc.price); $("#cpWeekOut").textContent = calc.perWeek;
+    $("#cpAnswer").innerHTML = "You spend about <b>" + rupees(spend) + "</b> a month now. " +
+      (diff > 0 ? "The pass would save you <b>" + rupees(diff) + "</b>." : diff < 0 ? "The pass would cost you <b>" + rupees(-diff) + "</b> more, so it isn't for you yet." : "The pass would cost the same.");
+  }
+  function passView(p){
+    if (dayNumber(p) > DAYS) return card(p).replace(/day \d+ of \d+/, "month finished") + '<section class="cp-block"><h2>That was your month.</h2>' + totals(p) +
+      '<div class="row"><button type="button" class="btn btn-primary" data-cp="end">Start again</button></div></section>' + interest();
+    var t = todays(p);
+    return '<div class="cp-now">' + card(p) + "<div><h1>" + (t ? "Enjoyed. <em>See you tomorrow.</em>" : "Today's coffee is <em>ready.</em>") + "</h1>" +
+        '<p class="cp-lead">' + (t ? "You had today's coffee at " + esc(cafe(t.cafe).name) + ". The next one unlocks tomorrow." : "Pick a cafe below, then show the code at the counter.") + "</p>" +
+        '<div class="row">' + (t ? '<button type="button" class="btn btn-primary" data-cp="skip">Skip to tomorrow</button>' : '<button type="button" class="btn btn-ghost" data-cp="skip">Skip today</button>') +
+        '<button type="button" class="btn btn-ghost" data-cp="end">End the demo</button></div></div></div>' +
+      (t ? "" : '<section class="cp-block" aria-labelledby="cpCafes"><h2 id="cpCafes">Where to today?</h2><p class="muted">Made-up cafes, so you can try it out.</p><ul class="cp-list">' +
+        SAMPLE_CAFES.map(function(c){
+          var been = p.log.filter(function(x){ return x.cafe === c.id; }).length;
+          return "<li><div><b>" + esc(c.name) + "</b><small>" + esc(c.note) + (been ? " · " + (been === 1 ? "been once" : "been " + been + " times") : "") + '</small></div><button type="button" class="btn btn-ghost btn-sm" data-use="' + c.id + '" aria-label="Get my coffee at ' + esc(c.name) + '">Get my coffee</button></li>';
+        }).join("") + "</ul></section>") +
+      '<section class="cp-block" aria-labelledby="cpWeek7"><h2 id="cpWeek7">Your last seven days</h2>' + week(p) + totals(p) + "</section>" + interest();
+  }
+  function week(p){
+    var out = "", d, i, day, hit;
+    for (i = 6; i >= 0; i--) {
+      d = dayOf(p); d.setDate(d.getDate() - i); day = iso(d);
+      if (day < p.start) continue;
+      hit = p.log.filter(function(x){ return x.day === day; })[0];
+      out += "<li><span>" + pretty(day, { weekday: "long" }) + "</span><b>" + (hit ? esc(cafe(hit.cafe).name) : i ? "No coffee" : "Still to come") + "</b></li>";
+    }
+    return '<ul class="cp-week">' + out + "</ul>";
+  }
+  function totals(p){
+    var seen = {}; p.log.forEach(function(x){ seen[x.cafe] = 1; });
+    return '<p class="cp-answer">' + (p.log.length ? "<b>" + count(p.log.length, "coffee", "coffees") + "</b> at <b>" + count(Object.keys(seen).length, "cafe", "different cafes") + "</b>. Bought one by one at " + rupees(calc.price) + ", that would be <b>" + rupees(p.log.length * calc.price) + "</b>." : "Your coffees will show up here.") + "</p>";
+  }
+
+  /* ---------- For cafes ---------- */
+  function cafesView(p){
+    var log = p ? p.log.slice().reverse() : [];
+    return '<div class="cp-head"><h1>New faces, <em>paid for.</em></h1><p class="cp-lead">Crema collects the monthly fee and pays the cafe for every coffee poured. If the guest orders food too, that money is all the cafe\'s.</p></div>' +
+      '<section class="cp-block" aria-labelledby="cpLog"><h2 id="cpLog">Coffees to be paid for</h2>' +
+        (log.length ? '<ul class="cp-week">' + log.map(function(x){ return "<li><span>" + pretty(x.day) + "</span><b>" + esc(cafe(x.cafe).name) + "</b><em>" + rupees(plan.payout) + "</em></li>"; }).join("") +
+          '</ul><p class="cp-answer">Crema would owe these cafes <b>' + rupees(log.length * plan.payout) + "</b>.</p>"
+        : '<p class="muted">Use a coffee on the demo pass and it appears here, with what the cafe earns.</p>') + "</section>" +
+      '<section class="cp-block" aria-labelledby="cpMaths"><h2 id="cpMaths">Does the price work?</h2><p class="muted">For planning only. Move the numbers until everyone is happy.</p><div class="cp-calc"><div>' +
+        range("cpFee", "Monthly pass", plan.fee, 499, 4999, 100) + range("cpPayout", "Paid to the cafe per coffee", plan.payout, 40, 280, 10) + range("cpCups", "Coffees a member has in a month", plan.cups, 1, DAYS, 1) +
+        '</div><p class="cp-answer" id="cpPlan" aria-live="polite"></p></div></section>';
+  }
+  function paintPlan(){
+    if (!$("#cpPlan")) return;
+    var left = plan.fee - plan.payout * plan.cups, even = Math.floor(plan.fee / plan.payout);
+    $("#cpFeeOut").textContent = rupees(plan.fee); $("#cpPayoutOut").textContent = rupees(plan.payout); $("#cpCupsOut").textContent = plan.cups;
+    $("#cpPlan").innerHTML = (left >= 0 ? "Crema keeps <b>" + rupees(left) + "</b> per member, before tax and payment fees. " : "Crema loses <b>" + rupees(-left) + "</b> on every member. ") +
+      (even >= DAYS ? "It covers a coffee every single day." : "It stops covering its costs after <b>" + count(even, "coffee", "coffees") + "</b> a month.");
+  }
+
+  /* ---------- Would you use it? (goes to the Crema inbox) ---------- */
+  function interest(){
+    if (store.get(key() + ":told", false)) return '<section class="cp-block"><h2>Thanks for telling us.</h2><p class="muted">Your answer is with the Crema team.</p></section>';
+    return '<section class="cp-block" aria-labelledby="cpAsk"><h2 id="cpAsk">Would you pay for this?</h2><p class="muted">Your answer goes to the Crema team with your name and email. You aren\'t signing up for anything.</p>' +
+      '<form id="cpInterest" class="cp-ask"><fieldset><legend class="cp-sr">A fair monthly price</legend>' +
+      ["Yes, at ₹2,999 a month", "Yes, but only for less", "No, it's not for me"].map(function(t, i){ return '<label><input type="radio" name="cpWould" value="' + esc(t) + '"' + (i ? "" : " required") + "><span>" + esc(t) + "</span></label>"; }).join("") +
+      '</fieldset><button type="submit" class="btn btn-primary">Send my answer</button></form></section>';
+  }
+  function sendInterest(e){
+    e.preventDefault();
+    var f = e.target, pick = f.querySelector("input:checked"), c = cloud.client && cloud.client(), u = currentUser(), btn = f.querySelector("button"), p = load();
+    if (!pick) return;
+    if (!c || !u || !u.uid) { toast("Sign in first, then send your answer."); return; }
+    btn.disabled = true;
+    c.from("feedback").insert({ message: "Coffee pass: " + pick.value + ". City: " + (p ? p.city : $("#cpCity") ? $("#cpCity").value : lastCity()) + ".", page: "coffee-pass" }).then(function(r){
+      if (r.error) throw r.error;
+      store.set(key() + ":told", true); render(); toast("Thank you. That helps.");
+    }).catch(function(err){ console.warn("Crema coffee pass:", err); btn.disabled = false; toast("Couldn't send it. Try again."); });
+  }
+
+  /* ---------- Using today's coffee ---------- */
+  function dialog(){
+    var d = $("#cpModal");
+    if (d) return d;
+    d = document.createElement("dialog"); d.className = "modal"; d.id = "cpModal"; d.setAttribute("aria-labelledby", "cpModalTitle");
+    document.body.appendChild(d);
+    d.addEventListener("close", function(){ clearInterval(tick); code = null; });
+    d.addEventListener("click", function(e){
+      if (e.target === d || e.target.closest("[data-x]")) d.close();
+      else if (e.target.closest("[data-new]")) useAt(code.cafe);
+      else if (e.target.closest("[data-ok]")) confirmCoffee();
+    });
+    return d;
+  }
+  function useAt(id){
+    var c = cafe(id), p = load(), d = dialog(); if (!c || !p || todays(p)) return;
+    clearInterval(tick);
+    code = { cafe: id, day: iso(dayOf(p)), text: String(100000 + Math.floor(Math.random() * 900000)), until: Date.now() + CODE_MINUTES * 6e4 };
+    d.innerHTML = '<div class="modal-card"><div class="modal-head"><h2 id="cpModalTitle">' + esc(c.name) + '</h2><button type="button" class="icon-btn" data-x aria-label="Close">' + ICON.close + "</button></div>" +
+      '<p class="muted">Show this at the counter.</p><p class="cp-code" aria-label="Code ' + code.text.split("").join(" ") + '">' + code.text.slice(0, 3) + " " + code.text.slice(3) + '</p><p class="muted" id="cpLeft"></p>' +
+      '<button type="button" class="btn btn-primary" data-ok>Confirm as the cafe</button><p class="note" id="cpModalNote">In the real thing, the cafe types this code on its own phone. Here you play both parts.</p></div>';
+    if (!d.open) d.showModal();
+    countdown(); tick = setInterval(countdown, 1000);
+  }
+  function countdown(){
+    var left = Math.max(0, Math.ceil((code.until - Date.now()) / 1000));
+    if (left) { $("#cpLeft").textContent = "Good for " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); return; }
+    clearInterval(tick);
+    $("#cpLeft").textContent = "This code has run out.";
+    var b = $("#cpModal [data-ok]"); if (b) { b.textContent = "Get a new code"; b.removeAttribute("data-ok"); b.setAttribute("data-new", ""); }
+  }
+  function confirmCoffee(){
+    var p = load(), d = $("#cpModal");
+    if (!code || !p || Date.now() > code.until) return;
+    // One a day, even with two tabs open or if midnight passed while the code was showing.
+    if (todays(p) || code.day !== iso(dayOf(p))) { d.close(); render(); toast("That code no longer works. Try again."); return; }
+    p.log.push({ day: code.day, cafe: code.cafe }); save(p);
+    d.close(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); toast("Confirmed. Enjoy your coffee.");
+  }
+
+  /* ---------- Page ---------- */
+  function render(){
+    var box = $("#passBody"); if (!box) return;
+    var p = load();
+    $$("#passTabs button").forEach(function(b){ var on = b.dataset.tab === tab; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
+    box.innerHTML = tab === "cafes" ? cafesView(p) : p ? passView(p) : startView();
+    if ($("#cpCity")) fancySelect($("#cpCity"), { className: "cdrop--field", search: "Search cities" });
+    paintCalc(); paintPlan();
+  }
+  function bind(){
+    var page = $("#page-pass"); if (!page) return;
+    $("#passTabs").onclick = function(e){ var b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; render(); } };
+    page.addEventListener("submit", function(e){
+      if (e.target.id === "cpInterest") sendInterest(e);
+      if (e.target.id === "cpStart") {
+        e.preventDefault();
+        save({ city: $("#cpCity").value, start: iso(new Date()), skip: 0, log: [] });
+        render(); window.scrollTo(0, 0); toast("Demo pass started. Nothing was charged.");
+      }
+    });
+    page.addEventListener("input", function(e){
+      var v = Number(e.target.value), map = { cpPrice: [calc, "price"], cpWeek: [calc, "perWeek"], cpFee: [plan, "fee"], cpPayout: [plan, "payout"], cpCups: [plan, "cups"] }[e.target.id];
+      if (map) { map[0][map[1]] = v; paintCalc(); paintPlan(); }
+    });
+    page.addEventListener("change", function(e){ if (e.target.id === "cpPayout") render(); });
+    page.addEventListener("click", function(e){
+      var use = e.target.closest("[data-use]"), act = e.target.closest("[data-cp]"), p = load();
+      if (use) { useAt(use.dataset.use); return; }
+      if (!act || !p) return;
+      if (act.dataset.cp === "skip") { p.skip++; save(p); }
+      if (act.dataset.cp === "end") store.set(key(), null);
+      render(); window.scrollTo(0, 0);
+    });
+  }
+  bind();
+  return { render: render };
+})();

@@ -4,8 +4,8 @@
    ========================================================================== */
 
 /* ---------------- Router ---------------- */
-function currentPage(){ var p = (location.hash.slice(1) || "/").split("?")[0]; return { "/": "home", "/explore": "explore", "/favourites": "favourites" }[p] || (p === "/inbox" && typeof inbox !== "undefined" && inbox.isAdmin() ? "inbox" : "home"); }
-function refreshCurrentPage(){ var p = currentPage(); if (p === "explore") renderResults(); if (p === "favourites") renderFavourites(); renderProfile(); }
+function currentPage(){ var p = (location.hash.slice(1) || "/").split("?")[0]; return { "/": "home", "/explore": "explore", "/favourites": "favourites", "/pass": "pass" }[p] || (p === "/inbox" && typeof inbox !== "undefined" && inbox.isAdmin() ? "inbox" : "home"); }
+function refreshCurrentPage(){ var p = currentPage(); if (p === "explore") renderResults(); if (p === "favourites") renderFavourites(); if (p === "pass") coffeePass.render(); renderProfile(); }
 // "Come for the coffee, stay for the feeling." drifts by when you go from Home to Explore
 var lastPage = null;
 function showVeil(){
@@ -30,10 +30,11 @@ function route(){
   closeDrawer(true);
   if (page === "explore") renderExplore();
   if (page === "favourites") renderFavourites();
+  if (page === "pass") coffeePass.render();
   if (page === "inbox" && typeof inbox !== "undefined") inbox.render();
   observeReveals();
   window.scrollTo(0, 0);
-  document.title = page === "explore" ? "Cafes in " + state.city + " · Crema" : page === "favourites" ? "My favourites · Crema" : page === "inbox" ? "Inbox · Crema" : "Crema · a cafe guide";
+  document.title = page === "explore" ? "Cafes in " + state.city + " · Crema" : page === "favourites" ? "My favourites · Crema" : page === "pass" ? "Coffee pass (demo) · Crema" : page === "inbox" ? "Inbox · Crema" : "Crema · a cafe guide";
 }
 
 /* ---------------- Events ---------------- */
