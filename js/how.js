@@ -1,8 +1,8 @@
 /* ==========================================================================
    Crema · how.js  ·  "How it works", in four pictures
    One code, the guest's, for a Brew Pass coffee and for an offer. The same
-   pictures are on the Brew Pass page and in a window anything with [data-how]
-   opens.
+   pictures are in a dropdown on the Brew Pass page, closed at first, and in a
+   window anything with [data-how] opens.
    ========================================================================== */
 var howItWorks = (() => {
   const milk = "#fbf3e7", bean = "#2b1d16", roast = "#5b3a2d", gold = "#d9b46f", rose = "#a2525f", leaf = "#566a4c";
@@ -28,6 +28,15 @@ var howItWorks = (() => {
     <p class="hw-line">There’s only one code, and it’s yours. Like a cinema ticket, you show it, they scan it, and it’s used.</p>
     <dl class="hw-pay"><div><dt>With Brew Pass</dt><dd>You pay nothing at the counter. You already paid for the pass.</dd></div><div><dt>With an offer</dt><dd>You pay the cafe, just a little less. You don’t need Brew Pass.</dd></div></dl>`;
 
+  // The dropdown. It stays as the visitor left it when the page redraws itself.
+  let opened = false;
+  const drop = () => `<details class="hw-drop"${opened ? " open" : ""}><summary><span class="hw-peek" aria-hidden="true">${STEPS.map(([art]) => `<span class="hw-${art}"><svg viewBox="0 0 220 176">${PICTURES[art]}</svg></span>`).join("")}</span>
+    <span class="hw-words"><h2>How it works</h2><small>Pick, show, scan, sip. Four small steps.</small></span>
+    <svg class="hw-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="hw-inside">${html()}</div></details>`;
+  document.addEventListener("toggle", e => {
+    if (e.target.matches(".hw-drop")) opened = e.target.open;
+  }, true);
+
   let dialog;
   function open() {
     if (!dialog) {
@@ -46,5 +55,5 @@ var howItWorks = (() => {
   document.addEventListener("click", e => {
     if (e.target.closest("[data-how]")) open();
   });
-  return { html, open };
+  return { drop, open };
 })();

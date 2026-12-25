@@ -147,7 +147,7 @@ var coffeePass = (function(){
 
   /* ---------- What it is, for someone seeing it the first time ---------- */
   function story(){
-    return '<section class="cp-block" aria-labelledby="cpHow"><h2 id="cpHow">How it works</h2>' + howItWorks.html() + "</section>" +
+    return '<div class="cp-block">' + howItWorks.drop() + "</div>" +
       '<section class="cp-block" aria-labelledby="cpWeekly"><h2 id="cpWeekly">Five mornings, five cafes</h2><p class="muted">What a week could look like. These cafes are made up.</p><ol class="cp-plates">' + SAMPLE_CAFES.slice(0, 5).map(function(c, i){
         return '<li class="cp-plate mood-' + c.art + '">' + TABLES[c.art] + "<small>" + ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"][i] + "</small><b>" + esc(c.name) + "</b></li>";
       }).join("") + "</ol></section>";

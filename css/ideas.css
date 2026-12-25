@@ -119,6 +119,33 @@ html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
 .hw-pay dd { margin: 4px 0 0; line-height: 1.45; color: var(--ink-2); }
 [data-how].linklike { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 .hw-open { margin-top: 10px; }
+
+/* The dropdown on the Brew Pass page */
+.hw-drop { interpolate-size: allow-keywords; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); transition: border-color .3s, box-shadow .3s; }
+.hw-drop:not([open]):hover { border-color: var(--caramel); box-shadow: 0 10px 26px rgb(43 29 22 / .14); }
+.hw-drop summary { display: flex; align-items: center; gap: 20px; min-height: 96px; padding: 16px 24px 16px 18px; border-radius: 19px; list-style: none; cursor: pointer; }
+.hw-drop summary::-webkit-details-marker { display: none; }
+.hw-drop summary:focus-visible { outline: 2.5px solid var(--crema); outline-offset: 3px; }
+.hw-peek { display: flex; flex: none; }
+.hw-peek > span { --spot: #b9a184; display: grid; place-items: end center; width: 62px; height: 62px; overflow: hidden; border: 3px solid var(--paper); border-radius: 50%; background: var(--spot); transition: transform .4s; }
+.hw-peek > span + span { margin-left: -14px; }
+.hw-peek .hw-show { --spot: #c39a8f; }
+.hw-peek .hw-scan { --spot: #cdb06f; }
+.hw-peek .hw-sip { --spot: #8b9a7c; }
+.hw-peek svg { width: 52px; height: 46px; stroke: none; }
+.hw-drop summary:hover .hw-peek > span + span { transform: translateX(3px); }
+.hw-words { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.hw-words h2 { margin: 0; }
+.hw-words small { font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.hw-arrow { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s; }
+.hw-drop[open] .hw-arrow { transform: rotate(180deg); }
+.hw-inside { padding: 0 24px 26px; }
+.hw-inside .hw-steps { margin-top: 10px; }
+.hw-drop::details-content { height: 0; overflow: clip; transition: height .45s ease, content-visibility .45s allow-discrete; }
+.hw-drop[open]::details-content { height: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .hw-drop, .hw-drop::details-content, .hw-arrow, .hw-peek > span { transition: none; }
+}
 .of-head [data-how].linklike { min-height: 28px; font-size: inherit; }
 .or-talk.linklike { min-height: 44px; align-self: center; text-decoration: underline; text-underline-offset: 3px; }
 .ct-next [data-how].linklike { min-height: 32px; font-size: inherit; color: var(--honey); }
@@ -164,6 +191,13 @@ html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
   .cc, .cc-sample { padding: 18px; }
   .hw-steps { grid-template-columns: 1fr 1fr; gap: 22px 14px; }
   .hw-line { font-size: 18px; }
+  .hw-drop summary { gap: 12px; padding: 14px; }
+  .hw-peek > span { width: 48px; height: 48px; }
+  .hw-peek .hw-pick, .hw-peek .hw-scan { display: none; }
+  .hw-peek .hw-show { margin-left: 0; }
+  .hw-peek svg { width: 38px; height: 33px; }
+  .hw-words small { font-size: 14px; }
+  .hw-inside { padding: 0 14px 20px; }
   .hw-pay { grid-template-columns: 1fr; gap: 10px; }
   .gp-stage { height: 372px; }
 }
