@@ -118,7 +118,7 @@ h1, h2, h3 { text-wrap: balance; }
   .gate-sub { margin: 2px 0 10px; font-size: 14px; }
   .gate-form .field { gap: 4px; }
   .gate-form .field > span:first-child { font-size: 13px; }
-  .gate-form input { height: 46px; font-size: 16px; }
+  .gate-form .field input { height: 46px; font-size: 16px; }
   .gate-form .field-error { min-height: 0; }
   .gate-form .field-error:empty { display: none; }
   .gate-form .field + .field { margin-top: 10px; }

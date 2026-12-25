@@ -221,6 +221,12 @@ var inbox = (function () {
         ? '<span class="hc-pill no">Not listed</span>'
         : '<span class="hc-pill wait">Being checked</span>';
   }
+  // Which side of Crema a note came from (feedback.page)
+  function fromSide(f) {
+    if (f.page === "cafe-join") return '<span class="hc-pill ok">Cafe owner, wants to join</span>';
+    if (f.page === "cafe-side") return '<span class="hc-pill ok">Cafe owner</span>';
+    return '<span class="hc-pill wait">Coffee lover' + (f.page === "brew-pass" ? ", Brew Pass" : "") + "</span>";
+  }
   function who(x) {
     return (
       esc(x.who || "Someone") +
@@ -265,7 +271,9 @@ var inbox = (function () {
         ? fb
             .map(function (f) {
               return (
-                '<article class="ib-card"><p class="ib-msg">' +
+                '<article class="ib-card"><p class="ib-from">' +
+                fromSide(f) +
+                '</p><p class="ib-msg">' +
                 esc(f.message).replace(/\n/g, "<br>") +
                 '</p><p class="ib-meta">' +
                 who(f) +

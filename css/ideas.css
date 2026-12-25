@@ -9,8 +9,8 @@
 html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
 .ar-cupspot { grid-column: 2; grid-row: 1 / span 2; }
 .ar-cup { display: block; width: 100%; height: auto; overflow: visible; stroke: none; }
-.ar-slide { transform-origin: 150px 150px; transition: transform .8s var(--ease); }
-.ar-cupspot:hover .ar-slide { transform: translate(20px, -12px) rotate(16deg); }
+/* The cup stays still. Only its handle turns, to whatever you point at (js/idea-around.js sets --turn). */
+.ar-handle { transform-origin: 150px 150px; transform: rotate(var(--turn, -28deg)); transition: transform .7s var(--ease); }
 .ar-thing { display: flex; align-items: center; gap: 16px; padding: 14px 12px; border: 0; border-radius: 20px; background: none; text-align: left; color: inherit; }
 .ar-thing:nth-of-type(odd) { grid-column: 1; }
 .ar-thing:nth-of-type(even) { grid-column: 3; }
@@ -22,6 +22,9 @@ html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
 .ar-thing b { font: 400 23px/1.18 var(--logo); text-wrap: balance; }
 .ar-thing small { margin-top: 3px; font-size: 14.5px; line-height: 1.4; }
 .ar-thing:focus-visible { outline-color: var(--bean); }
+
+.ar-ask { margin: 16px 0 0; text-align: center; font-size: 15.5px; color: var(--ink-2); }
+.ar-ask .linklike { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Shared by the two small windows below */
 .idea-modal { width: min(500px, calc(100vw - 32px)); }
@@ -44,6 +47,18 @@ html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
 .tt-card { display: grid; place-items: center; min-height: 230px; margin: 0; padding: 28px; border-radius: 18px; background: #5b3a2d; box-shadow: inset 0 0 0 8px #5b3a2d, inset 0 0 0 9.5px rgb(217 180 111 / .7); color: var(--milk); font: 600 27px/1.3 var(--display); text-align: center; text-wrap: balance; }
 .tt-card.turn { animation: ttTurn .55s var(--ease); }
 @keyframes ttTurn { from { transform: perspective(900px) rotateY(80deg); opacity: .3; } }
+
+/* ---------- Ten cups, ten cafes (js/idea-stamps.js) ---------- */
+.tc-stamps { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; text-align: center; }
+.tc-ring { display: grid; place-items: center; width: 100%; max-width: 88px; aspect-ratio: 1; margin: 0 auto 8px; border: 2px dashed var(--latte); border-radius: 50%; font: 600 20px/1 var(--sans); color: var(--ink-3); }
+.tc .on .tc-ring { padding: 5px; border: 2.5px solid color-mix(in srgb, var(--tone) 70%, var(--ink)); }
+.tc-ring svg { position: static; width: 100%; height: 100%; stroke: none; }
+.tc-stamps small { display: block; font-size: 13px; line-height: 1.3; color: var(--ink-2); }
+.tc .last .tc-ring { animation: tcStamp .6s var(--ease); }
+@keyframes tcStamp { from { transform: scale(1.7) rotate(-24deg); opacity: 0; } }
+.tc-beans { position: fixed; inset: 0; z-index: 1800; overflow: hidden; pointer-events: none; }
+.tc-beans svg { position: absolute; top: -40px; height: auto; fill: #6b4637; stroke: #e6cfb1; stroke-width: 1.4; animation: tcFall 2.9s cubic-bezier(.4, .1, .8, 1) both; }
+@keyframes tcFall { to { transform: translateY(108vh) rotate(var(--spin)); } }
 
 /* ---------- Cup Check (js/cupcheck.js) ---------- */
 .cc { padding: 20px; border-radius: 20px; background: #40503b; color: var(--milk); }
@@ -76,31 +91,84 @@ html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
 .cc .cc-ask .cc-skip:hover { background: rgb(var(--milk-rgb) / .12); }
 .cc .cc-count { margin-top: 12px; font-size: 14px; }
 
+#page-home > .cc-home { margin-top: clamp(56px, 8vw, 104px); }
 .cc-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); align-items: center; gap: 32px 64px; margin-top: clamp(56px, 8vw, 104px); padding: clamp(28px, 5vw, 60px); border-radius: 32px; background: #5b3a2d; color: var(--milk); }
 .cc-home h2 { font: 400 clamp(36px, 5vw, 58px)/1.06 var(--logo); letter-spacing: -.8px; color: inherit; text-wrap: balance; }
 .cc-home .cp-tag { color: var(--gilt); }
 .cc-home > div:first-child > p:not(.cp-tag) { max-width: 48ch; margin: 12px 0 26px; line-height: 1.6; color: rgb(var(--milk-rgb) / .92); }
 .cc-sample { padding: 26px; box-shadow: 0 18px 40px rgb(43 29 22 / .34); }
 
+/* ---------- How it works (js/how.js) ---------- */
+.hw-modal { width: min(920px, calc(100vw - 32px)); }
+.hw-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; }
+.hw-modal .hw-steps { margin-top: 4px; }
+.hw-steps li { --spot: #b9a184; padding: 0 0 6px; }
+.hw-steps svg { display: block; width: 100%; height: auto; padding: 14px 8px 0; border-radius: 20px; background: var(--spot); stroke: none; }
+.hw-steps .hw-show { --spot: #c39a8f; }
+.hw-steps .hw-scan { --spot: #cdb06f; }
+.hw-steps .hw-sip { --spot: #8b9a7c; }
+.hw-steps h3 { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; font: 400 23px/1.15 var(--logo); }
+.hw-steps h3 span { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--crema-fill); font: 600 15px/1 var(--sans); color: var(--milk); }
+.hw-steps p { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.hw-line { max-width: 60ch; margin: 24px 0 0; font: 600 20px/1.4 var(--display); color: var(--ink); text-wrap: balance; }
+.hw-modal .hw-line { margin-top: 6px; }
+.hw-pay { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0 0; }
+.hw-modal .hw-pay { margin-top: 4px; }
+.hw-pay > div { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--sand) 45%, var(--paper)); }
+.hw-pay dt { font-weight: 600; }
+.hw-pay dd { margin: 4px 0 0; line-height: 1.45; color: var(--ink-2); }
+[data-how].linklike { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.hw-open { margin-top: 10px; }
+.of-head [data-how].linklike { min-height: 28px; font-size: inherit; }
+.or-talk.linklike { min-height: 44px; align-self: center; text-decoration: underline; text-underline-offset: 3px; }
+.ct-next [data-how].linklike { min-height: 32px; font-size: inherit; color: var(--honey); }
+
+/* ---------- Gift a pass (js/idea-gift.js) ---------- */
+.gp-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: center; gap: 28px 64px; margin-top: 24px; }
+.gp form { display: grid; gap: 14px; }
+.gp form .btn { justify-self: start; }
+.gp-done { min-height: 3em; margin: 0; line-height: 1.5; color: var(--ink-2); }
+.gp-stage { position: relative; height: 400px; overflow: hidden; border-radius: 28px; background: #8b9a7c; }
+.gp-card { position: absolute; left: 11%; right: 11%; top: 34px; height: 236px; display: flex; flex-direction: column; padding: 22px 24px; border-radius: 18px; background: #33463a; box-shadow: inset 0 0 0 6px #33463a, inset 0 0 0 7px rgb(217 180 111 / .5), 0 10px 24px rgb(43 29 22 / .28); color: var(--milk); transition: transform 1s var(--ease); }
+.gp-card .cp-name { font-size: 22px; }
+.gp-card .cp-name i { color: var(--gilt); }
+.gp-card b { margin-top: 14px; font: 400 29px/1.1 var(--logo); overflow-wrap: anywhere; }
+.gp-card p { margin: 8px 0 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.gp-card small { margin-top: 10px; font-size: 13.5px; color: var(--gilt); }
+.gp-env { position: absolute; left: 6%; bottom: 26px; width: 88%; height: 178px; stroke: none; transform: translateY(86%); transition: transform 1s var(--ease); }
+.gp-seal { position: absolute; left: calc(50% - 32px); bottom: 74px; width: 64px; height: 64px; stroke: none; opacity: 0; transform: scale(1.7) rotate(-24deg); transition: transform .5s var(--ease), opacity .3s; }
+.wrapped .gp-env { transform: none; }
+.wrapped .gp-card { transform: translateY(8px); }
+.wrapped .gp-seal { opacity: 1; transform: none; transition-delay: .8s; }
+
 @media (max-width: 1020px) {
   .ar-table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-radius: 28px; }
   .ar-cupspot { grid-column: 1 / -1; grid-row: 1; width: 200px; justify-self: center; }
   .ar-thing:nth-of-type(n) { grid-column: auto; }
-  .cc-home { gap: 28px 36px; }
+  .tc-stamps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cc-home, .gp-body { gap: 28px 36px; }
 }
 @media (max-width: 760px) {
   .ar-thing { flex-direction: column; gap: 6px; padding: 8px 6px 12px; text-align: center; }
   .ar-coaster { width: 112px; height: 112px; }
   .ar-thing svg { width: 84px; height: 84px; }
   .ar-thing b { font-size: 19px; }
+  .tc-stamps { gap: 14px 8px; }
+  .tc-stamps small { font-size: 12.5px; }
   .or-answer { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
   .or-answer svg { width: 84px; height: 84px; }
   .tt-card { font-size: 23px; }
-  .cc-home { grid-template-columns: minmax(0, 1fr); }
+  .cc-home, .gp-body { grid-template-columns: minmax(0, 1fr); }
   .cc-home { padding: 32px 18px 18px; }
   .cc-home > div:first-child { padding-inline: 6px; }
   .cc, .cc-sample { padding: 18px; }
+  .hw-steps { grid-template-columns: 1fr 1fr; gap: 22px 14px; }
+  .hw-line { font-size: 18px; }
+  .hw-pay { grid-template-columns: 1fr; gap: 10px; }
+  .gp-stage { height: 372px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tt-card.turn, .cc-coffee, .cc-ask { animation: none; }
+  .ar-handle { transition: none; }
+  .tt-card.turn, .tc .last .tc-ring, .cc-coffee, .cc-ask { animation: none; }
+  .gp-stage > * { transition: none; }
 }

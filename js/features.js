@@ -8,6 +8,7 @@
 /* Clean line icons (used instead of emoji) */
 var LI = (function () {
   var P = {
+    chat: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.2L4 20Z"/>',
     heart:
       '<path d="M12 19.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10Z"/>',
     candle:

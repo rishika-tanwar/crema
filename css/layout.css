@@ -355,7 +355,8 @@ html[data-theme="dark"] .brand-name {
   font-weight: 600;
 }
 
-.site-footer nav a {
+.site-footer nav a,
+.site-footer nav button {
   display: block;
   color: rgb(var(--milk-rgb) / .82);
   text-decoration: none;
@@ -364,7 +365,8 @@ html[data-theme="dark"] .brand-name {
   transition: color .2s;
 }
 
-.site-footer nav a:hover {
+.site-footer nav a:hover,
+.site-footer nav button:hover {
   color: #fff;
 }
 

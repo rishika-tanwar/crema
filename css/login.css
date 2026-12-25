@@ -139,6 +139,90 @@
   color: var(--ink);
 }
 
+/* First question: which side of Crema opens */
+.gate-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-width: 0;
+  margin: 16px 0 4px;
+  padding: 0;
+  border: 0;
+}
+
+.gate-side legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.gate-form .gate-side input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.gate-side label > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 14px 10px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 24%, var(--paper));
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .25s, background-color .25s;
+}
+
+.gate-side label > span:hover {
+  background: color-mix(in srgb, var(--tone) 36%, var(--paper));
+}
+
+.gate-side input:checked + span {
+  border-color: var(--crema);
+}
+
+.gate-side input:focus-visible + span {
+  outline: 2.5px solid var(--crema);
+  outline-offset: 2px;
+}
+
+.gate-form h1:focus {
+  outline: 0;
+}
+
+.gate-side .gs-art svg {
+  position: static;
+  display: block;
+  margin: 0;
+  width: 76px;
+  height: 76px;
+  stroke: none;
+}
+
+.gate-side b {
+  font-size: 15px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.gate-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gate-fields[hidden] {
+  display: none;
+}
+
 .gate-sub {
   margin: 6px 0 18px;
   font-size: 15px;
@@ -250,5 +334,16 @@ body.gated {
   }
   .gate-form {
     padding: 26px 24px 24px;
+  }
+  .gate-side label > span {
+    flex-direction: row;
+    padding: 8px;
+  }
+  .gate.picked .gate-pitch p {
+    display: none;
+  }
+  .gate-side .gs-art svg {
+    width: 44px;
+    height: 44px;
   }
 }

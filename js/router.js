@@ -7,8 +7,9 @@
 function currentPage() {
   var p = (location.hash.slice(1) || "/").split("?")[0];
   if (p.indexOf("/cafe/") === 0) return "explore";
+  if (p.indexOf("/pass/") === 0) return "pass";
   return (
-    { "/": "home", "/explore": "explore", "/favourites": "favourites" }[p] ||
+    { "/": "home", "/explore": "explore", "/favourites": "favourites", "/pass": "pass" }[p] ||
     (p === "/inbox" && typeof inbox !== "undefined" && inbox.isAdmin() ? "inbox" : "home")
   );
 }
@@ -16,7 +17,7 @@ function refreshCurrentPage() {
   var p = currentPage();
   if (p === "explore") renderResults();
   if (p === "favourites") renderFavourites();
-  if (p === "home") soon.render();
+  if (p === "pass") coffeePass.render();
   renderProfile();
 }
 // "Come for the coffee, stay for the feeling." drifts by when you go from Home to Explore
@@ -45,7 +46,8 @@ function route() {
     page = "home";
     gateNext = null;
     openGate("signup");
-  } else if (!currentUser() && !gateNext && !$("#gate").hidden) closeGate(); // the Back button
+  } else if (!currentUser() && location.hash === "#/for-cafes") openGate("signup", "cafe"); // a link for cafe owners
+  else if (!currentUser() && !gateNext && !$("#gate").hidden) closeGate(); // the Back button
   // The Explore quote is a welcome: each person sees it once, on their first trip to Explore.
   if (lastPage === "home" && page === "explore") {
     var who = currentUser(),
@@ -56,6 +58,8 @@ function route() {
       showVeil("#veil");
     }
   }
+  // Brew Pass says hello each time you open it.
+  if (page === "pass" && lastPage && lastPage !== "pass") showVeil("#passVeil");
   if (page === "favourites" && lastPage !== "favourites" && typeof suggest !== "undefined") suggest.welcome();
   lastPage = page;
   $$("main > .page").forEach(function (s) {
@@ -80,13 +84,22 @@ function route() {
   if (page === "favourites") renderFavourites();
   if (page === "inbox" && typeof inbox !== "undefined") inbox.render();
   observeReveals();
+  if (page === "pass") coffeePass.render();
   window.scrollTo(0, 0);
+  // Back from Crema for Cafes, where the cafe tapped Confirm
+  var done = page === "pass" && /^#\/pass\/confirmed\/(\d{6})$/.exec(location.hash);
+  if (done) {
+    history.replaceState(null, "", "#/pass");
+    counter.confirmed(done[1]);
+  }
   if (page === "explore") openLinkedCafe();
   document.title =
     page === "explore"
       ? "Cafes in " + state.city + " · Crema"
       : page === "favourites"
         ? "My cafe journal · Crema"
+        : page === "pass"
+          ? "Brew Pass (demo) · Crema"
           : page === "inbox"
             ? "Inbox · Crema"
             : "Crema · a cafe guide";
