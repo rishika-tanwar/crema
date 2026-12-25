@@ -133,14 +133,14 @@ const TABLES = (() => {
     line("M-14 -23H12M-14 -13H4M-14 -4H8M-14 5H2", C.latte, 2.4) + line("M-14 19H12", C.roast, 3);
 
   const drawings = {
-    romantic: table("#8a5a5c", "#6d4245", candle(120, 52) + cup(74, 122, 26, { art: "heart", turn: 150 }) + cup(166, 122, 26, { art: "heart", turn: 30 }) + spoon(120, 160, 12)),
-    work: table("#6d868c", "#4f676e", place(98, 104, -10, laptop) + cup(178, 164, 21, { turn: 40 }) + place(88, 184, 74, line("M0 -26V20", C.bean, 5) + line("M0 20V26", C.latte, 3))),
-    rooftop: table("#8b7896", "#6b5a77", iced(84, 86, 28) + iced(152, 72, 25) + place(118, 164, -12, sunglasses)),
-    dessert: table("#c39099", "#a06f79", plate(104, 112, 62) + place(104, 114, -8, cake) + fork(178, 66, 14) + cup(172, 172, 19, { turn: 20 })),
-    heritage: table(C.roast, C.bean, place(100, 86, 14, teapot) + chai(172, 118, 19) + chai(150, 162, 19) + plate(88, 172, 34, C.cream) + biscuit(80, 166, 28) + biscuit(96, 178, -12)),
-    coffee: table(C.latte, C.biscuit, place(108, 106, -8, pourOver) + [[186, 92, 20], [198, 112, 80], [178, 180, -30], [160, 196, 40], [192, 164, 5], [66, 196, 60]].map(b => bean(...b)).join("")),
-    aesthetic: table("#a9b59b", "#7f9072", place(98, 90, 0, vase) + place(176, 100, 16, phone) + cup(132, 178, 20, { turn: 200, saucer: C.latte })),
-    budget: table("#a89650", "#80713a", plate(94, 100, 48) + place(94, 100, -14, bun) + chai(170, 86, 20) + place(164, 164, 10, bill) + coin(108, 182, 14) + coin(82, 172, 11))
+    romantic: table("#ecc4c0", "#cf9c9a", candle(120, 52) + cup(74, 122, 26, { art: "heart", turn: 150 }) + cup(166, 122, 26, { art: "heart", turn: 30 }) + spoon(120, 160, 12)),
+    work: table("#dcc08a", "#b89a62", place(98, 104, -10, laptop) + cup(178, 164, 21, { turn: 40 }) + place(88, 184, 74, line("M0 -26V20", C.bean, 5) + line("M0 20V26", C.latte, 3))),
+    rooftop: table("#e3c46c", "#bc9c48", iced(84, 86, 28) + iced(152, 72, 25) + place(118, 164, -12, sunglasses)),
+    dessert: table("#f3dcd6", "#d9b1ad", plate(104, 112, 62) + place(104, 114, -8, cake) + fork(178, 66, 14) + cup(172, 172, 19, { turn: 20 })),
+    heritage: table("#5c8480", "#3f625f", place(100, 86, 14, teapot) + chai(172, 118, 19) + chai(150, 162, 19) + plate(88, 172, 34, C.cream) + biscuit(80, 166, 28) + biscuit(96, 178, -12)),
+    coffee: table("#d2ab4f", "#a9863a", place(108, 106, -8, pourOver) + [[186, 92, 20], [198, 112, 80], [178, 180, -30], [160, 196, 40], [192, 164, 5], [66, 196, 60]].map(b => bean(...b)).join("")),
+    aesthetic: table("#e4b3ad", "#c18d88", place(98, 90, 0, vase) + place(176, 100, 16, phone) + cup(132, 178, 20, { turn: 200, saucer: C.latte })),
+    budget: table("#9db39a", "#76907a", plate(94, 100, 48) + place(94, 100, -14, bun) + chai(170, 86, 20) + place(164, 164, 10, bill) + coin(108, 182, 14) + coin(82, 172, 11))
   };
 
   return Object.fromEntries(

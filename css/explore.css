@@ -304,8 +304,8 @@
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 8px;
-  background: rgb(var(--milk-rgb) / .94);
-  color: var(--crema);
+  background: #84435a;
+  color: var(--milk);
   font-family: var(--sans);
 }
 
@@ -360,7 +360,7 @@
 .dish-tag {
   font-size: 13px;
   color: var(--espresso);
-  background: var(--foam);
+  background: var(--green-soft);
   padding: 3px 8px;
   border-radius: 8px;
   align-self: flex-start;

@@ -101,6 +101,9 @@
   padding: 12px 14px;
 }
 
+.score:nth-child(1) { background: var(--mustard-soft); }
+.score:nth-child(2) { background: var(--green-soft); }
+
 .score small {
   color: var(--ink-2);
   font-size: 12px;
@@ -147,8 +150,8 @@
 
 .tag {
   font-size: 12px;
-  background: var(--foam);
-  color: var(--crema);
+  background: var(--berry-soft);
+  color: var(--ink);
   padding: 3px 8px;
   border-radius: 7px;
 }
