@@ -10,8 +10,8 @@ var giftPass = (() => {
     const u = currentUser();
     const from = u ? u.name.trim().split(/\s+/)[0] : "";
     return `<section class="cp-block gp" aria-labelledby="gpTitle"><h2 id="gpTitle">Gift a pass</h2><p class="muted">For the friend who says “let’s get coffee” and never does. A demo, so nothing is sent or charged.</p>
-      <div class="gp-body"><form id="gpForm"><label class="field"><span>Who’s it for?</span><input name="to" maxlength="24" required autocomplete="off" placeholder="Their name"></label>
-        <label class="field"><span>From</span><input name="from" maxlength="24" required autocomplete="off" value="${esc(from)}" placeholder="Your name"></label>
+      <div class="gp-body"><form id="gpForm"><label class="field"><span>Who’s it for?</span><input name="to" maxlength="24" required data-ask="Who’s it for? Add their name" autocomplete="off" placeholder="Their name"></label>
+        <label class="field"><span>From</span><input name="from" maxlength="24" required data-ask="Add your name, so they know it’s you" autocomplete="off" value="${esc(from)}" placeholder="Your name"></label>
         <label class="field"><span>A little note</span><textarea name="note" rows="2" maxlength="90" placeholder="${NOTE}"></textarea></label>
         <button type="submit" class="btn btn-primary">Wrap it</button><p class="gp-done" role="status"></p></form>
         <div class="gp-stage"><div class="gp-card"><span class="cp-name">Br<i>e</i>w Pass</span><b data-gp="to">For a friend</b><p data-gp="note">${NOTE}</p><small>10 coffees<span data-gp="from">${from ? ", from " + esc(from) : ""}</span></small></div>
@@ -33,6 +33,8 @@ var giftPass = (() => {
   page.addEventListener("submit", e => {
     if (e.target.id !== "gpForm") return;
     e.preventDefault();
+    const empty = [e.target.to, e.target.from].find(f => !f.value.trim()); // only spaces
+    if (empty) return notes.show(empty, empty.dataset.ask);
     const box = e.target.closest(".gp");
     box.classList.add("wrapped");
     box.querySelector(".gp-done").textContent = `That’s how it would reach ${e.target.to.value.trim()}. Gifts aren’t on sale yet, so nothing was sent.`;

@@ -77,7 +77,7 @@ function showDrawer() {
 function copyCafeLink(c) {
   var link = cafeLink(c);
   function byHand() {
-    prompt("Copy this link", link);
+    notes.link(link);
   }
   if (!navigator.clipboard) return byHand();
   navigator.clipboard.writeText(link).then(function () {
@@ -257,7 +257,7 @@ function renderDrawer(c) {
         );
       })
       .join("") +
-    '</div><small class="field-error" id="ratingError"></small></div>' +
+    '</div><small class="field-error" role="alert" id="ratingError"></small></div>' +
     '<label class="field"><span>Favourite dish</span><input id="dishInput" maxlength="60" list="dishSuggest" placeholder="e.g. ' +
     esc(c.dishes[0] || "Cappuccino") +
     '" value="' +
@@ -268,10 +268,10 @@ function renderDrawer(c) {
         return '<option value="' + esc(d) + '">';
       })
       .join("") +
-    '</datalist><small class="field-error" id="dishInputError"></small></label>' +
+    '</datalist><small class="field-error" role="alert" id="dishInputError"></small></label>' +
     '<label class="field"><span>A short note (optional)</span><textarea id="noteInput" rows="2" maxlength="300" placeholder="What made it good?">' +
     esc(mine ? mine.note : "") +
-    '</textarea><small class="field-error" id="noteInputError"></small></label>' +
+    '</textarea><small class="field-error" role="alert" id="noteInputError"></small></label>' +
     '<button class="btn btn-primary" type="submit">' +
     (mine ? "Update my pick" : "Post my pick") +
     "</button>" +

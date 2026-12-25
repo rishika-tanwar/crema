@@ -54,9 +54,10 @@ cpSync("sw.js", OUT + "/sw.js");
 cpSync(".well-known", OUT + "/.well-known", { recursive: true });
 cpSync("privacy.html", OUT + "/privacy.html");
 // Crema for Cafes: what cafe owners see after logging in, at /cafes/. It needs no build step,
-// but it shares the Supabase project with the main site.
+// but it shares the Supabase project and the form messages with the main site.
 cpSync("cafes", OUT + "/cafes", { recursive: true });
 cpSync("js/supabase-config.js", OUT + "/js/supabase-config.js");
+cpSync("js/notes.js", OUT + "/js/notes.js");
 const NOTICE = "/*! Crema \u00a9 2026 Rishika Tanwar. MIT License. */\n";
 writeFileSync(OUT + "/" + jsName, NOTICE + scrambled);
 writeFileSync(OUT + "/" + cssName, css);

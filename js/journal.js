@@ -212,12 +212,12 @@ function memoryHtml(c, m) {
     today +
     '" value="' +
     esc(m.date) +
-    '"><small class="field-error"></small></label></div>' +
+    '"><small class="field-error" role="alert"></small></label></div>' +
     '<label class="field"><span>How did it feel?</span><textarea rows="2" maxlength="500" data-note="' +
     c.id +
     '" placeholder="The window seat, the rain outside, that first sip…">' +
     esc(m.note) +
-    '</textarea><small class="field-error"></small></label>' +
+    '</textarea><small class="field-error" role="alert"></small></label>' +
     "</div>" +
     '<div class="memory-photos"><div class="photo-strip" data-strip="' +
     c.id +

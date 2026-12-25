@@ -17,7 +17,8 @@ function refreshCurrentPage() {
   var p = currentPage();
   if (p === "explore") renderResults();
   if (p === "favourites") renderFavourites();
-  if (p === "pass") coffeePass.render();
+  // Fresh cafe data can land while someone is filling in the gift: leave their words alone
+  if (p === "pass" && !document.activeElement.closest("#gpForm")) coffeePass.render();
   renderProfile();
 }
 // "Come for the coffee, stay for the feeling." drifts by when you go from Home to Explore

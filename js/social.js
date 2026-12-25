@@ -223,7 +223,7 @@ var social = (function () {
               .join("") +
             "</div>"
           : '<p class="soc-muted">You have no lists yet. Make your first one.</p>') +
-        '<form class="soc-new"><input maxlength="60" placeholder="Date spots" aria-label="New list name"><button class="btn btn-primary btn-sm">Create list</button></form><p class="soc-err" hidden>Enter a list name first</p>';
+        '<form class="soc-new"><input maxlength="60" placeholder="Date spots" aria-label="New list name"><button class="btn btn-primary btn-sm">Create list</button></form><p class="soc-err" role="alert" hidden>Enter a list name first</p>';
       body.querySelector(".soc-new").onsubmit = function (e) {
         e.preventDefault();
         var inp = body.querySelector(".soc-new input");
@@ -399,18 +399,21 @@ var social = (function () {
             toast("Link copied");
           },
           function () {
-            prompt("Copy this link", shareUrl(t.dataset.copy));
+            notes.link(shareUrl(t.dataset.copy));
           }
         );
       }
-      if (t.dataset.del && confirm("Delete this list? This can't be undone."))
-        q(sb.from("saved_lists").delete().eq("id", t.dataset.del))
-          .then(loadLists)
-          .then(paint)
-          .then(function () {
-            toast("List deleted");
-          })
-          .catch(oops);
+      if (t.dataset.del)
+        notes.confirm("Delete this list?", "The cafes stay on Crema, but the list can't be brought back.", "Delete it").then(function (yes) {
+          if (!yes) return;
+          q(sb.from("saved_lists").delete().eq("id", t.dataset.del))
+            .then(loadLists)
+            .then(paint)
+            .then(function () {
+              toast("List deleted");
+            })
+            .catch(oops);
+        });
     };
     body.innerHTML = '<p class="soc-muted">Loading…</p>';
     if (!d.open) d.showModal();
