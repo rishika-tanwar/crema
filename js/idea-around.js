@@ -24,8 +24,8 @@
       line("M51 45a9 9 0 1 1 12 8.5q-3 1-3 5", C.roast, 5) + dot(60, 67, 3.2, C.roast)),
     pass: art(-10, box(10, 30, 100, 62, 9, C.bean, shadow) + box(10, 30, 100, 62, 9, "#40503b") + box(14, 34, 92, 54, 6, "none", `stroke="${C.gold}" stroke-width="1.5"`) +
       [0, 1, 2, 3, 4].map(i => dot(26 + i * 12, 74, 4, i < 3 ? C.gold : "none", `stroke="${C.gold}" stroke-width="1.5"`)).join("") + line("M24 48H58M24 57H44", C.milk, 4) + box(80, 44, 18, 18, 3, C.milk) + box(84, 48, 5, 5, 1, C.bean) + box(91, 55, 4, 4, 1, C.bean)),
-    radio: art(4, box(14, 34, 92, 60, 12, C.bean, shadow) + line("M84 34 100 12", C.latte, 4) + box(14, 34, 92, 60, 12, "#80651f") + dot(44, 64, 21, C.cream) + dot(44, 64, 14, C.latte) + dot(44, 64, 5, C.roast) +
-      box(74, 46, 24, 12, 3, C.cream) + line("M82 48V56", C.rose, 2.5) + dot(80, 76, 6, C.cream) + dot(95, 76, 4, C.cream)),
+    clock: art(0, dot(64, 66, 47, C.bean, shadow) + dot(60, 60, 47, C.roast) + dot(60, 60, 40, C.milk) + `<path d="M60 60V28A32 32 0 0 1 92 60Z" fill="${C.gold}"/>` +
+      [0, 90, 180, 270].map(a => `<path d="M60 25v6" stroke="${C.roast}" stroke-width="3.5" stroke-linecap="round" transform="rotate(${a} 60 60)"/>`).join("") + line("M60 60V36M60 60l15 10", C.roast, 4.5) + dot(60, 60, 4.5, C.rose)),
     book: art(9, box(24, 16, 68, 90, 6, C.bean, shadow) + box(24, 16, 68, 90, 6, C.rose) + box(24, 16, 12, 90, 5, "#7f3d49") + box(46, 32, 36, 24, 3, C.milk) + line("M52 40H76M52 48H68", C.latte, 3) +
       `<path d="M74 86h8v26l-4-5-4 5Z" fill="${C.gold}"/>` + line("M102 24V84", C.biscuit, 6) + `<path d="M99 84h6l-3 10Z" fill="${C.bean}"/>`)
   };
@@ -46,7 +46,7 @@
     { art: "menu", title: "What should I order?", line: "Three taps, one drink", go: () => orderHelp.open(), when: typeof orderHelp !== "undefined" },
     { art: "talk", title: "Something to talk about", line: "A question for the table", go: () => tableTalk.open(), when: typeof tableTalk !== "undefined" },
     { art: "pass", title: "Brew Pass", line: "Ten coffees, ten places", go: () => (location.hash = "#/pass"), when: typeof coffeePass !== "undefined" },
-    { art: "radio", title: "Cafe sounds", line: "Soft jazz and clinking cups", go: () => toggleSound() },
+    { art: "clock", title: "Short on time?", line: "Or free all afternoon", go: () => timeFor.open(), when: typeof timeFor !== "undefined" },
     { art: "book", title: "Your cafe journal", line: "The places you loved", go: () => (location.hash = "#/favourites") }
   ].filter(t => t.when !== false);
 

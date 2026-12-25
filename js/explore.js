@@ -212,7 +212,7 @@ var MOOD_LINES = {
   rooftop:   "Open sky, city lights, golden hour",
   cozy:      "Warm lamps and unhurried evenings",
   romantic:  "Soft light and quiet corners for two",
-  work:      "Calm tables, good Wi-Fi, plug points",
+  work:      "Calm tables for a long sit. Look for a Cup Check on Wi-Fi and plugs",
   aesthetic: "Beautiful rooms, made for your camera roll",
   heritage:  "Old walls, long stories, timeless cups",
   dessert:   "Cakes, bakes and something sweet to share",

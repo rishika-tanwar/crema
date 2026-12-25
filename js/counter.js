@@ -52,7 +52,7 @@ var counter = (function(){
     d.innerHTML = '<div class="modal-card ct-sheet"><div class="modal-head"><h2 id="ctTitle">Show this at the counter</h2><button type="button" class="icon-btn" data-x aria-label="Close">' + ICON.close + "</button></div>" +
       '<p class="ct-what"><b>' + esc(c.gets) + "</b><span>" + esc(c.name) + "</span></p>" + cup(text(c), "Demo QR code for " + c.name) +
       '<p class="ct-number" aria-label="Number ' + c.number.split("").join(" ") + '">' + c.number.slice(0, 3) + " " + c.number.slice(3) + '</p><p class="ct-left" id="ctLeft"></p>' +
-      "<p class=\"ct-next\">They scan it or type the number, then tap Confirm. " + (c.use === "pass" ? "You don’t pay for the coffee." : "The offer comes off your bill.") + "</p>" +
+      "<p class=\"ct-next\">They scan it or type the number, then tap Confirm. " + (c.use === "pass" ? "You don’t pay for the coffee." : "The offer comes off your bill.") + ' <button type="button" class="linklike" data-how>How it works</button></p>' +
       '<div class="ct-demo"><p>Demo: no cafe can scan this yet.</p><a href="' + CAFE_SITE + "#/guest/" + encodeURIComponent(text(c)) + '">See what the cafe sees</a><button type="button" data-after>Skip to after the scan</button></div></div>';
     if (!d.open) d.showModal();
     clearInterval(tick); countdown(c); tick = setInterval(function(){ countdown(c); }, 1000);

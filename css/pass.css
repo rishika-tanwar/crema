@@ -115,21 +115,16 @@
 .cp-block > .cp-answer { margin-top: 22px; }
 .cp-block > .row { margin-top: 22px; }
 
-/* How it works, and a sample week. Each takes its --tone from the moods. */
-.cp-steps, .cp-plates { display: grid; gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
-.cp-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cp-step, .cp-plate { border-radius: 20px; overflow: hidden; background: color-mix(in srgb, var(--tone) var(--wash, 24%), var(--paper)); }
-.cp-step { display: flex; flex-direction: column; justify-content: space-between; padding: 24px 24px 0; }
-.cp-step h3 { font-size: 23px; line-height: 1.2; }
-.cp-step p { margin: 8px 0 0; line-height: 1.5; color: var(--ink-2); }
-.cp-step svg { position: static; align-self: center; width: 220px; height: 220px; margin: 22px 0 -78px; stroke: none; }
+/* A sample week. Each takes its --tone from the moods. */
+.cp-plates { display: grid; gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.cp-plate { border-radius: 20px; overflow: hidden; background: color-mix(in srgb, var(--tone) var(--wash, 24%), var(--paper)); }
 .cp-plates { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .cp-plate { display: flex; flex-direction: column; padding: 16px 14px 18px; text-align: center; }
 .cp-plate svg { position: static; align-self: center; width: 100%; max-width: 132px; height: auto; margin-bottom: 14px; stroke: none; }
 .cp-plate small { font-size: 14px; color: var(--ink-2); }
 .cp-plate b { margin-top: 2px; font-family: var(--display); font-weight: 600; font-size: 16.5px; line-height: 1.25; }
 .veil-pass { background: var(--mark-deep); }
-html[data-theme="dark"] :is(.cp-step, .cp-plate, .cp-window, .of-tile, .of-coupon) { --wash: 46%; }
+html[data-theme="dark"] :is(.cp-plate, .cp-window, .of-tile, .of-coupon) { --wash: 46%; }
 .veil-pass .veil-quote { font-size: clamp(38px, 5.6vw, 72px); line-height: 1.15; }
 
 /* Cafes you can pick: a drawn table on top, its name below */
@@ -172,6 +167,19 @@ html[data-theme="dark"] :is(.cp-step, .cp-plate, .cp-window, .of-tile, .of-coupo
 
 @media (min-width: 761px) and (max-width: 1020px) {
   .cp-cafes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cp-card { min-height: 0; aspect-ratio: 1.45; padding: 20px; gap: 6px; }
+  .cp-card-mid .cp-name { font-size: 33px; }
+  .cp-card-price { margin: 6px 0 8px; font-size: 15px; }
+  .cp-cups { grid-template-columns: repeat(5, 18px); gap: 3px 6px; }
+  .cp-cups svg { width: 18px; height: 18px; }
+  .cp-card-foot { gap: 10px; font-size: 12.5px; }
+  .cp-back { gap: 38px; padding-left: 20px; }
+  .cp-back .qr-cup { width: 124px; }
+  .cp-back .qr-mug::after { width: 28px; border-width: 8px; }
+  .cp-back-steps { gap: 9px; }
+  .cp-back-steps .cp-name { font-size: 30px; }
+  .cp-back-text { gap: 6px; font-size: 13px; }
+  .cp-back-text .cp-name { font-size: 20px; }
 }
 @media (max-width: 760px) {
   .tabbar { grid-template-columns: repeat(5, 1fr); }
@@ -204,9 +212,6 @@ html[data-theme="dark"] :is(.cp-step, .cp-plate, .cp-window, .of-tile, .of-coupo
   .cp-idea { grid-template-columns: 1fr; gap: 12px; }
   .cp-week span { flex-basis: 92px; }
   .cp-home { grid-template-columns: minmax(0, 1fr); }
-  .cp-steps { grid-template-columns: 1fr; }
-  .cp-step { flex-direction: row; align-items: center; gap: 8px; padding: 18px 0 18px 20px; }
-  .cp-step svg { flex: none; width: 124px; height: 124px; margin: 0 -26px 0 0; }
   .cp-plates { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 148px; overflow-x: auto; margin-inline: -20px; padding: 0 20px 8px; }
   .cp-cafes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .cp-cafe { padding: 10px 10px 14px; }
@@ -228,7 +233,7 @@ html[data-theme="dark"] :is(.cp-step, .cp-plate, .cp-window, .of-tile, .of-coupo
 }
 
 /* The mood finder's wine colour reads as magenta over these larger areas */
-:is(.cp-step, .cp-plate, .cp-window, .of-tile, .of-coupon).mood-romantic { --tone: #94554a; }
+:is(.cp-plate, .cp-window, .of-tile, .of-coupon).mood-romantic { --tone: #94554a; }
 
 @media (prefers-reduced-motion: reduce) {
   .cp-turn { transition: none; }

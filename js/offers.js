@@ -17,7 +17,7 @@
 
   function strip(){
     var box = $("#offerStrip"); if (!box) return;
-    box.innerHTML = '<div class="of-head"><h2 id="offerTitle">A little something off</h2><p>Demo with made-up cafes. No cafe has agreed to an offer yet.</p></div><div class="of-row">' +
+    box.innerHTML = '<div class="of-head"><h2 id="offerTitle">A little something off</h2><p>Demo with made-up cafes. No cafe has agreed to an offer yet. <button type="button" class="linklike" data-how>How do offers work?</button></p></div><div class="of-row">' +
       LIST.map(function(o){
         return '<button type="button" class="tile of-tile mood-' + o.art + '" data-offer="' + o.id + '"><span class="of-art">' + TABLES[o.art] + '<span class="of-tag">' + esc(o.tag) + '</span></span><span class="of-text"><b>' + esc(o.cafe) + "</b><span>" + esc(o.what) + "</span><small>" + (o.paid ? "Paid spot" : "First month free") + "</small></span></button>";
       }).join("") + "</div>";

@@ -200,6 +200,7 @@ function renderDrawer(c) {
         '" target="_blank" rel="noopener nofollow">Website</a></span></div>'
       : "") +
     "</div>" +
+    cupCheck.html(c.id) +
     (!c.dishes.length
       ? ""
       : '<section><h3>Menu highlights</h3><div class="menu-card">' +

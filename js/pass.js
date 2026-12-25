@@ -68,10 +68,9 @@ var coffeePass = (function(){
   // What's on the back: the code for the visit you've picked, or how to get one
   function backOf(p){
     var c = p && counter.current(), open = c && c.use === "pass" ? c : null;
-    if (p && !open) return '<span class="cp-back-steps">' + NAME + "<span><i>1</i>Pick the cafe you’re in</span><span><i>2</i>Show the code that opens</span><span><i>3</i>They confirm, you sip</span></span>";
-    return counter.cup(open ? counter.text(open) : "Crema Brew Pass, DEMO. A sample code, not valid for a coffee.", open ? "Demo QR code for " + open.name : "Sample QR code") +
-      '<span class="cp-back-text">' + NAME + (open ? "<b>" + esc(open.name) + "</b><span>Show this at the counter, or read out " + open.number.slice(0, 3) + " " + open.number.slice(3) + ".</span>"
-        : "<span>Pick a cafe and your code shows up here. That’s all you show at the counter.</span>") + "<small>Demo. Not valid at any cafe.</small></span>";
+    if (!open) return '<span class="cp-back-steps">' + NAME + "<span><i>1</i>Pick the cafe you’re in</span><span><i>2</i>Show the code that opens</span><span><i>3</i>They confirm, you sip</span></span>";
+    return counter.cup(counter.text(open), "Demo QR code for " + open.name) +
+      '<span class="cp-back-text">' + NAME + "<b>" + esc(open.name) + "</b><span>Show this at the counter, or read out " + open.number.slice(0, 3) + " " + open.number.slice(3) + ".</span><small>Demo. Not valid at any cafe.</small></span>";
   }
   // The pass itself: a card you tap to turn over
   function card(p, sample){
@@ -98,7 +97,7 @@ var coffeePass = (function(){
       '<section class="cp-block" aria-labelledby="cpWorth"><h2 id="cpWorth">Is it worth it for you?</h2>' +
         '<div class="cp-calc"><div>' +
         range("cpPrice", "What you pay for a coffee", calc.price, 80, 500, 10) + range("cpWeek", "Coffees you buy in a week", calc.perWeek, 1, 7, 1) +
-        '</div><p class="cp-answer" id="cpAnswer" aria-live="polite"></p></div></section>' + interest();
+        '</div><p class="cp-answer" id="cpAnswer" aria-live="polite"></p></div></section>' + gift() + interest();
   }
   function range(id, label, v, min, max, step){
     return '<label class="cp-range" for="' + id + '"><span>' + label + '</span><output id="' + id + 'Out" for="' + id + '"></output><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"></label>';
@@ -120,15 +119,16 @@ var coffeePass = (function(){
     var t = todays(p);
     return '<div class="cp-now"><div>' + card(p) + "</div><div><h1>" + (t ? "Enjoy it. <em>See you tomorrow.</em>" : "Today's coffee is <em>ready.</em>") + "</h1>" +
         '<p class="cp-lead">' + (t ? "You had today's coffee at " + esc(cafe(t.cafe).name) + (left(p) > 0 ? ". You can have the next one tomorrow." : ". It was the last one on this pass.") : "Pick the cafe you’re in. Your code opens, and that’s all you show.") + "</p>" +
-        '<div class="row">' + (t ? '<button type="button" class="btn btn-primary" data-cp="skip">Skip to tomorrow</button>' : '<button type="button" class="btn btn-primary" data-cp="pick">Get today’s code</button><button type="button" class="btn btn-ghost" data-cp="skip">Skip today</button>') +
-        '<button type="button" class="btn btn-ghost" data-cp="end">End the demo</button></div></div></div>' +
+        '<div class="row">' + (t ? '<button type="button" class="btn btn-primary" data-cp="skip">Skip to tomorrow</button>' : '<button type="button" class="btn btn-primary" data-cp="pick">Choose a cafe</button><button type="button" class="btn btn-ghost" data-cp="skip">Skip today</button>') +
+        '<button type="button" class="btn btn-ghost" data-cp="end">End the demo</button></div><button type="button" class="linklike hw-open" data-how>How does it work?</button></div></div>' +
       (t ? "" : '<section class="cp-block" aria-labelledby="cpCafes"><h2 id="cpCafes">Where to today?</h2><p class="muted">Tap a cafe to open your code there. These ones are made up.</p><div class="cp-cafes">' +
         SAMPLE_CAFES.map(function(c){
           var been = p.log.filter(function(x){ return x.cafe === c.id; }).length;
           return '<button type="button" class="tile cp-cafe mood-' + c.art + '" data-use="' + c.id + '">' + '<span class="cp-window">' + TABLES[c.art] + "</span><span><b>" + esc(c.name) + "</b><small>" + esc(c.note) + "</small><em>" + (been ? "Been " + (been === 1 ? "once" : been + " times") : "New to you") + "</em></span></button>";
         }).join("") + "</div></section>") +
-      '<section class="cp-block" aria-labelledby="cpWeek7"><h2 id="cpWeek7">Your week in coffee</h2>' + week(p) + totals(p) + "</section>" + (typeof tenCups !== "undefined" ? tenCups.html(p.log, SAMPLE_CAFES) : "") + interest();
+      '<section class="cp-block" aria-labelledby="cpWeek7"><h2 id="cpWeek7">Your week in coffee</h2>' + week(p) + totals(p) + "</section>" + (typeof tenCups !== "undefined" ? tenCups.html(p.log, SAMPLE_CAFES) : "") + gift() + interest();
   }
+  function gift(){ return typeof giftPass !== "undefined" ? giftPass.html() : ""; }
   // Seven days: the last six and today, or the first seven when the pass is new
   function week(p){
     var today = iso(dayOf(p)), first = dayOf(p), out = "", i, d, day, hit;
@@ -146,15 +146,8 @@ var coffeePass = (function(){
   }
 
   /* ---------- What it is, for someone seeing it the first time ---------- */
-  var STEPS = [
-    { art: "budget", title: "Get your pass", text: "Ten coffees or one every day, paid for in one go for 30 days." },
-    { art: "aesthetic", title: "Pick a cafe", text: "Tap the cafe you’re in and show the code. They scan it." },
-    { art: "romantic", title: "Sip, then wander on", text: "Your coffee’s covered. Tomorrow, try the next place." }
-  ];
   function story(){
-    return '<section class="cp-block" aria-labelledby="cpHow"><h2 id="cpHow">How it works</h2><ol class="cp-steps">' + STEPS.map(function(s){
-        return '<li class="cp-step mood-' + s.art + '"><div><h3>' + s.title + "</h3><p>" + s.text + "</p></div>" + TABLES[s.art] + "</li>";
-      }).join("") + "</ol></section>" +
+    return '<section class="cp-block" aria-labelledby="cpHow"><h2 id="cpHow">How it works</h2>' + howItWorks.html() + "</section>" +
       '<section class="cp-block" aria-labelledby="cpWeekly"><h2 id="cpWeekly">Five mornings, five cafes</h2><p class="muted">What a week could look like. These cafes are made up.</p><ol class="cp-plates">' + SAMPLE_CAFES.slice(0, 5).map(function(c, i){
         return '<li class="cp-plate mood-' + c.art + '">' + TABLES[c.art] + "<small>" + ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"][i] + "</small><b>" + esc(c.name) + "</b></li>";
       }).join("") + "</ol></section>";
@@ -164,8 +157,8 @@ var coffeePass = (function(){
   function bigIdea(){
     var list = function(items){ return "<ul>" + items.map(function(t){ return "<li>" + t + "</li>"; }).join("") + "</ul>"; };
     return '<section class="cp-block" aria-labelledby="cpIdea"><h2 id="cpIdea">The whole idea</h2><p class="cp-lead">A reason to try the cafe you keep walking past. You find new places, and small cafes get new faces without giving their coffee away.</p><div class="cp-idea"><div><h3>In the demo now</h3>' +
-      list(["Ten coffees, or one every day for 30 days", "One code to show at the counter", "A stamp for every new cafe you try", "A separate app where cafes scan and get paid"]) + "</div><div><h3>What it could become</h3>" +
-      list(["Gift a pass to a friend", "Bring someone along and use two coffees", "One pass that works when you travel", "Tastings and early mornings for pass holders"]) + "</div></div></section>";
+      list(["Ten coffees, or one every day for 30 days", "One code to show at the counter", "A stamp for every new cafe you try", "A pass you can gift to a friend", "A separate app where cafes scan and get paid"]) + "</div><div><h3>What it could become</h3>" +
+      list(["Bring someone along and use two coffees", "One pass that works when you travel", "Tastings and early mornings for pass holders"]) + "</div></div></section>";
   }
 
   /* ---------- Would you use it? (goes to the Crema inbox) ---------- */
