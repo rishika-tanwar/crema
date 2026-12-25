@@ -109,9 +109,7 @@
   border: 1.5px solid var(--line);
   border-radius: 10px;
   background: var(--paper);
-  font-family: var(--display);
-  font-size: 15.5px;
-  font-weight: 600;
+  font-size: 14px;
   text-align: left;
 }
 

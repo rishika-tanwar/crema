@@ -68,6 +68,18 @@ function buildMoods() {
     else if (cafe) openCafe(cafe.dataset.cafe);
     else if (all) goExplore(all.dataset.city, all.dataset.all);
   });
+  // Two looks to choose between, for now
+  const wear = look => {
+    $("#moods").dataset.look = look;
+    $$("[data-look-pick]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lookPick === look));
+  };
+  wear(store.get("moodLook", "1"));
+  $("#lookSwitch").addEventListener("click", e => {
+    const b = e.target.closest("[data-look-pick]");
+    if (!b) return;
+    store.set("moodLook", b.dataset.lookPick);
+    wear(b.dataset.lookPick);
+  });
   // The tray hangs under the tile's row, and rows change with the window
   addEventListener("resize", () => {
     const open = $("#moodGrid [aria-expanded=true]");
@@ -87,6 +99,8 @@ function renderMoodCounts() {
 
 /* ---------- The tray: a mood's best cafes, under the tile you tapped ---------- */
 function toggleMood(tile) {
+  const mood = MOODS.find(m => m.kind === tile.dataset.mood);
+  if (loginFirst(`the ${mood.title} picks open`, () => toggleMood(tile))) return;
   const wasOpen = tile.getAttribute("aria-expanded") === "true";
   closeMoods();
   if (wasOpen) return;
@@ -94,7 +108,7 @@ function toggleMood(tile) {
   tile.setAttribute("aria-expanded", "true");
   const tray = document.createElement("div");
   tray.className = `mood-tray mood-${tile.dataset.mood}`;
-  tray.innerHTML = trayHtml(MOODS.find(m => m.kind === tile.dataset.mood), lastCity());
+  tray.innerHTML = trayHtml(mood, lastCity());
   hangTray(tile, tray);
   realPhotos.hydrate(tray);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;

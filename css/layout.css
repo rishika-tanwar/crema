@@ -54,12 +54,11 @@
 }
 
 .brand-sub {
-  font-family: var(--sans);
-  font-weight: 500;
-  font-size: 12px;
-  letter-spacing: .1px;
-  color: var(--ink-3);
-  margin-top: 3px;
+  margin-top: 4px;
+  font: 500 13.5px/1.1 var(--display);
+  letter-spacing: .2px;
+  white-space: nowrap;
+  color: var(--caramel);
 }
 
 .nav {
@@ -152,7 +151,7 @@
   border-radius: 10px;
   box-shadow: var(--shadow-lg);
   padding: 8px;
-  min-width: 200px;
+  min-width: 240px;
   z-index: 900;
 }
 
@@ -172,8 +171,12 @@
 
 .profile-menu button,
 .profile-menu a {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
   width: 100%;
+  min-height: 44px;
   text-align: left;
   border: 0;
   background: none;
@@ -181,7 +184,14 @@
   border-radius: 9px;
   text-decoration: none;
   color: var(--ink);
-  font-weight: 500;
+  font: 500 15px/1.3 var(--sans);
+}
+
+.profile-menu .count {
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-2);
 }
 
 .profile-menu button:hover,
@@ -292,7 +302,7 @@ html[data-theme="dark"] .brand-name {
   right: 14px;
   bottom: 0;
   height: 3px;
-  background: var(--berry);
+  background: var(--teal);
 }
 
 .site-footer {

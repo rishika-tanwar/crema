@@ -31,13 +31,13 @@
 /* The name is set like the Crema wordmark: same face, same leaning e */
 .cp-name { display: block; font-family: var(--logo); font-weight: 400; line-height: 1; letter-spacing: -.5px; white-space: nowrap; }
 .cp-name i { font-style: italic; color: var(--crema); }
-.cp-card .cp-name i { color: #e6cfb1; }
+.cp-card .cp-name i { color: var(--gilt); }
 #page-pass h1 .cp-name { font-size: clamp(60px, 8.4vw, 104px); letter-spacing: -2px; }
 .cp-home h2 .cp-name { font-size: clamp(48px, 6vw, 72px); letter-spacing: -1px; }
 .cp-tag, .cp-home .cp-tag { margin: 16px 0 0; font-family: var(--display); font-size: clamp(20px, 2.2vw, 25px); line-height: 1.35; color: var(--ink); text-wrap: balance; }
 
 /* The card keeps its own colours in light and dark mode. */
-.cp-card { gap: 14px; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.6; max-width: 460px; width: 100%; padding: 26px 28px; border-radius: var(--radius-lg); background: #35595a; box-shadow: var(--shadow-up); color: var(--milk); }
+.cp-card { gap: 14px; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.6; max-width: 460px; width: 100%; padding: 26px 28px; border-radius: var(--radius-lg); background: #40503b; box-shadow: inset 0 0 0 1px rgb(217 180 111 / .5), var(--shadow-up); color: var(--milk); }
 .cp-daily { background: #6b4a37; }
 .cp-card-top, .cp-card-foot { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
 .cp-card-top { font-weight: 600; }
@@ -70,7 +70,8 @@
 .cp-plate svg { position: static; align-self: center; width: 100%; max-width: 132px; height: auto; margin-bottom: 14px; stroke: none; }
 .cp-plate small { font-size: 14px; color: var(--ink-2); }
 .cp-plate b { margin-top: 2px; font-family: var(--display); font-weight: 600; font-size: 16.5px; line-height: 1.25; }
-.veil-pass { background: #35595a; }
+.veil-pass { background: var(--teal-deep); }
+html[data-theme="dark"] :is(.cp-step, .cp-plate, .cp-cafe, .of-tile, .of-coupon) { --wash: 46%; }
 .veil-pass .veil-quote { font-size: clamp(38px, 5.6vw, 72px); line-height: 1.15; }
 
 /* Cafes you can pick: a drawn table on top, its name below */
@@ -148,3 +149,6 @@
   .topbar .nav a { padding-inline: 9px; white-space: nowrap; }
   .topbar .brand-sub { display: none; }
 }
+
+/* The mood finder's wine colour reads as magenta over these larger areas */
+:is(.cp-step, .cp-plate, .cp-cafe, .of-tile, .of-coupon).mood-romantic { --tone: #94554a; }

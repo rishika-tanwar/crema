@@ -48,6 +48,7 @@ function toggleWish(id, done) {
 function openCafe(id) {
   var c = cafeById(id);
   if (!c) return;
+  if (loginFirst(c.name + " opens", () => openCafe(id))) return;
   state.activeId = id;
   finder.remember(id);
   $$(".cafe-card").forEach(function (el) {
@@ -72,6 +73,16 @@ function showDrawer() {
       history.pushState({ crDrawer: 1 }, "", location.href);
     } catch (e) {}
   }
+}
+function copyCafeLink(c) {
+  var link = cafeLink(c);
+  function byHand() {
+    prompt("Copy this link", link);
+  }
+  if (!navigator.clipboard) return byHand();
+  navigator.clipboard.writeText(link).then(function () {
+    toast("Link copied. It opens " + c.name + " on Crema.");
+  }, byHand);
 }
 function closeDrawer(fromHistory) {
   var wasOpen = $("#drawer").classList.contains("open");
@@ -161,7 +172,7 @@ function renderDrawer(c) {
     gmap +
     '" target="_blank" rel="noopener">Open in Google Maps</a><button type="button" class="btn btn-ghost" id="dShare">' +
     ICON.share +
-    "Share card</button></div>" +
+    'Share card</button><button type="button" class="btn btn-ghost" id="dLink"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy link</button></div>' +
     '<div class="info-list"><div>' +
     ICON.pin +
     "<span>" +
@@ -306,6 +317,9 @@ function renderDrawer(c) {
   });
   $("#dShare").onclick = function () {
     makeShareCard(c.id);
+  };
+  $("#dLink").onclick = function () {
+    copyCafeLink(c);
   };
   $("#dWish").onclick = function () {
     toggleWish(c.id, function () {

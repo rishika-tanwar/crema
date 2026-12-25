@@ -864,4 +864,6 @@ function refreshLiveViews() {
   }
   if (currentPage() === "explore") renderExplore();
   else refreshCurrentPage();
+  if (cafeOnItsWay) openLinkedCafe();
+  if (!$("#gate").hidden) gateGreeting();
 }

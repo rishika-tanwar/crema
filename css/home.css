@@ -75,10 +75,40 @@
 }
 
 .hero-note {
-  margin: 0 0 12px;
-  font-size: 15px;
-  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 16px;
+  font: 500 18px/1.3 var(--display);
+  letter-spacing: .2px;
   color: var(--honey);
+}
+
+/* A fine gold line with a coffee bean on it, drawn in slowly from the left */
+.hero-note svg {
+  width: 74px;
+  height: 14px;
+  overflow: visible;
+  stroke: var(--gilt);
+  stroke-width: 1.4;
+}
+
+.hero-note::after {
+  content: "";
+  flex: 1;
+  max-width: 150px;
+  height: 1.4px;
+  background: var(--gilt);
+}
+
+.hero-note svg,
+.hero-note::after {
+  transform-origin: left;
+  animation: drawLine 1.4s .3s var(--ease) both;
+}
+
+@keyframes drawLine {
+  from { transform: scaleX(0); opacity: 0; }
 }
 
 .hero h1 {
@@ -265,6 +295,34 @@
 }
 
 /* ---------- Cafe tiles: open now, and the mood trays ---------- */
+/* Under "Open right now": your location, or a city you choose */
+.now-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.now-tools .cdrop {
+  width: 220px;
+}
+
+.now-tools .cdrop-btn {
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.now-tools .cdrop-btn:hover,
+.now-tools .is-open .cdrop-btn {
+  border-color: var(--green);
+}
+
 .cafe-tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -474,13 +532,13 @@
   animation: steamUp 2.8s ease-in-out infinite;
 }
 
-.cup-steps li:nth-child(1) .step { background: var(--green-soft); }
-.cup-steps li:nth-child(2) .step { background: var(--mustard-soft); }
-.cup-steps li:nth-child(3) .step { background: var(--berry-soft); }
+.cup-steps li:nth-child(1) .step { background: var(--step-1); }
+.cup-steps li:nth-child(2) .step { background: var(--step-2); }
+.cup-steps li:nth-child(3) .step { background: var(--step-3); }
 
 .step small {
   font-size: 13.5px;
-  color: var(--ink-2);
+  color: var(--step-text);
 }
 
 .step b {
@@ -492,7 +550,7 @@
 
 .step > span {
   font-size: 15px;
-  color: var(--ink-2);
+  color: var(--step-text);
 }
 
 /* ---------- Moods: eight cafe tables (drawn in js/tables.js) ---------- */
@@ -534,7 +592,7 @@
 /* Each cafe has its own floor: a colour and a pattern. The pattern only ever darkens,
    so the words on top stay easy to read. */
 .mood {
-  border-color: transparent;
+  border: 0;
   background: var(--tone) var(--floor);
   color: var(--milk);
 }
@@ -547,6 +605,53 @@
 .mood-coffee { --tone: #4b3229; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 0 40 20 20 40 0 20Z' fill-opacity='.12'/%3E%3C/svg%3E"); }
 .mood-aesthetic { --tone: #57703f; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M0 12a12 12 0 0 1 24 0 12 12 0 0 0 24 0' fill='none' stroke='%23000' stroke-opacity='.17' stroke-width='5'/%3E%3C/svg%3E"); }
 .mood-budget { --tone: #7c6420; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='36'%3E%3Cpath d='m-4 26 14-14 14 14 14-14 14 14' fill='none' stroke='%23000' stroke-opacity='.17' stroke-width='6'/%3E%3C/svg%3E"); }
+
+/* The second look, being tried next to the first: a cafe awning with the words on it,
+   and a light, boldly patterned floor below. The tables are the same. */
+[data-look="2"] .mood {
+  --awning: 112px;
+  background:
+    radial-gradient(circle at 50% 0, var(--tone) 17px, transparent 17.6px) 0 calc(var(--awning) - 1px) / 36px 20px repeat-x,
+    linear-gradient(var(--tone), var(--tone)) 0 0 / 100% var(--awning) no-repeat,
+    var(--ground) var(--floor) 0 var(--awning);
+}
+
+[data-look="2"] .mood-romantic { --tone: #9a3f52; --ground: #f6e6da; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='%239a3f52'%3E%3Cpath d='M0 0h20v40H0zM0 0h40v20H0z' fill-opacity='.38'/%3E%3Cpath d='M0 0h20v20H0z' fill-opacity='.45'/%3E%3C/g%3E%3C/svg%3E"); }
+[data-look="2"] .mood-work { --tone: #2d656c; --ground: #cfe0dc; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M0 0h44M0 0v44M11 0v44M0 11h44' fill='none' stroke='%232d656c' stroke-opacity='.55' stroke-width='2'/%3E%3C/svg%3E"); }
+[data-look="2"] .mood-rooftop { --tone: #574585; --ground: #dcd2ea; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M0 0h24v24H0zM24 24h24v24H24z' fill='%23574585' fill-opacity='.55'/%3E%3C/svg%3E"); }
+[data-look="2"] .mood-dessert { --tone: #b04a5c; --ground: #fbeee3; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M0 0h22v44H0z' fill='%23b04a5c' fill-opacity='.72'/%3E%3C/svg%3E"); }
+[data-look="2"] .mood-heritage { --tone: #8a4632; --ground: #f0dcc3; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='%238a4632' fill-opacity='.62'%3E%3Cpath d='M24 2C30 14 34 18 46 24 34 30 30 34 24 46 18 34 14 30 2 24 14 18 18 14 24 2Z'/%3E%3Ccircle r='6'/%3E%3Ccircle cx='48' r='6'/%3E%3Ccircle cy='48' r='6'/%3E%3Ccircle cx='48' cy='48' r='6'/%3E%3C/g%3E%3C/svg%3E"); }
+[data-look="2"] .mood-coffee { --tone: #43291f; --ground: #ecdcc3; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 0 44 22 22 44 0 22Z' fill='%2343291f' fill-opacity='.82'/%3E%3C/svg%3E"); }
+[data-look="2"] .mood-aesthetic { --tone: #46693f; --ground: #e3ebcf; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M0 12a12 12 0 0 1 24 0 12 12 0 0 0 24 0' fill='none' stroke='%2346693f' stroke-opacity='.62' stroke-width='6'/%3E%3C/svg%3E"); }
+[data-look="2"] .mood-budget { --tone: #80621a; --ground: #f5e6b8; --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='36'%3E%3Cpath d='m-4 26 14-14 14 14 14-14 14 14' fill='none' stroke='%2380621a' stroke-opacity='.66' stroke-width='7'/%3E%3C/svg%3E"); }
+
+/* Switches between the two looks, only while Rishika is choosing */
+.look-switch {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  margin: 18px auto 0;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--foam);
+}
+
+.look-switch button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.look-switch [aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgb(var(--shade) / .14);
+}
 
 /* The table peeks in from the corner and slides over when you point at it */
 .mood-table {
@@ -694,20 +799,37 @@
   left: 12px;
   right: 12px;
   bottom: 12px;
-  padding: 13px 16px;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 10px 16px 12px;
   border-radius: 14px;
   background: var(--milk);
   color: var(--bean);
-  font-size: 14.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
   transform: translateY(calc(100% + 16px));
   transition: transform .5s var(--ease);
 }
 
+.ct-first small {
+  font-size: 12.5px;
+  color: #6c5c51;
+}
+
 .ct-first b {
-  font-weight: 600;
+  grid-row: 2;
+  overflow: hidden;
+  font: 600 18px/1.3 var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ct-first svg {
+  grid-area: 1 / 2 / 3 / 3;
+  width: 20px;
+  height: 20px;
+  color: var(--roast);
 }
 
 .city-tile:hover .ct-first,
@@ -717,7 +839,7 @@
 
 .city-tile:hover .skyline,
 .city-tile:focus-visible .skyline {
-  transform: translateY(-46px);
+  transform: translateY(-60px);
 }
 
 /* The last tile: every other city */
@@ -761,7 +883,7 @@
   margin-bottom: clamp(48px, 6vw, 80px);
   padding: 28px clamp(24px, 4.5vw, 60px);
   border-radius: 28px;
-  background: #43523e;
+  background: var(--teal-deep);
   color: var(--milk);
 }
 
@@ -775,7 +897,7 @@
 
 /* The line drawing in js/cups.js; these are its only colours */
 .cups {
-  --hairline-plate: #43523e;
+  --hairline-plate: var(--teal-deep);
   --hairline-edge: rgb(var(--milk-rgb) / .8);
   --hairline-mid: rgb(var(--milk-rgb) / .5);
   --hairline-lo: rgb(var(--milk-rgb) / .28);
@@ -1055,6 +1177,31 @@
     font-size: 13.5px;
   }
 
+  .look-switch {
+    margin-left: 0;
+  }
+
+  .now-tools {
+    justify-content: flex-start;
+  }
+
+  .hero-note {
+    gap: 10px;
+    font-size: 16.5px;
+  }
+
+  .hero-note svg {
+    width: 46px;
+  }
+
+  .hero-note span {
+    white-space: nowrap;
+  }
+
+  .hero-note::after {
+    display: none;
+  }
+
   .final-cta {
     grid-template-columns: minmax(0, 1fr);
     padding: 34px 22px 20px;
@@ -1084,6 +1231,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-img,
+  .hero-note svg,
+  .hero-note::after,
   .steam i,
   .cup-steam,
   .mood-tray {

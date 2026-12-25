@@ -91,7 +91,7 @@ function buildCityTiles() {
           <b>${esc(city)}</b>
           <span class="ct-count">${cityCount(city)}</span>
         </span>
-        ${first ? `<span class="ct-first" aria-hidden="true">Start with <b>${esc(first.name)}</b></span>` : ""}
+        ${first ? `<span class="ct-first" aria-hidden="true"><small>Start with</small><b>${esc(first.name)}</b><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>` : ""}
       </button>`;
   });
   tiles.push(`
@@ -149,8 +149,22 @@ function submitSearch() {
   }
   goExplore(c, $("#kindSelect").value);
 }
+// The city the home page is about: "open right now" and the mood trays
+function setHomeCity(city) {
+  store.set("lastCity", city);
+  closeMoods();
+  renderMoodCounts();
+  openNow.render();
+}
+// Every cafe has a link of its own, to send to a friend or put on the cafe's own page.
+// The id at the end finds the cafe; the words before it are for people reading the link.
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cafe";
+const cafeLink = c =>
+  `${location.origin}${location.pathname}#/cafe/${slug(c.city)}/${slug(c.name)}/${encodeURIComponent(c.id)}`;
+
 // Opens Explore on a city. Pass a cafe id to land with that cafe already open.
 function goExplore(city, kind, cafeId) {
+  if (loginFirst(`${city}'s cafes open`, () => goExplore(city, kind, cafeId))) return;
   store.set("lastCity", city);
   location.hash =
     "#/explore?city=" +

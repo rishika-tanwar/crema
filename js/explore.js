@@ -5,6 +5,16 @@
 
 /* ---------------- Explore ---------------- */
 function readExploreParams() {
+  // A cafe's own link: #/cafe/<city>/<name>/<id>
+  var link = location.hash.match(/^#\/cafe\/([^/?]+)\/[^/?]+\/([^/?]+)/);
+  if (link) {
+    var id = decodeURIComponent(link[2]),
+      known = cafeById(id),
+      place = CITY_LIST.filter(function (c) {
+        return slug(c.city) === link[1];
+      })[0];
+    return { city: known ? known.city : place ? place.city : lastCity(), kind: "all", cafe: id };
+  }
   var q = (location.hash.split("?")[1] || "").split("&").reduce(function (o, kv) {
     var p = kv.split("=");
     if (p[0]) o[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || "");

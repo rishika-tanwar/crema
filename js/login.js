@@ -43,8 +43,23 @@ function runSplash(done) {
   });
   setTimeout(close, 1900);
 }
-/* ---------- Login page: name, email and password, shown on open until you're in ---------- */
-var gateMode = "signup";
+/* ---------- Login page: name, email and password ----------
+   The home page is open to everyone. Going further (a city, a mood, a cafe, the
+   journal) asks for a login first, then carries on to what they tapped. */
+var gateMode = "signup",
+  gateNext = null; // { go: what to do once they're in, says: "Tapri Central opens" }
+function loginFirst(says, go) {
+  if (currentUser()) return false;
+  gateNext = { go: go, says: says };
+  openGate("signup");
+  return true;
+}
+// "Back to home": leave the login page without logging in
+function leaveGate() {
+  gateNext = null;
+  closeGate();
+  if (currentPage() !== "home") location.hash = "#/";
+}
 function openGate(mode) {
   setGateMode(mode || "signup");
   ["gateName", "gateEmail", "gatePassword"].forEach(function (id) {
@@ -52,6 +67,7 @@ function openGate(mode) {
     setErr(id, "");
   });
   var g = $("#gate");
+  clearTimeout(closeGate.t);
   g.classList.remove("out");
   g.hidden = false;
   document.body.classList.add("gated");
@@ -64,7 +80,8 @@ function closeGate() {
   var g = $("#gate");
   g.classList.add("out");
   document.body.classList.remove("gated");
-  setTimeout(function () {
+  clearTimeout(closeGate.t);
+  closeGate.t = setTimeout(function () {
     g.hidden = true;
     g.classList.remove("out");
   }, 450);
@@ -74,9 +91,7 @@ function setGateMode(m) {
   var up = m === "signup";
   $("#gateNameField").hidden = !up;
   $("#gateTitle").textContent = up ? "Create your account" : "Welcome back";
-  $("#gateSub").textContent = up
-    ? "It takes ten seconds. Then the cafes are all yours."
-    : "Sign in to pick up where you left off.";
+  gateGreeting();
   $("#gateSubmit").textContent = up ? "Create account" : "Sign in";
   $("#gateSwitchText").textContent = up ? "Already have an account?" : "New to Crema?";
   $("#gateSwitch").textContent = up ? "Sign in" : "Create an account";
@@ -87,6 +102,17 @@ function setGateMode(m) {
   ["gateName", "gateEmail", "gatePassword"].forEach(function (id) {
     setErr(id, "");
   });
+}
+// Say what's waiting: the cafe from a link, or whatever they just tapped
+function gateGreeting() {
+  var up = gateMode === "signup",
+    cafe = !gateNext && currentPage() === "explore" && cafeById(readExploreParams().cafe),
+    says = cafe ? cafe.name + " opens" : gateNext && gateNext.says;
+  $("#gateSub").textContent = says
+    ? (up ? "It takes ten seconds. Then " : "Sign in and ") + says + " right up."
+    : up
+      ? "It takes ten seconds. Then the cafes are all yours."
+      : "Sign in to pick up where you left off.";
 }
 function gateMessage(text) {
   var msg = $("#gateMsg");
@@ -101,7 +127,11 @@ function gateMessage(text) {
 function gateWelcome(name, isNew) {
   closeGate();
   renderProfile();
+  var next = gateNext;
+  gateNext = null;
   refreshCurrentPage();
+  if (next) next.go();
+  else if (currentPage() !== "home") route();
   toast(
     isNew ? "Welcome to Crema, " + name.split(" ")[0] + "!" : "Welcome back, " + name.split(" ")[0] + "!"
   );
@@ -205,6 +235,10 @@ function bindGate() {
     setGateMode(gateMode === "signup" ? "signin" : "signup");
     (gateMode === "signup" ? $("#gateName") : $("#gateEmail")).focus();
   };
+  $("#gateBack").onclick = leaveGate;
+  $("#gate").addEventListener("keydown", function (e) {
+    if (e.key === "Escape") leaveGate();
+  });
   $("#gateEye").onclick = function () {
     var i = $("#gatePassword"),
       show = i.type === "password";
