@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#f7f1e8">
+  <meta name="theme-color" content="#f3e8d7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Crema">
@@ -20,19 +20,19 @@
 
   <!-- Styles: map library first, then Crema, one file per part of the app -->
   <link rel="stylesheet" href="css/vendor/leaflet.css">
-  <link rel="stylesheet" href="css/base.css?v=20261225d">
-  <link rel="stylesheet" href="css/layout.css?v=20261225d">
-  <link rel="stylesheet" href="css/home.css?v=20261225d">
-  <link rel="stylesheet" href="css/explore.css?v=20261225d">
-  <link rel="stylesheet" href="css/drawer.css?v=20261225d">
-  <link rel="stylesheet" href="css/journal.css?v=20261225d">
-  <link rel="stylesheet" href="css/share.css?v=20261225d">
-  <link rel="stylesheet" href="css/splash.css?v=20261225d">
-  <link rel="stylesheet" href="css/login.css?v=20261225d">
-  <link rel="stylesheet" href="css/social.css?v=20261225d">
-  <link rel="stylesheet" href="css/plan.css?v=20261225d">
-  <link rel="stylesheet" href="css/mobile.css?v=20261225d">
-  <link rel="stylesheet" href="css/install.css?v=20261225d">
+  <link rel="stylesheet" href="css/base.css?v=20261225f">
+  <link rel="stylesheet" href="css/layout.css?v=20261225f">
+  <link rel="stylesheet" href="css/home.css?v=20261225f">
+  <link rel="stylesheet" href="css/explore.css?v=20261225f">
+  <link rel="stylesheet" href="css/drawer.css?v=20261225f">
+  <link rel="stylesheet" href="css/journal.css?v=20261225f">
+  <link rel="stylesheet" href="css/share.css?v=20261225f">
+  <link rel="stylesheet" href="css/splash.css?v=20261225f">
+  <link rel="stylesheet" href="css/login.css?v=20261225f">
+  <link rel="stylesheet" href="css/social.css?v=20261225f">
+  <link rel="stylesheet" href="css/plan.css?v=20261225f">
+  <link rel="stylesheet" href="css/mobile.css?v=20261225f">
+  <link rel="stylesheet" href="css/install.css?v=20261225f">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the cafes</a>
@@ -47,7 +47,7 @@
       <path d="M24 31.5c-4.6-3-7.2-5.7-7.2-8.7a3.7 3.7 0 0 1 7.2-1.2 3.7 3.7 0 0 1 7.2 1.2c0 3-2.6 5.7-7.2 8.7Z" fill="#f7f1e8"/>
       <path d="M41 24h4.2a2.6 2.6 0 0 1 0 5.2H40" fill="none" stroke="#d9bf9f" stroke-width="2.4" stroke-linecap="round"/>
     </svg>
-    <span class="brand-text"><span class="brand-name">Cr<i>e</i>ma</span><span class="brand-sub">cafes worth the sip</span></span>
+    <span class="brand-text"><span class="brand-name">Cr<i>e</i>ma</span><span class="brand-sub">Cafes Worth the Sip</span></span>
   </a>
   <nav class="nav" aria-label="Main">
     <a href="#/" data-route="home">Home</a>
@@ -78,7 +78,7 @@
     <div class="hero">
       <div class="hero-photo" aria-hidden="true"><div class="hero-img"></div><div class="steam"><i></i><i></i><i></i></div></div>
       <div class="hero-text">
-        <p class="hero-note">Hand-picked cafes, just for you</p>
+        <p class="hero-note"><svg viewBox="0 0 74 14" aria-hidden="true"><path d="M0 7h50"/><ellipse cx="62" cy="7" rx="8" ry="5.4" transform="rotate(-22 62 7)"/><path d="M55.5 9.8c4-.8 4.5-4.8 13-5.6"/></svg><span>Hand-picked cafes, just for you</span></p>
         <h1>Find the cafes<br>worth <em>the&nbsp;trip.</em></h1>
         <p class="lead">New in town or tired of the usual? We round up the best-loved cafes in every city, so the right one is just a click away.</p>
         <div class="row"><a href="#cities" class="btn btn-cream" id="heroCta">Choose your city</a><a href="#/explore" class="btn btn-outline" id="heroMap">See the map</a></div>
@@ -127,13 +127,24 @@
 
     <!-- 3. Browse by mood: tap a tile and its cafes open underneath -->
     <section class="moods reveal" id="moods" aria-labelledby="moodsTitle">
-      <div class="section-head"><h2 id="moodsTitle">What are you in the mood for?</h2><p id="moodsSub"></p></div>
+      <div class="section-head"><h2 id="moodsTitle">What are you in the mood for?</h2><p id="moodsSub"></p>
+        <!-- While Rishika chooses between the two looks. Then the other look and this switch go. -->
+        <div class="look-switch" id="lookSwitch" role="group" aria-label="Two looks for these tiles">
+          <button type="button" data-look-pick="1">First look</button>
+          <button type="button" data-look-pick="2">New look</button>
+        </div>
+      </div>
       <div class="mood-grid" id="moodGrid"></div>
     </section>
 
     <!-- 4. Open right now, in the visitor's city -->
     <section class="now reveal" id="now" aria-labelledby="nowTitle">
-      <div class="section-head"><h2 id="nowTitle"></h2><p id="nowSub"></p></div>
+      <div class="section-head"><h2 id="nowTitle"></h2><p id="nowSub"></p>
+        <div class="now-tools">
+          <button type="button" class="btn btn-ghost" id="nowHere">Use my location</button>
+          <select id="nowCity" aria-label="Choose a city"></select>
+        </div>
+      </div>
       <div class="cafe-tiles" id="nowGrid"></div>
     </section>
 
@@ -256,7 +267,7 @@
     </section>
   </section>
 </main>
-<!-- Login page: shown on open until you sign in -->
+<!-- Login page: shown when someone goes further than the home page -->
 <div class="gate" id="gate" hidden>
   <div class="gate-bg" aria-hidden="true"></div>
   <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -269,6 +280,7 @@
       <p class="gate-foot">Free to use, with your own private journal.</p>
     </div>
     <form class="gate-form" id="gateForm" novalidate>
+      <button type="button" class="gate-back" id="gateBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to home</button>
       <h1 id="gateTitle">Create your account</h1>
       <p class="muted gate-sub" id="gateSub">It takes ten seconds. Then the cafes are all yours.</p>
       <label class="field" id="gateNameField"><span>Name</span>
@@ -406,37 +418,37 @@
 <script src="js/vendor/hairline.js"></script>
 
 <!-- Crema: these load in order, each file builds on the ones above it -->
-<script src="js/config.js?v=20261225d"></script>
-<script src="js/data.js?v=20261225d"></script>
-<script src="js/core.js?v=20261225d"></script>
-<script src="js/cloud.js?v=20261225d"></script>
-<script src="js/live.js?v=20261225d"></script>
-<script src="js/auth.js?v=20261225d"></script>
-<script src="js/skylines.js?v=20261225d"></script>
-<script src="js/tables.js?v=20261225d"></script>
-<script src="js/home.js?v=20261225d"></script>
-<script src="js/finder.js?v=20261225d"></script>
-<script src="js/cups.js?v=20261225d"></script>
-<script src="js/now.js?v=20261225d"></script>
-<script src="js/visit.js?v=20261225d"></script>
-<script src="js/compare.js?v=20261225d"></script>
-<script src="js/map.js?v=20261225d"></script>
-<script src="js/dropdown.js?v=20261225d"></script>
-<script src="js/explore.js?v=20261225d"></script>
-<script src="js/journal.js?v=20261225d"></script>
-<script src="js/features.js?v=20261225d"></script>
-<script src="js/passport.js?v=20261225d"></script>
-<script src="js/sound.js?v=20261225d"></script>
-<script src="js/share.js?v=20261225d"></script>
-<script src="js/drawer.js?v=20261225d"></script>
-<script src="js/router.js?v=20261225d"></script>
-<script src="js/photos.js?v=20261225d"></script>
-<script src="js/login.js?v=20261225d"></script>
-<script src="js/main.js?v=20261225d"></script>
-<script src="js/social.js?v=20261225d"></script>
-<script src="js/locate.js?v=20261225d"></script>
-<script src="js/suggest.js?v=20261225d"></script>
-<script src="js/inbox.js?v=20261225d"></script>
-<script src="js/install.js?v=20261225d"></script>
+<script src="js/config.js?v=20261225f"></script>
+<script src="js/data.js?v=20261225f"></script>
+<script src="js/core.js?v=20261225f"></script>
+<script src="js/cloud.js?v=20261225f"></script>
+<script src="js/live.js?v=20261225f"></script>
+<script src="js/auth.js?v=20261225f"></script>
+<script src="js/skylines.js?v=20261225f"></script>
+<script src="js/tables.js?v=20261225f"></script>
+<script src="js/home.js?v=20261225f"></script>
+<script src="js/finder.js?v=20261225f"></script>
+<script src="js/cups.js?v=20261225f"></script>
+<script src="js/locate.js?v=20261225f"></script>
+<script src="js/now.js?v=20261225f"></script>
+<script src="js/visit.js?v=20261225f"></script>
+<script src="js/compare.js?v=20261225f"></script>
+<script src="js/map.js?v=20261225f"></script>
+<script src="js/dropdown.js?v=20261225f"></script>
+<script src="js/explore.js?v=20261225f"></script>
+<script src="js/journal.js?v=20261225f"></script>
+<script src="js/features.js?v=20261225f"></script>
+<script src="js/passport.js?v=20261225f"></script>
+<script src="js/sound.js?v=20261225f"></script>
+<script src="js/share.js?v=20261225f"></script>
+<script src="js/drawer.js?v=20261225f"></script>
+<script src="js/router.js?v=20261225f"></script>
+<script src="js/photos.js?v=20261225f"></script>
+<script src="js/login.js?v=20261225f"></script>
+<script src="js/main.js?v=20261225f"></script>
+<script src="js/social.js?v=20261225f"></script>
+<script src="js/suggest.js?v=20261225f"></script>
+<script src="js/inbox.js?v=20261225f"></script>
+<script src="js/install.js?v=20261225f"></script>
 </body>
 </html>

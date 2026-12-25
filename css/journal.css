@@ -33,7 +33,7 @@
   box-shadow: var(--shadow);
 }
 
-.stat:nth-child(1) { background: var(--berry-soft); }
+.stat:nth-child(1) { background: var(--blush); }
 .stat:nth-child(2) { background: var(--green-soft); }
 .stat:nth-child(3) { background: var(--mustard-soft); }
 
@@ -421,14 +421,15 @@ html[data-theme="dark"] .stamps .muted {
   color: var(--milk);
   border: 0;
   padding: 26px 28px 28px;
-  background: var(--plum);
+  background: var(--cover);
+  --cover: #4a2f23;
   box-shadow: none;
 }
 
 .passport::after {
   inset: 10px;
-  border: 1.5px dashed rgb(var(--glow) / .45);
-  border-radius: 12px;
+  border: 1px solid var(--gilt);
+  border-radius: 10px;
 }
 
 .passport .eyebrow {
@@ -437,7 +438,7 @@ html[data-theme="dark"] .stamps .muted {
 
 .passport-head h2 {
   font-size: 30px;
-  color: var(--honey);
+  color: var(--gilt);
 }
 
 .passport-sub {
@@ -447,8 +448,8 @@ html[data-theme="dark"] .stamps .muted {
 }
 
 .passport-crest {
-  color: var(--honey);
-  border-color: rgb(var(--glow) / .6);
+  color: var(--gilt);
+  border-color: var(--gilt);
   background: rgba(0,0,0,.18);
   display: inline-flex;
   align-items: center;
@@ -603,16 +604,6 @@ html[data-theme="dark"] .stamps .muted {
   opacity: 1;
 }
 
-/* ---------- Name menu: its three links (My cafe journal, My lists, Sign out) ---------- */
-#profileMenu > a,
-#profileMenu > button {
-  font-family: var(--display);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: .01em;
-  line-height: 1.2;
-}
-
 /* Help shape Crema (end of the journal) */
 .help-crema { margin-top: 72px; padding-top: 40px; border-top: 1px dashed var(--line); }
 .help-crema h2 { font-family: var(--display); font-size: clamp(28px, 3.4vw, 40px); margin: 6px 0 8px; }
@@ -625,6 +616,9 @@ html[data-theme="dark"] .stamps .muted {
 .hc-card .field small { color: var(--ink-3); font-weight: 400; }
 .hc-card textarea { width: 100%; resize: vertical; font: inherit; }
 .hc-card .btn { justify-self: start; }
+/* Notes to Crema are a side errand, so their buttons are coffee and not the main green */
+.help-crema .btn-primary, .hc-nudge .btn-primary { background: var(--crema-fill); }
+.help-crema .btn-primary:hover, .hc-nudge .btn-primary:hover { background: var(--mocha); }
 .hc-mine { display: grid; gap: 8px; }
 .hc-mine-h { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .hc-row { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--foam, var(--milk)); }

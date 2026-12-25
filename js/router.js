@@ -6,6 +6,7 @@
 /* ---------------- Router ---------------- */
 function currentPage() {
   var p = (location.hash.slice(1) || "/").split("?")[0];
+  if (p.indexOf("/cafe/") === 0) return "explore";
   return (
     { "/": "home", "/explore": "explore", "/favourites": "favourites" }[p] ||
     (p === "/inbox" && typeof inbox !== "undefined" && inbox.isAdmin() ? "inbox" : "home")
@@ -36,6 +37,14 @@ function showVeil() {
 }
 function route() {
   var page = currentPage();
+  // Not logged in yet: the home page stays behind the login page, and the address
+  // keeps what they asked for, so logging in carries on from there.
+  var locked = page !== "home" && !currentUser();
+  if (locked) {
+    page = "home";
+    gateNext = null;
+    openGate("signup");
+  } else if (!currentUser() && !gateNext && !$("#gate").hidden) closeGate(); // the Back button
   // The Explore quote is a welcome: each person sees it once, on their first trip to Explore.
   if (lastPage === "home" && page === "explore") {
     var who = currentUser(),
@@ -82,16 +91,24 @@ function route() {
           : "Crema · a cafe guide";
 }
 
-// A link can name a cafe (…&cafe=jp-tapri): open it as soon as we have it.
-// Google cafes load a moment after the page, so look once more before giving up.
+// A link can name a cafe: open it as soon as we have it. Google cafes load a moment
+// after the page, so refreshLiveViews() tries again when they arrive.
+var cafeOnItsWay = null;
 function openLinkedCafe() {
-  var id = readExploreParams().cafe,
-    hash = location.hash;
-  if (!id) return;
-  if (cafeById(id)) return openCafe(id);
+  var id = currentPage() === "explore" && readExploreParams().cafe;
+  if (!id || !currentUser()) return;
+  if (cafeById(id)) {
+    cafeOnItsWay = null;
+    openCafe(id);
+    return;
+  }
+  if (cafeOnItsWay === id) return;
+  cafeOnItsWay = id;
   setTimeout(function () {
-    if (location.hash === hash && cafeById(id)) openCafe(id);
-  }, 2500);
+    if (cafeOnItsWay !== id) return;
+    cafeOnItsWay = null;
+    toast("That cafe isn't on Crema any more. Here are others in " + state.city + ".");
+  }, 9000);
 }
 
 /* ---------------- Events ---------------- */

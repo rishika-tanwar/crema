@@ -103,8 +103,7 @@ function focusMarker(id) {
     if (g) {
       gmap.panTo(g.getPosition());
       if (gmap.getZoom() < 15) gmap.setZoom(15);
-      gInfo.setContent(popupEl(c));
-      gInfo.open(gmap, g);
+      openGoogleInfo(c, g);
     }
     renderFindsStrip();
     return;
@@ -195,18 +194,22 @@ function pinHtml(c) {
     "</span>"
   );
 }
+function popupName(c) {
+  var b = document.createElement("b");
+  b.className = "map-popup-name";
+  b.textContent = c.name;
+  return b;
+}
 function popupEl(c) {
   var d = document.createElement("div");
   d.className = "map-popup";
   d.innerHTML =
-    "<b>" +
-    esc(c.name) +
-    "</b>★ " +
+    "<p>★ " +
     ratingLabel(c) +
     (c.price ? " · " + priceText(c.price) : "") +
     " · " +
     esc(c.area) +
-    '<br><button type="button">View cafe</button>';
+    '</p><button type="button">View cafe</button>';
   d.querySelector("button").onclick = function () {
     openCafe(c.id);
   };
@@ -225,7 +228,9 @@ function drawLeaflet(list) {
         riseOnHover: true
       });
       m.bindPopup(function () {
-        return popupEl(c);
+        var d = popupEl(c);
+        d.prepend(popupName(c));
+        return d;
       });
       m.addTo(lLayer);
       lMarkers[c.id] = m;
@@ -249,6 +254,12 @@ function googleFailed() {
   toast("Google didn't accept your key. Showing the regular Google map instead. Check Map settings.");
   drawMarkers(lastList);
 }
+// The name sits in Google's own header row, beside the close button, so that row isn't left empty.
+function openGoogleInfo(c, marker) {
+  gInfo.setHeaderContent(popupName(c));
+  gInfo.setContent(popupEl(c));
+  gInfo.open(gmap, marker);
+}
 function drawGoogleMarkers(list) {
   Object.keys(gMarkers).forEach(function (k) {
     gMarkers[k].setMap(null);
@@ -271,8 +282,7 @@ function drawGoogleMarkers(list) {
       }
     });
     m.addListener("click", function () {
-      gInfo.setContent(popupEl(c));
-      gInfo.open(gmap, m);
+      openGoogleInfo(c, m);
     });
     gMarkers[c.id] = m;
     b.extend(m.getPosition());

@@ -174,7 +174,7 @@ function signOut() {
   renderProfile();
   toast("Signed out");
   refreshCurrentPage();
-  openGate("signup");
+  location.hash = "#/";
 }
 function toggleProfileMenu() {
   var u = currentUser(),
@@ -188,9 +188,9 @@ function toggleProfileMenu() {
     esc(u.name) +
     "</b>" +
     esc(u.email) +
-    '</div><a href="#/favourites">My cafe journal (' +
+    '</div><a href="#/favourites">My cafe journal <span class="count">' +
     u.favs.length +
-    ")</a>" +
+    "</span></a>" +
     (canInstall() ? '<button type="button" id="installMenuBtn">Install the app</button>' : "") +
     '<button type="button" id="signOutBtn">Sign out</button>';
   m.hidden = !m.hidden;

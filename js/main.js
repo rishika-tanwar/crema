@@ -54,9 +54,8 @@ cloud.start(function () {
     renderProfile();
     refreshCurrentPage();
   }
-  if (!currentUser() && $("#gate").hidden) openGate("signup");
+  if (!currentUser() && currentPage() !== "home" && $("#gate").hidden) route();
 });
-if (!currentUser()) openGate("signup");
 // Newest cities and Google cafes. "busy" means this browser is checking Google for a city right now.
 live.start(function (why) {
   if (why === "busy") {
@@ -64,6 +63,6 @@ live.start(function (why) {
   } else refreshLiveViews();
 });
 runSplash(function () {
-  if (currentUser()) showSoundInvite();
+  if ($("#gate").hidden) showSoundInvite();
   else $("#gateName").focus();
 });

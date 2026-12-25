@@ -44,8 +44,13 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 
 - **Mood tables**: tap a mood on the home page and its best cafes open underneath
 
-The look is coffee and cream, with olive green for the main button and berry for badges and markers (top of `css/base.css`). City and
-mood tiles each have their own colour (`--roast` and `--tone` in `css/home.css`), and every mood has a patterned cafe floor (`--floor`). Anything you
+- **Open home page**: anyone can see it; a city, mood, cafe or the journal asks for a login first, then carries on there
+- **Your city first**: "Open right now" uses the visitor's location (with their permission), or a city they pick
+- **Cafe links**: every cafe has a link of its own (`#/cafe/jaipur/tapri-central/jp-tapri`), copied from the cafe's page
+
+The look is warm cream with paper grain, olive green for the main button and dusky teal for badges, markers and
+big panels (top of `css/base.css`). City and mood tiles each have their own colour (`--roast` and `--tone` in
+`css/home.css`). The mood tiles have two looks while Rishika chooses: `data-look` on `#moods`. Anything you
 can open is a `.tile`, which comes forward when you point at it. The eight tables are drawn in `js/tables.js`.
 
 ## Install the app

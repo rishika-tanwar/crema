@@ -478,7 +478,8 @@ var social = (function () {
   }
   function checkHash() {
     var m = location.hash.match(/^#\/list\/([0-9a-f-]{36})/i);
-    if (m) openShared(m[1]);
+    if (!m || loginFirst("the list opens", checkHash)) return;
+    openShared(m[1]);
   }
   function setupProfileItem() {
     var m = $("#profileMenu");
@@ -490,7 +491,7 @@ var social = (function () {
       var b = document.createElement("button");
       b.type = "button";
       b.id = "myListsBtn";
-      b.textContent = "My lists (" + lists.length + ")";
+      b.innerHTML = 'My lists <span class="count">' + lists.length + "</span>";
       b.onclick = function () {
         m.hidden = true;
         openMyLists();
