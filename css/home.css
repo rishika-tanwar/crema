@@ -84,24 +84,15 @@
   color: var(--honey);
 }
 
-/* Under it: a fine gold line that starts bold, like a pen stroke, drawn in from the left */
-.hero-note::before,
+/* Under it: one thin, quiet line, exactly as wide as the words */
 .hero-note::after {
   content: "";
   position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
+  inset: auto 0 0;
   height: 1px;
-  background: var(--gilt);
+  background: rgb(var(--milk-rgb) / .38);
   transform-origin: left;
   animation: drawLine 1.2s .3s var(--ease) both;
-}
-
-.hero-note::after {
-  bottom: -1px;
-  width: 46px;
-  height: 3px;
 }
 
 @keyframes drawLine {
@@ -1286,7 +1277,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-img,
-  .hero-note::before,
   .hero-note::after,
   .steam i,
   .cup-steam,

@@ -87,7 +87,7 @@ var coffeePass = (function(){
   function startView(){
     var cities = CITY_LIST.map(function(c){ return c.city; }).sort(), now = lastCity();
     return '<div class="cp-intro"><div><h1>' + NAME + '</h1><p class="cp-tag">One pass. Coffee at cafes across your city.</p>' +
-        '<p class="cp-lead">You pay Crema once. Then you walk into any cafe on the pass, show one code and get your coffee without paying there. Crema pays the cafe.</p>' +
+        '<p class="cp-lead">You pay Crema once. Then you walk into any cafe on the pass, show one code and get your coffee without paying there.</p>' +
         '<form id="cpStart"><fieldset class="cp-plans"><legend class="cp-sr">Choose a pass</legend>' + Object.keys(PLANS).map(function(k){
           var x = PLANS[k];
           return '<label class="tile"><input type="radio" name="cpPlan" value="' + k + '"' + (k === chosen ? " checked" : "") + "><span><b>" + esc(x.name) + ", " + rupees(x.price) + "</b><small>" + esc(x.note) + "</small></span></label>";
@@ -126,7 +126,7 @@ var coffeePass = (function(){
           var been = p.log.filter(function(x){ return x.cafe === c.id; }).length;
           return '<button type="button" class="tile cp-cafe mood-' + c.art + '" data-use="' + c.id + '">' + '<span class="cp-window">' + TABLES[c.art] + "</span><span><b>" + esc(c.name) + "</b><small>" + esc(c.note) + "</small><em>" + (been ? "Been " + (been === 1 ? "once" : been + " times") : "New to you") + "</em></span></button>";
         }).join("") + "</div></section>") +
-      '<section class="cp-block" aria-labelledby="cpWeek7"><h2 id="cpWeek7">Your week in coffee</h2>' + week(p) + totals(p) + "</section>" + (typeof tenCups !== "undefined" ? tenCups.html(p.log, SAMPLE_CAFES) : "") + gift() + interest();
+      '<section class="cp-block" aria-labelledby="cpWeek7"><h2 id="cpWeek7">Your week in coffee</h2>' + week(p) + totals(p) + "</section>" + (typeof tenCups !== "undefined" ? tenCups.html(p.log, SAMPLE_CAFES) : "") + interest();
   }
   function gift(){ return typeof giftPass !== "undefined" ? giftPass.html() : ""; }
   // Seven days: the last six and today, or the first seven when the pass is new
@@ -156,8 +156,8 @@ var coffeePass = (function(){
   /* ---------- The whole idea: what the demo has, and what could come ---------- */
   function bigIdea(){
     var list = function(items){ return "<ul>" + items.map(function(t){ return "<li>" + t + "</li>"; }).join("") + "</ul>"; };
-    return '<section class="cp-block" aria-labelledby="cpIdea"><h2 id="cpIdea">The whole idea</h2><p class="cp-lead">A reason to try the cafe you keep walking past. You find new places, and small cafes get new faces without giving their coffee away.</p><div class="cp-idea"><div><h3>In the demo now</h3>' +
-      list(["Ten coffees, or one every day for 30 days", "One code to show at the counter", "A stamp for every new cafe you try", "A pass you can gift to a friend", "A separate app where cafes scan and get paid"]) + "</div><div><h3>What it could become</h3>" +
+    return '<section class="cp-block" aria-labelledby="cpIdea"><h2 id="cpIdea">The whole idea</h2><p class="cp-lead">A reason to try the cafe you keep walking past. Ten coffees later, you know your city a little better.</p><div class="cp-idea"><div><h3>In the demo now</h3>' +
+      list(["Ten coffees, or one every day for 30 days", "One code to show at the counter", "A stamp for every new cafe you try", "A pass you can gift to a friend"]) + "</div><div><h3>What it could become</h3>" +
       list(["Bring someone along and use two coffees", "One pass that works when you travel", "Tastings and early mornings for pass holders"]) + "</div></div></section>";
   }
 

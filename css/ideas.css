@@ -5,35 +5,22 @@
    ========================================================================== */
 
 /* ---------- Around your cup (js/idea-around.js) ---------- */
-.ar-floor { --tile-a: #d3bd9f; --tile-b: #c5ac8b; position: relative; padding: 46px 40px; overflow: hidden; border-radius: 32px; background: repeating-conic-gradient(var(--tile-a) 0 25%, var(--tile-b) 0 50%) center / 88px 88px; }
-html[data-theme="dark"] .ar-floor { --tile-a: #3a2920; --tile-b: #302119; }
-/* An oval table seen from above, with chairs pulled up to it */
-.ar-table { position: relative; height: 620px; border-radius: 50%; background: #5b3a2d; box-shadow: inset 0 0 0 9px #6f4a3a, inset 0 0 0 11px rgb(43 29 22 / .35), 0 18px 40px rgb(43 29 22 / .34); color: var(--milk); }
-.ar-floor > i { position: absolute; width: 132px; height: 92px; border-radius: 40px 40px 26px 26px; background: #40503b; box-shadow: inset 0 14px 0 #33463a, 0 8px 18px rgb(43 29 22 / .25); }
-.ar-floor > i:nth-child(1) { left: 24%; top: 26px; rotate: -16deg; }
-.ar-floor > i:nth-child(2) { right: 24%; top: 26px; rotate: 16deg; }
-.ar-floor > i:nth-child(3) { left: 24%; bottom: 26px; rotate: 196deg; }
-.ar-floor > i:nth-child(4) { right: 24%; bottom: 26px; rotate: 164deg; }
-.ar-floor > i:nth-child(5) { left: -30px; top: calc(50% - 46px); rotate: -90deg; }
-.ar-floor > i:nth-child(6) { right: -30px; top: calc(50% - 46px); rotate: 90deg; }
-.ar-cupspot { position: absolute; left: 50%; top: 50%; width: 272px; translate: -50% -50%; }
+.ar-table { --top-wood: #c9ab88; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px) minmax(0, 1fr); gap: 8px 36px; align-items: center; padding: clamp(20px, 3vw, 40px) clamp(16px, 3vw, 44px); border-radius: 40px; background: var(--top-wood); box-shadow: inset 0 0 0 10px rgb(91 58 45 / .16), var(--shadow); color: var(--bean); }
+html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
+.ar-cupspot { grid-column: 2; grid-row: 1 / span 2; }
 .ar-cup { display: block; width: 100%; height: auto; overflow: visible; stroke: none; }
 .ar-slide { transform-origin: 150px 150px; transition: transform .8s var(--ease); }
 .ar-cupspot:hover .ar-slide { transform: translate(20px, -12px) rotate(16deg); }
-.ar-thing { position: absolute; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; width: 196px; padding: 6px 4px 10px; border: 0; border-radius: 20px; background: none; color: inherit; text-align: center; }
-.ar-thing:nth-of-type(1) { left: 30%; top: 23%; }
-.ar-thing:nth-of-type(2) { left: 70%; top: 23%; }
-.ar-thing:nth-of-type(3) { left: 13%; top: 50%; }
-.ar-thing:nth-of-type(4) { left: 87%; top: 50%; }
-.ar-thing:nth-of-type(5) { left: 30%; top: 78%; }
-.ar-thing:nth-of-type(6) { left: 70%; top: 78%; }
-.ar-thing svg { width: 106px; height: 106px; margin-bottom: 6px; overflow: visible; stroke: none; transition: transform .5s var(--ease); }
-.ar-thing:is(:hover, :focus-visible) svg { transform: translateY(-8px) rotate(-6deg) scale(1.08); }
-.ar-pin { transition: transform .5s var(--ease); }
-.ar-thing:is(:hover, :focus-visible) .ar-pin { transform: translateY(-9px); }
-.ar-thing b { font: 400 20px/1.2 var(--logo); }
-.ar-thing small { margin-top: 3px; font-size: 14px; line-height: 1.35; color: rgb(var(--milk-rgb) / .86); }
-.ar-thing:focus-visible { outline-color: var(--gilt); }
+.ar-thing { display: flex; align-items: center; gap: 16px; padding: 14px 12px; border: 0; border-radius: 20px; background: none; text-align: left; color: inherit; transition: background-color .35s var(--ease); }
+.ar-thing:nth-of-type(odd) { grid-column: 1; }
+.ar-thing:nth-of-type(even) { grid-column: 3; }
+.ar-thing svg { flex: none; width: 118px; height: 118px; stroke: none; transition: transform .5s var(--ease); }
+.ar-thing:is(:hover, :focus-visible) { background: rgb(255 253 250 / .5); }
+.ar-thing:is(:hover, :focus-visible) svg { transform: translateY(-6px) rotate(-5deg) scale(1.05); }
+.ar-thing b, .ar-thing small { display: block; }
+.ar-thing b { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.25; }
+.ar-thing small { margin-top: 3px; font-size: 14.5px; line-height: 1.4; }
+.ar-thing:focus-visible { outline-color: var(--bean); }
 
 /* Shared by the two small windows below */
 .idea-modal { width: min(500px, calc(100vw - 32px)); }
@@ -128,25 +115,8 @@ html[data-theme="dark"] .ar-floor { --tile-a: #3a2920; --tile-b: #302119; }
 [data-how].linklike { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 .hw-open { margin-top: 10px; }
 .of-head [data-how].linklike { min-height: 28px; font-size: inherit; }
+.or-talk.linklike { min-height: 44px; align-self: center; text-decoration: underline; text-underline-offset: 3px; }
 .ct-next [data-how].linklike { min-height: 32px; font-size: inherit; color: var(--honey); }
-
-/* ---------- How long have you got? (js/idea-time.js) ---------- */
-.tf-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; border: 0; }
-.tf-times input { position: absolute; opacity: 0; pointer-events: none; }
-.tf-times span { display: grid; justify-items: center; gap: 8px; height: 100%; padding: 14px 6px 12px; border: 1.5px solid var(--line); border-radius: 16px; text-align: center; cursor: pointer; transition: border-color .25s, background-color .25s; }
-.tf-times svg { width: 78px; height: 78px; stroke: none; transition: transform .5s var(--ease); }
-.tf-times b { font-weight: 600; font-size: 14.5px; line-height: 1.25; }
-.tf-times span:hover { border-color: var(--caramel); }
-.tf-times span:hover svg { transform: rotate(-10deg); }
-.tf-times input:checked + span { border-color: var(--crema-fill); background: var(--sand); }
-.tf-times input:focus-visible + span { outline: 2.5px solid var(--crema); outline-offset: 2px; }
-.tf .cdrop-list { max-height: 190px; }
-.tf-list { display: grid; gap: 8px; min-height: 262px; align-content: start; }
-.tf-list p { margin: 0 0 2px; font: 600 18px/1.35 var(--display); }
-.tf-list button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 14px; padding: 12px 16px; text-align: left; }
-.tf-list b { font: 400 19px/1.2 var(--logo); }
-.tf-list span { grid-row: 2; font-size: 14px; color: var(--ink-2); }
-.tf-list small { grid-row: 1 / 3; grid-column: 2; align-self: center; font-size: 13.5px; color: var(--ink-2); }
 
 /* ---------- Gift a pass (js/idea-gift.js) ---------- */
 .gp-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: center; gap: 28px 64px; margin-top: 24px; }
@@ -167,17 +137,16 @@ html[data-theme="dark"] .ar-floor { --tile-a: #3a2920; --tile-b: #302119; }
 .wrapped .gp-seal { opacity: 1; transform: none; transition-delay: .8s; }
 
 @media (max-width: 1020px) {
-  .ar-floor { padding: 26px 16px; }
-  .ar-floor > i { display: none; }
-  .ar-table { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 6px; height: auto; padding: 26px 14px 28px; border-radius: 90px; }
-  .ar-cupspot { position: static; grid-column: 1 / -1; justify-self: center; width: 200px; translate: none; }
-  .ar-thing:nth-of-type(n) { position: static; width: auto; translate: none; }
+  .ar-table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-radius: 28px; }
+  .ar-cupspot { grid-column: 1 / -1; grid-row: 1; width: 200px; justify-self: center; }
+  .ar-thing:nth-of-type(n) { grid-column: auto; }
   .tc-stamps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .cc-home, .gp-body { gap: 28px 36px; }
 }
 @media (max-width: 760px) {
+  .ar-thing { flex-direction: column; gap: 6px; padding: 8px 6px 12px; text-align: center; }
   .ar-thing svg { width: 92px; height: 92px; }
-  .ar-thing b { font-size: 18px; }
+  .ar-thing b { font-size: 17px; }
   .tc-stamps { gap: 14px 8px; }
   .tc-stamps small { font-size: 12.5px; }
   .or-answer { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
@@ -190,7 +159,6 @@ html[data-theme="dark"] .ar-floor { --tile-a: #3a2920; --tile-b: #302119; }
   .hw-steps { grid-template-columns: 1fr 1fr; gap: 22px 14px; }
   .hw-line { font-size: 18px; }
   .hw-pay { grid-template-columns: 1fr; gap: 10px; }
-  .tf-times svg { width: 62px; height: 62px; }
   .gp-stage { height: 372px; }
 }
 @media (prefers-reduced-motion: reduce) {

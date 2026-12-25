@@ -2,7 +2,7 @@
    Crema · offers.js  ·  Offers from cafes (DEMO)
    A tag on a tile in Explore, and a coupon on the cafe's page.
    The cafes are made up and codes stay in this browser. A real offer goes here
-   only once a cafe has agreed to it. Paid spots are labelled, and never touch a
+   only once a cafe has agreed to it. Sponsored ones are labelled, and never touch a
    cafe's rating or its place in the list.
    ========================================================================== */
 (function(){
@@ -19,7 +19,7 @@
     var box = $("#offerStrip"); if (!box) return;
     box.innerHTML = '<div class="of-head"><h2 id="offerTitle">A little something off</h2><p>Demo with made-up cafes. No cafe has agreed to an offer yet. <button type="button" class="linklike" data-how>How do offers work?</button></p></div><div class="of-row">' +
       LIST.map(function(o){
-        return '<button type="button" class="tile of-tile mood-' + o.art + '" data-offer="' + o.id + '"><span class="of-art">' + TABLES[o.art] + '<span class="of-tag">' + esc(o.tag) + '</span></span><span class="of-text"><b>' + esc(o.cafe) + "</b><span>" + esc(o.what) + "</span><small>" + (o.paid ? "Paid spot" : "First month free") + "</small></span></button>";
+        return '<button type="button" class="tile of-tile mood-' + o.art + '" data-offer="' + o.id + '"><span class="of-art">' + TABLES[o.art] + '<span class="of-tag">' + esc(o.tag) + '</span></span><span class="of-text"><b>' + esc(o.cafe) + "</b><span>" + esc(o.what) + "</span><small>" + (o.paid ? "Sponsored" : esc(o.when)) + "</small></span></button>";
       }).join("") + "</div>";
   }
   function coupon(o){
@@ -33,7 +33,7 @@
     state.activeId = null;
     $("#drawerContent").innerHTML = '<div class="d-hero of-hero mood-' + o.art + '">' + TABLES[o.art] + '<div class="of-close"><button type="button" class="icon-btn" data-of="close" aria-label="Close">' + ICON.close + "</button></div></div>" +
       '<div class="drawer-body" data-offer-page="' + o.id + '"><div><h2>' + esc(o.cafe) + '</h2><p class="d-place">Made-up cafe, for this demo</p><p class="d-about">' + esc(o.about) + '</p></div><div class="of-slot" aria-live="polite">' + coupon(o) + "</div>" + (typeof cupCheck !== "undefined" ? cupCheck.html(o.id) : "") +
-      '<p class="note">' + (o.paid ? "Paid spot: the cafe would pay Crema to show this offer. " : "Free spot: a cafe’s first month would cost nothing. ") + "Offers never change a cafe’s rating.</p></div>";
+      '<p class="note">' + (o.paid ? "Sponsored, so this cafe would pay to be shown here. " : "") + "Offers never change a cafe’s rating.</p></div>";
     showDrawer();
   }
   function act(what){

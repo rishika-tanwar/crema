@@ -6,7 +6,6 @@
      CREMA-DEMO/1/<number>/<cafe>/<use>/<first name>/<coffees left>/<expires>
    ========================================================================== */
 var counter = (function(){
-  var CAFE_SITE = "https://crema-git-claude-project-thread-5r6t25-rt-a869.vercel.app/cafes/";
   var MINUTES = 5, KEY = "counterCode", tick = null, onConfirm = {};
 
   // Six digits that can also be typed by hand: the cafe, pass or offer, three at random, and a check digit
@@ -53,7 +52,7 @@ var counter = (function(){
       '<p class="ct-what"><b>' + esc(c.gets) + "</b><span>" + esc(c.name) + "</span></p>" + cup(text(c), "Demo QR code for " + c.name) +
       '<p class="ct-number" aria-label="Number ' + c.number.split("").join(" ") + '">' + c.number.slice(0, 3) + " " + c.number.slice(3) + '</p><p class="ct-left" id="ctLeft"></p>' +
       "<p class=\"ct-next\">They scan it or type the number, then tap Confirm. " + (c.use === "pass" ? "You don’t pay for the coffee." : "The offer comes off your bill.") + ' <button type="button" class="linklike" data-how>How it works</button></p>' +
-      '<div class="ct-demo"><p>Demo: no cafe can scan this yet.</p><a href="' + CAFE_SITE + "#/guest/" + encodeURIComponent(text(c)) + '">See what the cafe sees</a><button type="button" data-after>Skip to after the scan</button></div></div>';
+      '<div class="ct-demo"><p>Demo: no cafe can scan this yet.</p><button type="button" data-after>Pretend they scanned it</button></div></div>';
     if (!d.open) d.showModal();
     clearInterval(tick); countdown(c); tick = setInterval(function(){ countdown(c); }, 1000);
   }

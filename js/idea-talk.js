@@ -1,7 +1,7 @@
 /* ==========================================================================
    Crema · idea-talk.js  ·  "A question for the table" (an idea to try)
-   Something to talk about while the coffee comes. It opens from "Around your
-   cup". To remove it: delete this file and its <script> line in index.html, and
+   Something to talk about while the coffee comes. It opens from "What
+   should I order?". To remove it: delete this file and its <script> line in index.html, and
    the "A question for the table" part of css/ideas.css.
    ========================================================================== */
 var tableTalk = (() => {
