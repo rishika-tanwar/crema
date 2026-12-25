@@ -1,0 +1,178 @@
+/* ==========================================================================
+   Crema · plan.css
+   Plan a visit, compare cafes, and cafes close by
+   ========================================================================== */
+
+/* ---------- Plan a visit ---------- */
+.visit-when {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.visit-status {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.visit-status.ok {
+  color: var(--sage);
+}
+
+.visit-status.bad {
+  color: var(--rose);
+}
+
+#visitText {
+  line-height: 1.5;
+}
+
+.visit-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Compare ---------- */
+.compare-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: var(--green-soft);
+}
+
+.compare-prompt p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.compare-modal {
+  width: min(860px, calc(100vw - 32px));
+}
+
+.compare-scroll {
+  overflow-x: auto;
+}
+
+.compare {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.compare th,
+.compare td {
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare tr:last-child td {
+  border-bottom: 0;
+}
+
+.compare tr > :first-child {
+  width: 104px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.compare mark {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--green-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The cafe names on top are Crema's own dropdowns (js/dropdown.js) */
+.compare .cdrop {
+  display: flex;
+}
+
+.compare .cdrop-btn {
+  width: 100%;
+  height: 46px;
+  padding: 0 10px 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 14px;
+  text-align: left;
+}
+
+.compare .cdrop-btn:hover,
+.compare .is-open .cdrop-btn {
+  border-color: var(--green);
+}
+
+.compare .cdrop-menu {
+  width: 100%;
+  min-width: 190px;
+  max-width: none;
+}
+
+.compare th:last-child .cdrop-menu {
+  left: auto;
+  right: 0;
+}
+
+/* ---------- Close by (cafe details) ---------- */
+.nearby {
+  display: grid;
+  gap: 10px;
+}
+
+.nearby button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+}
+
+.nearby b {
+  font-weight: 600;
+}
+
+.nearby span {
+  grid-row: 2;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.nearby em {
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nearby button:hover b {
+  color: var(--crema);
+}
+
+@media (max-width: 600px) {
+  .visit-acts .btn {
+    flex: 1 1 44%;
+  }
+
+  .visit-acts .btn-primary {
+    flex-basis: 100%;
+  }
+
+  .compare-prompt {
+    flex-wrap: wrap;
+  }
+}

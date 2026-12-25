@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Crema · ideas.css
+   Ideas to try, one part each. Every idea has its own js/idea-….js file, and
+   can be taken out without touching the others.
+   ========================================================================== */
+
+/* ---------- Around your cup (js/idea-around.js) ---------- */
+.ar-table { --top-wood: #c9ab88; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px) minmax(0, 1fr); gap: 8px 36px; align-items: center; padding: clamp(20px, 3vw, 40px) clamp(16px, 3vw, 44px); border-radius: 40px; background: var(--top-wood); box-shadow: inset 0 0 0 10px rgb(91 58 45 / .16), var(--shadow); color: var(--bean); }
+html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
+.ar-cupspot { grid-column: 2; grid-row: 1 / span 2; }
+.ar-cup { display: block; width: 100%; height: auto; overflow: visible; stroke: none; }
+.ar-slide { transform-origin: 150px 150px; transition: transform .8s var(--ease); }
+.ar-cupspot:hover .ar-slide { transform: translate(20px, -12px) rotate(16deg); }
+.ar-thing { display: flex; align-items: center; gap: 16px; padding: 14px 12px; border: 0; border-radius: 20px; background: none; text-align: left; color: inherit; }
+.ar-thing:nth-of-type(odd) { grid-column: 1; }
+.ar-thing:nth-of-type(even) { grid-column: 3; }
+.ar-coaster { position: relative; flex: none; display: grid; place-items: center; width: 134px; height: 134px; border-radius: 50%; background: rgb(255 253 250 / .42); box-shadow: inset 0 0 0 1.5px rgb(91 58 45 / .22), inset 0 0 0 7px transparent, inset 0 0 0 8px rgb(91 58 45 / .12); transition: background-color .35s var(--ease); }
+.ar-thing svg { width: 104px; height: 104px; stroke: none; transition: transform .5s var(--ease); }
+.ar-thing:is(:hover, :focus-visible) .ar-coaster { background: rgb(255 253 250 / .74); }
+.ar-thing:is(:hover, :focus-visible) svg { transform: translateY(-6px) rotate(-5deg) scale(1.05); }
+.ar-thing b, .ar-thing small { display: block; }
+.ar-thing b { font: 400 23px/1.18 var(--logo); text-wrap: balance; }
+.ar-thing small { margin-top: 3px; font-size: 14.5px; line-height: 1.4; }
+.ar-thing:focus-visible { outline-color: var(--bean); }
+
+/* Shared by the two small windows below */
+.idea-modal { width: min(500px, calc(100vw - 32px)); }
+
+/* ---------- What should I order? (js/idea-order.js) ---------- */
+.or-ask { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; border: 0; }
+.or-ask legend { margin-bottom: 6px; font-weight: 600; font-size: 14.5px; }
+.or-ask input { position: absolute; opacity: 0; pointer-events: none; }
+.or-ask span { display: grid; place-items: center; min-height: 46px; border: 1.5px solid var(--line); border-radius: 12px; font-weight: 500; cursor: pointer; transition: background-color .25s, border-color .25s, color .25s; }
+.or-ask span:hover { border-color: var(--caramel); }
+.or-ask input:checked + span { border-color: var(--crema-fill); background: var(--crema-fill); color: var(--milk); }
+.or-ask input:focus-visible + span { outline: 2.5px solid var(--crema); outline-offset: 2px; }
+.or-answer { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 18px; min-height: 172px; padding: 16px 18px; border-radius: 16px; background: #40503b; color: var(--milk); }
+.or-answer svg { width: 112px; height: 112px; stroke: none; animation: pageIn .5s var(--ease); }
+.or-answer .or-steam { fill: none; stroke: var(--milk); stroke-width: 4; stroke-linecap: round; }
+.or-answer h3 { font-size: 23px; line-height: 1.2; color: inherit; }
+.or-answer p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; }
+
+/* ---------- A question for the table (js/idea-talk.js) ---------- */
+.tt-card { display: grid; place-items: center; min-height: 230px; margin: 0; padding: 28px; border-radius: 18px; background: #5b3a2d; box-shadow: inset 0 0 0 8px #5b3a2d, inset 0 0 0 9.5px rgb(217 180 111 / .7); color: var(--milk); font: 600 27px/1.3 var(--display); text-align: center; text-wrap: balance; }
+.tt-card.turn { animation: ttTurn .55s var(--ease); }
+@keyframes ttTurn { from { transform: perspective(900px) rotateY(80deg); opacity: .3; } }
+
+/* ---------- Cup Check (js/cupcheck.js) ---------- */
+.cc { padding: 20px; border-radius: 20px; background: #40503b; color: var(--milk); }
+.cc-head { display: flex; align-items: center; gap: 16px; }
+.cc-cup { flex: none; width: 74px; height: auto; stroke: none; overflow: visible; }
+.cc-coffee { animation: ccPour .7s var(--ease); }
+@keyframes ccPour { from { transform: translateY(12px); } }
+.cc h3 { font: 400 25px/1.1 var(--logo); color: inherit; }
+.cc p { margin: 0; font-size: 14.5px; line-height: 1.45; color: rgb(var(--milk-rgb) / .9); }
+.cc-head p { margin-top: 4px; }
+.cc dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 0; }
+.cc dl > div { padding: 12px 14px; border: 1.5px dashed rgb(var(--milk-rgb) / .38); border-radius: 14px; }
+.cc dl > .known { border: 1.5px solid transparent; background: rgb(var(--milk-rgb) / .13); }
+.cc dt { display: flex; align-items: center; gap: 7px; font-size: 14px; color: rgb(var(--milk-rgb) / .88); }
+.cc dd { margin: 4px 0 0; font-size: 15px; line-height: 1.3; }
+.cc .known dd { font-weight: 600; }
+.cc-icon { flex: none; width: 19px; height: 19px; fill: none; stroke: var(--gilt); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-top: 16px; }
+.cc-foot p { flex: 1 1 190px; }
+.cc :is(.cc-foot, .cc-ask) button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--milk); font: 600 15px/1.3 var(--sans); color: #2b1d16; transition: background-color .25s; }
+.cc :is(.cc-foot, .cc-ask) button:hover { background: #e6cfb1; }
+.cc button:focus-visible { outline-color: var(--gilt); }
+.cc :is(legend, h3):focus { outline: 0; }
+.cc-ask { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; border: 0; animation: pageIn .45s var(--ease); }
+.cc-ask legend { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; font-weight: 600; font-size: 18px; }
+.cc-ask legend .cc-icon { width: 24px; height: 24px; }
+.cc .cc-ask button { text-align: left; }
+.cc .cc-ask .on { box-shadow: inset 0 0 0 3px var(--gilt); }
+.cc .cc-ask .cc-skip { background: none; box-shadow: inset 0 0 0 1.5px rgb(var(--milk-rgb) / .45); color: var(--milk); }
+.cc .cc-ask .cc-skip:hover { background: rgb(var(--milk-rgb) / .12); }
+.cc .cc-count { margin-top: 12px; font-size: 14px; }
+
+.cc-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); align-items: center; gap: 32px 64px; margin-top: clamp(56px, 8vw, 104px); padding: clamp(28px, 5vw, 60px); border-radius: 32px; background: #5b3a2d; color: var(--milk); }
+.cc-home h2 { font: 400 clamp(36px, 5vw, 58px)/1.06 var(--logo); letter-spacing: -.8px; color: inherit; text-wrap: balance; }
+.cc-home .cp-tag { color: var(--gilt); }
+.cc-home > div:first-child > p:not(.cp-tag) { max-width: 48ch; margin: 12px 0 26px; line-height: 1.6; color: rgb(var(--milk-rgb) / .92); }
+.cc-sample { padding: 26px; box-shadow: 0 18px 40px rgb(43 29 22 / .34); }
+
+@media (max-width: 1020px) {
+  .ar-table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-radius: 28px; }
+  .ar-cupspot { grid-column: 1 / -1; grid-row: 1; width: 200px; justify-self: center; }
+  .ar-thing:nth-of-type(n) { grid-column: auto; }
+  .cc-home { gap: 28px 36px; }
+}
+@media (max-width: 760px) {
+  .ar-thing { flex-direction: column; gap: 6px; padding: 8px 6px 12px; text-align: center; }
+  .ar-coaster { width: 112px; height: 112px; }
+  .ar-thing svg { width: 84px; height: 84px; }
+  .ar-thing b { font-size: 19px; }
+  .or-answer { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
+  .or-answer svg { width: 84px; height: 84px; }
+  .tt-card { font-size: 23px; }
+  .cc-home { grid-template-columns: minmax(0, 1fr); }
+  .cc-home { padding: 32px 18px 18px; }
+  .cc-home > div:first-child { padding-inline: 6px; }
+  .cc, .cc-sample { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-card.turn, .cc-coffee, .cc-ask { animation: none; }
+}

@@ -7,7 +7,7 @@
   width: 100%;
   max-height: 60vh;
   object-fit: contain;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--foam);
 }
 
@@ -28,12 +28,12 @@
   gap: 8px;
   border: 1.5px solid var(--line);
   background: var(--paper);
-  border-radius: 99px;
+  border-radius: 8px;
   padding: 6px 14px 6px 6px;
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-2);
-  transition: all .2s;
+  transition: border-color .2s;
 }
 
 .share-tpls button:hover {
@@ -42,8 +42,8 @@
 }
 
 .share-tpls button.active {
-  border-color: var(--mocha);
-  background: var(--mocha);
+  border-color: var(--crema);
+  background: var(--crema-fill);
   color: #fff;
 }
 
@@ -75,7 +75,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  border-radius: 18px;
+  border-radius: 12px;
   background: repeating-linear-gradient(45deg,var(--foam),var(--foam) 10px,var(--cream) 10px,var(--cream) 20px);
 }
 
@@ -85,8 +85,8 @@
   height: min(48vh,520px);
   max-height: none;
   aspect-ratio: 9/16;
-  border-radius: 14px;
-  box-shadow: 0 18px 40px rgba(43,29,22,.25);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px rgb(var(--shade) / .25);
   background: none;
 }
 

@@ -34,6 +34,19 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 - **Feedback and suggestions.** People can suggest a missing cafe; each one is checked on Google before it is listed.
 - **Little touches.** Light and dark themes, an optional cafe jazz soundtrack, and an opening quote.
 
+- **Home page for everyone.** Anyone can look at the home page; a city, mood, cafe or the journal asks for a login first, then carries on there.
+- **Open right now.** Four cafes that suit the hour, in the visitor's city (with their permission) or one they pick.
+- **Mood tables.** Tap a mood and its best cafes open underneath. The eight tables are drawn in `js/tables.js`.
+- **Plan and compare.** Pick a time and send it on WhatsApp or add it to a calendar; compare up to three cafes side by side; see what's close by.
+- **Cup Check.** Note a cafe's Wi-Fi, plugs, laptops and noise (`js/cupcheck.js`). Answers stay on the device; nobody else sees them yet.
+- **Cafe links.** Every cafe has its own address (`#/cafe/jaipur/tapri-central/jp-tapri`).
+
+### Coming later
+
+Brew Pass and offers from cafes show as "coming soon" (`js/soon.js`). The working demo of both, with the app for
+cafe owners in `cafes/`, is kept on the **`phase-2`** branch. The site as it was before this redesign is on
+`live-before-redesign`.
+
 ## Install the app
 
 Crema is a Progressive Web App (PWA). Installing it adds an icon to your home screen or desktop; it then
@@ -58,7 +71,8 @@ You can also install it any time from **Install the app** in the profile menu.
 | Hosting | Vercel, deployed automatically from the `main` branch |
 | Build | `build.mjs` with esbuild (CSS) and javascript-obfuscator (JS) |
 | Offline and install | Web app manifest and a service worker (`sw.js`) |
-| Fonts | DM Serif Display, Playfair Display, Inter |
+| Fonts | Playfair Display for headings, Inter for text, DM Serif Display for the wordmark and the home page headline |
+| Line drawing | [Hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques, MIT |
 
 ## Project structure
 
@@ -81,7 +95,7 @@ crema/
 │   ├── data.js             hand-picked cities and cafes (add new ones here)
 │   ├── cloud.js            Supabase: accounts, journal, reviews
 │   ├── live.js             Google cafes and city updates
-│   ├── home.js  explore.js  map.js  drawer.js  journal.js  passport.js ...
+│   ├── home.js  finder.js  now.js  visit.js  compare.js  explore.js  drawer.js ...
 │   ├── main.js             starts the app
 │   └── vendor/             Leaflet and Supabase libraries
 ├── supabase/               database setup scripts and the cafe sync function

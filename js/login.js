@@ -3,7 +3,7 @@
    Opening quote and the login page
    ========================================================================== */
 
-/* ---------- Opening splash: a coffee line over a frosted blur ---------- */
+/* ---------- The opening line, a different one each visit ---------- */
 var COFFEE_QUOTES = [
   "A little cafe,<br>picked <em>just for you.</em>",
   "Find the cafe you'll love<br><em>to sip in.</em>",
@@ -15,99 +15,241 @@ var COFFEE_QUOTES = [
   "Pour slowly. Sip softly.<br><em>Stay a while.</em>",
   "Life is short.<br>Find the cafe <em>worth the trip.</em>"
 ];
-function runSplash(done){
-  var el = $("#splash"), last = store.get("lastQuote", -1), i;
-  do { i = Math.floor(Math.random() * COFFEE_QUOTES.length); } while (i === last && COFFEE_QUOTES.length > 1);
+function runSplash(done) {
+  var el = $("#splash"),
+    last = store.get("lastQuote", -1),
+    i;
+  do {
+    i = Math.floor(Math.random() * COFFEE_QUOTES.length);
+  } while (i === last && COFFEE_QUOTES.length > 1);
   store.set("lastQuote", i);
-  $("#splashQuote").innerHTML = '<span class="qm">&ldquo;</span>' + COFFEE_QUOTES[i] + '<span class="qm">&rdquo;</span>';
+  $("#splashQuote").innerHTML = `“${COFFEE_QUOTES[i]}”`;
   document.body.style.overflow = "hidden";
   var closed = false;
-  function close(){ if (closed) return; closed = true; el.classList.add("out"); document.body.style.overflow = ""; setTimeout(function(){ el.hidden = true; if (done) done(); }, 600); }
+  function close() {
+    if (closed) return;
+    closed = true;
+    el.classList.add("out");
+    document.body.style.overflow = "";
+    setTimeout(function () {
+      el.hidden = true;
+      if (done) done();
+    }, 600);
+  }
   el.onclick = close;
-  document.addEventListener("keydown", function k(e){ document.removeEventListener("keydown", k); close(); });
+  document.addEventListener("keydown", function k(e) {
+    document.removeEventListener("keydown", k);
+    close();
+  });
   setTimeout(close, 1900);
 }
-/* ---------- Login page: name, email and password, shown on open until you're in ---------- */
-var gateMode = "signup";
-function openGate(mode){
+/* ---------- Login page: name, email and password ----------
+   The home page is open to everyone. Going further (a city, a mood, a cafe, the
+   journal) asks for a login first, then carries on to what they tapped. */
+var gateMode = "signup",
+  gateNext = null; // { go: what to do once they're in, says: "Tapri Central opens" }
+function loginFirst(says, go) {
+  if (currentUser()) return false;
+  gateNext = { go: go, says: says };
+  openGate("signup");
+  return true;
+}
+// "Back to home": leave the login page without logging in
+function leaveGate() {
+  gateNext = null;
+  closeGate();
+  if (currentPage() !== "home") location.hash = "#/";
+}
+function openGate(mode) {
   setGateMode(mode || "signup");
-  ["gateName","gateEmail","gatePassword"].forEach(function(id){ $("#" + id).value = ""; setErr(id, ""); });
-  var g = $("#gate"); g.classList.remove("out"); g.hidden = false;
+  ["gateName", "gateEmail", "gatePassword"].forEach(function (id) {
+    $("#" + id).value = "";
+    setErr(id, "");
+  });
+  var g = $("#gate");
+  clearTimeout(closeGate.t);
+  g.classList.remove("out");
+  g.hidden = false;
   document.body.classList.add("gated");
-  if ($("#splash").hidden) setTimeout(function(){ (gateMode === "signup" ? $("#gateName") : $("#gateEmail")).focus(); }, 60);
+  if ($("#splash").hidden)
+    setTimeout(function () {
+      (gateMode === "signup" ? $("#gateName") : $("#gateEmail")).focus();
+    }, 60);
 }
-function closeGate(){
-  var g = $("#gate"); g.classList.add("out");
+function closeGate() {
+  var g = $("#gate");
+  g.classList.add("out");
   document.body.classList.remove("gated");
-  setTimeout(function(){ g.hidden = true; g.classList.remove("out"); }, 450);
+  clearTimeout(closeGate.t);
+  closeGate.t = setTimeout(function () {
+    g.hidden = true;
+    g.classList.remove("out");
+  }, 450);
 }
-function setGateMode(m){
+function setGateMode(m) {
   gateMode = m;
   var up = m === "signup";
   $("#gateNameField").hidden = !up;
   $("#gateTitle").textContent = up ? "Create your account" : "Welcome back";
-  $("#gateSub").textContent = up ? "It takes ten seconds. Then the cafes are all yours." : "Sign in to pick up where you left off.";
+  gateGreeting();
   $("#gateSubmit").textContent = up ? "Create account" : "Sign in";
   $("#gateSwitchText").textContent = up ? "Already have an account?" : "New to Crema?";
   $("#gateSwitch").textContent = up ? "Sign in" : "Create an account";
   $("#gatePassword").setAttribute("autocomplete", up ? "new-password" : "current-password");
   $("#gatePassword").placeholder = up ? "6+ characters, with a number" : "Your password";
-  var msg = $("#gateMsg"); if (msg) msg.remove();
-  ["gateName","gateEmail","gatePassword"].forEach(function(id){ setErr(id, ""); });
-}
-function gateMessage(text){
   var msg = $("#gateMsg");
-  if (!msg) { msg = document.createElement("p"); msg.id = "gateMsg"; msg.className = "gate-msg"; $("#gateSubmit").insertAdjacentElement("beforebegin", msg); }
+  if (msg) msg.remove();
+  ["gateName", "gateEmail", "gatePassword"].forEach(function (id) {
+    setErr(id, "");
+  });
+}
+// Say what's waiting: the cafe from a link, or whatever they just tapped
+function gateGreeting() {
+  var up = gateMode === "signup",
+    cafe = !gateNext && currentPage() === "explore" && cafeById(readExploreParams().cafe),
+    says = cafe ? cafe.name + " opens" : gateNext && gateNext.says;
+  $("#gateSub").textContent = says
+    ? (up ? "It takes ten seconds. Then " : "Sign in and ") + says + " right up."
+    : up
+      ? "It takes ten seconds. Then the cafes are all yours."
+      : "Sign in to pick up where you left off.";
+}
+function gateMessage(text) {
+  var msg = $("#gateMsg");
+  if (!msg) {
+    msg = document.createElement("p");
+    msg.id = "gateMsg";
+    msg.className = "gate-msg";
+    $("#gateSubmit").insertAdjacentElement("beforebegin", msg);
+  }
   msg.textContent = text;
 }
-function gateWelcome(name, isNew){
-  closeGate(); renderProfile(); refreshCurrentPage();
-  toast(isNew ? "Welcome to Crema, " + name.split(" ")[0] + "!" : "Welcome back, " + name.split(" ")[0] + "!");
-  setTimeout(function(){ if (window.showSoundInvite) showSoundInvite(); }, 600);
-  setTimeout(function(){ if (window.showInstallCard) showInstallCard(false); }, 6000);
+function gateWelcome(name, isNew) {
+  closeGate();
+  renderProfile();
+  var next = gateNext;
+  gateNext = null;
+  refreshCurrentPage();
+  if (next) next.go();
+  else if (currentPage() !== "home") route();
+  toast(
+    isNew ? "Welcome to Crema, " + name.split(" ")[0] + "!" : "Welcome back, " + name.split(" ")[0] + "!"
+  );
+  setTimeout(function () {
+    if (window.showSoundInvite) showSoundInvite();
+  }, 600);
+  setTimeout(function () {
+    if (window.showInstallCard) showInstallCard(false);
+  }, 6000);
 }
-function submitGate(e){
+function submitGate(e) {
   e.preventDefault();
   var up = gateMode === "signup";
   var name = $("#gateName").value.trim().replace(/\s+/g, " ");
   var email = $("#gateEmail").value.trim().toLowerCase();
   var pass = $("#gatePassword").value;
-  var ok = true, all = users();
+  var ok = true,
+    all = users();
   if (up) {
-    var nErr = !name ? "Please enter your name" : name.length < 2 ? "Name must be at least 2 letters" : !/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'-]*$/.test(name) ? "Use letters only (spaces, dots and hyphens are fine)" : "";
-    setErr("gateName", nErr); if (nErr) ok = false;
+    var nErr = !name
+      ? "Please enter your name"
+      : name.length < 2
+        ? "Name must be at least 2 letters"
+        : !/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'-]*$/.test(name)
+          ? "Use letters only (spaces, dots and hyphens are fine)"
+          : "";
+    setErr("gateName", nErr);
+    if (nErr) ok = false;
   }
-  var eErr = !email ? "Please enter your email" : !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? "That email doesn't look right (example: you@gmail.com)" : "";
-  if (!eErr && !cloud.configured() && up && all[email]) eErr = "An account with this email already exists. Tap \"Sign in\" below.";
-  if (!eErr && !cloud.configured() && !up && !all[email]) eErr = "No account with this email yet. Tap \"Create an account\" below.";
-  setErr("gateEmail", eErr); if (eErr) ok = false;
-  var pErr = !pass ? "Please enter a password" : up && pass.length < 6 ? "Use at least 6 characters" : up && !/[0-9]/.test(pass) ? "Add at least one number" : "";
-  if (!pErr && !eErr && !cloud.configured() && !up && all[email].pass !== hashPass(email, pass)) pErr = "Wrong password. Please try again.";
-  setErr("gatePassword", pErr); if (pErr) ok = false;
-  if (!ok) { var bad = $("#gateForm .field.invalid input"); if (bad) bad.focus(); return; }
-
-  if (cloud.configured() && !cloud.on()) { setErr("gateEmail", "Couldn't connect to the Crema database, so no account was made. Check your internet, refresh the page and try again."); return; }
-  if (cloud.on()) {
-    var btn = $("#gateSubmit"), label = btn.textContent;
-    btn.disabled = true; btn.textContent = "Please wait…";
-    (up ? cloud.signUp(name, email, pass) : cloud.signIn(email, pass)).then(function(r){
-      btn.disabled = false; btn.textContent = label;
-      if (r && r.confirm) { setGateMode("signin"); $("#gateEmail").value = email; gateMessage("We sent a confirmation link to " + email + ". Click it, then sign in here."); return; }
-      var me = currentUser(); gateWelcome(me ? me.name : name || email, up);
-    }).catch(function(err){
-      btn.disabled = false; btn.textContent = label;
-      var f = friendlyAuthError(err); setErr(String(f.field || "authEmail").replace(/^auth/, "gate"), f.msg);
-    });
+  var eErr = !email
+    ? "Please enter your email"
+    : !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)
+      ? "That email doesn't look right (example: you@gmail.com)"
+      : "";
+  if (!eErr && !cloud.configured() && up && all[email])
+    eErr = 'An account with this email already exists. Tap "Sign in" below.';
+  if (!eErr && !cloud.configured() && !up && !all[email])
+    eErr = 'No account with this email yet. Tap "Create an account" below.';
+  setErr("gateEmail", eErr);
+  if (eErr) ok = false;
+  var pErr = !pass
+    ? "Please enter a password"
+    : up && pass.length < 6
+      ? "Use at least 6 characters"
+      : up && !/[0-9]/.test(pass)
+        ? "Add at least one number"
+        : "";
+  if (!pErr && !eErr && !cloud.configured() && !up && all[email].pass !== hashPass(email, pass))
+    pErr = "Wrong password. Please try again.";
+  setErr("gatePassword", pErr);
+  if (pErr) ok = false;
+  if (!ok) {
+    var bad = $("#gateForm .field.invalid input");
+    if (bad) bad.focus();
     return;
   }
-  if (up) { all[email] = { name: name, email: email, pass: hashPass(email, pass), favs: [] }; saveUsers(all); }
+
+  if (cloud.configured() && !cloud.on()) {
+    setErr(
+      "gateEmail",
+      "Couldn't connect to the Crema database, so no account was made. Check your internet, refresh the page and try again."
+    );
+    return;
+  }
+  if (cloud.on()) {
+    var btn = $("#gateSubmit"),
+      label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Please wait…";
+    (up ? cloud.signUp(name, email, pass) : cloud.signIn(email, pass))
+      .then(function (r) {
+        btn.disabled = false;
+        btn.textContent = label;
+        if (r && r.confirm) {
+          setGateMode("signin");
+          $("#gateEmail").value = email;
+          gateMessage("We sent a confirmation link to " + email + ". Click it, then sign in here.");
+          return;
+        }
+        var me = currentUser();
+        gateWelcome(me ? me.name : name || email, up);
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = label;
+        var f = friendlyAuthError(err);
+        setErr(String(f.field || "authEmail").replace(/^auth/, "gate"), f.msg);
+      });
+    return;
+  }
+  if (up) {
+    all[email] = { name: name, email: email, pass: hashPass(email, pass), favs: [] };
+    saveUsers(all);
+  }
   store.set("session", email);
   gateWelcome(up ? name : all[email].name, up);
 }
-function bindGate(){
+function bindGate() {
   $("#gateForm").addEventListener("submit", submitGate);
-  $("#gateSwitch").onclick = function(){ setGateMode(gateMode === "signup" ? "signin" : "signup"); (gateMode === "signup" ? $("#gateName") : $("#gateEmail")).focus(); };
-  $("#gateEye").onclick = function(){ var i = $("#gatePassword"), show = i.type === "password"; i.type = show ? "text" : "password"; this.textContent = show ? "Hide" : "Show"; this.setAttribute("aria-label", show ? "Hide password" : "Show password"); };
-  ["gateName","gateEmail","gatePassword"].forEach(function(id){ $("#" + id).addEventListener("input", function(){ setErr(id, ""); }); });
+  $("#gateSwitch").onclick = function () {
+    setGateMode(gateMode === "signup" ? "signin" : "signup");
+    (gateMode === "signup" ? $("#gateName") : $("#gateEmail")).focus();
+  };
+  $("#gateBack").onclick = leaveGate;
+  $("#gate").addEventListener("keydown", function (e) {
+    if (e.key === "Escape") leaveGate();
+  });
+  $("#gateEye").onclick = function () {
+    var i = $("#gatePassword"),
+      show = i.type === "password";
+    i.type = show ? "text" : "password";
+    this.textContent = show ? "Hide" : "Show";
+    this.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  };
+  ["gateName", "gateEmail", "gatePassword"].forEach(function (id) {
+    $("#" + id).addEventListener("input", function () {
+      setErr(id, "");
+    });
+  });
 }
 bindGate();

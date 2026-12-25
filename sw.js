@@ -4,7 +4,7 @@
    - Crema's own files, icons and Google Fonts: show the saved copy, refresh it in the background.
    - Everything else (Supabase accounts, Google Maps and Places): never saved, always live.
    Change VERSION to throw away every saved file on the next visit. */
-var VERSION = "crema-v1";
+var VERSION = "crema-v2";
 var SHELL = ["./", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", function(e){
