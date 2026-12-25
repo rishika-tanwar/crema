@@ -20,21 +20,23 @@
 
   <!-- Styles: map library first, then Crema, one file per part of the app -->
   <link rel="stylesheet" href="css/vendor/leaflet.css">
-  <link rel="stylesheet" href="css/base.css?v=20261225j">
-  <link rel="stylesheet" href="css/layout.css?v=20261225j">
-  <link rel="stylesheet" href="css/home.css?v=20261225j">
-  <link rel="stylesheet" href="css/explore.css?v=20261225j">
-  <link rel="stylesheet" href="css/drawer.css?v=20261225j">
-  <link rel="stylesheet" href="css/journal.css?v=20261225j">
-  <link rel="stylesheet" href="css/share.css?v=20261225j">
-  <link rel="stylesheet" href="css/splash.css?v=20261225j">
-  <link rel="stylesheet" href="css/login.css?v=20261225j">
-  <link rel="stylesheet" href="css/social.css?v=20261225j">
-  <link rel="stylesheet" href="css/plan.css?v=20261225j">
-  <link rel="stylesheet" href="css/mobile.css?v=20261225j">
-  <link rel="stylesheet" href="css/install.css?v=20261225j">
-  <link rel="stylesheet" href="css/offers.css?v=20261225j">
-  <link rel="stylesheet" href="css/pass.css?v=20261225j">
+  <link rel="stylesheet" href="css/base.css?v=20261225k">
+  <link rel="stylesheet" href="css/layout.css?v=20261225k">
+  <link rel="stylesheet" href="css/home.css?v=20261225k">
+  <link rel="stylesheet" href="css/explore.css?v=20261225k">
+  <link rel="stylesheet" href="css/drawer.css?v=20261225k">
+  <link rel="stylesheet" href="css/journal.css?v=20261225k">
+  <link rel="stylesheet" href="css/share.css?v=20261225k">
+  <link rel="stylesheet" href="css/splash.css?v=20261225k">
+  <link rel="stylesheet" href="css/login.css?v=20261225k">
+  <link rel="stylesheet" href="css/social.css?v=20261225k">
+  <link rel="stylesheet" href="css/plan.css?v=20261225k">
+  <link rel="stylesheet" href="css/mobile.css?v=20261225k">
+  <link rel="stylesheet" href="css/install.css?v=20261225k">
+  <link rel="stylesheet" href="css/offers.css?v=20261225k">
+  <link rel="stylesheet" href="css/pass.css?v=20261225k">
+  <!-- Ideas to try. Each is one idea-….js file below, and one part of ideas.css -->
+  <link rel="stylesheet" href="css/ideas.css?v=20261225k">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the cafes</a>
@@ -81,7 +83,7 @@
     <div class="hero">
       <div class="hero-photo" aria-hidden="true"><div class="hero-img"></div><div class="steam"><i></i><i></i><i></i></div></div>
       <div class="hero-text">
-        <p class="hero-note"><svg viewBox="0 0 74 14" aria-hidden="true"><path d="M0 7h50"/><ellipse cx="62" cy="7" rx="8" ry="5.4" transform="rotate(-22 62 7)"/><path d="M55.5 9.8c4-.8 4.5-4.8 13-5.6"/></svg><span>Hand-picked cafes, just for you</span></p>
+        <p class="hero-note">Hand-picked cafes, just for you</p>
         <h1>Find the cafes<br>worth <em>the&nbsp;trip.</em></h1>
         <p class="lead">New in town or tired of the usual? We round up the best-loved cafes in every city, so the right one is just a click away.</p>
         <div class="row"><a href="#cities" class="btn btn-cream" id="heroCta">Choose your city</a><a href="#/explore" class="btn btn-outline" id="heroMap">See the map</a></div>
@@ -131,11 +133,6 @@
     <!-- 3. Browse by mood: tap a tile and its cafes open underneath -->
     <section class="moods reveal" id="moods" aria-labelledby="moodsTitle">
       <div class="section-head"><h2 id="moodsTitle">What are you in the mood for?</h2><p id="moodsSub"></p>
-        <!-- While Rishika chooses between the two looks. Then the other look and this switch go. -->
-        <div class="look-switch" id="lookSwitch" role="group" aria-label="Two looks for these tiles">
-          <button type="button" data-look-pick="1">First look</button>
-          <button type="button" data-look-pick="2">New look</button>
-        </div>
       </div>
       <div class="mood-grid" id="moodGrid"></div>
     </section>
@@ -159,9 +156,9 @@
 
     <!-- Brew Pass (demo) -->
     <section class="cp-home reveal" aria-labelledby="cpHomeTitle">
-      <div><h2 id="cpHomeTitle"><span class="cp-name">Br<i>e</i>w Pass</span></h2><p class="cp-tag">One pass. Coffee at cafes across your city.</p><p>Buy ten coffees at once, then have each one somewhere new. It isn’t on sale yet, but you can play with the demo and tell us if you’d use it.</p>
+      <div><h2 id="cpHomeTitle"><span class="cp-name">Br<i>e</i>w Pass</span></h2><p class="cp-tag">One pass. Coffee at cafes across your city.</p><p>Pay for ten coffees at once, then have them at any cafe on the pass by showing a QR code. It isn’t on sale yet. Play with the demo and tell us if you’d use it.</p>
         <a class="btn btn-primary" href="#/pass">Try Brew Pass</a></div>
-      <a class="tile cp-card" href="#/pass" tabindex="-1" aria-hidden="true"><span class="cp-card-top"><span>Crema</span><span>Demo</span></span><span class="cp-card-mid"><span class="cp-name">Br<i>e</i>w Pass</span><span class="cp-card-price">₹1,599<small>10 coffees</small></span></span><span class="cp-card-foot"><span>Any cafe on the pass</span><span>One a day</span></span></a>
+      <div id="cpHomeCard"></div>
     </section>
 
     <!-- Last call -->
@@ -439,41 +436,48 @@
 <script src="js/vendor/leaflet.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/vendor/hairline.js"></script>
+<script src="js/vendor/qrcode.js"></script>
 
 <!-- Crema: these load in order, each file builds on the ones above it -->
-<script src="js/config.js?v=20261225j"></script>
-<script src="js/data.js?v=20261225j"></script>
-<script src="js/core.js?v=20261225j"></script>
-<script src="js/cloud.js?v=20261225j"></script>
-<script src="js/live.js?v=20261225j"></script>
-<script src="js/auth.js?v=20261225j"></script>
-<script src="js/skylines.js?v=20261225j"></script>
-<script src="js/tables.js?v=20261225j"></script>
-<script src="js/home.js?v=20261225j"></script>
-<script src="js/finder.js?v=20261225j"></script>
-<script src="js/cups.js?v=20261225j"></script>
-<script src="js/locate.js?v=20261225j"></script>
-<script src="js/now.js?v=20261225j"></script>
-<script src="js/visit.js?v=20261225j"></script>
-<script src="js/compare.js?v=20261225j"></script>
-<script src="js/map.js?v=20261225j"></script>
-<script src="js/dropdown.js?v=20261225j"></script>
-<script src="js/explore.js?v=20261225j"></script>
-<script src="js/journal.js?v=20261225j"></script>
-<script src="js/features.js?v=20261225j"></script>
-<script src="js/passport.js?v=20261225j"></script>
-<script src="js/sound.js?v=20261225j"></script>
-<script src="js/share.js?v=20261225j"></script>
-<script src="js/drawer.js?v=20261225j"></script>
-<script src="js/offers.js?v=20261225j"></script>
-<script src="js/pass.js?v=20261225j"></script>
-<script src="js/router.js?v=20261225j"></script>
-<script src="js/photos.js?v=20261225j"></script>
-<script src="js/login.js?v=20261225j"></script>
-<script src="js/main.js?v=20261225j"></script>
-<script src="js/social.js?v=20261225j"></script>
-<script src="js/suggest.js?v=20261225j"></script>
-<script src="js/inbox.js?v=20261225j"></script>
-<script src="js/install.js?v=20261225j"></script>
+<script src="js/config.js?v=20261225k"></script>
+<script src="js/data.js?v=20261225k"></script>
+<script src="js/core.js?v=20261225k"></script>
+<script src="js/cloud.js?v=20261225k"></script>
+<script src="js/live.js?v=20261225k"></script>
+<script src="js/auth.js?v=20261225k"></script>
+<script src="js/skylines.js?v=20261225k"></script>
+<script src="js/tables.js?v=20261225k"></script>
+<script src="js/home.js?v=20261225k"></script>
+<script src="js/finder.js?v=20261225k"></script>
+<script src="js/cups.js?v=20261225k"></script>
+<script src="js/locate.js?v=20261225k"></script>
+<script src="js/now.js?v=20261225k"></script>
+<script src="js/visit.js?v=20261225k"></script>
+<script src="js/compare.js?v=20261225k"></script>
+<script src="js/map.js?v=20261225k"></script>
+<script src="js/dropdown.js?v=20261225k"></script>
+<script src="js/explore.js?v=20261225k"></script>
+<script src="js/journal.js?v=20261225k"></script>
+<script src="js/features.js?v=20261225k"></script>
+<script src="js/passport.js?v=20261225k"></script>
+<script src="js/sound.js?v=20261225k"></script>
+<script src="js/share.js?v=20261225k"></script>
+<script src="js/drawer.js?v=20261225k"></script>
+<script src="js/qr.js?v=20261225k"></script>
+<script src="js/idea-stamps.js?v=20261225k"></script>
+<script src="js/idea-cupcheck.js?v=20261225k"></script>
+<script src="js/offers.js?v=20261225k"></script>
+<script src="js/pass.js?v=20261225k"></script>
+<script src="js/idea-order.js?v=20261225k"></script>
+<script src="js/idea-talk.js?v=20261225k"></script>
+<script src="js/idea-around.js?v=20261225k"></script>
+<script src="js/router.js?v=20261225k"></script>
+<script src="js/photos.js?v=20261225k"></script>
+<script src="js/login.js?v=20261225k"></script>
+<script src="js/main.js?v=20261225k"></script>
+<script src="js/social.js?v=20261225k"></script>
+<script src="js/suggest.js?v=20261225k"></script>
+<script src="js/inbox.js?v=20261225k"></script>
+<script src="js/install.js?v=20261225k"></script>
 </body>
 </html>

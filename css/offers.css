@@ -31,6 +31,7 @@
 .of-coupon-end { display: grid; place-content: center; justify-items: center; gap: 4px; padding: 20px 14px; text-align: center; border-left: 2px dotted var(--tone); font-size: 14px; }
 .of-coupon-end p { margin: 0; }
 .of-coupon-end .of-code { font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.of-coupon-end .qr { width: 150px; height: 150px; margin-bottom: 6px; border-radius: 10px; }
 .of-slot .linklike { min-height: 44px; margin-top: 6px; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 1020px) {

@@ -27,14 +27,14 @@ var offers = (function(){
     return '<div class="of-coupon mood-' + o.art + '"><div class="of-coupon-main"><b>' + esc(o.tag) + "</b><p>" + esc(o.fine) + "</p><small>" + esc(o.when) + '</small></div><div class="of-coupon-end">' +
       (!c ? '<button type="button" class="btn btn-primary" data-of="get">Show the code</button>'
         : c.used ? "<p>Used. Enjoy it.</p>"
-        : '<p class="of-code">' + esc(o.code) + "</p><p>Show this when you pay.</p>") + "</div></div>" +
-      (c ? '<button type="button" class="linklike" data-of="' + (c.used ? "again" : "use") + '">' + (c.used ? "Try the demo again" : "Demo: tick it off, as the cafe would") + "</button>" : "");
+        : qrSvg("Crema demo offer, not valid. " + o.cafe + ", " + o.code, "Demo QR code for " + o.cafe) + '<p class="of-code">' + esc(o.code) + "</p><p>Show this when you pay.</p>") + "</div></div>" +
+      (c ? '<button type="button" class="linklike" data-of="' + (c.used ? "again" : "use") + '">' + (c.used ? "Try the demo again" : "Demo: scan it, as the cafe would") + "</button>" : "");
   }
   function open(id){
     var o = find(id); if (!o) return;
     state.activeId = null;
     $("#drawerContent").innerHTML = '<div class="d-hero of-hero mood-' + o.art + '">' + TABLES[o.art] + '<div class="of-close"><button type="button" class="icon-btn" data-of="close" aria-label="Close">' + ICON.close + "</button></div></div>" +
-      '<div class="drawer-body" data-offer-page="' + o.id + '"><div><h2>' + esc(o.cafe) + '</h2><p class="d-place">Made-up cafe, for this demo</p><p class="d-about">' + esc(o.about) + '</p></div><div class="of-slot" aria-live="polite">' + coupon(o) + "</div>" +
+      '<div class="drawer-body" data-offer-page="' + o.id + '"><div><h2>' + esc(o.cafe) + '</h2><p class="d-place">Made-up cafe, for this demo</p><p class="d-about">' + esc(o.about) + '</p></div><div class="of-slot" aria-live="polite">' + coupon(o) + "</div>" + (typeof cupCheck !== "undefined" ? cupCheck.html(o.id) : "") +
       '<p class="note">' + (o.paid ? "Paid spot: the cafe would pay Crema to show this offer. " : "Free spot: a cafe’s first month would cost nothing. ") + "Offers never change a cafe’s rating.</p></div>";
     showDrawer();
   }

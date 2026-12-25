@@ -491,7 +491,7 @@ var social = (function () {
       var b = document.createElement("button");
       b.type = "button";
       b.id = "myListsBtn";
-      b.innerHTML = 'My lists <span class="count">' + lists.length + "</span>";
+      b.innerHTML = LI("heart") + 'My lists <span class="count">' + lists.length + "</span>";
       b.onclick = function () {
         m.hidden = true;
         openMyLists();

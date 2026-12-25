@@ -31,6 +31,9 @@ var LI = (function () {
     walk: '<circle cx="13" cy="4.5" r="1.8"/><path d="m10 21 2-6-2-3 1-4 3 3 3 1M10 8l-3 2-1 3M12 15l3 2 1 4"/>',
     sort: '<path d="M4 7h16M7 12h10M10 17h4"/>',
     az: '<path d="M3.5 18 7 6l3.5 12M4.7 14h4.6M14 6h6l-6 12h6"/>',
+    bookmark: '<path d="M6.5 4h11v16L12 16l-5.5 4V4Z"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+    out: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
   };
   return function (n) {
@@ -40,7 +43,7 @@ var LI = (function () {
 /* ---------- Mood finder ---------- */
 var MOODS = [
   { kind: "romantic", emoji: LI("candle"), title: "Cozy date", line: "Soft lights, slow evenings" },
-  { kind: "work", emoji: LI("laptop"), title: "Work & wifi", line: "Plug points and long stays" },
+  { kind: "work", emoji: LI("laptop"), title: "Work & wifi", line: "Good for settling in" },
   { kind: "rooftop", emoji: LI("sunset"), title: "Sunset rooftop", line: "Golden hour with a view" },
   { kind: "dessert", emoji: LI("cake"), title: "Sweet tooth", line: "Cakes, bakes and waffles" },
   { kind: "heritage", emoji: LI("columns"), title: "Old-world charm", line: "Cafes with a story" },
@@ -67,18 +70,6 @@ function buildMoods() {
     if (mood) toggleMood(mood);
     else if (cafe) openCafe(cafe.dataset.cafe);
     else if (all) goExplore(all.dataset.city, all.dataset.all);
-  });
-  // Two looks to choose between, for now
-  const wear = look => {
-    $("#moods").dataset.look = look;
-    $$("[data-look-pick]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lookPick === look));
-  };
-  wear(store.get("moodLook", "1"));
-  $("#lookSwitch").addEventListener("click", e => {
-    const b = e.target.closest("[data-look-pick]");
-    if (!b) return;
-    store.set("moodLook", b.dataset.lookPick);
-    wear(b.dataset.lookPick);
   });
   // The tray hangs under the tile's row, and rows change with the window
   addEventListener("resize", () => {
@@ -120,6 +111,10 @@ function closeMoods() {
   $$("#moodGrid .mood-tray").forEach(tray => tray.remove());
 }
 
+// The mark a cup leaves on the table: two rings that don't quite close
+const COFFEE_RING =
+  '<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M31 5.2A23 23 0 1 1 20.5 6.4"/><path class="thin" d="M36 10.8A19 19 0 1 1 14.5 14.8"/></svg>';
+
 function trayHtml(mood, home) {
   // Nothing for this mood at home? Show the city that has the most.
   const count = city => moodCafes(mood.kind, city).length;
@@ -129,8 +124,10 @@ function trayHtml(mood, home) {
     <div class="tray-head">
       <h3>${esc(mood.title)} in ${esc(city)}</h3>
       ${city === home ? "" : `<p>Nothing like this in ${esc(home)} yet, so here's ${esc(city)}.</p>`}
-      <button type="button" class="btn btn-primary" data-all="${mood.kind}" data-city="${esc(city)}">
-        ${cafes.length > 4 ? `See all ${cafes.length}` : "See them on the map"}
+      <button type="button" class="see-all" data-all="${mood.kind}" data-city="${esc(city)}">
+        <span class="see-ring">${COFFEE_RING}${cafes.length}</span>
+        ${cafes.length > 4 ? "See them all" : "On the map"}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
       </button>
     </div>
     <div class="cafe-tiles">${cafes.slice(0, 4).map(cafeTile).join("")}</div>`;

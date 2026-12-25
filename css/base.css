@@ -5,37 +5,38 @@
 
 :root {
   /* Milk: the page, tiles and thin lines */
-  --cream: #f3e8d7;
-  --paper: #fbf4e8;
-  --foam: #ebdecb;
-  --line: #dfcfb8;
-  --latte: #cdb69b;
+  --cream: #e6d6c0;
+  --paper: #f2e6d4;
+  --foam: #dbc8af;
+  --line: #cdb99e;
+  --latte: #b89f82;
 
   /* Ink: headings, body text, small print (all readable on --cream) */
   --espresso: #2b1d16;
   --ink: #2b1d16;
-  --ink-2: #594a41;
-  --ink-3: #6c5c51;
+  --ink-2: #514239;
+  --ink-3: #5f4f45;
 
   /* Coffee, from dark roast to milky. Nothing here is orange, on purpose.
      --crema is for text and icons, --crema-fill for solid buttons and bands. */
   --crema: #6b4637;
   --crema-fill: #5b3a2d;
   --mocha: #40291f;
-  --caramel: #7a5847;
-  --sand: #e8d9c5;
+  --caramel: #6d4c3c;
+  --sand: #dcc9b0;
   --honey: #e6cfb1;
   --gold: #9c7a50;
-  --sage: #55694d;
+  --sage: #485a40;
 
   /* The one accent: a soft olive green, for the button to press next */
   --green: #52644c;
   --green-deep: #40503b;
   --green-soft: #dfe4d3;
 
-  /* Its partner, a dusky teal: for what's current, counted or marked, and for big dark panels */
-  --teal: #2f6064;
-  --teal-deep: #28494d;
+  /* For what's current, counted or marked, and for big dark panels. Coffee in the
+     cream theme (nothing bluish there), dusky teal by candlelight. */
+  --mark: #6b4637;
+  --mark-deep: #4a3026;
 
   /* Soft tints for quiet panels */
   --blush: #efd6d3;
@@ -49,9 +50,19 @@
   --step-2: var(--mustard-soft);
   --step-3: var(--blush);
   --step-text: var(--ink-2);
+  --step-cup: var(--caramel);
+
+  /* The three counts in the journal */
+  --stat-1: var(--blush);
+  --stat-2: var(--green-soft);
+  --stat-3: var(--mustard-soft);
+  --stat-text: var(--ink-2);
 
   /* A little paper grain, so the page is cream and not flat */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .31 0 0 0 0 .2 0 0 0 .26 -.075'/%3E%3C/filter%3E%3Cpath filter='url(%23g)' d='M0 0h220v220H0z'/%3E%3C/svg%3E");
+
+  /* A little wave, for the line under the chosen vibe */
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6'%3E%3Cpath d='M0 3Q4 -1 8 3T16 3' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E");
 
   --rose: #9a4850;
 
@@ -184,7 +195,7 @@ h3 {
 }
 
 .pill {
-  background: var(--teal);
+  background: var(--mark);
   color: var(--cream);
   border-radius: 8px;
   font-size: 12px;
@@ -576,6 +587,12 @@ main {
   margin-bottom: 28px;
 }
 
+/* js/qr.js: crisp squares, no outline */
+.qr {
+  display: block;
+  stroke: none;
+}
+
 html[data-theme="dark"] {
   --cream: #221813;
   --paper: #31231b;
@@ -595,13 +612,20 @@ html[data-theme="dark"] {
   --green: #5c7352;
   --green-deep: #526849;
   --green-soft: #46563c;
-  --teal: #9bcac6;
+  --mark: #9bcac6;
+  --mark-deep: #28494d;
   --blush: #6d4347;
   --mustard-soft: #655222;
-  --step-1: #4f6b4c;
-  --step-2: #80651f;
-  --step-3: #944f55;
-  --step-text: var(--milk);
+  --step-1: #d6c1a5;
+  --step-2: #c0a486;
+  --step-3: #a98b70;
+  --step-text: var(--bean);
+  --step-ink: var(--bean);
+  --step-cup: #5b3a2d;
+  --stat-1: #8a5054;
+  --stat-2: #56704b;
+  --stat-3: #80672b;
+  --stat-text: var(--milk);
   --grain: none;
   --rose: #e0a0a2;
   --focus: 223 196 166;

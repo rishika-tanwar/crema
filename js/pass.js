@@ -21,7 +21,11 @@ var coffeePass = (function(){
     { id: "s3", art: "romantic", name: "Placeholder & Sons", note: "Any hot coffee" },
     { id: "s4", art: "rooftop", name: "Cafe Demo", note: "Hot or iced latte" },
     { id: "s5", art: "dessert", name: "Test Kitchen Coffee", note: "Cappuccino or cold brew" },
-    { id: "s6", art: "heritage", name: "Pretend Tea House", note: "Masala chai or filter coffee" }
+    { id: "s6", art: "heritage", name: "Pretend Tea House", note: "Masala chai or filter coffee" },
+    { id: "s7", art: "aesthetic", name: "Mock Mocha Bar", note: "Mocha or hot chocolate" },
+    { id: "s8", art: "budget", name: "The Trial Roast", note: "Filter coffee or cutting chai" },
+    { id: "s9", art: "coffee", name: "Draft & Drip", note: "Pour-over or cold brew" },
+    { id: "s10", art: "romantic", name: "Cafe Not Yet", note: "Any coffee, hot or iced" }
   ];
   var tab = "pass", chosen = "ten", code = null, tick = null;
   var calc = { price: 280, perWeek: 5 };
@@ -47,23 +51,44 @@ var coffeePass = (function(){
 
   /* ---------- My pass ---------- */
   var NAME = '<span class="cp-name">Br<i>e</i>w Pass</span>';
-  function card(p){
-    var pl = p ? planOf(p) : PLANS[chosen], u = currentUser();
-    var foot = !p ? "One a day" : finished(p) ? "Finished" : p.plan === "daily" ? "Day " + dayNumber(p) + " of " + DAYS : count(left(p), "coffee", "coffees") + " left";
-    return '<div class="cp-card' + ((p ? p.plan : chosen) === "daily" ? " cp-daily" : "") + '"><div class="cp-card-top"><span>Crema</span><span>Demo</span></div>' +
-      '<div class="cp-card-mid">' + NAME + '<p class="cp-card-price">' + rupees(pl.price) + "<small>" + esc(pl.name.toLowerCase()) + "</small></p></div>" +
-      '<div class="cp-card-foot"><span>' + esc(p ? (u ? u.name : "Guest") + ", " + p.city : "Any cafe on the pass") + "</span><span>" + esc(foot) + "</span></div></div>";
+  // The number on the pass. The same person always gets the same one.
+  function passNumber(p){
+    var u = currentUser(), n = String(hashStr((u ? u.email : "guest") + (p ? p.start + p.plan : "")) % 1e8).padStart(8, "0");
+    return "BP " + n.slice(0, 4) + " " + n.slice(4);
+  }
+  // Fine engraved loops, as on a ticket or a banknote
+  var ENGRAVING = '<svg class="cp-lines" viewBox="0 0 300 300" aria-hidden="true">' +
+    Array.from({ length: 18 }, function(_, i){ return '<ellipse cx="150" cy="150" rx="140" ry="58" transform="rotate(' + i * 10 + ' 150 150)"/>'; }).join("") + "</svg>";
+  // One cup for each coffee on the pass, filled in as they're used
+  function cupsLeft(p, pl){
+    if (pl.cups > 10) return '<span class="cp-days-left">' + (p ? "Day " + Math.min(DAYS, dayNumber(p)) + " of " + DAYS : "One a day for 30 days") + "</span>";
+    var used = p ? p.log.length : 0;
+    return '<span class="cp-cups">' + Array.from({ length: pl.cups }, function(_, i){ return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (i < used ? ' class="used"' : "") + '><path d="M4 7h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6Z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H16.5"/></svg>'; }).join("") + "</span>";
+  }
+  // The pass itself: a card you tap to turn over. The QR code is on the back.
+  function card(p, sample){
+    var kind = p ? p.plan : sample || chosen, pl = PLANS[kind] || PLANS.ten, u = currentUser(), no = passNumber(p);
+    var till = fromIso(p ? p.start : iso(new Date())); till.setDate(till.getDate() + DAYS - 1);
+    var state = !p ? pl.name + ", " + rupees(pl.price) : finished(p) ? "Finished" : p.plan === "daily" ? pl.name : count(left(p), "coffee", "coffees") + " left";
+    return '<button type="button" class="cp-flip' + (kind === "daily" ? " cp-daily" : "") + '" aria-pressed="false" aria-label="Brew Pass demo card. ' + esc(state) + '. Turn it over for the QR code."><span class="cp-turn">' +
+      '<span class="cp-card cp-front">' + ENGRAVING +
+        '<span class="cp-card-top"><span class="cp-maker">Cr<i>e</i>ma</span><span>Demo</span></span>' +
+        '<span class="cp-card-mid">' + NAME + '<span class="cp-card-price">' + esc(state) + "</span>" + cupsLeft(p, pl) + "</span>" +
+        '<span class="cp-card-foot"><span><small>Name</small>' + esc(u ? u.name : "Your name") + "</span><span><small>Good till</small>" + pretty(iso(till), { day: "numeric", month: "short", year: "numeric" }) + "</span><span><small>Pass</small>" + no + "</span></span></span>" +
+      '<span class="cp-card cp-back">' + qrSvg("Crema Brew Pass, DEMO. Pass " + no + ". This is a sample and not valid for a coffee.", "Demo QR code for pass " + no) +
+        '<span class="cp-back-text">' + NAME + "<span>Show this at the counter. The cafe scans it, and your coffee is covered.</span><b>" + no + "</b><small>Demo. Not valid at any cafe.</small></span></span>" +
+      '</span></button><p class="cp-hint">Tap the pass to turn it over</p>';
   }
   function startView(){
     var cities = CITY_LIST.map(function(c){ return c.city; }).sort(), now = lastCity();
     return '<div class="cp-intro"><div><h1>' + NAME + '</h1><p class="cp-tag">One pass. Coffee at cafes across your city.</p>' +
-        '<p class="cp-lead">Pay once, then have your coffee at any cafe on the pass. Try somewhere new on Monday and go back to your favourite on Tuesday.</p>' +
+        '<p class="cp-lead">You pay Crema once. Then you walk into any cafe on the pass, show your QR code and get your coffee without paying there. Crema pays the cafe.</p>' +
         '<form id="cpStart"><fieldset class="cp-plans"><legend class="cp-sr">Choose a pass</legend>' + Object.keys(PLANS).map(function(k){
           var x = PLANS[k];
           return '<label class="tile"><input type="radio" name="cpPlan" value="' + k + '"' + (k === chosen ? " checked" : "") + "><span><b>" + esc(x.name) + ", " + rupees(x.price) + "</b><small>" + esc(x.note) + "</small></span></label>";
         }).join("") + '</fieldset><div class="cp-start"><label class="field"><span>Your city</span><select id="cpCity" aria-label="Your city">' +
         cities.map(function(c){ return "<option" + (c === now ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") +
-        '</select></label><button class="btn btn-primary" type="submit">Try the demo pass</button></div></form></div><div id="cpCard">' + card(null) + "</div></div>" + story() +
+        '</select></label><button class="btn btn-primary" type="submit">Try the demo pass</button></div></form></div><div id="cpCard">' + card(null) + "</div></div>" + story() + bigIdea() +
       '<section class="cp-block" aria-labelledby="cpWorth"><h2 id="cpWorth">Is it worth it for you?</h2>' +
         '<div class="cp-calc"><div>' +
         range("cpPrice", "What you pay for a coffee", calc.price, 80, 500, 10) + range("cpWeek", "Coffees you buy in a week", calc.perWeek, 1, 7, 1) +
@@ -87,8 +112,8 @@ var coffeePass = (function(){
     if (finished(p)) return '<div class="cp-head">' + card(p) + '</div><section class="cp-block"><h2>' + (left(p) > 0 ? "Your 30 days are up" : "That was your last coffee") + "</h2>" + totals(p) +
       '<div class="row"><button type="button" class="btn btn-primary" data-cp="end">Start again</button></div></section>' + interest();
     var t = todays(p);
-    return '<div class="cp-now">' + card(p) + "<div><h1>" + (t ? "Enjoy it. <em>See you tomorrow.</em>" : "Today's coffee is <em>ready.</em>") + "</h1>" +
-        '<p class="cp-lead">' + (t ? "You had today's coffee at " + esc(cafe(t.cafe).name) + (left(p) > 0 ? ". You can have the next one tomorrow." : ". It was the last one on this pass.") : "Pick a cafe, then show the code at the counter.") + "</p>" +
+    return '<div class="cp-now"><div>' + card(p) + "</div><div><h1>" + (t ? "Enjoy it. <em>See you tomorrow.</em>" : "Today's coffee is <em>ready.</em>") + "</h1>" +
+        '<p class="cp-lead">' + (t ? "You had today's coffee at " + esc(cafe(t.cafe).name) + (left(p) > 0 ? ". You can have the next one tomorrow." : ". It was the last one on this pass.") : "Pick a cafe, then show the QR code at the counter.") + "</p>" +
         '<div class="row">' + (t ? '<button type="button" class="btn btn-primary" data-cp="skip">Skip to tomorrow</button>' : '<button type="button" class="btn btn-ghost" data-cp="skip">Skip today</button>') +
         '<button type="button" class="btn btn-ghost" data-cp="end">End the demo</button></div></div></div>' +
       (t ? "" : '<section class="cp-block" aria-labelledby="cpCafes"><h2 id="cpCafes">Where to today?</h2><p class="muted">Made-up cafes, so you can try it out.</p><div class="cp-cafes">' +
@@ -96,7 +121,7 @@ var coffeePass = (function(){
           var been = p.log.filter(function(x){ return x.cafe === c.id; }).length;
           return '<button type="button" class="tile cp-cafe mood-' + c.art + '" data-use="' + c.id + '">' + TABLES[c.art] + "<span><b>" + esc(c.name) + "</b><small>" + esc(c.note) + "</small><em>" + (been ? "Been " + (been === 1 ? "once" : been + " times") : "New to you") + "</em></span></button>";
         }).join("") + "</div></section>") +
-      '<section class="cp-block" aria-labelledby="cpWeek7"><h2 id="cpWeek7">Your week in coffee</h2>' + week(p) + totals(p) + "</section>" + interest();
+      '<section class="cp-block" aria-labelledby="cpWeek7"><h2 id="cpWeek7">Your week in coffee</h2>' + week(p) + totals(p) + "</section>" + (typeof tenCups !== "undefined" ? tenCups.html(p.log, SAMPLE_CAFES) : "") + interest();
   }
   // Seven days: the last six and today, or the first seven when the pass is new
   function week(p){
@@ -137,7 +162,7 @@ var coffeePass = (function(){
   /* ---------- What it is, for someone seeing it the first time ---------- */
   var STEPS = [
     { art: "budget", title: "Get your pass", text: "Ten coffees or one every day, paid for in one go for 30 days." },
-    { art: "aesthetic", title: "Pick a cafe", text: "Go to any cafe on the pass and show the code on your phone." },
+    { art: "aesthetic", title: "Pick a cafe", text: "Go to any cafe on the pass. They scan the QR code on your phone." },
     { art: "romantic", title: "Sip, then wander on", text: "Your coffee’s covered. Tomorrow, try the next place." }
   ];
   function story(){
@@ -147,6 +172,14 @@ var coffeePass = (function(){
       '<section class="cp-block" aria-labelledby="cpWeekly"><h2 id="cpWeekly">Five mornings, five cafes</h2><p class="muted">What a week could look like. These cafes are made up.</p><ol class="cp-plates">' + SAMPLE_CAFES.slice(0, 5).map(function(c, i){
         return '<li class="cp-plate mood-' + c.art + '">' + TABLES[c.art] + "<small>" + ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"][i] + "</small><b>" + esc(c.name) + "</b></li>";
       }).join("") + "</ol></section>";
+  }
+
+  /* ---------- The whole idea: what the demo has, and what could come ---------- */
+  function bigIdea(){
+    var list = function(items){ return "<ul>" + items.map(function(t){ return "<li>" + t + "</li>"; }).join("") + "</ul>"; };
+    return '<section class="cp-block" aria-labelledby="cpIdea"><h2 id="cpIdea">The whole idea</h2><p class="cp-lead">A reason to try the cafe you keep walking past. You find new places, and small cafes get new faces without giving their coffee away.</p><div class="cp-idea"><div><h3>In the demo now</h3>' +
+      list(["Ten coffees, or one every day for 30 days", "A pass with a QR code for the counter", "A stamp for every new cafe you try", "What each cafe would be paid"]) + "</div><div><h3>What it could become</h3>" +
+      list(["Gift a pass to a friend", "Bring someone along and use two coffees", "One pass that works when you travel", "Tastings and early mornings for pass holders"]) + "</div></div></section>";
   }
 
   /* ---------- For cafes: what an offer costs them ---------- */
@@ -206,8 +239,8 @@ var coffeePass = (function(){
     clearInterval(tick);
     code = { cafe: id, day: iso(dayOf(p)), text: String(100000 + Math.floor(Math.random() * 900000)), until: Date.now() + CODE_MINUTES * 6e4 };
     d.innerHTML = '<div class="modal-card"><div class="modal-head"><h2 id="cpModalTitle">' + esc(c.name) + '</h2><button type="button" class="icon-btn" data-x aria-label="Close">' + ICON.close + "</button></div>" +
-      '<p class="muted">Show this at the counter.</p><p class="cp-code" aria-label="Code ' + code.text.split("").join(" ") + '">' + code.text.slice(0, 3) + " " + code.text.slice(3) + '</p><p class="muted" id="cpLeft"></p>' +
-      '<button type="button" class="btn btn-primary" data-ok>Confirm as the cafe</button><p class="note" id="cpModalNote">In the real thing, the cafe types this code on its own phone. Here you play both parts.</p></div>';
+      '<p class="muted">Show this at the counter. The cafe scans it, or types the number.</p><div class="cp-qr">' + qrSvg("Crema Brew Pass, DEMO. " + c.name + ", code " + code.text + ". This is a sample and not valid for a coffee.", "Demo QR code for " + c.name) + '</div><p class="cp-code" aria-label="Code ' + code.text.split("").join(" ") + '">' + code.text.slice(0, 3) + " " + code.text.slice(3) + '</p><p class="muted" id="cpLeft"></p>' +
+      '<button type="button" class="btn btn-primary" data-ok>Confirm as the cafe</button><p class="note" id="cpModalNote">In the real thing, the cafe does this on its own phone. Here you play both parts.</p></div>';
     if (!d.open) d.showModal();
     countdown(); tick = setInterval(countdown, 1000);
   }
@@ -223,8 +256,8 @@ var coffeePass = (function(){
     if (!code || !p || Date.now() > code.until) return;
     // One a day, even with two tabs open or if midnight passed while the code was showing.
     if (todays(p) || finished(p) || code.day !== iso(dayOf(p))) { d.close(); render(); toast("That code no longer works. Try again."); return; }
-    p.log.push({ day: code.day, cafe: code.cafe }); save(p);
-    d.close(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); toast("Confirmed. Enjoy your coffee.");
+    var before = p.log.slice(); p.log.push({ day: code.day, cafe: code.cafe }); save(p);
+    d.close(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); if (!(typeof tenCups !== "undefined" && tenCups.cheer(before, p.log))) toast("Confirmed. Enjoy your coffee.");
   }
 
   /* ---------- Page ---------- */
@@ -264,6 +297,12 @@ var coffeePass = (function(){
       render(); window.scrollTo(0, 0);
     });
   }
+  // Any pass on any page turns over when you tap it
+  document.addEventListener("click", function(e){
+    var b = e.target.closest(".cp-flip"); if (!b) return;
+    var on = b.classList.toggle("over"); b.setAttribute("aria-pressed", on);
+  });
   bind();
+  if ($("#cpHomeCard")) $("#cpHomeCard").innerHTML = card(null, "ten");
   return { render: render };
 })();

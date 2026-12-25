@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Crema · ideas.css
+   Ideas to try, one part each. Every idea has its own js/idea-….js file, and
+   can be taken out without touching the others.
+   ========================================================================== */
+
+/* ---------- Around your cup (js/idea-around.js) ---------- */
+.ar-table { --top-wood: #c9ab88; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px) minmax(0, 1fr); grid-auto-flow: row; gap: 8px 28px; align-items: center; padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 44px); border-radius: 40px; background: var(--top-wood); box-shadow: inset 0 0 0 10px rgb(91 58 45 / .16), var(--shadow); color: var(--bean); }
+.ar-cup { grid-column: 2; grid-row: 1 / span 3; width: 100%; height: auto; stroke: none; }
+.ar-thing { display: flex; align-items: center; gap: 14px; padding: 10px; border: 0; border-radius: 20px; background: none; text-align: left; color: inherit; transition: background-color .35s var(--ease); }
+.ar-thing:nth-of-type(odd) { grid-column: 1; }
+.ar-thing:nth-of-type(even) { grid-column: 3; }
+.ar-thing svg { flex: none; width: 112px; height: 112px; stroke: none; transition: transform .5s var(--ease); }
+.ar-thing:is(:hover, :focus-visible) { background: rgb(255 253 250 / .5); }
+.ar-thing:is(:hover, :focus-visible) svg { transform: translateY(-6px) rotate(-5deg) scale(1.05); }
+.ar-thing b, .ar-thing small { display: block; }
+.ar-thing b { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.25; }
+.ar-thing small { margin-top: 2px; font-size: 14px; line-height: 1.4; }
+.ar-thing:focus-visible { outline-color: var(--bean); }
+html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
+
+/* Shared by the two small windows below */
+.idea-modal { width: min(500px, calc(100vw - 32px)); }
+
+/* ---------- What should I order? (js/idea-order.js) ---------- */
+.or-ask { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; border: 0; }
+.or-ask legend { margin-bottom: 6px; font-weight: 600; font-size: 14.5px; }
+.or-ask input { position: absolute; opacity: 0; pointer-events: none; }
+.or-ask span { display: grid; place-items: center; min-height: 46px; border: 1.5px solid var(--line); border-radius: 12px; font-weight: 500; cursor: pointer; transition: background-color .25s, border-color .25s, color .25s; }
+.or-ask span:hover { border-color: var(--caramel); }
+.or-ask input:checked + span { border-color: var(--crema-fill); background: var(--crema-fill); color: var(--milk); }
+.or-ask input:focus-visible + span { outline: 2.5px solid var(--crema); outline-offset: 2px; }
+.or-answer { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 18px; min-height: 172px; padding: 16px 18px; border-radius: 16px; background: #40503b; color: var(--milk); }
+.or-answer svg { width: 112px; height: 112px; stroke: none; animation: pageIn .5s var(--ease); }
+.or-answer .or-steam { fill: none; stroke: var(--milk); stroke-width: 4; stroke-linecap: round; }
+.or-answer h3 { font-size: 23px; line-height: 1.2; color: inherit; }
+.or-answer p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; }
+
+/* ---------- A question for the table (js/idea-talk.js) ---------- */
+.tt-card { display: grid; place-items: center; min-height: 230px; margin: 0; padding: 28px; border-radius: 18px; background: #8a4a55; box-shadow: inset 0 0 0 8px #8a4a55, inset 0 0 0 9.5px rgb(251 243 231 / .5); color: var(--milk); font: 600 27px/1.3 var(--display); text-align: center; text-wrap: balance; }
+.tt-card.turn { animation: ttTurn .55s var(--ease); }
+@keyframes ttTurn { from { transform: perspective(900px) rotateY(80deg); opacity: .3; } }
+
+/* ---------- Ten cups, ten cafes (js/idea-stamps.js) ---------- */
+.tc-stamps { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; text-align: center; }
+.tc-ring { display: grid; place-items: center; width: 100%; max-width: 88px; aspect-ratio: 1; margin: 0 auto 8px; border: 2px dashed var(--latte); border-radius: 50%; font: 600 20px/1 var(--sans); color: var(--ink-3); }
+.tc .on .tc-ring { padding: 5px; border: 2.5px solid color-mix(in srgb, var(--tone) 70%, var(--ink)); }
+.tc-ring svg { position: static; width: 100%; height: 100%; stroke: none; }
+.tc-stamps small { display: block; font-size: 13px; line-height: 1.3; color: var(--ink-2); }
+.tc .last .tc-ring { animation: tcStamp .6s var(--ease); }
+@keyframes tcStamp { from { transform: scale(1.7) rotate(-24deg); opacity: 0; } }
+.tc-beans { position: fixed; inset: 0; z-index: 1800; overflow: hidden; pointer-events: none; }
+.tc-beans svg { position: absolute; top: -40px; height: auto; fill: #6b4637; stroke: #e6cfb1; stroke-width: 1.4; animation: tcFall 2.9s cubic-bezier(.4, .1, .8, 1) both; }
+@keyframes tcFall { to { transform: translateY(108vh) rotate(var(--spin)); } }
+
+/* ---------- Cup Check (js/idea-cupcheck.js) ---------- */
+.cc { margin-top: 18px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.cc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.cc h3 { font-size: 20px; }
+.cc-head small { font-size: 13px; color: var(--ink-2); }
+.cc dl { margin: 10px 0 0; }
+.cc dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.cc dt { color: var(--ink-2); }
+.cc dd { margin: 0; font-weight: 600; text-align: right; }
+.cc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.cc-foot p { flex: 1 1 100%; margin: 0; font-size: 14.5px; }
+.cc-foot button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 10px; background: none; font-weight: 600; color: var(--ink); }
+.cc-foot button:hover { border-color: var(--caramel); }
+
+@media (max-width: 1020px) {
+  .ar-table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-radius: 28px; }
+  .ar-cup { grid-column: 1 / -1; grid-row: 1; width: 200px; justify-self: center; }
+  .ar-thing:nth-of-type(n) { grid-column: auto; }
+  .tc-stamps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .ar-thing { flex-direction: column; gap: 6px; padding: 8px 6px 12px; text-align: center; }
+  .ar-thing svg { width: 92px; height: 92px; }
+  .ar-thing b { font-size: 17px; }
+  .tc-stamps { gap: 14px 8px; }
+  .tc-stamps small { font-size: 12.5px; }
+  .or-answer { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
+  .or-answer svg { width: 84px; height: 84px; }
+  .tt-card { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-card.turn, .tc .last .tc-ring { animation: none; }
+}

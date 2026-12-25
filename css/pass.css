@@ -36,16 +36,47 @@
 .cp-home h2 .cp-name { font-size: clamp(48px, 6vw, 72px); letter-spacing: -1px; }
 .cp-tag, .cp-home .cp-tag { margin: 16px 0 0; font-family: var(--display); font-size: clamp(20px, 2.2vw, 25px); line-height: 1.35; color: var(--ink); text-wrap: balance; }
 
-/* The card keeps its own colours in light and dark mode. */
-.cp-card { gap: 14px; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.6; max-width: 460px; width: 100%; padding: 26px 28px; border-radius: var(--radius-lg); background: #40503b; box-shadow: inset 0 0 0 1px rgb(217 180 111 / .5), var(--shadow-up); color: var(--milk); }
-.cp-daily { background: #6b4a37; }
-.cp-card-top, .cp-card-foot { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
-.cp-card-top { font-weight: 600; }
-.cp-card-foot { color: rgb(var(--milk-rgb) / .82); }
-.cp-card-mid { display: block; }
-.cp-card-mid .cp-name { font-size: clamp(44px, 5.2vw, 60px); }
-.cp-card-price { display: block; margin: 12px 0 0; font-weight: 600; font-size: 19px; line-height: 1.3; }
-.cp-card-price small { margin-left: 8px; font-weight: 400; font-size: 15px; color: rgb(var(--milk-rgb) / .82); }
+/* The pass. It keeps its own colours in both themes, and turns over when you tap it. */
+.cp-flip { --pass: #40503b; display: block; width: 100%; max-width: 480px; padding: 0; border: 0; background: none; color: var(--milk); text-align: left; font: inherit; perspective: 1500px; cursor: pointer; }
+.cp-flip.cp-daily { --pass: #6b4a37; }
+.cp-turn { display: grid; transform-style: preserve-3d; transition: transform .9s var(--ease); }
+.cp-flip:hover .cp-turn { transform: rotateY(-7deg) rotateX(3deg); }
+.cp-flip.over .cp-turn { transform: rotateY(180deg); }
+.cp-flip.over:hover .cp-turn { transform: rotateY(173deg) rotateX(3deg); }
+.cp-flip:focus-visible { outline: 0; }
+.cp-flip:focus-visible .cp-card { outline: 2.5px solid var(--crema); outline-offset: 4px; }
+.cp-card { grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 296px; padding: 26px 28px 24px; overflow: hidden; border-radius: 22px; background: var(--pass); box-shadow: inset 0 0 0 1px rgb(217 180 111 / .55), inset 0 0 0 7px var(--pass), inset 0 0 0 8px rgb(217 180 111 / .35), var(--shadow-up); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cp-lines { position: absolute; right: -84px; top: -40px; width: 370px; height: 370px; fill: none; stroke: var(--gilt); stroke-width: .8; opacity: .34; }
+.cp-card > :not(.cp-lines) { position: relative; }
+.cp-card-top { display: flex; align-items: baseline; justify-content: space-between; font-size: 14px; font-weight: 500; }
+.cp-maker { font-family: var(--logo); font-weight: 400; font-size: 21px; }
+.cp-maker i { color: var(--gilt); }
+.cp-card-mid, .cp-card-price { display: block; }
+.cp-card-mid .cp-name { font-size: clamp(42px, 4.8vw, 56px); }
+.cp-card-price { margin: 10px 0 12px; font-weight: 500; font-size: 16px; line-height: 1.3; }
+.cp-cups { display: flex; gap: 6px; }
+.cp-cups svg { width: 23px; height: 23px; fill: none; stroke: var(--gilt); stroke-width: 1.5; }
+.cp-cups .used { fill: var(--gilt); }
+.cp-days-left { font-size: 14.5px; color: var(--gilt); }
+.cp-card-foot { display: flex; justify-content: space-between; gap: 14px; font-size: 14px; font-weight: 500; line-height: 1.3; font-variant-numeric: lining-nums tabular-nums; }
+.cp-card-foot > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-card-foot small { display: block; font-size: 12.5px; font-weight: 400; color: rgb(var(--milk-rgb) / .82); }
+.cp-back { flex-direction: row; align-items: center; justify-content: flex-start; gap: 24px; transform: rotateY(180deg); }
+.cp-back .qr { flex: none; width: 196px; height: 196px; border-radius: 14px; }
+.cp-back-text { display: grid; gap: 10px; min-width: 0; font-size: 14.5px; line-height: 1.45; }
+.cp-back-text .cp-name { font-size: 27px; }
+.cp-back-text b { font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; }
+.cp-back-text small { font-size: 13px; color: rgb(var(--milk-rgb) / .82); }
+.cp-hint { max-width: 480px; margin: 14px 0 0; text-align: center; font-size: 14px; color: var(--ink-2); }
+.cp-qr { display: grid; place-items: center; }
+.cp-qr .qr { width: 216px; height: 216px; border-radius: 14px; }
+
+.cp-idea { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.cp-idea > div { padding: 24px 26px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); }
+.cp-idea h3 { font-size: 21px; }
+.cp-idea ul { margin: 12px 0 0; padding-left: 20px; }
+.cp-idea li { padding: 4px 0; line-height: 1.5; }
+.cp-idea li::marker { color: var(--caramel); }
 
 .cp-block { margin-top: 72px; }
 .cp-calc { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 64px; align-items: center; margin-top: 22px; }
@@ -70,18 +101,18 @@
 .cp-plate svg { position: static; align-self: center; width: 100%; max-width: 132px; height: auto; margin-bottom: 14px; stroke: none; }
 .cp-plate small { font-size: 14px; color: var(--ink-2); }
 .cp-plate b { margin-top: 2px; font-family: var(--display); font-weight: 600; font-size: 16.5px; line-height: 1.25; }
-.veil-pass { background: var(--teal-deep); }
+.veil-pass { background: var(--mark-deep); }
 html[data-theme="dark"] :is(.cp-step, .cp-plate, .cp-cafe, .of-tile, .of-coupon) { --wash: 46%; }
 .veil-pass .veil-quote { font-size: clamp(38px, 5.6vw, 72px); line-height: 1.15; }
 
 /* Cafes you can pick: a drawn table on top, its name below */
-.cp-cafes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
+.cp-cafes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
 .cp-cafe { display: flex; flex-direction: column; padding: 0; overflow: hidden; background: color-mix(in srgb, var(--tone) var(--wash, 24%), var(--paper)); }
-.cp-cafe svg { position: static; align-self: center; width: 210px; height: 210px; margin: 22px 0 -64px; stroke: none; transition: transform .7s var(--ease); }
+.cp-cafe svg { position: static; align-self: center; width: 158px; height: 158px; margin: 18px 0 -48px; stroke: none; transition: transform .7s var(--ease); }
 .cp-cafe:is(:hover, :focus-visible) svg { transform: translateY(-10px) rotate(-8deg); }
-.cp-cafe > span { position: relative; flex: 1; padding: 16px 20px 18px; background: var(--paper); }
+.cp-cafe > span { position: relative; flex: 1; padding: 14px 16px 16px; background: var(--paper); }
 .cp-cafe b, .cp-cafe small, .cp-cafe em { display: block; }
-.cp-cafe b { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.25; }
+.cp-cafe b { font-family: var(--display); font-weight: 600; font-size: 17px; line-height: 1.25; }
 .cp-cafe small { margin-top: 3px; font-size: 14px; color: var(--ink-2); }
 .cp-cafe em { margin-top: 8px; font-style: normal; font-weight: 600; font-size: 13.5px; color: var(--crema); }
 
@@ -110,10 +141,13 @@ html[data-theme="dark"] :is(.cp-step, .cp-plate, .cp-cafe, .of-tile, .of-coupon)
 #cpModal .note { margin: 0; color: var(--ink-2); }
 
 /* Home page */
-.cp-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: center; gap: 32px 64px; margin-top: clamp(56px, 8vw, 104px); }
+.cp-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); align-items: center; gap: 32px 64px; margin-top: clamp(56px, 8vw, 104px); }
 .cp-home h2 { font-size: clamp(27px, 3.4vw, 42px); letter-spacing: -.6px; line-height: 1.16; }
 .cp-home p:not(.cp-tag) { margin: 12px 0 24px; max-width: 52ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
 
+@media (min-width: 761px) and (max-width: 1020px) {
+  .cp-cafes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
   .tabbar { grid-template-columns: repeat(5, 1fr); }
   .cp-intro, .cp-now, .cp-calc { grid-template-columns: 1fr; }
@@ -125,7 +159,20 @@ html[data-theme="dark"] :is(.cp-step, .cp-plate, .cp-cafe, .of-tile, .of-coupon)
   .cp-plans { grid-template-columns: 1fr; }
   .cp-start .field { flex-basis: 100%; max-width: none; }
   .cp-start .btn, .cp-ask .btn { width: 100%; }
-  .cp-card { padding: 22px; }
+  .cp-card { min-height: 0; aspect-ratio: 1.45; padding: 20px; gap: 6px; }
+  .cp-card-mid .cp-name { font-size: 40px; }
+  .cp-card-price { margin: 6px 0 8px; font-size: 15px; }
+  .cp-cups { gap: 4px; }
+  .cp-cups svg { width: 20px; height: 20px; }
+  .cp-card-foot { gap: 10px; font-size: 12.5px; }
+  .cp-card-foot small { font-size: 12px; }
+  .cp-back { gap: 14px; }
+  .cp-back .qr { width: 148px; height: 148px; }
+  .cp-back-text { gap: 6px; font-size: 13px; }
+  .cp-back-text .cp-name { font-size: 22px; }
+  .cp-back-text b { font-size: 14px; }
+  .cp-back-text small { font-size: 12px; }
+  .cp-idea { grid-template-columns: 1fr; gap: 12px; }
   .cp-week span { flex-basis: 92px; }
   .cp-home { grid-template-columns: minmax(0, 1fr); }
   .cp-steps { grid-template-columns: 1fr; }
@@ -152,3 +199,7 @@ html[data-theme="dark"] :is(.cp-step, .cp-plate, .cp-cafe, .of-tile, .of-coupon)
 
 /* The mood finder's wine colour reads as magenta over these larger areas */
 :is(.cp-step, .cp-plate, .cp-cafe, .of-tile, .of-coupon).mood-romantic { --tone: #94554a; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-turn { transition: none; }
+}

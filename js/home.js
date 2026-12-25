@@ -91,7 +91,7 @@ function buildCityTiles() {
           <b>${esc(city)}</b>
           <span class="ct-count">${cityCount(city)}</span>
         </span>
-        ${first ? `<span class="ct-first" aria-hidden="true"><small>Start with</small><b>${esc(first.name)}</b><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>` : ""}
+        ${first ? `<span class="ct-first" aria-hidden="true"><span class="ct-cup">${ICON.cup}</span><span><small>Start with</small><b>${esc(first.name)}</b></span><svg class="ct-go" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>` : ""}
       </button>`;
   });
   tiles.push(`

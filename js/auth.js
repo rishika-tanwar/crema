@@ -188,11 +188,11 @@ function toggleProfileMenu() {
     esc(u.name) +
     "</b>" +
     esc(u.email) +
-    '</div><a href="#/favourites">My cafe journal <span class="count">' +
+    '</div><a href="#/favourites">' + LI("bookmark") + 'My cafe journal <span class="count">' +
     u.favs.length +
     "</span></a>" +
-    (canInstall() ? '<button type="button" id="installMenuBtn">Install the app</button>' : "") +
-    '<button type="button" id="signOutBtn">Sign out</button>';
+    (canInstall() ? '<button type="button" id="installMenuBtn">' + LI("phone") + 'Install the app</button>' : "") +
+    '<button type="button" id="signOutBtn">' + LI("out") + 'Sign out</button>';
   m.hidden = !m.hidden;
   $("#signOutBtn").onclick = signOut;
   if ($("#installMenuBtn"))
