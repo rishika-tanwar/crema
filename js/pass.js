@@ -93,7 +93,7 @@ var coffeePass = (function(){
           return '<label class="tile"><input type="radio" name="cpPlan" value="' + k + '"' + (k === chosen ? " checked" : "") + "><span><b>" + esc(x.name) + ", " + rupees(x.price) + "</b><small>" + esc(x.note) + "</small></span></label>";
         }).join("") + '</fieldset><div class="cp-start"><label class="field"><span>Your city</span><select id="cpCity" aria-label="Your city">' +
         cities.map(function(c){ return "<option" + (c === now ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") +
-        '</select></label><button class="btn btn-primary" type="submit">Try the demo pass</button></div></form></div><div id="cpCard">' + card(null) + "</div></div>" + story() + bigIdea() +
+        '</select></label><button class="btn btn-primary" type="submit">Try the demo pass</button></div></form></div><div id="cpCard">' + card(null) + "</div></div>" + story() +
       '<section class="cp-block" aria-labelledby="cpWorth"><h2 id="cpWorth">Is it worth it for you?</h2>' +
         '<div class="cp-calc"><div>' +
         range("cpPrice", "What you pay for a coffee", calc.price, 80, 500, 10) + range("cpWeek", "Coffees you buy in a week", calc.perWeek, 1, 7, 1) +
@@ -151,14 +151,6 @@ var coffeePass = (function(){
       '<section class="cp-block" aria-labelledby="cpWeekly"><h2 id="cpWeekly">Five mornings, five cafes</h2><p class="muted">What a week could look like. These cafes are made up.</p><ol class="cp-plates">' + SAMPLE_CAFES.slice(0, 5).map(function(c, i){
         return '<li class="cp-plate mood-' + c.art + '">' + TABLES[c.art] + "<small>" + ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"][i] + "</small><b>" + esc(c.name) + "</b></li>";
       }).join("") + "</ol></section>";
-  }
-
-  /* ---------- The whole idea: what the demo has, and what could come ---------- */
-  function bigIdea(){
-    var list = function(items){ return "<ul>" + items.map(function(t){ return "<li>" + t + "</li>"; }).join("") + "</ul>"; };
-    return '<section class="cp-block" aria-labelledby="cpIdea"><h2 id="cpIdea">The whole idea</h2><p class="cp-lead">A reason to try the cafe you keep walking past. Ten coffees later, you know your city a little better.</p><div class="cp-idea"><div><h3>In the demo now</h3>' +
-      list(["Ten coffees, or one every day for 30 days", "One code to show at the counter", "A stamp for every new cafe you try", "A pass you can gift to a friend"]) + "</div><div><h3>What it could become</h3>" +
-      list(["Bring someone along and use two coffees", "One pass that works when you travel", "Tastings and early mornings for pass holders"]) + "</div></div></section>";
   }
 
   /* ---------- Would you use it? (goes to the Crema inbox) ---------- */
