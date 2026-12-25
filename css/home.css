@@ -524,8 +524,27 @@
 .mood-count {
   margin-top: 2px;
   font-size: 13.5px;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
+
+/* A wash of the mood's own colour, mixed into the tile so it works in both themes */
+.mood,
+.mood-tray {
+  background: color-mix(in srgb, var(--tone) var(--wash, 24%), var(--paper));
+}
+
+.mood {
+  border-color: color-mix(in srgb, var(--tone) 34%, var(--paper));
+}
+
+.mood-romantic { --tone: #a8696c; }
+.mood-work { --tone: #64818a; }
+.mood-rooftop { --tone: #84708f; }
+.mood-dessert { --tone: #bd8791; }
+.mood-heritage { --tone: #8a6047; }
+.mood-coffee { --tone: #a98f6c; }
+.mood-aesthetic { --tone: #738a66; }
+.mood-budget { --tone: #a59245; }
 
 /* The table peeks in from the corner and slides over when you point at it */
 .mood-table {
@@ -545,15 +564,14 @@
 }
 
 .mood[aria-expanded="true"] {
-  border-color: var(--crema);
-  background: var(--sand);
+  --wash: 40%;
+  border-color: var(--tone);
 }
 
 .mood-tray {
   grid-column: 1 / -1;
   padding: 26px;
   border-radius: var(--radius-lg);
-  background: var(--sand);
   animation: pageIn .5s var(--ease);
 }
 
@@ -596,18 +614,18 @@
   color: var(--milk);
 }
 
-/* One roast per city, from a rosy clay to near-black */
-.city-jaipur { --roast: #885c50; }
-.city-delhi { --roast: #5f4036; }
-.city-mumbai { --roast: #6c6456; }
-.city-pune { --roast: #7a624b; }
-.city-goa { --roast: #5f5a4c; }
-.city-bengaluru { --roast: #6a5a43; }
-.city-hyderabad { --roast: #7d5958; }
-.city-chennai { --roast: #80644a; }
-.city-kolkata { --roast: #46302a; }
-.city-chandigarh { --roast: #655a55; }
-.city-ahmedabad { --roast: #574045; }
+/* Every city has its own colour: dusky, so eleven of them still sit together */
+.city-jaipur { --roast: #955c58; }
+.city-delhi { --roast: #7a4a3f; }
+.city-mumbai { --roast: #5d7058; }
+.city-pune { --roast: #7c663d; }
+.city-goa { --roast: #45706c; }
+.city-bengaluru { --roast: #626a3f; }
+.city-hyderabad { --roast: #8a5e70; }
+.city-chennai { --roast: #836446; }
+.city-kolkata { --roast: #523a30; }
+.city-chandigarh { --roast: #5b6b80; }
+.city-ahmedabad { --roast: #6f5f88; }
 
 .skyline {
   position: absolute;
@@ -740,7 +758,7 @@
   margin-bottom: clamp(48px, 6vw, 80px);
   padding: 28px clamp(24px, 4.5vw, 60px);
   border-radius: 28px;
-  background: var(--mocha);
+  background: #43523e;
   color: var(--milk);
 }
 
@@ -754,7 +772,7 @@
 
 /* The line drawing in js/cups.js; these are its only colours */
 .cups {
-  --hairline-plate: var(--mocha);
+  --hairline-plate: #43523e;
   --hairline-edge: rgb(var(--milk-rgb) / .8);
   --hairline-mid: rgb(var(--milk-rgb) / .5);
   --hairline-lo: rgb(var(--milk-rgb) / .28);

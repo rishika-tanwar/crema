@@ -44,7 +44,8 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 
 - **Mood tables**: tap a mood on the home page and its best cafes open underneath
 
-The look is all coffee: cream, latte, mocha and espresso, set at the top of `css/base.css`. Anything you
+The look is coffee and cream with a soft olive green for the main button (top of `css/base.css`). City and
+mood tiles each have their own dusky colour (`--roast` and `--tone` in `css/home.css`). Anything you
 can open is a `.tile`, which comes forward when you point at it. The eight tables are drawn in `js/tables.js`.
 
 ## Install the app

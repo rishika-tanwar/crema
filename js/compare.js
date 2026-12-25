@@ -37,26 +37,40 @@ const compare = (() => {
 
   function pickerHtml(id, column) {
     const options = choices()
-      .map(c => {
-        const elsewhere = shown.includes(c.id) && c.id !== id;
-        return `<option value="${c.id}"${c.id === id ? " selected" : ""}${elsewhere ? " disabled" : ""}>${esc(c.name)}</option>`;
-      })
+      .map(c => `<option value="${c.id}"${c.id === id ? " selected" : ""}>${esc(c.name)}</option>`)
       .join("");
     return `<select data-column="${column}" aria-label="Cafe ${column + 1}">${options}</select>`;
   }
 
+  // The pickers are drawn once, when the dialog opens. Changing one only redraws the rows.
   function draw() {
-    const cafes = shown.map(cafeById);
-    const best = winners(cafes);
-    const cell = (label, value, i) => esc(value) + (best[label + i] ? ` <mark>${best[label + i]}</mark>` : "");
     $("#compareBody").innerHTML = `
       <table class="compare">
         <thead><tr><td></td>${shown.map((id, i) => `<th scope="col">${pickerHtml(id, i)}</th>`).join("")}</tr></thead>
-        <tbody>
-          ${ROWS.map(([label, value]) => `<tr><th scope="row">${label}</th>${cafes.map((c, i) => `<td>${cell(label, value(c), i)}</td>`).join("")}</tr>`).join("")}
-          <tr><td></td>${cafes.map(c => `<td><button type="button" class="btn btn-primary btn-sm" data-view="${c.id}">View cafe</button></td>`).join("")}</tr>
-        </tbody>
+        <tbody></tbody>
       </table>`;
+    $$("#compareBody select").forEach(select => fancySelect(select));
+    drawRows();
+  }
+
+  function drawRows() {
+    const cafes = shown.map(cafeById);
+    const best = winners(cafes);
+    const cell = (label, value, i) => esc(value) + (best[label + i] ? ` <mark>${best[label + i]}</mark>` : "");
+    $("#compareBody tbody").innerHTML = `
+      ${ROWS.map(([label, value]) => `<tr><th scope="row">${label}</th>${cafes.map((c, i) => `<td>${cell(label, value(c), i)}</td>`).join("")}</tr>`).join("")}
+      <tr><td></td>${cafes.map(c => `<td><button type="button" class="btn btn-primary btn-sm" data-view="${c.id}">View cafe</button></td>`).join("")}</tr>`;
+  }
+
+  // Picking a cafe that's already in another column swaps the two
+  function pick(column, id) {
+    const other = shown.indexOf(id);
+    if (other > -1 && other !== column) {
+      shown[other] = shown[column];
+      $(`#compareBody [data-column="${other}"]`).value = shown[other];
+    }
+    shown[column] = id;
+    drawRows();
   }
 
   function dialog() {
@@ -85,10 +99,7 @@ const compare = (() => {
     });
     d.addEventListener("change", e => {
       const column = e.target.dataset.column;
-      if (column === undefined) return;
-      shown[column] = e.target.value;
-      draw();
-      $(`[data-column="${column}"]`, d).focus();
+      if (column !== undefined) pick(Number(column), e.target.value);
     });
     return d;
   }

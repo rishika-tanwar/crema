@@ -6,7 +6,7 @@
    ========================================================================== */
 
 const TABLES = (() => {
-  // The only colours used, from milk to dark roast
+  // Crockery and coffee, from milk to dark roast. Each table top has its own colour, below.
   const C = {
     milk: "#fbf3e7",
     cream: "#efe2d0",
@@ -15,8 +15,8 @@ const TABLES = (() => {
     cocoa: "#7d5f52",
     roast: "#5b3a2d",
     bean: "#2b1d16",
-    leaf: "#6e705e",
-    rose: "#94685c"
+    leaf: "#566a4c",
+    rose: "#9a6464"
   };
 
   /* ---------- Pieces ---------- */
@@ -115,7 +115,7 @@ const TABLES = (() => {
 
   const sprig = (turn, long) =>
     place(0, 0, turn, line(`M0 -6V${-long}`, C.leaf, 2) +
-      [0.35, 0.55, 0.75].map(at => `<ellipse cx="-8" cy="${-long * at}" rx="9" ry="5.5" fill="${C.leaf}" transform="rotate(35 -8 ${-long * at})"/><ellipse cx="8" cy="${-long * at - 5}" rx="9" ry="5.5" fill="#858b74" transform="rotate(-35 8 ${-long * at - 5})"/>`).join("") +
+      [0.35, 0.55, 0.75].map(at => `<ellipse cx="-8" cy="${-long * at}" rx="9" ry="5.5" fill="${C.leaf}" transform="rotate(35 -8 ${-long * at})"/><ellipse cx="8" cy="${-long * at - 5}" rx="9" ry="5.5" fill="#6d8061" transform="rotate(-35 8 ${-long * at - 5})"/>`).join("") +
       `<ellipse cy="${-long - 4}" rx="5.5" ry="9" fill="${C.leaf}"/>`);
 
   const vase = [10, 62, 118, 175, 232, 292].map((t, i) => sprig(t, i % 2 ? 46 : 56)).join("") + disc(0, 0, 15, C.milk) + disc(0, 0, 9, C.roast);
@@ -133,14 +133,14 @@ const TABLES = (() => {
     line("M-14 -23H12M-14 -13H4M-14 -4H8M-14 5H2", C.latte, 2.4) + line("M-14 19H12", C.roast, 3);
 
   const drawings = {
-    romantic: table(C.cocoa, C.roast, candle(120, 52) + cup(74, 122, 26, { art: "heart", turn: 150 }) + cup(166, 122, 26, { art: "heart", turn: 30 }) + spoon(120, 160, 12)),
-    work: table(C.biscuit, C.cocoa, place(98, 104, -10, laptop) + cup(178, 164, 21, { turn: 40 }) + place(88, 184, 74, line("M0 -26V20", C.bean, 5) + line("M0 20V26", C.latte, 3))),
-    rooftop: table(C.latte, C.biscuit, iced(84, 86, 28) + iced(152, 72, 25) + place(118, 164, -12, sunglasses)),
-    dessert: table(C.rose, C.roast, plate(104, 112, 62) + place(104, 114, -8, cake) + fork(178, 66, 14) + cup(172, 172, 19, { turn: 20 })),
+    romantic: table("#8a5a5c", "#6d4245", candle(120, 52) + cup(74, 122, 26, { art: "heart", turn: 150 }) + cup(166, 122, 26, { art: "heart", turn: 30 }) + spoon(120, 160, 12)),
+    work: table("#6d868c", "#4f676e", place(98, 104, -10, laptop) + cup(178, 164, 21, { turn: 40 }) + place(88, 184, 74, line("M0 -26V20", C.bean, 5) + line("M0 20V26", C.latte, 3))),
+    rooftop: table("#8b7896", "#6b5a77", iced(84, 86, 28) + iced(152, 72, 25) + place(118, 164, -12, sunglasses)),
+    dessert: table("#c39099", "#a06f79", plate(104, 112, 62) + place(104, 114, -8, cake) + fork(178, 66, 14) + cup(172, 172, 19, { turn: 20 })),
     heritage: table(C.roast, C.bean, place(100, 86, 14, teapot) + chai(172, 118, 19) + chai(150, 162, 19) + plate(88, 172, 34, C.cream) + biscuit(80, 166, 28) + biscuit(96, 178, -12)),
     coffee: table(C.latte, C.biscuit, place(108, 106, -8, pourOver) + [[186, 92, 20], [198, 112, 80], [178, 180, -30], [160, 196, 40], [192, 164, 5], [66, 196, 60]].map(b => bean(...b)).join("")),
-    aesthetic: table(C.cream, C.latte, place(98, 90, 0, vase) + place(176, 100, 16, phone) + cup(132, 178, 20, { turn: 200, saucer: C.latte })),
-    budget: table("#7a6b58", "#54483b", plate(94, 100, 48) + place(94, 100, -14, bun) + chai(170, 86, 20) + place(164, 164, 10, bill) + coin(108, 182, 14) + coin(82, 172, 11))
+    aesthetic: table("#a9b59b", "#7f9072", place(98, 90, 0, vase) + place(176, 100, 16, phone) + cup(132, 178, 20, { turn: 200, saucer: C.latte })),
+    budget: table("#a89650", "#80713a", plate(94, 100, 48) + place(94, 100, -14, bun) + chai(170, 86, 20) + place(164, 164, 10, bill) + coin(108, 182, 14) + coin(82, 172, 11))
   };
 
   return Object.fromEntries(

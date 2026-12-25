@@ -127,7 +127,7 @@ function renderPassport(u, photoCount) {
     .map(function (x) {
       var c = x.cafe,
         h = hashStr(c.id),
-        col = ["#5b3a2d", "#7d5f52", "#625c4e", "#7a6650", "#9a4850"][h % 5];
+        col = ["#7a4a3f", "#52644c", "#45706c", "#7c663d", "#8a5e70"][h % 5];
       var d = x.mem.date ? new Date(x.mem.date + "T00:00") : null;
       return (
         '<button type="button" class="stamp" data-open="' +

@@ -26,8 +26,13 @@
   --sand: #e8d9c5;
   --honey: #e6cfb1;
   --gold: #9c7a50;
-  --leaf: #625c4e;
   --sage: #55694d;
+
+  /* The one accent: a soft olive green, for the button to press next */
+  --green: #52644c;
+  --green-deep: #40503b;
+  --green-soft: #dfe4d3;
+
   --rose: #9a4850;
 
   /* Same in both themes: for text and shapes on photos and solid colour */
@@ -71,6 +76,7 @@
 }
 
 html {
+  accent-color: var(--green);
   overflow-x: clip;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--top) + 12px);
@@ -185,12 +191,12 @@ h3 {
 }
 
 .btn-primary {
-  background: var(--crema-fill);
+  background: var(--green);
   color: #fff;
 }
 
 .btn-primary:hover {
-  background: var(--mocha);
+  background: var(--green-deep);
 }
 
 .btn-cream {
@@ -566,6 +572,9 @@ html[data-theme="dark"] {
   --caramel: #cdb094;
   --gold: #d3b487;
   --sage: #a3b898;
+  --green: #5b6e54;
+  --green-deep: #4b5d45;
+  --green-soft: #2f3829;
   --rose: #e0a0a2;
   --focus: 223 196 166;
   --shadow: none;
