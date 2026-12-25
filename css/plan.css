@@ -44,7 +44,7 @@
   margin-bottom: 20px;
   padding: 16px 20px;
   border-radius: var(--radius);
-  background: var(--sand);
+  background: var(--green-soft);
 }
 
 .compare-prompt p {
@@ -91,23 +91,44 @@
 .compare mark {
   padding: 2px 8px;
   border-radius: 4px;
-  background: var(--sand);
+  background: var(--green-soft);
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
 }
 
-.compare select {
+/* The cafe names on top are Crema's own dropdowns (js/dropdown.js) */
+.compare .cdrop {
+  display: flex;
+}
+
+.compare .cdrop-btn {
   width: 100%;
-  height: 44px;
-  padding: 0 8px;
+  height: 46px;
+  padding: 0 10px 0 12px;
   border: 1.5px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--paper);
   font-family: var(--display);
+  font-size: 15.5px;
   font-weight: 600;
-  font-size: 16px;
-  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.compare .cdrop-btn:hover,
+.compare .is-open .cdrop-btn {
+  border-color: var(--green);
+}
+
+.compare .cdrop-menu {
+  width: 100%;
+  min-width: 190px;
+  max-width: none;
+}
+
+.compare th:last-child .cdrop-menu {
+  left: auto;
+  right: 0;
 }
 
 /* ---------- Close by (cafe details) ---------- */

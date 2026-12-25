@@ -1,6 +1,6 @@
 /* ==========================================================================
    Crema · pass.css
-   Coffee pass page (demo) and its line on the home page
+   Brew Pass page (demo) and its line on the home page
    ========================================================================== */
 #page-pass { max-width: 1080px; }
 #page-pass h1 { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.05; letter-spacing: -1px; text-wrap: balance; }
@@ -28,13 +28,23 @@
 .cp-start { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
 .cp-start .field { flex: 1 1 200px; max-width: 280px; }
 
+/* The name is set like the Crema wordmark: same face, same leaning e */
+.cp-name { display: block; font-family: var(--logo); font-weight: 400; line-height: 1; letter-spacing: -.5px; white-space: nowrap; }
+.cp-name i { font-style: italic; color: var(--crema); }
+.cp-card .cp-name i { color: #cdb69b; }
+#page-pass h1 .cp-name { font-size: clamp(60px, 8.4vw, 104px); letter-spacing: -2px; }
+.cp-home h2 .cp-name { font-size: clamp(48px, 6vw, 72px); letter-spacing: -1px; }
+.cp-tag, .cp-home .cp-tag { margin: 16px 0 0; font-family: var(--display); font-size: clamp(20px, 2.2vw, 25px); line-height: 1.35; color: var(--ink); text-wrap: balance; }
+
 /* The card keeps its own colours in light and dark mode. */
-.cp-card { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.6; max-width: 460px; width: 100%; padding: 26px 28px; border-radius: var(--radius-lg); background: var(--mocha); box-shadow: var(--shadow-up); color: var(--milk); }
+.cp-card { gap: 14px; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.6; max-width: 460px; width: 100%; padding: 26px 28px; border-radius: var(--radius-lg); background: var(--mocha); box-shadow: var(--shadow-up); color: var(--milk); }
 .cp-card-top, .cp-card-foot { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
 .cp-card-top { font-weight: 600; }
 .cp-card-foot { color: rgb(var(--milk-rgb) / .82); }
-.cp-card-price { margin: 0; font-family: var(--display); font-size: clamp(42px, 5.4vw, 58px); line-height: 1; letter-spacing: -1px; }
-.cp-card-price small { margin-left: 10px; font-family: var(--sans); font-size: 15px; letter-spacing: 0; color: rgb(var(--milk-rgb) / .82); }
+.cp-card-mid { display: block; }
+.cp-card-mid .cp-name { font-size: clamp(44px, 5.2vw, 60px); }
+.cp-card-price { display: block; margin: 12px 0 0; font-weight: 600; font-size: 19px; line-height: 1.3; }
+.cp-card-price small { margin-left: 8px; font-weight: 400; font-size: 15px; color: rgb(var(--milk-rgb) / .82); }
 
 .cp-block { margin-top: 72px; }
 .cp-calc { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 64px; align-items: center; margin-top: 22px; }
@@ -84,7 +94,7 @@
 /* Home page */
 .cp-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: center; gap: 32px 64px; margin-top: clamp(56px, 8vw, 104px); }
 .cp-home h2 { font-size: clamp(27px, 3.4vw, 42px); letter-spacing: -.6px; line-height: 1.16; }
-.cp-home p { margin: 12px 0 24px; max-width: 52ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.cp-home p:not(.cp-tag) { margin: 12px 0 24px; max-width: 52ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
 
 @media (max-width: 760px) {
   .tabbar { grid-template-columns: repeat(5, 1fr); }

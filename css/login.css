@@ -165,9 +165,9 @@
 .gate-btn {
   margin-top: 10px;
   height: 54px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 0;
-  background: var(--crema-fill);
+  background: var(--green);
   color: #fff;
   font-weight: 600;
   font-size: 16px;
@@ -176,7 +176,7 @@
 }
 
 .gate-btn:hover {
-  background: var(--mocha);
+  background: var(--green-deep);
 }
 
 .gate-btn:disabled {

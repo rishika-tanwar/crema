@@ -80,7 +80,7 @@ function route() {
       : page === "favourites"
         ? "My cafe journal · Crema"
         : page === "pass"
-          ? "Coffee pass (demo) · Crema"
+          ? "Brew Pass (demo) · Crema"
           : page === "inbox"
             ? "Inbox · Crema"
             : "Crema · a cafe guide";

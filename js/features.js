@@ -93,7 +93,7 @@ function toggleMood(tile) {
 
   tile.setAttribute("aria-expanded", "true");
   const tray = document.createElement("div");
-  tray.className = "mood-tray";
+  tray.className = `mood-tray mood-${tile.dataset.mood}`;
   tray.innerHTML = trayHtml(MOODS.find(m => m.kind === tile.dataset.mood), lastCity());
   hangTray(tile, tray);
   realPhotos.hydrate(tray);

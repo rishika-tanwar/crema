@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Crema · pass.js  ·  Coffee pass (DEMO)
+   Crema · pass.js  ·  Brew Pass (DEMO)
    One monthly pass, one coffee a day, at any cafe that joins.
    Nothing here is real yet: the cafes are made up, no money is taken, and the
    pass is kept only in this browser. The one thing that leaves the browser is
@@ -45,16 +45,17 @@ var coffeePass = (function(){
   function pretty(s, o){ return fromIso(s).toLocaleDateString("en-IN", o || { weekday: "short", day: "numeric", month: "short" }); }
 
   /* ---------- My pass ---------- */
+  var NAME = '<span class="cp-name">Br<i>e</i>w Pass</span>';
   function card(p){
     var pl = p ? planOf(p) : PLANS[chosen], u = currentUser();
-    var foot = !p ? pl.note : finished(p) ? "Finished" : p.plan === "daily" ? "Day " + dayNumber(p) + " of " + DAYS : count(left(p), "coffee", "coffees") + " left";
-    return '<div class="cp-card"><div class="cp-card-top"><span>Crema coffee pass</span><span>Demo</span></div>' +
-      '<p class="cp-card-price">' + rupees(pl.price) + "<small>" + esc(pl.name.toLowerCase()) + "</small></p>" +
+    var foot = !p ? "One a day" : finished(p) ? "Finished" : p.plan === "daily" ? "Day " + dayNumber(p) + " of " + DAYS : count(left(p), "coffee", "coffees") + " left";
+    return '<div class="cp-card"><div class="cp-card-top"><span>Crema</span><span>Demo</span></div>' +
+      '<div class="cp-card-mid">' + NAME + '<p class="cp-card-price">' + rupees(pl.price) + "<small>" + esc(pl.name.toLowerCase()) + "</small></p></div>" +
       '<div class="cp-card-foot"><span>' + esc(p ? (u ? u.name : "Guest") + ", " + p.city : "Any cafe on the pass") + "</span><span>" + esc(foot) + "</span></div></div>";
   }
   function startView(){
     var cities = CITY_LIST.map(function(c){ return c.city; }).sort(), now = lastCity();
-    return '<div class="cp-intro"><div><h1>One pass. <em>Plenty of cafes.</em></h1>' +
+    return '<div class="cp-intro"><div><h1>' + NAME + '</h1><p class="cp-tag">One pass. Coffee at cafes across your city.</p>' +
         '<p class="cp-lead">Pay once, then have your coffee at any cafe on the pass. Try somewhere new on Monday and go back to your favourite on Tuesday.</p>' +
         '<form id="cpStart"><fieldset class="cp-plans"><legend class="cp-sr">Choose a pass</legend>' + Object.keys(PLANS).map(function(k){
           var x = PLANS[k];
@@ -146,10 +147,10 @@ var coffeePass = (function(){
     if (!pick) return;
     if (!c || !u || !u.uid) { toast("Sign in first, then send your answer."); return; }
     btn.disabled = true;
-    c.from("feedback").insert({ message: "Coffee pass: " + pick.value + ". City: " + (p ? p.city : $("#cpCity") ? $("#cpCity").value : lastCity()) + ".", page: "coffee-pass" }).then(function(r){
+    c.from("feedback").insert({ message: "Brew Pass: " + pick.value + ". City: " + (p ? p.city : $("#cpCity") ? $("#cpCity").value : lastCity()) + ".", page: "brew-pass" }).then(function(r){
       if (r.error) throw r.error;
       store.set(key() + ":told", true); render(); toast("Thank you. That helps.");
-    }).catch(function(err){ console.warn("Crema coffee pass:", err); btn.disabled = false; toast("Couldn't send it. Try again."); });
+    }).catch(function(err){ console.warn("Brew Pass:", err); btn.disabled = false; toast("Couldn't send it. Try again."); });
   }
 
   /* ---------- Using today's coffee ---------- */
