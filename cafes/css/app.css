@@ -57,8 +57,7 @@
 /* Account, feedback and "I'd join" (js/account.js) */
 .note-form, .menu-list { display: grid; gap: 14px; }
 .menu-list { gap: 8px; }
-.note-error { color: #9a3b2e; font-weight: 600; font-size: 15px; }
-html[data-theme="dark"] .note-error { color: #eeb1a4; }
+.note-error { margin: 0; }
 .note-error:empty { display: none; }
 .centred { text-align: center; }
 

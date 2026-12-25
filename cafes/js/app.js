@@ -125,8 +125,8 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("submit", e => {
   e.preventDefault();
-  if (e.target.id === "typed") { const v = $("#number").value; if (v.trim()) { const c = readNumber(v); if (c) c.real = true; check(c); } else $("#number").focus(); }
-  if (e.target.id === "poursForm") { const v = $("#pours").value.trim(); if (!v) return; store.set("pours:" + cafe().id, v); toast("Saved."); }
+  if (e.target.id === "typed") { const v = $("#number").value; if (v.trim()) { const c = readNumber(v); if (c) c.real = true; check(c); } else notes.show($("#number"), "Type the six digits under the guest’s code"); }
+  if (e.target.id === "poursForm") { const v = $("#pours").value.trim(); if (!v) return notes.show($("#pours"), "Say which drinks count, like any coffee"); store.set("pours:" + cafe().id, v); toast("Saved."); }
   if (e.target.id === "offerForm") { store.set("offer:" + cafe().id, { ...editing, on: true }); editing = null; draw(); toast("Your offer is up."); }
 });
 document.addEventListener("input", e => { if (e.target.id === "perDay") paintSum(); });

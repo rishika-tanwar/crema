@@ -74,7 +74,7 @@ document.addEventListener("submit", async e => {
   const f = e.target, page = f.dataset.note;
   if (!page) return;
   e.preventDefault();
-  const say = (text, field) => { f.querySelector(".note-error").textContent = text; if (field) field.focus(); };
+  const say = (text, field) => { f.querySelector(".note-error").textContent = field ? "" : text; if (field) notes.show(field, text); };
   const v = name => f.elements[name].value.trim();
   let message;
   if (page === "cafe-join") {
