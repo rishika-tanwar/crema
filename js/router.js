@@ -133,7 +133,7 @@ function bind() {
   $("#surpriseBtn").onclick = function () {
     var list = filtered();
     if (!list.length) {
-      toast("Nothing to pick from. Switch off a filter first.");
+      toast("No cafes match these filters yet");
       return;
     }
     var c = list[Math.floor(Math.random() * list.length)];
@@ -217,7 +217,7 @@ function bind() {
     var v = e.target.value;
     if (v === "near" && !state.userLoc) {
       if (!navigator.geolocation) {
-        toast("This browser can’t share your location");
+        toast("Your browser can't share location");
         e.target.value = state.sort;
         return;
       }
@@ -240,7 +240,7 @@ function bind() {
           }
         },
         function () {
-          toast("We need your location for that. Allow it in the browser, then try again.");
+          toast("Allow location access in your browser to sort by distance");
           e.target.value = state.sort;
         },
         { timeout: 10000 }

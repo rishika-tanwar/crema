@@ -233,26 +233,17 @@
   color: var(--ink-2);
 }
 
+/* A tile (see base.css) with a photo on top */
 .cafe-card {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
   overflow: hidden;
   cursor: pointer;
-  transition: transform .18s,box-shadow .18s;
   display: flex;
   flex-direction: column;
 }
 
-.cafe-card:hover,
 .cafe-card.hl {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 36px rgb(var(--shade) / .12);
-}
-
-.cafe-card.reveal.in:hover,
-.cafe-card.reveal.in.hl {
-  transform: none;
+  border-color: var(--crema);
+  box-shadow: var(--shadow-up);
 }
 
 .cafe-card:focus-visible {
@@ -268,7 +259,7 @@
   color: rgba(255,255,255,.92);
   font-family: var(--display);
   font-size: 38px;
-  font-weight: 400;
+  font-weight: 600;
   overflow: hidden;
 }
 
@@ -327,7 +318,7 @@
 
 .cafe-name {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 17px;
   line-height: 1.2;
 }
@@ -719,7 +710,7 @@ html[data-theme="dark"] .wish {
 }
 
 .badge-card.earned small {
-  color: #ffd9a3;
+  color: var(--honey);
   font-weight: 600;
 }
 
@@ -764,7 +755,7 @@ html[data-theme="dark"] .wish {
 .badge-tip strong {
   display: block;
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 17px;
   line-height: 1.25;
   color: var(--bean);
@@ -842,7 +833,7 @@ html[data-theme="dark"] .wish {
 .finds-title b {
   display: block;
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 19px;
   line-height: 1.1;
 }

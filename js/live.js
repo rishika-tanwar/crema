@@ -838,20 +838,10 @@ function timeAgo(iso) {
 }
 // After new data arrives: refresh counts and pickers on the page without reloading it.
 function refreshLiveViews() {
-  $$("#cityCards [data-city]").forEach(function (t) {
-    var n = CAFES.filter(function (x) {
-        return x.city === t.dataset.city;
-      }).length,
-      s = t.querySelector(".ct-text > span");
-    if (s) s.textContent = plural(n, "cafe");
+  $$("#cityCards [data-city]").forEach(tile => {
+    tile.querySelector(".ct-count").textContent = cityCount(tile.dataset.city);
   });
-  $$("#moodGrid [data-mood]").forEach(function (m) {
-    var n = CAFES.filter(function (c) {
-        return c.kinds.indexOf(m.dataset.mood) > -1;
-      }).length,
-      s = m.querySelector(".mood-foot small");
-    if (s) s.textContent = plural(n, "cafe");
-  });
+  renderMoodCounts();
   renderHeroCount();
   openNow.render();
   var ss = $("#stateSelect");

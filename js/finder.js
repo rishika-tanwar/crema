@@ -177,6 +177,6 @@ const finder = (() => {
 })();
 
 function focusFinder() {
-  $(".hero").scrollIntoView({ behavior: "smooth" });
+  $("#search").scrollIntoView({ behavior: "smooth" });
   setTimeout(() => $("#finderInput").focus({ preventScroll: true }), 450);
 }

@@ -33,7 +33,7 @@
 .install-card .ic-text b {
   display: block;
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 16px;
   color: var(--ink);
 }

@@ -39,30 +39,94 @@ var LI = (function () {
 })();
 /* ---------- Mood finder ---------- */
 var MOODS = [
-  { kind: "romantic", emoji: LI("candle"), title: "Cozy date", line: "Soft light, and tables for two" },
-  { kind: "work", emoji: LI("laptop"), title: "Work & wifi", line: "Stay for hours, nobody minds" },
-  { kind: "rooftop", emoji: LI("sunset"), title: "Sunset rooftop", line: "Get there by six for a good seat" },
-  { kind: "dessert", emoji: LI("cake"), title: "Sweet tooth", line: "Cake first, coffee second" },
-  { kind: "heritage", emoji: LI("columns"), title: "Old-world charm", line: "Places your grandparents might know" },
-  { kind: "coffee", emoji: LI("bean"), title: "Coffee nerd", line: "Pour-overs, and people who roast their own" },
-  { kind: "aesthetic", emoji: LI("leaf"), title: "Pretty interiors", line: "Charge your phone before you go" },
-  { kind: "budget", emoji: LI("coin"), title: "Easy on the wallet", line: "Eat well and still split the auto home" }
+  { kind: "romantic", emoji: LI("candle"), title: "Cozy date", line: "Soft lights, slow evenings" },
+  { kind: "work", emoji: LI("laptop"), title: "Work & wifi", line: "Plug points and long stays" },
+  { kind: "rooftop", emoji: LI("sunset"), title: "Sunset rooftop", line: "Golden hour with a view" },
+  { kind: "dessert", emoji: LI("cake"), title: "Sweet tooth", line: "Cakes, bakes and waffles" },
+  { kind: "heritage", emoji: LI("columns"), title: "Old-world charm", line: "Cafes with a story" },
+  { kind: "coffee", emoji: LI("bean"), title: "Coffee nerd", line: "Pour-overs and roasters" },
+  { kind: "aesthetic", emoji: LI("leaf"), title: "Pretty interiors", line: "Made for your camera roll" },
+  { kind: "budget", emoji: LI("coin"), title: "Easy on the wallet", line: "Big flavour, small bill" }
 ];
 function buildMoods() {
-  $("#moodGrid").innerHTML = MOODS.map(m => {
-    const count = CAFES.filter(c => c.kinds.includes(m.kind)).length;
-    return `
-      <button type="button" class="mood" data-mood="${m.kind}">
-        <span class="mood-icon">${m.emoji}</span>
+  $("#moodGrid").innerHTML = MOODS.map(
+    m => `
+      <button type="button" class="tile mood mood-${m.kind}" data-mood="${m.kind}" aria-expanded="false">
         <b>${esc(m.title)}</b>
         <span class="mood-line">${esc(m.line)}</span>
-        <span class="mood-foot"><small>${plural(count, "cafe")}</small></span>
-      </button>`;
-  }).join("");
-  $("#moodGrid").onclick = e => {
-    const row = e.target.closest("[data-mood]");
-    if (row) goExplore(lastCity(), row.dataset.mood);
-  };
+        <small class="mood-count"></small>
+        ${TABLES[m.kind]}
+      </button>`
+  ).join("");
+  renderMoodCounts();
+
+  $("#moodGrid").addEventListener("click", e => {
+    const mood = e.target.closest("[data-mood]");
+    const cafe = e.target.closest("[data-cafe]");
+    const all = e.target.closest("[data-all]");
+    if (mood) toggleMood(mood);
+    else if (cafe) openCafe(cafe.dataset.cafe);
+    else if (all) goExplore(all.dataset.city, all.dataset.all);
+  });
+  // The tray hangs under the tile's row, and rows change with the window
+  addEventListener("resize", () => {
+    const open = $("#moodGrid [aria-expanded=true]");
+    if (open) hangTray(open, $(".mood-tray"));
+  });
+}
+
+const moodCafes = (kind, city) =>
+  CAFES.filter(c => c.kinds.includes(kind) && (!city || c.city === city)).sort((a, b) => rankOf(b) - rankOf(a));
+
+function renderMoodCounts() {
+  $("#moodsSub").textContent = `Tap a table to see our picks in ${lastCity()}.`;
+  $$("#moodGrid [data-mood]").forEach(tile => {
+    tile.querySelector(".mood-count").textContent = plural(moodCafes(tile.dataset.mood).length, "cafe");
+  });
+}
+
+/* ---------- The tray: a mood's best cafes, under the tile you tapped ---------- */
+function toggleMood(tile) {
+  const wasOpen = tile.getAttribute("aria-expanded") === "true";
+  closeMoods();
+  if (wasOpen) return;
+
+  tile.setAttribute("aria-expanded", "true");
+  const tray = document.createElement("div");
+  tray.className = "mood-tray";
+  tray.innerHTML = trayHtml(MOODS.find(m => m.kind === tile.dataset.mood), lastCity());
+  hangTray(tile, tray);
+  realPhotos.hydrate(tray);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  tray.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+}
+
+function closeMoods() {
+  $$("#moodGrid [data-mood]").forEach(tile => tile.setAttribute("aria-expanded", "false"));
+  $$("#moodGrid .mood-tray").forEach(tray => tray.remove());
+}
+
+function trayHtml(mood, home) {
+  // Nothing for this mood at home? Show the city that has the most.
+  const count = city => moodCafes(mood.kind, city).length;
+  const city = count(home) ? home : CITY_LIST.map(c => c.city).sort((a, b) => count(b) - count(a))[0];
+  const cafes = moodCafes(mood.kind, city);
+  return `
+    <div class="tray-head">
+      <h3>${esc(mood.title)} in ${esc(city)}</h3>
+      ${city === home ? "" : `<p>Nothing like this in ${esc(home)} yet, so here's ${esc(city)}.</p>`}
+      <button type="button" class="btn btn-primary" data-all="${mood.kind}" data-city="${esc(city)}">
+        ${cafes.length > 4 ? `See all ${cafes.length}` : "See them on the map"}
+      </button>
+    </div>
+    <div class="cafe-tiles">${cafes.slice(0, 4).map(cafeTile).join("")}</div>`;
+}
+
+function hangTray(tile, tray) {
+  const tiles = $$("#moodGrid [data-mood]");
+  const columns = getComputedStyle($("#moodGrid")).gridTemplateColumns.split(" ").length;
+  const rowEnd = Math.floor(tiles.indexOf(tile) / columns) * columns + columns - 1;
+  tiles[Math.min(rowEnd, tiles.length - 1)].after(tray);
 }
 
 /* ---------- Open now ---------- */

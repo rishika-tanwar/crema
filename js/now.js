@@ -10,19 +10,12 @@ const openNow = (() => {
 
   // Which moods suit which part of the day (`until` is the hour it ends)
   const DAY_PARTS = [
-    { until: 5, title: city => `Still up? Try these in ${city}`, moods: ["dessert", "romantic", "cozy"] },
-    { until: 11, title: city => `Good morning, ${city}`, moods: ["coffee", "heritage", "budget"] },
-    { until: 16, title: city => `This afternoon in ${city}`, moods: ["work", "coffee", "aesthetic"] },
-    { until: 19, title: city => `Around sunset in ${city}`, moods: ["rooftop", "dessert", "cozy"] },
-    { until: 24, title: city => `Tonight in ${city}`, moods: ["rooftop", "romantic", "dessert"] }
+    { until: 5, when: "for a late night", moods: ["dessert", "romantic", "cozy"] },
+    { until: 11, when: "for the morning", moods: ["coffee", "heritage", "budget"] },
+    { until: 16, when: "for the afternoon", moods: ["work", "coffee", "aesthetic"] },
+    { until: 19, when: "around sunset", moods: ["rooftop", "dessert", "cozy"] },
+    { until: 24, when: "for tonight", moods: ["rooftop", "romantic", "dessert"] }
   ];
-
-  // One honest line about why this cafe is here
-  function reason(cafe) {
-    const dish = (cafe.dishes || [])[0];
-    if (dish) return `${cafe.area}. Order the ${dish}.`;
-    return cafe.ratingCount ? `${cafe.area}. ${cafe.ratingCount.toLocaleString("en-IN")} Google reviews.` : cafe.area;
-  }
 
   function choose(city, part) {
     const today = new Date().toDateString();
@@ -41,31 +34,19 @@ const openNow = (() => {
       : { cafes: known.sort(byFit).slice(0, HOW_MANY), open: false };
   }
 
-  function cardHtml(cafe) {
-    const line = hoursLine(cafe);
-    return `
-      <button type="button" class="now-card" data-cafe="${cafe.id}">
-        <span class="photo" style="display:block;background:${grad(cafe.name)}">${photoHtml(cafe, 480, 600, true)}</span>
-        <b>${esc(cafe.name)}</b>
-        <span class="now-why">${esc(reason(cafe))}</span>
-        ${line ? `<span class="now-open${openStatus(cafe) ? "" : " later"}">${line}</span>` : ""}
-      </button>`;
-  }
-
   function render() {
     const city = lastCity();
     const part = DAY_PARTS.find(p => new Date().getHours() < p.until);
     const pick = choose(city, part);
 
-    $("#finalCity").textContent = city;
     $("#now").hidden = !pick.cafes.length;
     if (!pick.cafes.length) return;
 
-    $("#nowTitle").textContent = pick.open ? part.title(city) : `${city} is asleep`;
+    $("#nowTitle").textContent = pick.open ? `Open right now in ${city}` : `First cups in ${city}`;
     $("#nowSub").innerHTML =
-      (pick.open ? "All open as you read this." : "Nothing’s open at this hour. Here’s where to go when it is.") +
+      (pick.open ? `Good places ${part.when}.` : "Nothing is open at this hour. These are worth waking up for.") +
       ` Not in ${esc(city)}? <a href="#/" data-change-city>Change city</a>`;
-    $("#nowGrid").innerHTML = pick.cafes.map(cardHtml).join("");
+    $("#nowGrid").innerHTML = pick.cafes.map(cafeTile).join("");
     realPhotos.hydrate($("#nowGrid"));
   }
 

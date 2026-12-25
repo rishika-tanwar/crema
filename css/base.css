@@ -4,51 +4,53 @@
    ========================================================================== */
 
 :root {
-  /* Milk: the page, cards and hairlines */
-  --cream: #fdfcfa;
-  --paper: #fffefc;
-  --foam: #f3ede4;
-  --line: #e6ddd1;
-  --latte: #d8c3a9;
+  /* Milk: the page, tiles and thin lines */
+  --cream: #f7f1e8;
+  --paper: #fffbf5;
+  --foam: #efe5d8;
+  --line: #e3d6c5;
+  --latte: #cdb69b;
 
   /* Ink: headings, body text, small print (all readable on --cream) */
-  --espresso: #2a1a12;
-  --ink: #2a1a12;
-  --ink-2: #5d504a;
-  --ink-3: #786c62;
+  --espresso: #2b1d16;
+  --ink: #2b1d16;
+  --ink-2: #5f5047;
+  --ink-3: #75655a;
 
-  /* The same colours as the Crema reels: burnt crema, mocha, sand and honey.
+  /* Coffee, from dark roast to milky. Nothing here is orange, on purpose.
      --crema is for text and icons, --crema-fill for solid buttons and bands. */
-  --crema: #9c4a18;
-  --crema-fill: #a9541f;
-  --mocha: #643c26;
-  --sand: #ead7b9;
-  --leaf: #24493b;
-  --caramel: #8f5b2e;
-  --honey: #f2b566;
-  --gold: #c58a22;
-  --sage: #3f6f56;
-  --rose: #b23a48;
+  --crema: #6b4637;
+  --crema-fill: #5b3a2d;
+  --mocha: #40291f;
+  --caramel: #7a5847;
+  --sand: #e8d9c5;
+  --honey: #e6cfb1;
+  --gold: #9c7a50;
+  --leaf: #625c4e;
+  --sage: #55694d;
+  --rose: #9a4850;
 
   /* Same in both themes: for text and shapes on photos and solid colour */
-  --bean: #2a1a12;
+  --bean: #2b1d16;
   --milk: #fbf3e7;
 
   /* Raw channels, for see-through versions: rgb(var(--shade) / .1) */
-  --shade: 42 26 18;
-  --focus: 169 84 31;
-  --glow: 242 181 102;
+  --shade: 43 29 22;
+  --focus: 107 70 55;
+  --glow: 230 207 177;
   --milk-rgb: 251 243 231;
-  --night: 28 20 14;
+  --night: 28 20 16;
 
-  --radius: 12px;
-  --shadow: 0 1px 2px rgb(var(--shade) / .05);
-  --shadow-lg: 0 20px 56px rgb(var(--shade) / .22);
+  --radius: 14px;
+  --radius-lg: 24px;
+  --shadow: 0 1px 2px rgb(var(--shade) / .05), 0 6px 18px rgb(var(--shade) / .06);
+  --shadow-up: 0 2px 4px rgb(var(--shade) / .06), 0 22px 44px rgb(var(--shade) / .18);
+  --shadow-lg: 0 24px 64px rgb(var(--shade) / .24);
 
-  /* Young Serif for names and headings, Hanken Grotesk for everything you read.
-     The wordmark keeps its own face. */
-  --display: "Young Serif", Georgia, serif;
-  --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Playfair for names and headings, Inter for everything you read,
+     DM Serif for the wordmark and the big line on the home photo. */
+  --display: "Playfair Display", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --logo: "DM Serif Display", Georgia, serif;
 
   /* One curve for everything that moves */
@@ -77,8 +79,8 @@ html {
 body {
   margin: 0;
   font-family: var(--sans);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
   overflow-x: clip;
   color: var(--ink);
   background: var(--cream);
@@ -121,7 +123,7 @@ h1,
 h2,
 h3 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -.01em;
   text-wrap: balance;
@@ -277,7 +279,7 @@ h3 {
 .field.invalid select,
 .field.invalid textarea {
   border-color: var(--rose);
-  box-shadow: 0 0 0 4px rgb(178 58 72 / .12);
+  box-shadow: 0 0 0 4px rgb(154 72 80 / .12);
 }
 
 .field-error {
@@ -464,6 +466,39 @@ main {
   transform: none;
 }
 
+/* ---------- Tiles ----------
+   Anything you can open is a tile. It rests on the page, comes forward when you
+   point at it, and gives a little when you press it (which is what phones show). */
+.tile {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .25s, opacity .6s;
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(-6px);
+    border-color: var(--latte);
+    box-shadow: var(--shadow-up);
+  }
+}
+
+.tile:focus-visible {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-up);
+}
+
+.tile:active {
+  transform: translateY(0) scale(.98);
+  box-shadow: var(--shadow);
+  transition-duration: .12s;
+}
+
 .btn {
   transition: background .2s,transform .15s,box-shadow .2s;
 }
@@ -485,6 +520,13 @@ main {
   .page.enter,
   .pop {
     animation: none;
+  }
+  .tile,
+  .tile:hover,
+  .tile:focus-visible,
+  .tile:active {
+    transform: none;
+    transition: none;
   }
 }
 
@@ -509,25 +551,26 @@ main {
 }
 
 html[data-theme="dark"] {
-  --cream: #18110c;
-  --paper: #221913;
-  --foam: #2f231b;
-  --line: #43342a;
-  --latte: #cbb091;
+  --cream: #1a130f;
+  --paper: #251b16;
+  --foam: #33261f;
+  --line: #45362c;
+  --latte: #b79f86;
   --espresso: #f6ece0;
   --ink: #f6ece0;
   --ink-2: #cfc0b3;
-  --ink-3: #a59689;
-  --crema: #f0ab70;
-  --crema-fill: #a9541f;
-  --sand: #3a2a1f;
-  --caramel: #ddab74;
-  --gold: #e3ac4b;
-  --sage: #8fc0a4;
-  --rose: #f08b92;
-  --focus: 240 171 112;
+  --ink-3: #a89a8d;
+  --crema: #dfc4a6;
+  --crema-fill: #7a5444;
+  --sand: #3d2d24;
+  --caramel: #cdb094;
+  --gold: #d3b487;
+  --sage: #a3b898;
+  --rose: #e0a0a2;
+  --focus: 223 196 166;
   --shadow: none;
-  --shadow-lg: 0 20px 56px rgb(0 0 0 / .5);
+  --shadow-up: 0 22px 44px rgb(0 0 0 / .45);
+  --shadow-lg: 0 24px 64px rgb(0 0 0 / .5);
   color-scheme: dark;
 }
 

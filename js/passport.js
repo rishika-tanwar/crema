@@ -127,7 +127,7 @@ function renderPassport(u, photoCount) {
     .map(function (x) {
       var c = x.cafe,
         h = hashStr(c.id),
-        col = ["#643c26", "#a9541f", "#24493b", "#8f5b2e", "#b23a48"][h % 5];
+        col = ["#5b3a2d", "#7d5f52", "#625c4e", "#7a6650", "#9a4850"][h % 5];
       var d = x.mem.date ? new Date(x.mem.date + "T00:00") : null;
       return (
         '<button type="button" class="stamp" data-open="' +
@@ -154,7 +154,7 @@ function renderPassport(u, photoCount) {
     .join("");
   $("#passport").hidden = false;
   $("#passport").innerHTML =
-    '<div class="passport-head"><div><h2>Your coffee passport</h2><p class="passport-sub">' +
+    '<div class="passport-head"><div><h2>Coffee passport</h2><p class="passport-sub">' +
     plural(v.length, "stamp") +
     ", " +
     earned +
@@ -163,7 +163,7 @@ function renderPassport(u, photoCount) {
     " badges. " +
     (matchMedia("(hover: none)").matches
       ? "Tap a badge to start earning it."
-      : "Pick a badge to see how to earn it.") +
+      : "Hover a badge to see how to earn it. Click it to start.") +
     '</p></div><span class="passport-crest">' +
     LI("cup") +
     " CREMA</span></div>" +
@@ -198,7 +198,7 @@ function renderPassport(u, photoCount) {
           "</strong><span><b>How to get it:</b> " +
           esc(b.how) +
           "</span><em>" +
-          (done ? "Earned. Keep going" : "Get this one") +
+          (done ? "Earned. Keep going" : "Click it, get it") +
           "</em></span></button>"
         );
       })

@@ -4,8 +4,7 @@
    ========================================================================== */
 
 /* ---------------- Start ---------------- */
-preview.start(); // two designs to choose between, see js/preview.js
-applyTheme(store.get("theme", preview.evening ? "dark" : "light"));
+applyTheme(store.get("theme", "light"));
 buildHome();
 buildMoods();
 finder.start();
@@ -39,7 +38,7 @@ fancySelect($("#kindSelect"), {
   className: "cdrop--field",
   unsetValue: "all",
   itemLabel: function (v, text) {
-    return v === "all" ? "Any kind of cafe" : text;
+    return v === "all" ? "What's the plan?" : text;
   },
   icon: function (v) {
     var m = MOODS.filter(function (x) {

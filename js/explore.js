@@ -65,7 +65,7 @@ function cardHtml(c, showCity) {
     fav = isFav(c.id);
   var dist = state.userLoc && state.sort === "near" ? ", " + km(state.userLoc, c).toFixed(1) + " km away" : "";
   return (
-    '<article class="cafe-card' +
+    '<article class="tile cafe-card' +
     (c.id === state.activeId ? " hl" : "") +
     '" data-id="' +
     c.id +
@@ -118,7 +118,7 @@ function cardHtml(c, showCity) {
     "</div>" +
     (com.top || c.dishes[0]
       ? '<span class="dish-tag">' +
-        (com.top ? "People love the " + esc(com.top) : "Try the " + esc(c.dishes[0])) +
+        (com.top ? "People love: " + esc(com.top) : "Try: " + esc(c.dishes[0])) +
         "</span>"
       : '<span class="dish-tag via-google">' +
         (c.ratingCount ? c.ratingCount.toLocaleString("en-IN") + " Google reviews" : "Found on Google Maps") +
@@ -197,15 +197,15 @@ function renderKindPicker() {
 }
 // One line for each mood, shown under "Cafes in <city>" when that mood is chosen.
 var MOOD_LINES = {
-  rooftop: "Go up before sunset, stay for the city lights.",
-  cozy: "Warm lamps, and nobody rushing you out.",
-  romantic: "Quiet corners where you can hear each other.",
-  work: "Bring the laptop. Ask for the table near a plug.",
-  aesthetic: "Rooms you’ll take photos of before the coffee comes.",
-  heritage: "Old walls, old recipes, and regulars who’ve come for decades.",
-  dessert: "Cakes, bakes, and one more spoon for sharing.",
-  coffee: "For people who ask where the beans are from.",
-  budget: "Good food, small bill."
+  rooftop:   "Open sky, city lights, golden hour",
+  cozy:      "Warm lamps and unhurried evenings",
+  romantic:  "Soft light and quiet corners for two",
+  work:      "Calm tables, good Wi-Fi, plug points",
+  aesthetic: "Beautiful rooms, made for your camera roll",
+  heritage:  "Old walls, long stories, timeless cups",
+  dessert:   "Cakes, bakes and something sweet to share",
+  coffee:    "Single origins, pour-overs and serious roasters",
+  budget:    "Big flavour, small bill"
 };
 // The name people picked a mood by: the tab name, or the "Your mood" menu name.
 function moodName(k) {
@@ -257,26 +257,26 @@ function renderResults() {
   $("#exploreSub").textContent =
     (list.length === total ? plural(total, "cafe") : list.length + " of " + plural(total, "cafe")) +
     (state.kind !== "all" ? " for “" + moodName(state.kind).toLowerCase() + "”" : "") +
-    (state.best ? ", 4.5 stars and up" : "") +
-    (state.open ? ", open right now" : "") +
+    (state.best ? ", best only" : "") +
+    (state.open ? ", open now" : "") +
     (live.busyCity() === state.city ? ". Checking Google for more…" : "");
   $("#results").innerHTML = list.length
     ? list
         .map(function (c) {
-          return cardHtml(c).replace('class="cafe-card', 'class="cafe-card reveal');
+          return cardHtml(c).replace("cafe-card", "cafe-card reveal");
         })
         .join("")
     : total === 0
       ? // A city whose cafes haven't been gathered yet (the daily Google sync fills it in).
         '<div class="empty">' +
         ICON.cup +
-        "<h3>We’re still looking around " +
+        "<h3>We're gathering the best cafes in " +
         esc(state.city) +
         "</h3>" +
-        "<p>Our list for this city isn’t ready. Google Maps can help until it is.</p>" +
+        "<p>They'll appear here soon, all rated 4★ and above. Meanwhile, see what's nearby on the map.</p>" +
         '<a class="btn btn-ghost" style="margin-top:12px" target="_blank" rel="noopener" href="' +
         mapsSearchLink("cafes in " + state.city + ", " + stateOf(state.city)) +
-        '">See cafes in Google Maps</a></div>'
+        '">Open cafes in Google Maps</a></div>'
       : state.kind !== "all" && !state.best && !state.open && !(state.q || "").trim()
         ? '<div class="empty">' +
           ICON.cup +
@@ -284,12 +284,12 @@ function renderResults() {
           esc(moodName(state.kind).toLowerCase()) +
           " cafes in " +
           esc(state.city) +
-          " yet</h3><p>We haven’t found one we’d send a friend to. Try another kind, or see all " +
+          " yet</h3><p>We haven't found one we'd recommend here. Try another kind of cafe, or see all " +
           total +
           " cafes.</p></div>"
         : '<div class="empty">' +
           ICON.cup +
-          '<h3>Nothing fits all of that</h3><p>Switch off a filter or clear the search box, and more will show up.</p></div>';
+          '<h3>No cafes match</h3><p>Try another kind of cafe or turn off "Best only".</p></div>';
   drawMarkers(list);
   observeReveals();
   realPhotos.hydrate($("#results"));

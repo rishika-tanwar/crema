@@ -42,8 +42,10 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 - **Compare** up to three cafes from your list, side by side
 - **Close by**: the nearest alternatives on every cafe's page
 
-There are two designs to choose between: the plain address shows Design 1, `?design=2` shows Design 2.
-`js/preview.js` explains how to remove the one that isn't picked.
+- **Mood tables**: tap a mood on the home page and its best cafes open underneath
+
+The look is all coffee: cream, latte, mocha and espresso, set at the top of `css/base.css`. Anything you
+can open is a `.tile`, which comes forward when you point at it. The eight tables are drawn in `js/tables.js`.
 
 ## Install the app
 
@@ -69,7 +71,7 @@ You can also install it any time from **Install the app** in the profile menu.
 | Hosting | Vercel, deployed automatically from the `main` branch |
 | Build | `build.mjs` with esbuild (CSS) and javascript-obfuscator (JS) |
 | Offline and install | Web app manifest and a service worker (`sw.js`) |
-| Fonts | Young Serif, Hanken Grotesk (Design 1); Gloock, Schibsted Grotesk (Design 2); DM Serif Display for the wordmark |
+| Fonts | Playfair Display for headings, Inter for text, DM Serif Display for the wordmark and the home page headline |
 | Line drawing | [Hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques, MIT |
 
 ## Project structure
