@@ -75,28 +75,25 @@
 }
 
 .hero-note {
-  position: relative;
-  width: fit-content;
-  margin: 0 0 24px;
-  padding-bottom: 13px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 20px;
   font-size: 17px;
   font-weight: 500;
   color: var(--honey);
 }
 
-/* Under it: one thin, quiet line, exactly as wide as the words */
-.hero-note::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: rgb(var(--milk-rgb) / .38);
-  transform-origin: left;
-  animation: drawLine 1.2s .3s var(--ease) both;
-}
-
-@keyframes drawLine {
-  from { transform: scaleX(0); }
+/* A small steaming cup beside the words */
+.hero-note svg {
+  flex: none;
+  width: 35px;
+  height: 40px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .hero h1 {
@@ -1277,7 +1274,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-img,
-  .hero-note::after,
   .steam i,
   .cup-steam,
   .mood-tray {

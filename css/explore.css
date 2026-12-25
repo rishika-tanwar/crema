@@ -1401,10 +1401,11 @@ html[data-theme="dark"] .toolbar {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: 8px;
+  bottom: 2px;
+  height: 7px;
   background: currentColor;
-  clip-path: polygon(0 70%, 100% 0, 100% 24%, 0 100%); /* one slanted stroke */
+  -webkit-mask: var(--zigzag) center / 100% 100% no-repeat;
+  mask: var(--zigzag) center / 100% 100% no-repeat;
 }
 
 .kind-tabs button:active {

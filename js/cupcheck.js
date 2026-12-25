@@ -1,10 +1,10 @@
 /* ==========================================================================
    Crema · cupcheck.js  ·  Cup Check
-   Four quick answers about sitting in a cafe, from people who sat there: Wi-Fi,
-   plugs, laptops and noise. The cup on the card fills up with each answer.
-   A real cafe says "Not checked yet" until someone answers; nothing is guessed.
-   PREVIEW: answers stay in this browser, so nobody else can see them. The
-   made-up demo cafes (js/offers.js) come with made-up answers.
+   Four quick answers about sitting in a cafe: Wi-Fi, plugs, laptops and noise.
+   The cup on the card fills up with each answer. A cafe says "Not checked yet"
+   until this person answers; nothing is guessed.
+   Answers stay in this browser, so nobody else can see them, and the wording says
+   so. Sharing them needs a table in Supabase first.
    ========================================================================== */
 var cupCheck = (() => {
   const ASK = [
@@ -13,7 +13,6 @@ var cupCheck = (() => {
     { id: "laptops", name: "Laptops", ask: "Are laptops welcome?", says: ["Yes, welcome", "Not at busy times", "Better not"], icon: '<path d="M5 6h14v9H5ZM2.5 18.5h19"/>' },
     { id: "noise", name: "Noise", ask: "How loud was it?", says: ["Quiet", "Chatty", "Loud"], icon: '<path d="M4 14v-4M8 17V7M12 20V4M16 17V7M20 14v-4"/>' }
   ];
-  const MADE_UP = { o1: { wifi: 0, plugs: 1, laptops: 0, noise: 0 }, o2: { wifi: 1, plugs: 2, laptops: 1, noise: 1 }, o3: { wifi: 0, plugs: 1, laptops: 1, noise: 2 } };
 
   const key = () => "cupChecks:" + (currentUser() ? currentUser().email : "guest");
   const saved = () => store.get(key(), {}) || {};
@@ -34,15 +33,15 @@ var cupCheck = (() => {
   }
   function card(id, step) {
     const mine = saved()[id];
-    const answers = mine ? mine.a : MADE_UP[id] || {};
+    const answers = mine ? mine.a : {};
     const n = ASK.filter(q => q.id in answers).length;
-    const status = mine ? `Your check, ${new Date(mine.on).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}` : MADE_UP[id] ? "Made-up answers, for this demo" : "Nobody has checked this cafe yet";
+    const status = mine ? `Your check, ${new Date(mine.on).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}` : "You haven’t checked this cafe yet";
     const head = `<div class="cc-head">${cup(n)}<div><h3>Cup Check</h3><p>${status}</p></div></div>`;
     if (step !== undefined) {
       const q = ASK[step];
       return `${head}<fieldset class="cc-ask"><legend>${icon(q)}${q.ask}</legend>${q.says.map((t, i) => `<button type="button" data-cc="${i}" data-step="${step}"${answers[q.id] === i && mine ? ' class="on"' : ""}>${t}</button>`).join("")}<button type="button" class="cc-skip" data-cc="skip" data-step="${step}">Not sure</button></fieldset><p class="cc-count">Question ${step + 1} of ${ASK.length}</p>`;
     }
-    return `${head}${rows(answers)}<div class="cc-foot">${mine ? '<p>Thank you. In this preview, only you can see your answers.</p><button type="button" data-cc="start">Change my answers</button>' : '<p>Been here? Four quick taps fill the cup.</p><button type="button" data-cc="start">Check this cafe</button>'}</div>`;
+    return `${head}${rows(answers)}<div class="cc-foot">${mine ? '<p>Saved on this device. Only you can see it.</p><button type="button" data-cc="start">Change my answers</button>' : '<p>Been here? Note it for next time. Only you will see it.</p><button type="button" data-cc="start">Check this cafe</button>'}</div>`;
   }
   const html = id => `<section class="cc" data-cup-check="${esc(id)}" aria-label="Cup Check">${card(id)}</section>`;
 
@@ -71,15 +70,15 @@ var cupCheck = (() => {
     const next = box.querySelector("legend, .cc-head h3");
     next.tabIndex = -1;
     next.focus({ preventScroll: true });
-    if (step === ASK.length) toast(saved()[id] ? "Cup checked. Thank you." : "No answers saved.");
+    if (step === ASK.length) toast(saved()[id] ? "Cup checked. Saved on this device." : "No answers saved.");
   });
 
   /* ---------- On the home page ---------- */
   const home = document.createElement("section");
   home.className = "cc-home reveal";
   home.setAttribute("aria-labelledby", "ccHomeTitle");
-  home.innerHTML = `<div><h2 id="ccHomeTitle">Will there be a plug?</h2><p class="cp-tag">Cup Check tells you before you go.</p>
-      <p>Four honest answers on every cafe page, only from people who sat there. It’s brand new, so most cups are still empty. Fill one for a cafe you know.</p>
+  home.innerHTML = `<div><h2 id="ccHomeTitle">Will there be a plug?</h2><p class="cp-tag">Do a Cup Check, and you’ll know next time.</p>
+      <p>Note the Wi-Fi, plugs, laptops and noise on any cafe’s page, and its cup fills up. It’s brand new, so for now your answers stay on your device and only you see them.</p>
       <button type="button" class="btn btn-cream" id="ccHomeGo">Check a cafe</button></div>
     <div class="cc cc-sample" aria-label="An example Cup Check"><div class="cc-head">${cup(4)}<div><h3>Cup Check</h3><p>An example</p></div></div>${rows({ wifi: 0, plugs: 1, laptops: 0, noise: 1 })}</div>`;
   $("#cities").after(home);

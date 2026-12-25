@@ -34,24 +34,18 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 - **Feedback and suggestions.** People can suggest a missing cafe; each one is checked on Google before it is listed.
 - **Little touches.** Light and dark themes, an optional cafe jazz soundtrack, and an opening quote.
 
-### In the redesign preview
+- **Home page for everyone.** Anyone can look at the home page; a city, mood, cafe or the journal asks for a login first, then carries on there.
+- **Open right now.** Four cafes that suit the hour, in the visitor's city (with their permission) or one they pick.
+- **Mood tables.** Tap a mood and its best cafes open underneath. The eight tables are drawn in `js/tables.js`.
+- **Plan and compare.** Pick a time and send it on WhatsApp or add it to a calendar; compare up to three cafes side by side; see what's close by.
+- **Cup Check.** Note a cafe's Wi-Fi, plugs, laptops and noise (`js/cupcheck.js`). Answers stay on the device; nobody else sees them yet.
+- **Cafe links.** Every cafe has its own address (`#/cafe/jaipur/tapri-central/jp-tapri`).
 
-- **Search from the home page** for a cafe, city, area or dish, with the places you opened last
-- **Open now**: four cafes in your city that suit the hour and are open
-- **Plan a visit**: pick a time, see if the cafe should be open, send it on WhatsApp or add it to a calendar
-- **Compare** up to three cafes from your list, side by side
-- **Close by**: the nearest alternatives on every cafe's page
+### Coming later
 
-- **Mood tables**: tap a mood on the home page and its best cafes open underneath
-
-- **Open home page**: anyone can see it; a city, mood, cafe or the journal asks for a login first, then carries on there
-- **Your city first**: "Open right now" uses the visitor's location (with their permission), or a city they pick
-- **Cafe links**: every cafe has a link of its own (`#/cafe/jaipur/tapri-central/jp-tapri`), copied from the cafe's page
-
-The look is warm cream with paper grain, olive green for the main button and dusky teal for badges, markers and
-big panels (top of `css/base.css`). City and mood tiles each have their own colour (`--roast` and `--tone` in
-`css/home.css`). The mood tiles have two looks while Rishika chooses: `data-look` on `#moods`. Anything you
-can open is a `.tile`, which comes forward when you point at it. The eight tables are drawn in `js/tables.js`.
+Brew Pass and offers from cafes show as "coming soon" (`js/soon.js`). The working demo of both, with the app for
+cafe owners in `cafes/`, is kept on the **`phase-2`** branch. The site as it was before this redesign is on
+`live-before-redesign`.
 
 ## Install the app
 

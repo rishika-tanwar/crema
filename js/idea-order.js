@@ -39,7 +39,7 @@ var orderHelp = (() => {
     dialog.innerHTML = `<div class="modal-card"><div class="modal-head"><h2 id="orTitle">What should I order?</h2><button type="button" class="icon-btn" data-x aria-label="Close">${ICON.close}</button></div>
       ${ASK.map(q => `<fieldset class="or-ask"><legend>${q.title}</legend>${[q.a, q.b].map(([v, t]) => `<label><input type="radio" name="or-${q.name}" value="${v}"${pick[q.name] === v ? " checked" : ""}><span>${t}</span></label>`).join("")}</fieldset>`).join("")}
       <div class="or-answer" id="orAnswer" aria-live="polite"></div>
-      <button type="button" class="btn btn-primary" data-go>Find a cafe for it</button><p class="muted">Menus differ, so check that they have it.</p>${typeof tableTalk !== "undefined" ? '<button type="button" class="linklike or-talk" data-talk>Now, something to talk about</button>' : ""}</div>`;
+      <button type="button" class="btn btn-primary" data-go>Find a cafe for it</button><p class="muted">Menus differ, so check that they have it.</p></div>`;
     document.body.append(dialog);
     dialog.addEventListener("change", e => {
       pick[e.target.name.slice(3)] = e.target.value;
@@ -47,10 +47,6 @@ var orderHelp = (() => {
     });
     dialog.addEventListener("click", e => {
       if (e.target === dialog || e.target.closest("[data-x]")) dialog.close();
-      if (e.target.closest("[data-talk]")) {
-        dialog.close();
-        tableTalk.open();
-      }
       if (e.target.closest("[data-go]")) {
         dialog.close();
         goExplore(lastCity(), "coffee");
