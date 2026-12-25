@@ -1,0 +1,403 @@
+/* ==========================================================================
+   Crema · evening.css
+   Design 2, "the evening menu": dusky cocoa, honey light, and pages set like a
+   printed menu, with ruled lines instead of boxes. Everything here sits under
+   data-design="evening", so Design 1 is untouched.
+   ========================================================================== */
+
+/* The little Design 1 / Design 2 switch (preview only) */
+.design-switch {
+  position: fixed;
+  z-index: 800; /* under an open cafe */
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  padding: 4px;
+  border-radius: 10px;
+  background: #2a1a12;
+  box-shadow: 0 0 0 1px rgb(251 243 231 / .25);
+}
+
+.design-switch a {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: #fbf3e7;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.design-switch a[aria-current] {
+  background: #fbf3e7;
+  color: #2a1a12;
+  font-weight: 600;
+}
+
+/* ---------- Colours and type ---------- */
+html[data-design="evening"] {
+  --display: "Gloock", Georgia, serif;
+  --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 4px;
+
+  /* Daytime: a latte with the lights on */
+  --cream: #efe4d3;
+  --paper: #f8f1e5;
+  --foam: #e4d5bf;
+  --line: #d3c1a7;
+  --latte: #bfa684;
+  --ink: #2b1c15;
+  --espresso: #2b1c15;
+  --ink-2: #55433a;
+  --ink-3: #665348;
+  --crema: #7d3f1a;
+  --crema-fill: #6b3a20;
+  --caramel: #75481f;
+  --sand: #e0ceb3;
+  --sage: #2f5b45;
+  --rose: #9c2f3d;
+  --mocha: #4a2d1e;
+}
+
+html[data-design="evening"][data-theme="dark"] {
+  --cream: #2a1c16;
+  --paper: #35251d;
+  --foam: #432f25;
+  --line: #57402f;
+  --latte: #c9ab87;
+  --ink: #f6eadb;
+  --espresso: #f6eadb;
+  --ink-2: #d8c5b2;
+  --ink-3: #b9a390;
+  --crema: #efb871;
+  --crema-fill: #97502a;
+  --caramel: #e2b27c;
+  --sand: #38271e;
+  --mocha: #3a261c;
+  --sage: #9ccbad;
+  --rose: #f4979d;
+}
+
+[data-design="evening"] h1,
+[data-design="evening"] h2 {
+  letter-spacing: -.015em;
+}
+
+/* ---------- Hero: the words, and a tray of coffees ---------- */
+[data-design="evening"] .hero {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  background: var(--cream);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+[data-design="evening"] .hero h1 {
+  font-size: clamp(48px, 5vw, 84px);
+  line-height: 1;
+}
+
+[data-design="evening"] .hero h1 em {
+  display: block;
+  color: var(--crema);
+}
+
+[data-design="evening"] .lead {
+  color: var(--ink-2);
+}
+
+[data-design="evening"] .finder input {
+  border: 1.5px solid var(--latte);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+[data-design="evening"] .finder input::placeholder {
+  color: var(--ink-3);
+}
+
+[data-design="evening"] .finder > .li {
+  color: var(--crema);
+}
+
+.hero-cups {
+  align-self: center;
+  padding: 24px var(--gutter) 24px 0;
+}
+
+[data-design="evening"] .cups {
+  --hairline-plate: var(--cream);
+  --hairline-edge: var(--ink-2);
+  --hairline-mid: var(--ink-3);
+  --hairline-lo: var(--latte);
+  --hairline-hi: var(--crema);
+  --hairline-stroke: 1.4;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+/* ---------- Open now: one big photo, then a short list ---------- */
+[data-design="evening"] .now-grid {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 0 clamp(28px, 4vw, 64px);
+}
+
+[data-design="evening"] .now-card:first-child {
+  grid-row: 1 / span 3;
+}
+
+[data-design="evening"] .now-card:first-child .photo {
+  aspect-ratio: 4 / 3;
+}
+
+[data-design="evening"] .now-card:first-child b {
+  font-size: 32px;
+}
+
+[data-design="evening"] .now-card:not(:first-child) {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 20px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+[data-design="evening"] .now-card:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+[data-design="evening"] .now-card:not(:first-child) .photo {
+  grid-row: 1 / -1;
+  aspect-ratio: 1;
+}
+
+[data-design="evening"] .now-card:not(:first-child) :is(b, .now-why, .now-open) {
+  grid-column: 2;
+}
+
+[data-design="evening"] .now-card:not(:first-child) b {
+  align-self: end;
+  margin-top: 0;
+  font-size: 24px;
+}
+
+/* ---------- Where are you headed: ruled, not boxed ---------- */
+[data-design="evening"] .find-card {
+  padding: 40px 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+
+[data-design="evening"] .cdrop--field .cdrop-btn {
+  border-color: var(--line);
+}
+
+/* ---------- Moods: four across, words only ---------- */
+[data-design="evening"] .mood-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 32px;
+  border: 0;
+}
+
+[data-design="evening"] .mood {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 172px;
+  padding: 20px 0 28px;
+}
+
+[data-design="evening"] .mood-icon {
+  display: none;
+}
+
+[data-design="evening"] .mood b {
+  align-self: auto;
+  font-size: 28px;
+}
+
+[data-design="evening"] .mood-line {
+  align-self: auto;
+}
+
+[data-design="evening"] .mood-foot {
+  margin-top: auto;
+}
+
+[data-design="evening"] .mood:hover {
+  border-color: var(--crema);
+}
+
+/* ---------- Cities: a price list, with cafes for prices ---------- */
+[data-design="evening"] .city-tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(28px, 4vw, 64px);
+}
+
+[data-design="evening"] :is(.city-tile, .city-more) {
+  display: block;
+  height: auto;
+  min-height: 80px;
+  padding: 16px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+}
+
+[data-design="evening"] .skyline {
+  display: none;
+}
+
+[data-design="evening"] .ct-text {
+  position: static;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+[data-design="evening"] .ct-text b {
+  font-size: 34px;
+}
+
+[data-design="evening"] .ct-text > span {
+  color: var(--ink-2);
+}
+
+[data-design="evening"] .city-more b {
+  display: block;
+}
+
+[data-design="evening"] :is(.city-tile, .city-more):hover b {
+  color: var(--crema);
+}
+
+/* ---------- Last call ---------- */
+[data-design="evening"] #page-home > .final-cta {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 64px;
+}
+
+html[data-design="evening"]:not([data-theme="dark"]) #page-home > .final-cta {
+  color: var(--milk);
+}
+
+/* ---------- Explore: photos on the page, no card boxes ---------- */
+[data-design="evening"] .cafe-card,
+[data-design="evening"] .cafe-card:hover {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+[data-design="evening"] .cafe-card .photo {
+  border-radius: var(--radius);
+}
+
+[data-design="evening"] .cafe-info {
+  padding-inline: 0;
+}
+
+[data-design="evening"] .cafe-name {
+  font-size: 23px;
+}
+
+[data-design="evening"] .toolbar {
+  padding: 12px 0;
+  border: 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+[data-design="evening"] :is(.btn, .icon-btn, .field input, .field select, .field textarea, .cdrop-btn, .modal-card, .gate-card) {
+  border-radius: 4px;
+}
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width: 1020px) {
+  [data-design="evening"] .mood-grid,
+  [data-design="evening"] .city-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  [data-design="evening"] .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* clear of the tab bar */
+  .design-switch {
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  [data-design="evening"] .hero h1 {
+    font-size: 46px;
+  }
+
+  .hero-cups {
+    padding: 0 var(--gutter) 16px;
+  }
+
+  [data-design="evening"] .cups {
+    max-width: 320px;
+  }
+
+  [data-design="evening"] .now-grid {
+    display: block;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  [data-design="evening"] .now-card {
+    width: 100%;
+  }
+
+  [data-design="evening"] .now-card:first-child {
+    padding-bottom: 24px;
+  }
+
+  [data-design="evening"] .now-card:not(:first-child) {
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  [data-design="evening"] .now-card:not(:first-child) b {
+    font-size: 20px;
+  }
+
+  [data-design="evening"] .mood-grid {
+    gap: 0 20px;
+  }
+
+  [data-design="evening"] .mood {
+    min-height: 156px;
+    padding: 16px 0 20px;
+  }
+
+  [data-design="evening"] .mood b {
+    font-size: 22px;
+  }
+
+  [data-design="evening"] .city-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-design="evening"] :is(.city-tile, .city-more) {
+    min-height: 64px;
+    padding: 12px 0;
+  }
+
+  [data-design="evening"] .ct-text b {
+    font-size: 28px;
+  }
+}

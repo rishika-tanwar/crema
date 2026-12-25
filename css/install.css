@@ -16,7 +16,7 @@
   padding: 12px 12px 12px 12px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   box-shadow: var(--shadow-lg);
   animation: installIn .35s ease both;
 }
@@ -32,8 +32,8 @@
 .install-card .ic-text { flex: 1; min-width: 0; line-height: 1.35; }
 .install-card .ic-text b {
   display: block;
-  font-family: var(--serif);
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
   font-size: 16px;
   color: var(--ink);
 }
@@ -44,7 +44,7 @@
   height: 15px;
   vertical-align: -2px;
   fill: none;
-  stroke: var(--mocha);
+  stroke: var(--crema);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -53,7 +53,7 @@
   flex: none;
   border: 0;
   border-radius: 10px;
-  padding: 9px 14px;
+  padding: 8px 14px;
   background: var(--espresso);
   color: var(--cream);
   font: 600 14px var(--sans);
