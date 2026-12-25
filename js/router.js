@@ -7,6 +7,7 @@
 function currentPage() {
   var p = (location.hash.slice(1) || "/").split("?")[0];
   if (p.indexOf("/cafe/") === 0) return "explore";
+  if (p.indexOf("/pass/") === 0) return "pass";
   return (
     { "/": "home", "/explore": "explore", "/favourites": "favourites", "/pass": "pass" }[p] ||
     (p === "/inbox" && typeof inbox !== "undefined" && inbox.isAdmin() ? "inbox" : "home")
@@ -84,6 +85,12 @@ function route() {
   observeReveals();
   if (page === "pass") coffeePass.render();
   window.scrollTo(0, 0);
+  // Back from Crema for Cafes, where the cafe tapped Confirm
+  var done = page === "pass" && /^#\/pass\/confirmed\/(\d{6})$/.exec(location.hash);
+  if (done) {
+    history.replaceState(null, "", "#/pass");
+    counter.confirmed(done[1]);
+  }
   if (page === "explore") openLinkedCafe();
   document.title =
     page === "explore"

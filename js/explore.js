@@ -102,12 +102,14 @@ function cardHtml(c, showCity) {
     ' favourites">' +
     ICON.heart +
     "</button></div>" +
-    '<div class="cafe-info"><div class="cafe-name">' +
+    '<div class="cafe-info">' +
+    (ratingOf(c) ? '<span class="cc-stamp" aria-label="Rated ' + ratingLabel(c) + '">' + COFFEE_RING + ratingLabel(c) + "<small>of 5</small></span>" : "") +
+    '<div class="cafe-name">' +
     esc(c.name) +
     "</div>" +
     '<div class="cafe-meta">' +
     (ratingOf(c)
-      ? '<span class="stars-pill">' + ICON.star + ratingLabel(c) + "</span>"
+      ? ""
       : '<span class="stars-pill new-find">New find</span>') +
     '<span class="g-pill" data-grating="' +
     c.id +

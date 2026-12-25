@@ -61,9 +61,6 @@
   /* A little paper grain, so the page is cream and not flat */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .31 0 0 0 0 .2 0 0 0 .26 -.075'/%3E%3C/filter%3E%3Cpath filter='url(%23g)' d='M0 0h220v220H0z'/%3E%3C/svg%3E");
 
-  /* A little wave, for the line under the chosen vibe */
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6'%3E%3Cpath d='M0 3Q4 -1 8 3T16 3' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E");
-
   --rose: #9a4850;
 
   /* Same in both themes: for text and shapes on photos and solid colour */
@@ -191,6 +188,12 @@ h3 {
   margin: 0 0 6px;
   font-size: 14px;
   font-weight: 500;
+  color: var(--caramel);
+}
+
+.section-head .eyebrow {
+  margin-bottom: 8px;
+  font-size: 14.5px;
   color: var(--caramel);
 }
 
@@ -616,12 +619,12 @@ html[data-theme="dark"] {
   --mark-deep: #28494d;
   --blush: #6d4347;
   --mustard-soft: #655222;
-  --step-1: #d6c1a5;
-  --step-2: #c0a486;
-  --step-3: #a98b70;
-  --step-text: var(--bean);
-  --step-ink: var(--bean);
-  --step-cup: #5b3a2d;
+  --step-1: #3f5647;
+  --step-2: #6d5426;
+  --step-3: #74434a;
+  --step-text: rgb(251 243 231 / .88);
+  --step-ink: var(--milk);
+  --step-cup: var(--gilt);
   --stat-1: #8a5054;
   --stat-2: #56704b;
   --stat-3: #80672b;

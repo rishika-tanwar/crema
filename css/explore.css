@@ -239,6 +239,23 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  padding: 9px 9px 0;
+  border-radius: 22px;
+}
+
+/* The photo sits inside the card like a print in an album */
+.cafe-card .photo {
+  aspect-ratio: 4 / 3;
+  border-radius: 15px;
+}
+
+.cafe-card .photo-src {
+  right: auto;
+  left: 10px;
+}
+
+.cafe-card .cafe-info {
+  margin: 0 -9px;
 }
 
 .cafe-card.hl {
@@ -310,25 +327,70 @@
 }
 
 .cafe-info {
-  padding: 12px 14px 14px;
+  position: relative;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: 7px;
+  padding: 16px 18px 18px;
 }
 
 .cafe-name {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 17px;
-  line-height: 1.2;
+  padding-right: 62px;
+  font-family: var(--logo);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* The rating, stamped over the edge of the photo like a coffee ring */
+.cc-stamp {
+  position: absolute;
+  top: -30px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 21px/1 var(--logo);
+}
+
+.cc-stamp small {
+  font: 500 11.5px/1.2 var(--sans);
+  color: var(--ink-2);
+}
+
+.cc-stamp svg {
+  position: absolute;
+  inset: 4px;
+  width: 54px;
+  height: 54px;
+  stroke: var(--gold);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transition: transform .9s var(--ease);
+}
+
+.cc-stamp .thin {
+  stroke-width: 1;
+}
+
+.cafe-card:hover .cc-stamp svg {
+  transform: rotate(150deg);
 }
 
 .cafe-meta {
   display: flex;
-  gap: 8px;
+  gap: 4px 9px;
   align-items: center;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-2);
 }
 
@@ -353,18 +415,16 @@
 }
 
 .cafe-area {
-  font-size: 13px;
-  color: var(--ink-3);
+  font-size: 14px;
+  color: var(--ink-2);
 }
 
 .dish-tag {
-  font-size: 13px;
-  color: var(--espresso);
-  background: var(--green-soft);
-  padding: 3px 8px;
-  border-radius: 8px;
-  align-self: flex-start;
-  max-width: 100%;
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1.5px dotted var(--latte);
+  font-size: 14px;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1342,10 +1402,9 @@ html[data-theme="dark"] .toolbar {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 6px;
+  height: 8px;
   background: currentColor;
-  -webkit-mask: var(--wave) left center / 16px 6px repeat-x;
-  mask: var(--wave) left center / 16px 6px repeat-x;
+  clip-path: polygon(0 70%, 100% 0, 100% 24%, 0 100%); /* one slanted stroke */
 }
 
 .kind-tabs button:active {

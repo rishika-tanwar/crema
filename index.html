@@ -20,23 +20,23 @@
 
   <!-- Styles: map library first, then Crema, one file per part of the app -->
   <link rel="stylesheet" href="css/vendor/leaflet.css">
-  <link rel="stylesheet" href="css/base.css?v=20261225k">
-  <link rel="stylesheet" href="css/layout.css?v=20261225k">
-  <link rel="stylesheet" href="css/home.css?v=20261225k">
-  <link rel="stylesheet" href="css/explore.css?v=20261225k">
-  <link rel="stylesheet" href="css/drawer.css?v=20261225k">
-  <link rel="stylesheet" href="css/journal.css?v=20261225k">
-  <link rel="stylesheet" href="css/share.css?v=20261225k">
-  <link rel="stylesheet" href="css/splash.css?v=20261225k">
-  <link rel="stylesheet" href="css/login.css?v=20261225k">
-  <link rel="stylesheet" href="css/social.css?v=20261225k">
-  <link rel="stylesheet" href="css/plan.css?v=20261225k">
-  <link rel="stylesheet" href="css/mobile.css?v=20261225k">
-  <link rel="stylesheet" href="css/install.css?v=20261225k">
-  <link rel="stylesheet" href="css/offers.css?v=20261225k">
-  <link rel="stylesheet" href="css/pass.css?v=20261225k">
+  <link rel="stylesheet" href="css/base.css?v=20261225l">
+  <link rel="stylesheet" href="css/layout.css?v=20261225l">
+  <link rel="stylesheet" href="css/home.css?v=20261225l">
+  <link rel="stylesheet" href="css/explore.css?v=20261225l">
+  <link rel="stylesheet" href="css/drawer.css?v=20261225l">
+  <link rel="stylesheet" href="css/journal.css?v=20261225l">
+  <link rel="stylesheet" href="css/share.css?v=20261225l">
+  <link rel="stylesheet" href="css/splash.css?v=20261225l">
+  <link rel="stylesheet" href="css/login.css?v=20261225l">
+  <link rel="stylesheet" href="css/social.css?v=20261225l">
+  <link rel="stylesheet" href="css/plan.css?v=20261225l">
+  <link rel="stylesheet" href="css/mobile.css?v=20261225l">
+  <link rel="stylesheet" href="css/install.css?v=20261225l">
+  <link rel="stylesheet" href="css/offers.css?v=20261225l">
+  <link rel="stylesheet" href="css/pass.css?v=20261225l">
   <!-- Ideas to try. Each is one idea-….js file below, and one part of ideas.css -->
-  <link rel="stylesheet" href="css/ideas.css?v=20261225k">
+  <link rel="stylesheet" href="css/ideas.css?v=20261225l">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the cafes</a>
@@ -132,7 +132,7 @@
 
     <!-- 3. Browse by mood: tap a tile and its cafes open underneath -->
     <section class="moods reveal" id="moods" aria-labelledby="moodsTitle">
-      <div class="section-head"><h2 id="moodsTitle">What are you in the mood for?</h2><p id="moodsSub"></p>
+      <div class="section-head"><p class="eyebrow">Mood finder</p><h2 id="moodsTitle">What are you in the mood for?</h2><p id="moodsSub"></p>
       </div>
       <div class="mood-grid" id="moodGrid"></div>
     </section>
@@ -156,7 +156,7 @@
 
     <!-- Brew Pass (demo) -->
     <section class="cp-home reveal" aria-labelledby="cpHomeTitle">
-      <div><h2 id="cpHomeTitle"><span class="cp-name">Br<i>e</i>w Pass</span></h2><p class="cp-tag">One pass. Coffee at cafes across your city.</p><p>Pay for ten coffees at once, then have them at any cafe on the pass by showing a QR code. It isn’t on sale yet. Play with the demo and tell us if you’d use it.</p>
+      <div><h2 id="cpHomeTitle"><span class="cp-name">Br<i>e</i>w Pass</span></h2><p class="cp-tag">One pass. Coffee at cafes across your city.</p><p>Pay for ten coffees at once, then have them at any cafe on the pass by showing one code. It isn’t on sale yet. Play with the demo and tell us if you’d use it.</p>
         <a class="btn btn-primary" href="#/pass">Try Brew Pass</a></div>
       <div id="cpHomeCard"></div>
     </section>
@@ -279,8 +279,8 @@
   <!-- ======================= BREW PASS (demo) ======================= -->
   <section class="page" id="page-pass" hidden>
     <div class="cp-bar">
-      <div class="cp-tabs" id="passTabs"><button type="button" data-tab="pass" class="active">My pass</button><button type="button" data-tab="cafes">For cafes</button></div>
       <p>This is a demo. No cafes have joined and nothing is charged.</p>
+      <a href="https://crema-git-claude-project-thread-5r6t25-rt-a869.vercel.app/cafes/">Own a cafe? See Crema for Cafes</a>
     </div>
     <div id="passBody"></div>
   </section>
@@ -439,45 +439,46 @@
 <script src="js/vendor/qrcode.js"></script>
 
 <!-- Crema: these load in order, each file builds on the ones above it -->
-<script src="js/config.js?v=20261225k"></script>
-<script src="js/data.js?v=20261225k"></script>
-<script src="js/core.js?v=20261225k"></script>
-<script src="js/cloud.js?v=20261225k"></script>
-<script src="js/live.js?v=20261225k"></script>
-<script src="js/auth.js?v=20261225k"></script>
-<script src="js/skylines.js?v=20261225k"></script>
-<script src="js/tables.js?v=20261225k"></script>
-<script src="js/home.js?v=20261225k"></script>
-<script src="js/finder.js?v=20261225k"></script>
-<script src="js/cups.js?v=20261225k"></script>
-<script src="js/locate.js?v=20261225k"></script>
-<script src="js/now.js?v=20261225k"></script>
-<script src="js/visit.js?v=20261225k"></script>
-<script src="js/compare.js?v=20261225k"></script>
-<script src="js/map.js?v=20261225k"></script>
-<script src="js/dropdown.js?v=20261225k"></script>
-<script src="js/explore.js?v=20261225k"></script>
-<script src="js/journal.js?v=20261225k"></script>
-<script src="js/features.js?v=20261225k"></script>
-<script src="js/passport.js?v=20261225k"></script>
-<script src="js/sound.js?v=20261225k"></script>
-<script src="js/share.js?v=20261225k"></script>
-<script src="js/drawer.js?v=20261225k"></script>
-<script src="js/qr.js?v=20261225k"></script>
-<script src="js/idea-stamps.js?v=20261225k"></script>
-<script src="js/idea-cupcheck.js?v=20261225k"></script>
-<script src="js/offers.js?v=20261225k"></script>
-<script src="js/pass.js?v=20261225k"></script>
-<script src="js/idea-order.js?v=20261225k"></script>
-<script src="js/idea-talk.js?v=20261225k"></script>
-<script src="js/idea-around.js?v=20261225k"></script>
-<script src="js/router.js?v=20261225k"></script>
-<script src="js/photos.js?v=20261225k"></script>
-<script src="js/login.js?v=20261225k"></script>
-<script src="js/main.js?v=20261225k"></script>
-<script src="js/social.js?v=20261225k"></script>
-<script src="js/suggest.js?v=20261225k"></script>
-<script src="js/inbox.js?v=20261225k"></script>
-<script src="js/install.js?v=20261225k"></script>
+<script src="js/config.js?v=20261225l"></script>
+<script src="js/data.js?v=20261225l"></script>
+<script src="js/core.js?v=20261225l"></script>
+<script src="js/cloud.js?v=20261225l"></script>
+<script src="js/live.js?v=20261225l"></script>
+<script src="js/auth.js?v=20261225l"></script>
+<script src="js/skylines.js?v=20261225l"></script>
+<script src="js/tables.js?v=20261225l"></script>
+<script src="js/home.js?v=20261225l"></script>
+<script src="js/finder.js?v=20261225l"></script>
+<script src="js/cups.js?v=20261225l"></script>
+<script src="js/locate.js?v=20261225l"></script>
+<script src="js/now.js?v=20261225l"></script>
+<script src="js/visit.js?v=20261225l"></script>
+<script src="js/compare.js?v=20261225l"></script>
+<script src="js/map.js?v=20261225l"></script>
+<script src="js/dropdown.js?v=20261225l"></script>
+<script src="js/explore.js?v=20261225l"></script>
+<script src="js/journal.js?v=20261225l"></script>
+<script src="js/features.js?v=20261225l"></script>
+<script src="js/passport.js?v=20261225l"></script>
+<script src="js/sound.js?v=20261225l"></script>
+<script src="js/share.js?v=20261225l"></script>
+<script src="js/drawer.js?v=20261225l"></script>
+<script src="js/qr.js?v=20261225l"></script>
+<script src="js/counter.js?v=20261225l"></script>
+<script src="js/idea-stamps.js?v=20261225l"></script>
+<script src="js/idea-cupcheck.js?v=20261225l"></script>
+<script src="js/offers.js?v=20261225l"></script>
+<script src="js/pass.js?v=20261225l"></script>
+<script src="js/idea-order.js?v=20261225l"></script>
+<script src="js/idea-talk.js?v=20261225l"></script>
+<script src="js/idea-around.js?v=20261225l"></script>
+<script src="js/router.js?v=20261225l"></script>
+<script src="js/photos.js?v=20261225l"></script>
+<script src="js/login.js?v=20261225l"></script>
+<script src="js/main.js?v=20261225l"></script>
+<script src="js/social.js?v=20261225l"></script>
+<script src="js/suggest.js?v=20261225l"></script>
+<script src="js/inbox.js?v=20261225l"></script>
+<script src="js/install.js?v=20261225l"></script>
 </body>
 </html>

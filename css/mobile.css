@@ -29,7 +29,7 @@ h1, h2, h3 { text-wrap: balance; }
   .toolbar-right .surprise { justify-content: center; white-space: nowrap; padding: 0 10px; }
 
   /* Cafe cards: a slightly shorter photo so more cafes fit on screen. */
-  .cafe-card .photo { aspect-ratio: 16 / 9; }
+  .cafe-card .photo { aspect-ratio: 16 / 10; }
 
   /* Mood line: the italic line goes under the name when space is tight. */
   .mood-note { gap: 2px 10px; }

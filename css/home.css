@@ -75,10 +75,37 @@
 }
 
 .hero-note {
-  margin: 0 0 14px;
-  font-size: 16px;
+  position: relative;
+  width: fit-content;
+  margin: 0 0 24px;
+  padding-bottom: 13px;
+  font-size: 17px;
   font-weight: 500;
   color: var(--honey);
+}
+
+/* Under it: a fine gold line that starts bold, like a pen stroke, drawn in from the left */
+.hero-note::before,
+.hero-note::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--gilt);
+  transform-origin: left;
+  animation: drawLine 1.2s .3s var(--ease) both;
+}
+
+.hero-note::after {
+  bottom: -1px;
+  width: 46px;
+  height: 3px;
+}
+
+@keyframes drawLine {
+  from { transform: scaleX(0); }
 }
 
 .hero h1 {
@@ -1230,18 +1257,6 @@
     font-size: 15px;
   }
 
-  .hero-note svg {
-    width: 46px;
-  }
-
-  .hero-note span {
-    white-space: nowrap;
-  }
-
-  .hero-note::after {
-    display: none;
-  }
-
   .final-cta {
     grid-template-columns: minmax(0, 1fr);
     padding: 34px 22px 20px;
@@ -1271,7 +1286,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-img,
-  .hero-note svg,
+  .hero-note::before,
   .hero-note::after,
   .steam i,
   .cup-steam,
