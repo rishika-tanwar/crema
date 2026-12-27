@@ -14,8 +14,6 @@ var lmap = null,
   lMarkers = {},
   meMarker = null;
 var gmap = null,
-  gMarkers = {},
-  gInfo = null,
   gState = "none"; // none | loading | ready | failed
 var lastList = [];
 
@@ -37,6 +35,8 @@ function showLayer(which) {
   $("#gEmbed").hidden = which !== "embed";
   $("#mapGoogle").hidden = which !== "gjs";
   $("#mapLeaflet").hidden = which !== "leaflet";
+  // Google's plain map brings its own buttons
+  $("#mapTools").classList.toggle("only-full", which !== "gjs");
   $$(".map-bar [data-mode]").forEach(function (b) {
     b.classList.toggle("active", b.dataset.mode === mapMode);
   });
@@ -70,58 +70,47 @@ function renderFindsStrip() {
   var a = el.querySelector(".active");
   if (a && a.dataset.find) a.scrollIntoView({ block: "nearest", inline: "center" });
 }
+// Says what the map shows, and points "Open in Google Maps" at the same thing
+function mapTitle() {
+  var active = lastList.find((c) => c.id === state.activeId),
+    kind = state.kind !== "all" ? KINDS[state.kind] + " cafes" : "Cafes";
+  var q = active
+    ? active.name + ", " + active.address + ", " + active.city
+    : kind + " in " + state.city + ", " + stateOf(state.city);
+  $("#findsWhere").textContent = active
+    ? active.name + ", " + active.area
+    : lastList.length
+      ? plural(lastList.length, "cafe") + " in " + state.city
+      : kind + " in " + state.city;
+  $("#findsOpen").href = mapsSearchLink(q);
+  return q;
+}
+function directionsLink(c) {
+  return (
+    "https://www.google.com/maps/dir/?api=1&destination=" +
+    encodeURIComponent(c.name + ", " + c.address + ", " + c.city)
+  );
+}
 function drawMarkers(list) {
   lastList = list || [];
   if (currentPage() !== "explore") return;
   mapMode = "google";
-  var active = state.activeId && cafeById(state.activeId);
-  if (active && active.city !== state.city) active = null;
-  var q = active
-    ? active.name + ", " + active.address + ", " + active.city
-    : (state.kind !== "all" ? KINDS[state.kind] + " cafes" : "cafes") +
-      " in " +
-      state.city +
-      ", " +
-      stateOf(state.city);
-  $("#findsWhere").textContent = active
-    ? active.name + ", " + active.area
-    : (state.kind !== "all" ? KINDS[state.kind] + " cafes" : "Cafes") + " in " + state.city;
-  $("#findsOpen").href = mapsSearchLink(q);
+  var q = mapTitle();
   renderFindsStrip();
   if (googleKey() && gState !== "failed") {
     showLayer("gjs");
     return drawGoogle(lastList);
   }
   showLayer("embed");
-  setFrame($("#gEmbed"), embedUrl(q, active ? 16 : 13));
+  mapPins.plate();
+  setFrame($("#gEmbed"), embedUrl(q, state.activeId ? 16 : 13));
 }
 function focusMarker(id) {
   var c = cafeById(id);
   if (!c) return;
-  if (googleKey() && gState === "ready") {
-    var g = gMarkers[id];
-    if (g) {
-      gmap.panTo(g.getPosition());
-      if (gmap.getZoom() < 15) gmap.setZoom(15);
-      openGoogleInfo(c, g);
-    }
-    renderFindsStrip();
-    return;
-  }
+  if (googleKey() && gState === "ready") return mapPins.focus(c);
   drawMarkers(lastList);
 }
-var CREMA_MAP_STYLE = [
-  { elementType: "geometry", stylers: [{ color: "#f3eadb" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#6b4f3a" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#fbf7f0" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#c9d6cf" }] },
-  { featureType: "road", elementType: "geometry", stylers: [{ color: "#fffaf2" }] },
-  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#ead2a8" }] },
-  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#dde3c8" }] },
-  { featureType: "poi.business", stylers: [{ visibility: "off" }] },
-  { featureType: "transit", stylers: [{ visibility: "simplified" }] }
-];
-
 /* ----- Leaflet (free pin map) ----- */
 /* Free map styles that need no key. If one doesn't load on your network, Crema moves to the next. */
 var TILE_SOURCES = [
@@ -251,53 +240,12 @@ function drawLeaflet(list) {
 function googleFailed() {
   if (gState === "failed") return;
   gState = "failed";
-  toast("Google didn't accept your key. Showing the regular Google map instead. Check Map settings.");
+  if (store.get("googleKey", ""))
+    toast("Google didn't accept your key. Showing the regular Google map instead. Check Map settings.");
   drawMarkers(lastList);
 }
-// The name sits in Google's own header row, beside the close button, so that row isn't left empty.
-function openGoogleInfo(c, marker) {
-  gInfo.setHeaderContent(popupName(c));
-  gInfo.setContent(popupEl(c));
-  gInfo.open(gmap, marker);
-}
-function drawGoogleMarkers(list) {
-  Object.keys(gMarkers).forEach(function (k) {
-    gMarkers[k].setMap(null);
-  });
-  gMarkers = {};
-  var b = new google.maps.LatLngBounds();
-  list.forEach(function (c) {
-    var m = new google.maps.Marker({
-      map: gmap,
-      position: { lat: c.lat, lng: c.lng },
-      title: c.name,
-      label: { text: ratingLabel(c), color: "#fff", fontSize: "11px", fontWeight: "700" },
-      icon: {
-        path: google.maps.SymbolPath.CIRCLE,
-        scale: 15,
-        fillColor: isFav(c.id) ? "#9a4850" : c.id === state.activeId ? "#2b1d16" : "#6b4637",
-        fillOpacity: 1,
-        strokeColor: "#fff",
-        strokeWeight: 2
-      }
-    });
-    m.addListener("click", function () {
-      openGoogleInfo(c, m);
-    });
-    gMarkers[c.id] = m;
-    b.extend(m.getPosition());
-  });
-  if (list.length > 1) gmap.fitBounds(b, 50);
-  else if (list.length === 1) {
-    gmap.setCenter({ lat: list[0].lat, lng: list[0].lng });
-    gmap.setZoom(15);
-  }
-}
-
 function highlightPin(id) {
-  $$("[data-pin]").forEach(function (p) {
-    p.classList.toggle("hl", p.dataset.pin === id);
-  });
+  mapPins.hover(id);
 }
 
 /* ----- Map settings (Google key) ----- */

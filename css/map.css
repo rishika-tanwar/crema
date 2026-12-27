@@ -1,0 +1,367 @@
+/* ==========================================================================
+   Crema · map.css
+   Crema's pins, buttons and cafe plate on the Explore map (js/mappins.js)
+   ========================================================================== */
+
+.map-stack {
+  --pin: #5b3a2d;
+  --pin-text: #fffaf3;
+  --pin-on: #2b1d16;
+  --pin-edge: #fffaf3;
+  --saucer: #fffaf3;
+  --saucer-edge: #cdb797;
+  --name: #3a2920;
+  --name-halo: #f9f1e5;
+  background: #f1e6d5;
+}
+
+html[data-theme="dark"] .map-stack {
+  --pin: #ead9c3;
+  --pin-text: #2b1d16;
+  --pin-on: #d9b46f;
+  --pin-edge: #2b1f18;
+  --saucer: #ead9c3;
+  --saucer-edge: #a98d6d;
+  --name: #f6ece0;
+  --name-halo: #2b1f18;
+  background: #2b1f18;
+}
+
+.mp-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.mp-pin,
+.mp-cup,
+.mp-me {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sans);
+}
+
+/* One cafe: its rating on a small tag that points at the place */
+.mp-pin {
+  width: 48px;
+  height: 40px;
+  margin: -40px 0 0 -24px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  transition: transform .18s var(--ease);
+}
+
+.mp-pin i {
+  position: relative;
+  padding: 6px 7px;
+  border-radius: 8px;
+  background: var(--pin);
+  color: var(--pin-text);
+  box-shadow: 0 0 0 1.5px var(--pin-edge), 0 3px 8px rgb(43 29 22 / .3);
+  font: 600 12px/1 var(--sans);
+  white-space: nowrap;
+}
+
+.mp-pin i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  background: inherit;
+  border-radius: 0 0 2px;
+  transform: rotate(45deg);
+}
+
+.mp-pin b {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  max-width: 140px;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
+  color: var(--name);
+  font: 600 12px/1.4 var(--sans);
+  white-space: nowrap;
+  text-shadow: 0 0 2px var(--name-halo), 0 0 2px var(--name-halo), 0 0 3px var(--name-halo), 0 0 4px var(--name-halo);
+  visibility: hidden;
+}
+
+.mp-pin.named b,
+.mp-pin.hot b,
+.mp-pin:hover b,
+.mp-pin:focus-visible b {
+  visibility: visible;
+}
+
+.mp-pin.fav {
+  --pin: #9a4850;
+  --pin-text: #fffaf3;
+}
+
+.mp-pin.on {
+  --pin: var(--pin-on);
+  z-index: 3;
+  transform: scale(1.2);
+}
+
+.mp-pin.on b {
+  font-size: 11px;
+}
+
+.mp-pin:hover,
+.mp-pin.hot {
+  z-index: 4;
+  transform: scale(1.2);
+}
+
+/* A few cafes close together: a cup seen from above, on its saucer */
+.mp-cup {
+  --size: 40px;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2 - 10px) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: var(--saucer);
+  box-shadow: inset 0 0 0 1.5px var(--saucer-edge), 0 4px 10px rgb(43 29 22 / .28);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform .18s var(--ease);
+}
+
+.mp-cup.big {
+  --size: 48px;
+}
+
+.mp-cup i {
+  position: relative;
+  width: calc(var(--size) - 14px);
+  height: calc(var(--size) - 14px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #5b3a2d;
+  color: #fffaf3;
+  font: 700 13px/1 var(--sans);
+}
+
+/* The cup's handle */
+.mp-cup i::after {
+  content: "";
+  position: absolute;
+  left: 94%;
+  top: 50%;
+  width: 9px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 0 4px 4px 0;
+  background: #5b3a2d;
+}
+
+.mp-cup.big i {
+  font-size: 15px;
+}
+
+.mp-cup:hover,
+.mp-cup.hot {
+  z-index: 4;
+  transform: scale(1.12);
+}
+
+.mp-pin:focus-visible,
+.mp-cup:focus-visible {
+  z-index: 5;
+  outline: 3px solid rgb(var(--focus));
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.mp-cup:focus-visible {
+  border-radius: 50%;
+}
+
+.mp-me {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: #52644c;
+  border: 3px solid #fffaf3;
+  box-shadow: 0 0 0 7px rgb(82 100 76 / .28);
+}
+
+/* ----- Buttons on the map ----- */
+.map-stack > .map-tools {
+  inset: 10px 10px auto auto;
+  width: 40px;
+  height: auto;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+}
+
+.map-tools button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.map-tools button:hover {
+  border-color: var(--latte);
+  background: var(--foam);
+}
+
+.map-tools .li {
+  width: 20px;
+  height: 20px;
+}
+
+.map-tools .go-small,
+.map-wrap.full .go-big {
+  display: none;
+}
+
+.map-wrap.full .go-small {
+  display: inline;
+}
+
+.map-tools.only-full button:not([data-map="full"]) {
+  display: none;
+}
+
+/* ----- The chosen cafe ----- */
+.map-plate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 6px 8px;
+}
+
+.map-plate[hidden],
+.finds-strip[hidden],
+.finds-bar .gear[hidden] {
+  display: none;
+}
+
+.mp-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mp-info b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 18px/1.3 var(--display);
+  color: var(--ink);
+}
+
+.mp-info span {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.mp-info em {
+  font-style: normal;
+}
+
+.mp-info .yes {
+  color: var(--sage);
+  font-weight: 600;
+}
+
+.map-plate .btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.mp-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+/* ----- The map over the whole screen ----- */
+.map-wrap.full {
+  position: fixed;
+  inset: 0;
+  z-index: 850;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+html.map-full {
+  overflow: hidden;
+}
+
+@media (max-width: 1100px) {
+  .map-wrap:not(.full) {
+    height: 480px;
+  }
+}
+
+@media (max-width: 600px) {
+  .map-wrap:not(.full) {
+    height: 420px;
+  }
+
+  /* Pinching does this on a phone */
+  .map-tools .mt-zoom {
+    display: none;
+  }
+
+  .map-plate {
+    flex-wrap: wrap;
+    padding: 4px 4px 6px 8px;
+  }
+
+  .mp-info {
+    order: 1;
+    flex: 1 1 70%;
+  }
+
+  .mp-close {
+    order: 2;
+  }
+
+  .map-plate .btn {
+    order: 3;
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-pin,
+  .mp-cup {
+    transition: none;
+  }
+}

@@ -337,7 +337,7 @@ function photoHtml(c, w, h, lazy) {
     (lazy ? 'loading="lazy" ' : "") +
     'data-photo="' +
     c.id +
-    '" onerror="this.hidden=true"><span class="photo-src stock" title="A photo for the feel. Add a Google key in Map settings for this cafe\'s real photos.">Vibe photo</span>'
+    '" onerror="this.hidden=true"><span class="photo-src stock" title="A photo for the feel. It isn\'t from this cafe.">Vibe photo</span>'
   );
 }
 var googleLoadP = null;
@@ -365,7 +365,7 @@ function loadGoogle() {
   return googleLoadP;
 }
 function drawGoogle(list) {
-  if (gState === "ready") return drawGoogleMarkers(list);
+  if (gState === "ready") return mapPins.show(list);
   if (gState === "loading") return;
   gState = "loading";
   loadGoogle()
@@ -374,13 +374,14 @@ function drawGoogle(list) {
         gmap = new google.maps.Map($("#mapGoogle"), {
           center: { lat: 22.5, lng: 79 },
           zoom: 5,
-          mapTypeControl: false,
-          streetViewControl: false,
-          styles: CREMA_MAP_STYLE
+          disableDefaultUI: true,
+          clickableIcons: false,
+          gestureHandling: "cooperative",
+          backgroundColor: mapPaper(),
+          styles: cremaMapStyle()
         });
-        gInfo = new google.maps.InfoWindow();
         gState = "ready";
-        drawGoogleMarkers(lastList);
+        mapPins.show(lastList);
       } catch (e) {
         googleFailed();
       }

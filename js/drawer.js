@@ -106,9 +106,7 @@ function renderDrawer(c) {
         return p.email === u.email;
       })[0]
     : null;
-  var dir =
-    "https://www.google.com/maps/dir/?api=1&destination=" +
-    encodeURIComponent(c.name + ", " + c.address + ", " + c.city);
+  var dir = directionsLink(c);
   var gmap =
     c.mapsUrl ||
     "https://www.google.com/maps/search/?api=1&query=" +
