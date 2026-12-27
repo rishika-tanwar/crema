@@ -344,8 +344,7 @@ function drawPicture(x, img, l, t, w, h, c) {
     x.drawImage(img, l + (w - iw) / 2, t + (h - ih) / 2, iw, ih);
     return;
   }
-  var look = (typeof CITY_LOOK !== "undefined" && CITY_LOOK[c.city]) || { tint: "#8f6e58,#5b4332" },
-    tint = look.tint.split(",");
+  var tint = ["#8f6e58", "#5b4332"];
   var g = x.createLinearGradient(l, t, l + w, t + h);
   g.addColorStop(0, tint[0]);
   g.addColorStop(1, tint[1]);
@@ -745,10 +744,26 @@ function tplReceipt(x, W, H, d) {
 }
 
 /* ---- 4. Postcard stamp: "Greetings from" the city ---- */
+// The card's colour for each city, light to dark. Other cities get coffee brown.
+var POSTCARD_TINT = {
+  Jaipur: ["#b9765f", "#8a4c3c"],
+  Mumbai: ["#7f8f79", "#52604e"],
+  Bengaluru: ["#8c7c5c", "#5c5037"],
+  Hyderabad: ["#b48383", "#83575a"],
+  Kolkata: ["#93715a", "#5b4332"],
+  Delhi: ["#a8705f", "#6e443a"],
+  Pune: ["#a0825c", "#6a5134"],
+  Goa: ["#5f8c8a", "#3c5e5d"],
+  Chennai: ["#b38d5c", "#7a5933"],
+  Chandigarh: ["#7e8798", "#525a6b"],
+  Ahmedabad: ["#8c7aa2", "#5c4f72"],
+  Noida: ["#7d8a8f", "#505d63"],
+  Alwar: ["#b08a62", "#7a5a3c"],
+  Nashik: ["#8a4a5c", "#5a2c3a"]
+};
 function tplStamp(x, W, H, d) {
   var c = d.c,
-    look = CITY_LOOK[c.city] || { tint: "#93715a,#5b4332" },
-    tint = look.tint.split(",");
+    tint = POSTCARD_TINT[c.city] || ["#93715a", "#5b4332"];
   var g = x.createLinearGradient(0, 0, W, H);
   g.addColorStop(0, tint[0]);
   g.addColorStop(1, tint[1]);
