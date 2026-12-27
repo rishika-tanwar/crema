@@ -158,13 +158,14 @@ html[data-theme="dark"] .map-stack {
 .mp-cup i::after {
   content: "";
   position: absolute;
-  left: 94%;
+  left: calc(100% - 1px);
   top: 50%;
-  width: 9px;
-  height: 7px;
-  margin-top: -3.5px;
-  border-radius: 0 4px 4px 0;
-  background: #5b3a2d;
+  width: 8px;
+  height: 10px;
+  margin-top: -5px;
+  border: 2.5px solid #5b3a2d;
+  border-left: 0;
+  border-radius: 0 5px 5px 0;
 }
 
 .mp-cup.big i {
@@ -257,6 +258,10 @@ html[data-theme="dark"] .map-stack {
 .finds-strip[hidden],
 .finds-bar .gear[hidden] {
   display: none;
+}
+
+.finds-strip {
+  scrollbar-color: var(--latte) transparent;
 }
 
 .mp-info {

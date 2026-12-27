@@ -146,7 +146,7 @@ var mapPins = (function () {
   function bounds(points) {
     var b = new google.maps.LatLngBounds();
     points.forEach((p) => b.extend({ lat: p.lat, lng: p.lng }));
-    gmap.fitBounds(b, { top: 48, bottom: 30, left: 36, right: 60 });
+    gmap.fitBounds(b, { top: 60, bottom: 36, left: 36, right: 60 });
   }
   function openCup(ids) {
     var cafes = list.filter((c) => ids.includes(c.id)),
@@ -286,8 +286,13 @@ var mapPins = (function () {
         var b = e.target.closest("[data-ids]");
         if (!b) return;
         var ids = b.dataset.ids.split(" ");
-        if (ids.length > 1) openCup(ids);
-        else choose(ids[0]);
+        if (ids.length > 1) {
+          choose(null);
+          openCup(ids);
+        } else {
+          choose(ids[0]);
+          gmap.panTo(pos(activeCafe()));
+        }
       });
       layer.getPanes().overlayMouseTarget.appendChild(box);
     };
@@ -322,7 +327,10 @@ var mapPins = (function () {
       paint();
     },
     theme: function () {
-      if (gmap) gmap.setOptions({ styles: cremaMapStyle(), backgroundColor: mapPaper() });
+      if (!gmap) return;
+      gmap.setOptions({ styles: cremaMapStyle() });
+      // Google only reads its paper colour once, so it's changed by hand
+      $$("#mapGoogle, #mapGoogle > div").forEach((el) => (el.style.backgroundColor = mapPaper()));
     }
   };
 })();

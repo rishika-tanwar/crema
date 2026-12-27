@@ -78,7 +78,7 @@ function mapTitle() {
     ? active.name + ", " + active.address + ", " + active.city
     : kind + " in " + state.city + ", " + stateOf(state.city);
   $("#findsWhere").textContent = active
-    ? active.name + ", " + active.area
+    ? active.name.replace(/[\s\uFE0F]+$/, "") + ", " + active.area // some names from Google end in blanks
     : lastList.length
       ? plural(lastList.length, "cafe") + " in " + state.city
       : kind + " in " + state.city;
