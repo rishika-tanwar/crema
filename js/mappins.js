@@ -17,6 +17,9 @@ var mapPins = (function () {
   function wide() {
     return matchMedia("(min-width:1101px)").matches;
   }
+  function small() {
+    return $("#mapGoogle").clientWidth < 500;
+  }
   function pos(c) {
     return new google.maps.LatLng(c.lat, c.lng);
   }
@@ -140,24 +143,20 @@ var mapPins = (function () {
       keep = cafes
         .slice()
         .sort((a, b) => km(a, centre) - km(b, centre))
-        .slice(0, cafes.length > 7 ? Math.ceil(cafes.length * 0.85) : cafes.length);
+        .slice(0, cafes.length > 7 ? Math.ceil(cafes.length * (small() ? 0.7 : 0.85)) : cafes.length);
     bounds(keep);
   }
   function bounds(points) {
     var b = new google.maps.LatLngBounds();
     points.forEach((p) => b.extend({ lat: p.lat, lng: p.lng }));
-    gmap.fitBounds(b, { top: 60, bottom: 36, left: 36, right: 60 });
+    gmap.fitBounds(b, small() ? { top: 44, bottom: 24, left: 24, right: 24 } : { top: 60, bottom: 36, left: 60, right: 60 });
   }
+  // Two steps in is enough to pull a cup apart without losing any of its cafes off the edge
   function openCup(ids) {
-    var cafes = list.filter((c) => ids.includes(c.id)),
-      before = gmap.getZoom();
-    bounds(cafes);
-    // Always go in at least two steps, and never past the point where they come apart
-    google.maps.event.addListenerOnce(gmap, "idle", function () {
-      var z = gmap.getZoom();
-      if (z < before + 2) gmap.setZoom(Math.min(before + 2, APART));
-      else if (z > APART) gmap.setZoom(APART);
-    });
+    var b = new google.maps.LatLngBounds();
+    list.filter((c) => ids.includes(c.id)).forEach((c) => b.extend(pos(c)));
+    gmap.setCenter(b.getCenter());
+    gmap.setZoom(Math.min(gmap.getZoom() + 2, APART));
   }
 
   /* ----- Choosing a cafe ----- */
@@ -211,7 +210,7 @@ var mapPins = (function () {
       esc(directionsLink(c)) +
       '">Directions</a><button type="button" class="btn btn-primary" data-view="' +
       esc(c.id) +
-      '">View cafe</button><button type="button" class="mp-close" aria-label="Back to all cafes"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+      '">View cafe</button><button type="button" class="mp-close" aria-label="Close this cafe"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
   }
 
   /* ----- The buttons on the map ----- */
@@ -257,11 +256,7 @@ var mapPins = (function () {
       if (!gmap) return;
       if (a === "near") nearMe();
       else if (a === "in") gmap.setZoom(gmap.getZoom() + 1);
-      else if (a === "out") gmap.setZoom(gmap.getZoom() - 1);
-      else {
-        choose(null);
-        fit(list);
-      }
+      else gmap.setZoom(gmap.getZoom() - 1);
     };
     $("#mapPlate").onclick = function (e) {
       var v = e.target.closest("[data-view]");
@@ -310,6 +305,10 @@ var mapPins = (function () {
     focus: focus,
     refresh: refresh,
     plate: plate,
+    all: function () {
+      choose(null);
+      if (gmap) fit(list);
+    },
     // Called with every new list of cafes. The map only moves when the cafes really changed.
     show: function (cafes) {
       list = cafes;

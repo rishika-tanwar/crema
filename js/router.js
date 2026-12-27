@@ -333,7 +333,10 @@ function bind() {
       focusMarker(state.activeId);
       var card = $('.cafe-card[data-id="' + state.activeId + '"]');
       if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    } else drawMarkers(lastList);
+    } else {
+      drawMarkers(lastList);
+      mapPins.all();
+    }
   };
   mapPins.bind();
   // The key box is only for a copy of Crema that has no Google key yet

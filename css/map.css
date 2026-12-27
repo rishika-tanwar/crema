@@ -328,6 +328,11 @@ html.map-full {
   overflow: hidden;
 }
 
+html.map-full .topbar,
+html.map-full .tabbar {
+  visibility: hidden;
+}
+
 @media (max-width: 1100px) {
   .map-wrap:not(.full) {
     height: 480px;
