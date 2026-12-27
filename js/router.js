@@ -259,17 +259,6 @@ function bind() {
           state.userLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
           state.sort = "near";
           renderResults();
-          if (lmap) {
-            if (meMarker) meMarker.remove();
-            meMarker = L.marker([state.userLoc.lat, state.userLoc.lng], {
-              icon: L.divIcon({
-                html: '<div class="me-dot"></div>',
-                className: "leaflet-div-icon-reset",
-                iconSize: [0, 0]
-              }),
-              title: "You are here"
-            }).addTo(lmap);
-          }
         },
         function () {
           toast("Allow location access in your browser to sort by distance");
@@ -315,7 +304,10 @@ function bind() {
   });
   $("#results").addEventListener("mouseover", function (e) {
     var c = e.target.closest(".cafe-card");
-    if (c) highlightPin(c.dataset.id);
+    highlightPin(c ? c.dataset.id : null);
+  });
+  $("#results").addEventListener("mouseleave", function () {
+    highlightPin(null);
   });
 
   $("#scrim").onclick = closeDrawer;
@@ -341,8 +333,14 @@ function bind() {
       focusMarker(state.activeId);
       var card = $('.cafe-card[data-id="' + state.activeId + '"]');
       if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    } else drawMarkers(lastList);
+    } else {
+      drawMarkers(lastList);
+      mapPins.all();
+    }
   };
+  mapPins.bind();
+  // The key box is only for a copy of Crema that has no Google key yet
+  $("#mapSettingsBtn").hidden = !!GOOGLE_MAPS_KEY;
   $("#mapSettingsBtn").onclick = openKeySettings;
   $("#keyForm").addEventListener("submit", saveKey);
   $("#keyRemove").onclick = removeKey;

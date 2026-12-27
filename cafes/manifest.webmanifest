@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#e6d6c0",
+  "background_color": "#eee2d1",
   "theme_color": "#40503b",
   "categories": ["food", "business"],
   "icons": [

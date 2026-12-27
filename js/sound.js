@@ -432,6 +432,7 @@ function bindSound() {
 /* ---------- Light / dark ---------- */
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
+  mapPins.theme();
   var b = $("#themeBtn");
   if (b) {
     b.title = t === "dark" ? "Switch to cream mode" : "Switch to candlelit mode";

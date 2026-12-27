@@ -4,7 +4,7 @@
    dialogs and the top bar.
    ========================================================================== */
 :root {
-  --cream: #e6d6c0; --paper: #f2e6d4; --foam: #dbc8af; --line: #cdb99e; --latte: #b89f82; --sand: #dcc9b0;
+  --cream: #eee2d1; --paper: #f9f1e5; --foam: #e3d4be; --line: #d5c4ab; --latte: #b89f82; --sand: #e4d5bf;
   --ink: #2b1d16; --ink-2: #514239; --ink-3: #5f4f45;
   --crema: #6b4637; --caramel: #6d4c3c; --mocha: #40291f;
   --green: #52644c; --green-deep: #40503b;
@@ -12,8 +12,8 @@
   /* The counter panel, the till roll and the two saucers */
   --panel: #4a3026; --roll: #fbf3e7; --roll-ink: #2b1d16; --roll-ink-2: #5f4f45; --roll-line: #cdb99e;
   --s-pass: #6b4637; --s-offer: #c49a4a;
-  --bean: #2b1d16; --milk: #fbf3e7;
-  --shade: 43 29 22; --milk-rgb: 251 243 231;
+  --bean: #2b1d16; --milk: #fffaf3;
+  --shade: 43 29 22; --milk-rgb: 255 250 243;
   --shadow: 0 1px 2px rgb(var(--shade) / .05), 0 6px 18px rgb(var(--shade) / .06);
   --shadow-up: 0 2px 4px rgb(var(--shade) / .06), 0 22px 44px rgb(var(--shade) / .18);
   --display: "Playfair Display", Georgia, serif;

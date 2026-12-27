@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#f3e8d7">
+  <meta name="theme-color" content="#eee2d1">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Crema">
@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="css/layout.css?v=20261225r">
   <link rel="stylesheet" href="css/home.css?v=20261225r">
   <link rel="stylesheet" href="css/explore.css?v=20261225r">
+  <link rel="stylesheet" href="css/map.css?v=20261225r">
   <link rel="stylesheet" href="css/drawer.css?v=20261225r">
   <link rel="stylesheet" href="css/journal.css?v=20261225r">
   <link rel="stylesheet" href="css/share.css?v=20261225r">
@@ -238,7 +239,14 @@
           <iframe id="gEmbed" title="Google map of cafes" referrerpolicy="no-referrer-when-downgrade" allowfullscreen hidden></iframe>
           <div id="mapGoogle" hidden></div>
           <div id="mapLeaflet" hidden></div>
+          <div class="map-tools" id="mapTools" role="group" aria-label="Map buttons">
+            <button type="button" data-map="full" title="Make the map bigger" aria-label="Make the map bigger" aria-pressed="false"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path class="go-big" d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/><path class="go-small" d="M18 11h-5V6M13 11l6-6M6 13h5v5M11 13l-6 6"/></svg></button>
+            <button type="button" data-map="near" title="Cafes near me" aria-label="Cafes near me"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button>
+            <button type="button" class="mt-zoom" data-map="in" title="Zoom in" aria-label="Zoom in"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+            <button type="button" class="mt-zoom" data-map="out" title="Zoom out" aria-label="Zoom out"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+          </div>
         </div>
+        <div class="map-plate" id="mapPlate" aria-live="polite" hidden></div>
         <div class="finds-strip" id="findsStrip" aria-label="Cafes on the map"></div>
       </div>
     </div>
@@ -479,6 +487,7 @@
 <script src="js/visit.js?v=20261225r"></script>
 <script src="js/compare.js?v=20261225r"></script>
 <script src="js/map.js?v=20261225r"></script>
+<script src="js/mappins.js?v=20261225r"></script>
 <script src="js/dropdown.js?v=20261225r"></script>
 <script src="js/explore.js?v=20261225r"></script>
 <script src="js/journal.js?v=20261225r"></script>
