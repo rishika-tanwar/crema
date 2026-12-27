@@ -10,6 +10,7 @@
   --pin-edge: #fffaf3;
   --saucer: #fffaf3;
   --saucer-edge: #cdb797;
+  --handle: #5b3a2d;
   --name: #3a2920;
   --name-halo: #f9f1e5;
   background: #f1e6d5;
@@ -22,6 +23,7 @@ html[data-theme="dark"] .map-stack {
   --pin-edge: #2b1f18;
   --saucer: #ead9c3;
   --saucer-edge: #a98d6d;
+  --handle: #ead9c3;
   --name: #f6ece0;
   --name-halo: #2b1f18;
   background: #2b1f18;
@@ -163,7 +165,7 @@ html[data-theme="dark"] .map-stack {
   width: 8px;
   height: 10px;
   margin-top: -5px;
-  border: 2.5px solid #5b3a2d;
+  border: 2.5px solid var(--handle);
   border-left: 0;
   border-radius: 0 5px 5px 0;
 }
