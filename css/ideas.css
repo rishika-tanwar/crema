@@ -5,23 +5,31 @@
    ========================================================================== */
 
 /* ---------- Around your cup (js/idea-around.js) ---------- */
-.ar-table { --top-wood: #c9ab88; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px) minmax(0, 1fr); gap: 8px 36px; align-items: center; padding: clamp(20px, 3vw, 40px) clamp(16px, 3vw, 44px); border-radius: 40px; background: var(--top-wood); box-shadow: inset 0 0 0 10px rgb(91 58 45 / .16), var(--shadow); color: var(--bean); }
-html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
-.ar-cupspot { grid-column: 2; grid-row: 1 / span 2; }
-.ar-cup { display: block; width: 100%; height: auto; overflow: visible; stroke: none; }
-/* The cup stays still. Only its handle turns, to whatever you point at (js/idea-around.js sets --turn). */
-.ar-handle { transform-origin: 150px 150px; transform: rotate(var(--turn, -28deg)); transition: transform .7s var(--ease); }
-.ar-thing { display: flex; align-items: center; gap: 16px; padding: 14px 12px; border: 0; border-radius: 20px; background: none; text-align: left; color: inherit; }
-.ar-thing:nth-of-type(odd) { grid-column: 1; }
-.ar-thing:nth-of-type(even) { grid-column: 3; }
-.ar-coaster { position: relative; flex: none; display: grid; place-items: center; width: 134px; height: 134px; border-radius: 50%; background: rgb(255 253 250 / .42); box-shadow: inset 0 0 0 1.5px rgb(91 58 45 / .22), inset 0 0 0 7px transparent, inset 0 0 0 8px rgb(91 58 45 / .12); transition: background-color .35s var(--ease); }
-.ar-thing svg { width: 104px; height: 104px; stroke: none; transition: transform .5s var(--ease); }
-.ar-thing:is(:hover, :focus-visible) .ar-coaster { background: rgb(255 253 250 / .74); }
-.ar-thing:is(:hover, :focus-visible) svg { transform: translateY(-6px) rotate(-5deg) scale(1.05); }
-.ar-thing b, .ar-thing small { display: block; }
-.ar-thing b { font: 400 23px/1.18 var(--logo); text-wrap: balance; }
-.ar-thing small { margin-top: 3px; font-size: 14.5px; line-height: 1.4; }
-.ar-thing:focus-visible { outline-color: var(--bean); }
+/* One cup, and its steam winding past four things. The drawing sits behind; the four
+   buttons are placed on it by the middle of their round picture (--x, --y). */
+.ar-scene { --mug: #40291f; --rim: #5b3a2d; --steam: var(--milk); --drift: #b98f70; --round: clamp(96px, 12.6vw, 154px); position: relative; }
+html[data-theme="dark"] .ar-scene { --mug: #855846; --rim: #6b4637; --steam: #e6d6c2; --drift: #8a6552; }
+.ar-scene > svg { display: block; width: 100%; height: auto; overflow: visible; stroke: none; }
+.ar-scene > .ar-tall { display: none; }
+.ar-steam, .ar-drift { fill: none; stroke: var(--steam); stroke-width: 34; stroke-linecap: round; }
+.ar-drift { stroke: var(--drift); stroke-width: 3.4; stroke-dasharray: .1 14; }
+.ar-hot .ar-drift { animation: ar-drift 1.6s linear infinite; }
+@keyframes ar-drift { to { stroke-dashoffset: -14.1; } }
+.ar-mug { fill: var(--mug); }
+.ar-mug-line { fill: none; stroke: var(--mug); stroke-width: 19; }
+.ar-rim { fill: var(--rim); }
+.ar-thing { --tint: #cfd9bd; --x: 31.5%; --y: 29.8%; position: absolute; left: var(--x); top: var(--y); display: grid; justify-items: center; padding: 0; border: 0; border-radius: 24px; background: none; color: var(--ink); text-align: center; transform: translate(-50%, calc(var(--round) / -2)); }
+.ar-thing:nth-of-type(2) { --tint: #e9c9c5; --x: 50.2%; --y: 63.8%; }
+.ar-thing:nth-of-type(3) { --tint: #ead79c; --x: 66.5%; --y: 23.8%; }
+.ar-thing:nth-of-type(4) { --tint: #d8c3d0; --x: 88.2%; --y: 63.8%; }
+.ar-coaster { display: grid; place-items: center; width: var(--round); height: var(--round); border-radius: 50%; background: var(--tint); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+.ar-thing svg { width: 83%; height: 83%; stroke: none; transition: transform .5s var(--ease); }
+.ar-thing:is(:hover, :focus-visible) .ar-coaster { transform: translateY(-6px) scale(1.05); box-shadow: var(--shadow-up); }
+.ar-thing:is(:hover, :focus-visible) svg { transform: rotate(-6deg) scale(1.05); }
+.ar-thing b, .ar-thing small { display: block; white-space: nowrap; }
+.ar-thing b { margin-top: 12px; font: 400 clamp(20px, 2.2vw, 30px)/1.14 var(--logo); }
+.ar-thing small { margin-top: 4px; font-size: clamp(14px, 1.2vw, 16px); line-height: 1.4; color: var(--ink-2); }
+.ar-thing:focus-visible { outline: 3px solid var(--crema); outline-offset: 6px; }
 
 .ar-ask { margin: 16px 0 0; text-align: center; font-size: 15.5px; color: var(--ink-2); }
 .ar-ask .linklike { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
@@ -169,17 +177,25 @@ html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
 .wrapped .gp-seal { opacity: 1; transform: none; transition-delay: .8s; }
 
 @media (max-width: 1020px) {
-  .ar-table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-radius: 28px; }
-  .ar-cupspot { grid-column: 1 / -1; grid-row: 1; width: 200px; justify-self: center; }
-  .ar-thing:nth-of-type(n) { grid-column: auto; }
   .tc-stamps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .cc-home, .gp-body { gap: 28px 36px; }
 }
+@media (max-width: 900px) {
+  /* The steam climbs from the cup, with the words on the open side of each picture */
+  .ar-scene { --round: min(32vw, 122px); max-width: 420px; margin-inline: auto; }
+  .ar-scene > .ar-wide { display: none; }
+  .ar-scene > .ar-tall { display: block; }
+  .ar-steam { stroke-width: 26; }
+  .ar-thing:nth-of-type(n) { grid-auto-flow: column; align-items: center; gap: 12px; text-align: left; transform: translate(calc(var(--round) / -2), -50%); }
+  .ar-thing:nth-of-type(odd) { left: auto; right: calc(100% - var(--x)); text-align: right; transform: translate(calc(var(--round) / 2), -50%); }
+  .ar-thing:nth-of-type(odd) .ar-coaster { order: 2; }
+  .ar-thing:nth-of-type(1) { --x: 73.2%; --y: 65.8%; }
+  .ar-thing:nth-of-type(2) { --x: 26.8%; --y: 48.1%; }
+  .ar-thing:nth-of-type(3) { --x: 73.2%; --y: 29.7%; }
+  .ar-thing:nth-of-type(4) { --x: 26.8%; --y: 10.1%; }
+  .ar-thing b { margin-top: 0; font-size: 22px; white-space: normal; text-wrap: balance; }
+}
 @media (max-width: 760px) {
-  .ar-thing { flex-direction: column; gap: 6px; padding: 8px 6px 12px; text-align: center; }
-  .ar-coaster { width: 112px; height: 112px; }
-  .ar-thing svg { width: 84px; height: 84px; }
-  .ar-thing b { font-size: 19px; }
   .tc-stamps { gap: 14px 8px; }
   .tc-stamps small { font-size: 12.5px; }
   .or-answer { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
@@ -202,7 +218,7 @@ html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
   .gp-stage { height: 372px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ar-handle { transition: none; }
+  .ar-hot .ar-drift { animation: none; }
   .tt-card.turn, .tc .last .tc-ring, .cc-coffee, .cc-ask { animation: none; }
   .gp-stage > * { transition: none; }
 }
