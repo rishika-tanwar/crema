@@ -9,7 +9,6 @@
 var mapPins = (function () {
   var layer = null, // the Google overlay that holds the pins
     box = null, // its element
-    list = [],
     shownIds = "", // which cafes the map was last fitted to
     hoverId = null,
     APART = 17; // from this zoom on, cafes are never grouped
@@ -24,7 +23,7 @@ var mapPins = (function () {
     return new google.maps.LatLng(c.lat, c.lng);
   }
   function activeCafe() {
-    return list.find((c) => c.id === state.activeId) || null;
+    return lastList.find((c) => c.id === state.activeId) || null;
   }
 
   /* ----- Which pins to draw ----- */
@@ -95,7 +94,7 @@ var mapPins = (function () {
   function paint() {
     var pr = layer && layer.getProjection();
     if (!box || !pr) return;
-    var points = list
+    var points = lastList
       .map(function (c) {
         var p = pr.fromLatLngToDivPixel(pos(c));
         return { x: p.x, y: p.y, c: c };
@@ -154,7 +153,7 @@ var mapPins = (function () {
   // Two steps in is enough to pull a cup apart without losing any of its cafes off the edge
   function openCup(ids) {
     var b = new google.maps.LatLngBounds();
-    list.filter((c) => ids.includes(c.id)).forEach((c) => b.extend(pos(c)));
+    lastList.filter((c) => ids.includes(c.id)).forEach((c) => b.extend(pos(c)));
     gmap.setCenter(b.getCenter());
     gmap.setZoom(Math.min(gmap.getZoom() + 2, APART));
   }
@@ -221,7 +220,7 @@ var mapPins = (function () {
       function (p) {
         state.userLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
         paint();
-        var near = list.slice().sort((a, b) => km(a, state.userLoc) - km(b, state.userLoc));
+        var near = lastList.slice().sort((a, b) => km(a, state.userLoc) - km(b, state.userLoc));
         if (!near.length) return;
         var d = km(near[0], state.userLoc);
         if (d > 60) return toast("You're about " + Math.round(d) + " km from these cafes. Pick your own city to see what's close.");
@@ -307,11 +306,10 @@ var mapPins = (function () {
     plate: plate,
     all: function () {
       choose(null);
-      if (gmap) fit(list);
+      if (gmap) fit(lastList);
     },
     // Called with every new list of cafes. The map only moves when the cafes really changed.
     show: function (cafes) {
-      list = cafes;
       if (!layer) makeLayer();
       var ids = state.city + ":" + cafes.map((c) => c.id).sort().join(),
         c = activeCafe();
