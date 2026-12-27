@@ -5,23 +5,26 @@
    ========================================================================== */
 
 /* ---------- Around your cup (js/idea-around.js) ---------- */
-.ar-table { --top-wood: #c9ab88; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px) minmax(0, 1fr); gap: 8px 36px; align-items: center; padding: clamp(20px, 3vw, 40px) clamp(16px, 3vw, 44px); border-radius: 40px; background: var(--top-wood); box-shadow: inset 0 0 0 10px rgb(91 58 45 / .16), var(--shadow); color: var(--bean); }
-html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
-.ar-cupspot { grid-column: 2; grid-row: 1 / span 2; }
-.ar-cup { display: block; width: 100%; height: auto; overflow: visible; stroke: none; }
+/* Four coloured tiles, with the cup sitting where their corners meet. */
+.ar-table { --cup: clamp(264px, 25vw, 316px); position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ar-cupspot { position: absolute; z-index: 1; left: 50%; top: 50%; width: var(--cup); height: var(--cup); margin: calc(var(--cup) / -2) 0 0 calc(var(--cup) / -2); border-radius: 50%; background: var(--cream); box-shadow: 0 0 0 4px var(--cream); pointer-events: none; }
+.ar-cup { display: block; width: 100%; height: 100%; overflow: visible; stroke: none; }
 /* The cup stays still. Only its handle turns, to whatever you point at (js/idea-around.js sets --turn). */
 .ar-handle { transform-origin: 150px 150px; transform: rotate(var(--turn, -28deg)); transition: transform .7s var(--ease); }
-.ar-thing { display: flex; align-items: center; gap: 16px; padding: 14px 12px; border: 0; border-radius: 20px; background: none; text-align: left; color: inherit; }
-.ar-thing:nth-of-type(odd) { grid-column: 1; }
-.ar-thing:nth-of-type(even) { grid-column: 3; }
-.ar-coaster { position: relative; flex: none; display: grid; place-items: center; width: 134px; height: 134px; border-radius: 50%; background: rgb(255 253 250 / .42); box-shadow: inset 0 0 0 1.5px rgb(91 58 45 / .22), inset 0 0 0 7px transparent, inset 0 0 0 8px rgb(91 58 45 / .12); transition: background-color .35s var(--ease); }
-.ar-thing svg { width: 104px; height: 104px; stroke: none; transition: transform .5s var(--ease); }
-.ar-thing:is(:hover, :focus-visible) .ar-coaster { background: rgb(255 253 250 / .74); }
-.ar-thing:is(:hover, :focus-visible) svg { transform: translateY(-6px) rotate(-5deg) scale(1.05); }
+.ar-thing { --tone: #57703f; position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 236px; padding: 30px calc(var(--cup) / 2 + 4px) 30px 36px; border: 0; border-radius: var(--radius-lg); background: var(--tone); text-align: left; color: var(--milk); box-shadow: var(--shadow); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+.ar-thing:nth-of-type(even) { flex-direction: row-reverse; padding: 30px 36px 30px calc(var(--cup) / 2 + 4px); }
+.ar-thing:nth-of-type(2) { --tone: #9a5560; }
+.ar-thing:nth-of-type(3) { --tone: #80672b; }
+.ar-thing:nth-of-type(4) { --tone: #5b3a2d; }
+.ar-words { width: 200px; }
+.ar-coaster { flex: none; display: grid; place-items: center; width: 158px; height: 158px; border-radius: 50%; background: rgb(var(--milk-rgb) / .2); }
+.ar-thing svg { width: 128px; height: 128px; stroke: none; transition: transform .5s var(--ease); }
+.ar-thing:is(:hover, :focus-visible) { transform: translateY(-4px); box-shadow: var(--shadow-up); }
+.ar-thing:is(:hover, :focus-visible) svg { transform: rotate(-5deg) scale(1.07); }
 .ar-thing b, .ar-thing small { display: block; }
-.ar-thing b { font: 400 23px/1.18 var(--logo); text-wrap: balance; }
-.ar-thing small { margin-top: 3px; font-size: 14.5px; line-height: 1.4; }
-.ar-thing:focus-visible { outline-color: var(--bean); }
+.ar-thing b { font: 400 29px/1.14 var(--logo); text-wrap: balance; }
+.ar-thing small { margin-top: 8px; font-size: 15.5px; line-height: 1.4; }
+.ar-thing:focus-visible { outline: 3px solid var(--crema); outline-offset: 3px; }
 
 .ar-ask { margin: 16px 0 0; text-align: center; font-size: 15.5px; color: var(--ink-2); }
 .ar-ask .linklike { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
@@ -169,17 +172,26 @@ html[data-theme="dark"] .ar-table { --top-wood: #b3967a; }
 .wrapped .gp-seal { opacity: 1; transform: none; transition-delay: .8s; }
 
 @media (max-width: 1020px) {
-  .ar-table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-radius: 28px; }
-  .ar-cupspot { grid-column: 1 / -1; grid-row: 1; width: 200px; justify-self: center; }
-  .ar-thing:nth-of-type(n) { grid-column: auto; }
+  /* Smaller screens: words at the outer edge of each tile, the drawing beside the cup */
+  .ar-table { --cup: 236px; }
+  .ar-thing:nth-of-type(n) { flex-direction: column-reverse; justify-content: space-between; min-height: 268px; padding: 26px 26px 22px; }
+  .ar-thing:nth-of-type(n + 3) { flex-direction: column; padding: 22px 26px 26px; }
+  .ar-thing:nth-of-type(odd) { align-items: flex-start; }
+  .ar-thing:nth-of-type(even) { align-items: flex-end; text-align: right; }
+  .ar-coaster { width: 132px; height: 132px; }
+  .ar-thing svg { width: 108px; height: 108px; }
+  .ar-words { width: 100%; }
   .tc-stamps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .cc-home, .gp-body { gap: 28px 36px; }
 }
 @media (max-width: 760px) {
-  .ar-thing { flex-direction: column; gap: 6px; padding: 8px 6px 12px; text-align: center; }
-  .ar-coaster { width: 112px; height: 112px; }
-  .ar-thing svg { width: 84px; height: 84px; }
-  .ar-thing b { font-size: 19px; }
+  .ar-table { --cup: clamp(124px, 38vw, 170px); gap: 10px; }
+  .ar-thing:nth-of-type(n) { min-height: 224px; padding: 18px 16px 16px; }
+  .ar-thing:nth-of-type(n + 3) { padding: 16px 16px 18px; }
+  .ar-coaster { width: 82px; height: 82px; }
+  .ar-thing svg { width: 68px; height: 68px; }
+  .ar-thing b { font-size: 21px; }
+  .ar-thing small { margin-top: 4px; font-size: 14px; }
   .tc-stamps { gap: 14px 8px; }
   .tc-stamps small { font-size: 12.5px; }
   .or-answer { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }

@@ -1,6 +1,6 @@
 /* ==========================================================================
    Crema · idea-around.js  ·  "Around your cup" (an idea to try)
-   A cafe table on the home page. Everything on it opens a part of Crema.
+   Four tiles on the home page around one big cup. Each opens a part of Crema.
    To remove it: delete this file, its <script> line in index.html and the
    "Around your cup" part of css/ideas.css.
    ========================================================================== */
@@ -26,7 +26,7 @@
       `<path d="M74 86h8v26l-4-5-4 5Z" fill="${C.gold}"/>` + line("M102 24V84", C.biscuit, 6) + `<path d="M99 84h6l-3 10Z" fill="${C.bean}"/>`)
   };
   // Everything stays put but the handle, which turns to what you point at
-  const CUP = `<svg class="ar-cup" viewBox="0 0 300 300" aria-hidden="true">
+  const CUP = `<svg class="ar-cup" viewBox="14 14 272 272" aria-hidden="true">
       ${dot(150, 150, 122, C.bean, 'opacity=".18" transform="translate(6 10)"')}${dot(150, 150, 122, C.milk)}${dot(150, 150, 96, "none", `stroke="${C.latte}" stroke-width="2"`)}
       <g class="ar-handle">${box(206, 135, 74, 30, 15, C.cocoa)}${box(206, 138, 71, 24, 12, C.cream)}${box(226, 145, 38, 10, 5, C.latte)}</g>
       ${dot(150, 150, 78, C.cream)}${dot(150, 150, 68, "#8a6552")}
@@ -34,7 +34,7 @@
       <path d="M150 180C126 162 115 150 115 136a16 16 0 0 1 35-4 16 16 0 0 1 35 4c0 14-11 26-35 44Z" fill="#c9a98d"/>
       <path d="M150 164C137 153 130 146 130 138a9 9 0 0 1 20-1 9 9 0 0 1 20 1c0 8-7 15-20 26Z" fill="${C.milk}"/></svg>`;
 
-  // An entry without a `when`, or whose `when` is true, gets a place on the table
+  // An entry without a `when`, or whose `when` is true, gets a tile
   const THINGS = [
     { art: "map", title: "Find a cafe", line: "Wherever you are", go: () => goExplore(lastCity(), "all") },
     { art: "menu", title: "What should I order?", line: "Three taps, one drink", go: () => orderHelp.open(), when: typeof orderHelp !== "undefined" },
@@ -46,8 +46,8 @@
   section.className = "around reveal";
   section.setAttribute("aria-labelledby", "aroundTitle");
   section.innerHTML = `
-    <div class="section-head"><h2 id="aroundTitle">Everything around your cup</h2><p>Pick something up from the table.</p></div>
-    <div class="ar-table"><span class="ar-cupspot">${CUP}</span>${THINGS.map((t, i) => `<button type="button" class="ar-thing" data-thing="${i}"><i class="ar-coaster">${DRAWINGS[t.art]}</i><span><b>${t.title}</b><small>${t.line}</small></span></button>`).join("")}</div>
+    <div class="section-head"><h2 id="aroundTitle">Everything around your cup</h2><p>Four things to do while it’s hot.</p></div>
+    <div class="ar-table"><span class="ar-cupspot">${CUP}</span>${THINGS.map((t, i) => `<button type="button" class="ar-thing" data-thing="${i}"><i class="ar-coaster">${DRAWINGS[t.art]}</i><span class="ar-words"><b>${t.title}</b><small>${t.line}</small></span></button>`).join("")}</div>
     ${typeof tableTalk !== "undefined" ? '<p class="ar-ask">Coffee’s on its way? <button type="button" class="linklike" data-talk>Take a question for the table</button></p>' : ""}`;
 
   // Turn the handle the short way round, wherever the thing sits on this screen

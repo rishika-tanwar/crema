@@ -146,7 +146,7 @@ function theme() {
   if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
   $("#themeBtn").innerHTML = dark ? ICONS.sun : ICONS.moon;
   $("#themeBtn").setAttribute("aria-label", dark ? "Switch to the light cream theme" : "Switch to candlelight");
-  $('meta[name="theme-color"]').content = dark ? "#221813" : "#e6d6c0";
+  $('meta[name="theme-color"]').content = dark ? "#221813" : "#eee2d1";
 }
 theme();
 addEventListener("hashchange", route);
