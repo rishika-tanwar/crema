@@ -412,6 +412,12 @@ html[data-theme="dark"] .stamps .muted {
   box-shadow: 0 1px 4px rgb(var(--shade) / .12);
 }
 
+@media (max-width: 480px) {
+  .journal-switch { display: flex; }
+  .journal-switch button { flex: 1 1 auto; min-height: 44px; padding: 8px 6px; font-size: 14px; white-space: nowrap; }
+}
+@media (max-width: 360px) { .journal-switch .li { display: none; } }
+
 .journal .fav-grid {
   margin-top: 4px;
 }

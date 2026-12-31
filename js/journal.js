@@ -271,6 +271,7 @@ function renderFavourites() {
   desk.render();
   $$("#journalSwitch button").forEach(function (b) {
     b.classList.toggle("active", b.dataset.js === journalTab);
+    b.setAttribute("aria-pressed", b.dataset.js === journalTab);
   });
   $("#wishCount").textContent = u && u.wish && u.wish.length ? "(" + u.wish.length + ")" : "";
   if (u && journalTab === "wish") return renderWishlist(u);
@@ -289,9 +290,13 @@ function renderFavourites() {
     return;
   }
   $("#favTitle").textContent = u.name.split(" ")[0] + "'s cafe journal";
+  if (journalTab === "book") return void (grid.innerHTML = ""); // js/book.js and js/desk.js fill this tab
   var list = u.favs.map(cafeById).filter(Boolean);
   if (!list.length) {
-    grid.innerHTML = ""; // the book and the page to write (js/desk.js) are enough
+    grid.innerHTML =
+      '<div class="empty">' +
+      ICON.heart +
+      '<h3>No favourites yet</h3><p>Tap the heart on a cafe you love and it lands here, with a page in your notebook.</p><a class="btn btn-primary btn-sm" href="#/explore">Find a cafe</a></div>';
     return;
   }
   var visited = list.filter(function (c) {
@@ -323,6 +328,7 @@ function renderFavourites() {
     var total = photos.filter(function (p) {
       return u.favs.indexOf(p.owner.split("|")[1]) > -1;
     }).length;
+    if (journalTab !== "fav") return; // another tab was opened meanwhile
     renderPassport(u, total);
     observeReveals();
     $("#favStats").innerHTML =

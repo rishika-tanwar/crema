@@ -47,7 +47,7 @@ const book = (() => {
     const index = {
       html: `<h3>${list[0].sample ? "How it could look" : "Cafes in this book"}</h3>
         <ol class="bk-list">${list.map((e, i) => `<li><button type="button" data-bk-to="${i}"><span>${esc(e.c.name)}</span><i></i><span>${i + 1}</span></button></li>`).join("")}</ol>
-        ${list[0].sample ? '<p class="bk-note">Tap the heart on a cafe and it gets a page here, or write one with the button below.</p>' : best ? `<p class="bk-note">Best cup so far: ${esc(best.c.name)}.</p>` : ""}`
+        ${list[0].sample ? '<p class="bk-note">Tap the heart on a cafe and it gets a page here, or write one with the button below.</p>' : best && list.length < 10 ? `<p class="bk-note">Best cup so far: ${esc(best.c.name)}.</p>` : ""}`
     };
     // The last two pages: cafes to try next, and a page waiting to be written
     const saved = list.map(e => e.c.id), wish = (u.wish || []).map(cafeById).filter(Boolean);
@@ -225,7 +225,7 @@ const book = (() => {
   /* ---------- Drawing it ---------- */
   function render() {
     const box = $("#book"), u = currentUser();
-    box.hidden = !u || journalTab !== "fav" || currentPage() !== "favourites";
+    box.hidden = !u || journalTab !== "book" || currentPage() !== "favourites";
     if (box.hidden) return;
     let list = u.favs.map(cafeById).filter(Boolean).slice(0, MOST).map(c => ({ c, m: memoryOf(u, c.id) }));
     if (!list.length)

@@ -213,9 +213,9 @@ const desk = (() => {
   }
 
   function render() {
-    const box = $("#desk"), u = currentUser(), here = !!u && journalTab === "fav";
+    const box = $("#desk"), u = currentUser(), here = !!u && journalTab === "book";
     box.hidden = !here || !up;
-    if (!here) return;
+    if (!here) return void (up && fold()); // another tab was opened
     if (owner !== u.email || !box.firstElementChild) (from = ""), build(box, u);
     fillCafes(u);
     calendar();
