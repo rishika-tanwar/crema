@@ -122,7 +122,7 @@ const coffee = (() => {
     art.dataset.city = state.city;
     art.className = "band city-" + state.city.toLowerCase().replace(/\W+/g, "-");
     $$("svg", art).forEach(old => old.remove());
-    art.insertAdjacentHTML("beforeend", `<svg class="skyline band-near" viewBox="0 0 300 130">${SKYLINES[state.city] || LITTLE_STREET}</svg>
+    art.insertAdjacentHTML("beforeend", `<svg class="band-near" viewBox="0 0 300 140">${monument(state.city)}</svg>
       <svg class="band-birds" viewBox="0 0 120 40"><path d="M6 20q7-9 13 0 7-9 13 0M52 10q5-7 10 0 5-7 10 0M88 26q6-8 11 0 6-8 11 0"/></svg>`);
     sky.band(art); // the sun or the moon, by the clock
   }

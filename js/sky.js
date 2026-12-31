@@ -17,6 +17,7 @@ const sky = (() => {
   const hex = s => [1, 3, 5].map(i => parseInt(s.trim().slice(i, i + 2), 16) / 255);
   const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(" ")})`;
   const MILK = hex("#fff6e8"), DAY = hex("#fbeadb"), ROSE = hex("#e8b09a"), MOON = hex("#f3e8d4"), NIGHT = hex("#1c1310");
+  const ESPRESSO = hex("#3b2115"), COFFEE = hex("#a3714b"), CREAM = hex("#fff3df"); // the grains of a landmark
   const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const wrap = h => ((h % 24) + 24) % 24;
 
@@ -79,12 +80,12 @@ const sky = (() => {
       }
     }`;
   const FRAG = `
-    precision mediump float; varying float tone, lit; uniform vec3 dim, bright, lamp;
+    precision mediump float; varying float tone, lit; uniform vec3 dim, mid, bright, lamp;
     void main() {
       vec2 d = gl_PointCoord - .5;
       float a = 1. - smoothstep(.13, .25, dot(d, d)); // round, with a soft edge
       if (a < .04) discard;
-      gl_FragColor = vec4(mix(mix(dim, bright, tone), lamp, lit) * a, a);
+      gl_FragColor = vec4(mix(tone < .5 ? mix(dim, mid, tone * 2.) : mix(mid, bright, min(tone * 2. - 1., 1.)), lamp, lit) * a, a);
     }`;
 
   const rnd = Math.random;
@@ -174,7 +175,7 @@ const sky = (() => {
           while (i < end) { const at = any(k); put((at % W) + rnd(), ((at / W) | 0) + rnd(), z, tone(at, (at / W) | 0), lamp); }
         };
         const rest = n - i, lines = Math.min(rest * 0.45, size[LINE] / 2.6), weight = size[WALL] + size[OPEN] * 0.7;
-        if (size[WALL]) lay(WALL, (rest - lines) * (size[WALL] / weight), (at, y) => clamp(0.56 - (y / H) * 0.2 + slope(at) * 0.5, 0.2, 0.8), DEEP);
+        if (size[WALL]) lay(WALL, (rest - lines) * (size[WALL] / weight), (at, y) => clamp(0.56 - (y / H) * 0.14 + slope(at) * 0.5 + (rnd() - 0.5) * 0.36, 0.12, 0.8), DEEP);
         if (size[OPEN]) lay(OPEN, n - i - lines, () => 0, DEEP * 0.6, 1);
         lay(LINE, n - i, () => 0.92 + rnd() * 0.1, DEEP);
         // In order from left to right, so that grains only move a little between two cities
@@ -210,7 +211,7 @@ const sky = (() => {
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("sky: no shader");
       gl.useProgram(prog);
       U = name => gl.getUniformLocation(prog, name);
-      U = Object.fromEntries(["k", "t", "ry", "rx", "scale", "size", "live", "ball", "twinkle", "land", "stir", "res", "at", "push", "light", "dim", "bright", "lamp"].map(n => [n, U(n)]));
+      U = Object.fromEntries(["k", "t", "ry", "rx", "scale", "size", "live", "ball", "twinkle", "land", "stir", "res", "at", "push", "light", "dim", "mid", "bright", "lamp"].map(n => [n, U(n)]));
       const load = c => {
         c.buf = {};
         ["a", "b", "seed"].forEach(n => fill(c, n));
@@ -250,6 +251,7 @@ const sky = (() => {
       gl.uniform3fv(U.push, v.push || [0, 0, 0]);
       gl.uniform3fv(U.light, v.light || [0, 0, 1]);
       gl.uniform3fv(U.dim, v.dim);
+      gl.uniform3fv(U.mid, v.mid || mix(v.dim, v.bright, 0.5));
       gl.uniform3fv(U.bright, v.bright);
       gl.uniform3fv(U.lamp, v.lamp || v.bright);
       gl.drawArrays(gl.POINTS, 0, c.n);
@@ -352,13 +354,12 @@ const sky = (() => {
       });
       gl.disable(gl.SCISSOR_TEST);
       if (!land) return;
-      const ink = mix(MILK, NIGHT, s.night * 0.24);
       draw(parts.land, {
         k, at: [p.x * dpr, up(p.ground)], scale: p.scale * dpr, size: p.grain * dpr, live: 1,
         ry: Math.sin(t * 0.35) * 0.2 + turn[0] * 0.55, rx: 0.1 - turn[1] * 0.12,
         push: touch ? [touch[0] * dpr, up(touch[1]), 92 * dpr] : null,
         land: 1, stir, light: [s.sun ? s.x * 2 - 1 : 0.5 - s.x, 0, 0],
-        dim: mix(roast, ink, 0.2 - s.night * 0.08), bright: mix(roast, ink, 0.86), lamp: mix(mix(roast, NIGHT, 0.3), DAY, Math.max(s.night, s.glow * 0.6))
+dim: ESPRESSO, mid: mix(COFFEE, NIGHT, s.night * 0.12), bright: mix(CREAM, NIGHT, s.night * 0.1), lamp: mix(ESPRESSO, CREAM, Math.max(s.night, s.glow * 0.6))
       });
     }
     // Stars are kept as fractions of the sky, so they are laid out again when it changes size
@@ -412,8 +413,8 @@ const sky = (() => {
         if (!view.works) plain(box, s);
       },
       place: (w, h) => w < 700
-        ? { left: w * 0.12, right: w * 0.88, top: 104, ground: h * 0.56, r: 32, x: w / 2, scale: w * 0.2, grain: 1.45 }
-        : { left: w * 0.36, right: w * 0.96, top: h * 0.2, ground: h * 0.86, r: 50, x: w * 0.68, scale: Math.min(w * 0.125, h * 0.31), grain: 1.75 }
+        ? { left: w * 0.12, right: w * 0.88, top: 104, ground: h * 0.56, r: 32, x: w / 2, scale: w * 0.2, grain: 1.7 }
+        : { left: w * 0.36, right: w * 0.96, top: h * 0.2, ground: h * 0.86, r: 50, x: w * 0.68, scale: Math.min(w * 0.125, h * 0.31), grain: 2.35 }
     });
     box.classList.toggle("no-3d", !view.works);
     const colour = city => {
@@ -499,10 +500,10 @@ const sky = (() => {
           art.classList.toggle("is-day", s.sun);
           if (!bandView.works) plain(art, s);
         },
-        // Always in the open sky to the right of the landmark, above the city picker
+        // Always in the open sky to the right of the landmark; above it on a phone
         place: (w, h) => w < 700
-          ? { left: w * 0.8, right: w * 0.88, top: 46, low: 58, ground: h, r: 24 }
-          : { left: w * 0.81, right: w * 0.93, top: h * 0.24, low: h * 0.37, ground: h, r: 34 }
+          ? { left: w * 0.84, right: w * 0.88, top: 108, low: 116, ground: h, r: 20 }
+          : { left: w * 0.89, right: w * 0.93, top: h * 0.26, low: h * 0.38, ground: h, r: 32 }
       });
     }
     art.classList.toggle("no-3d", !bandView.works);

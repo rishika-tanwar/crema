@@ -1,0 +1,29 @@
+/* ==========================================================================
+   Crema · monuments.css
+   The landmark behind "Cafes in ..." on Explore (js/monuments.js). Every tone is
+   mixed from the city's own colour, a little deeper after dark, when the windows are lit.
+   ========================================================================== */
+.band-near {
+  --a: color-mix(in srgb, var(--roast) 50%, #fbe6d2); --b: color-mix(in srgb, var(--roast) 68%, #f3d9c4); --c: color-mix(in srgb, var(--roast) 86%, #f3d9c4); --d: color-mix(in srgb, var(--roast) 62%, #1c1310);
+  --lit: color-mix(in srgb, var(--roast) 48%, #1c1310); --leafy: color-mix(in srgb, var(--roast) 45%, #3c5236);
+  font-family: var(--logo);
+}
+.band:not(.is-day) .band-near {
+  --a: color-mix(in srgb, var(--roast) 58%, #d9bfae); --b: color-mix(in srgb, var(--roast) 80%, #c9ab9b); --c: color-mix(in srgb, var(--roast) 82%, #1c1310); --d: color-mix(in srgb, var(--roast) 42%, #1c1310);
+  --lit: #ffe6c8; --leafy: color-mix(in srgb, var(--roast) 30%, #26331f);
+}
+.band-near .a { fill: var(--a); }
+.band-near .b { fill: var(--b); }
+.band-near .c { fill: var(--c); }
+.band-near .d { fill: var(--d); }
+.band-near .w { fill: var(--lit); }
+.band:not(.is-day) .band-near .dim { fill: color-mix(in srgb, #ffe6c8 45%, var(--roast)); }
+.band-near .l, .band-near .k { fill: none; stroke: var(--a); stroke-width: .7; }
+.band-near .k { stroke: var(--d); stroke-width: .5; opacity: .75; }
+.band-near .beam { fill: none; stroke: var(--b); stroke-linejoin: round; }
+.band-near .beam.a { stroke: var(--a); }
+.band-near .beam.c { stroke: var(--c); }
+.band-near .leaf { fill: var(--leafy); }
+.band-near .leaf.lit { fill: color-mix(in srgb, var(--leafy) 86%, #e9e3c8); }
+.band-near .trunk { fill: var(--c); }
+.band-near .water { fill: color-mix(in srgb, var(--roast) 70%, #1c1310); }
