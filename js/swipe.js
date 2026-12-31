@@ -47,12 +47,7 @@ const swipe = (() => {
     slots = $$(".sw-slot");
     spinnable($("#swRing"));
     $("#swNext").onclick = () => go(Math.round(goal) + 1);
-    $("#swCount").onclick = e => {
-      const b = e.target.closest("[data-n]"), n = deck.length;
-      if (!b) return;
-      const by = ((+b.dataset.n - front()) % n + n) % n;
-      go(front() + (by > n / 2 ? by - n : by)); // the short way round
-    };
+    slider($("#swCount"));
     $("#swSpin").onclick = spin;
     $("#swKeep").onclick = () => {
       const c = cafeAt(front());
@@ -207,9 +202,65 @@ const swipe = (() => {
     });
     const c = cafeAt(mid);
     const at = deck.length ? ((mid % deck.length) + deck.length) % deck.length : 0;
-    $("#swCount").innerHTML = c ? `<span>${at + 1} of ${deck.length}</span>` + deck.map((d, i) => `<button type="button" data-n="${i}" class="${i === at ? "on" : ""}" aria-label="${esc(d.name)}" title="${esc(d.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7.4" ry="10.400"/><path d="M12.800 2.600c-3.600 4 3 7.400-.4 11.400-1.500 1.800-1.700 4.600-1 7.200"/></svg></button>`).join("") : "";
+    paintSlider(c ? at : -1);
     paintKeep(c);
   }
+
+  /* ---------- The slider: a little tile on a line, a stop for every cafe ---------- */
+  let sliding = false, dealt = null;
+  function slider(bar) {
+    const goTo = i => {
+      const n = deck.length, by = (((i - front()) % n) + n) % n;
+      go(front() + (by > n / 2 ? by - n : by)); // the short way round
+    };
+    let near = -1;
+    const slide = e => {
+      const r = bar.getBoundingClientRect(), n = deck.length;
+      const i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width) * n)));
+      if (i === near) return;
+      near = i;
+      setTile(i);
+      goTo(i);
+    };
+    bar.addEventListener("pointerdown", e => {
+      if (!deck.length || e.button) return;
+      sliding = true;
+      near = -1;
+      bar.setPointerCapture(e.pointerId);
+      slide(e);
+    });
+    bar.addEventListener("pointermove", e => sliding && slide(e));
+    const drop = () => (sliding = false);
+    bar.addEventListener("pointerup", drop);
+    bar.addEventListener("pointercancel", drop);
+    bar.addEventListener("click", e => {
+      const b = e.target.closest("[data-n]");
+      if (b && !e.detail) goTo(+b.dataset.n); // from the keyboard; a press is handled above
+    });
+  }
+  function setTile(at) {
+    const bar = $("#swCount");
+    bar.style.setProperty("--at", at);
+    $(".sw-tile", bar).textContent = at + 1;
+    $$("button", bar).forEach((b, i) => (i === at ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+  }
+  function paintSlider(at) {
+    const bar = $("#swCount");
+    if (at < 0) {
+      dealt = null;
+      bar.innerHTML = "";
+      return;
+    }
+    if (dealt !== deck) {
+      dealt = deck;
+      bar.style.setProperty("--n", deck.length);
+      bar.innerHTML = deck.map((d, i) => `<button type="button" data-n="${i}" aria-label="${esc(d.name)}, ${i + 1} of ${deck.length}" title="${esc(d.name)}"></button>`).join("") + '<i class="sw-tile" aria-hidden="true"></i>';
+      paintStops();
+      setTile(at);
+    } else if (!sliding) setTile(at);
+  }
+  // Cafes you kept have a green stop
+  const paintStops = () => $$("#swCount button").forEach((b, i) => b.classList.toggle("kept", !!deck[i] && isWish(deck[i].id)));
   function paintKeep(c) {
     const on = !!c && isWish(c.id);
     $("#swKeep").classList.toggle("on", on);
@@ -388,6 +439,7 @@ const swipe = (() => {
     ], { duration: 820, easing: "cubic-bezier(.4,.1,.5,1)" }).finished.then(land, land);
   }
   function paintKept() {
+    paintStops();
     const list = wish(), n = list.length, box = $("#swShelf");
     glass.fill(n && Math.min(1, 0.2 + n * 0.08));
     $("#swKept").textContent = n ? `${plural(n, "cafe")} to try` : "Your glass is empty";
