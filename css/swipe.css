@@ -11,15 +11,16 @@
 [data-theme="dark"] .sw-room { --pane: rgb(34 24 19 / .72); --edge: rgb(255 244 228 / .2); }
 /* The room is the mood's tile from the home page, grown: its colour, its pattern, and its rug under the cafes */
 .sw-backdrop { position: absolute; inset: 0; z-index: -1; isolation: isolate; overflow: hidden; background: #4b3229; }
-.sw-scene { position: absolute; inset: 0; background: color-mix(in srgb, var(--tone) 34%, #f8ecdc); }
-.sw-scene::after { content: ""; position: absolute; inset: 0; background: var(--floor); opacity: .5; }
+.sw-scene { position: absolute; inset: 0; background: color-mix(in srgb, var(--tone) 18%, #f8ecdc); }
+.sw-scene::after { content: ""; position: absolute; inset: 0; background: var(--floor); opacity: .26; }
 .sw-scene::before {
   content: ""; position: absolute; left: 50%; top: 100px; width: max(118vh, 860px); aspect-ratio: 1; border-radius: 50%;
-  translate: -50% 0; background: var(--ground) var(--rug); opacity: .62;
+  translate: -50% 0; background: var(--ground) var(--rug); opacity: .26;
 }
 .sw-scene.mood-coffee { --tone: #4b3229; }
 .sw-scene.mood-romantic { --tone: #7a3d4b; }
-html:not([data-theme="dark"]) .sw-scene.mood-coffee { background: color-mix(in srgb, #94633f 36%, #f8ecdc); }
+html:not([data-theme="dark"]) .sw-scene.mood-coffee { background: color-mix(in srgb, #b07c50 17%, #f8ecdc); }
+html:not([data-theme="dark"]) .sw-scene.mood-coffee::before { opacity: .13; }
 [data-theme="dark"] .sw-scene { background: color-mix(in srgb, var(--tone) 54%, #1c1310); }
 [data-theme="dark"] .sw-scene::before { opacity: .17; }
 .frost {
@@ -210,6 +211,8 @@ html:not([data-theme="dark"]) .sw-scene.mood-coffee { background: color-mix(in s
   .duel-card .sw-place { align-items: flex-start; font-size: 13px; }
 }
 @media (max-width: 370px) {
+  .sw-count { gap: 1px; }
+  .sw-count button { width: 26px; }
   .sw-acts .btn { padding: 0 11px; }
   .dial { --d: 184px; }
   .sw-mood { gap: 12px; }

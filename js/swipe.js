@@ -11,8 +11,8 @@
    ========================================================================== */
 const swipe = (() => {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const STEP = 360 / MOODS.length, SLOTS = 8, FEW = 6;
-  let built = false, mood = MOODS.findIndex(m => m.kind === "coffee"), turn = mood * STEP, city = "", deck = [], glass;
+  const STEP = 360 / MOODS.length, SLOTS = 8, FEW = 10;
+  let built = false, mood = MOODS.findIndex(m => m.kind === "coffee"), turn = mood * STEP, city = "", deck = [], own = new Set(), glass;
   const wish = () => (((currentUser() || {}).wish || []).map(cafeById).filter(Boolean));
 
   function build() {
@@ -140,8 +140,12 @@ const swipe = (() => {
   function deal() {
     city = lastCity();
     const all = moodCafes(MOODS[mood].kind, city), only = $("#swOpen").checked;
-    // A short list: the best few for the mood. Explore has all of them.
-    deck = (only ? all.filter(c => openStatus(c)) : all).slice(0, FEW);
+    // The best ten for the mood; Explore has all of them. A mood with fewer is filled up with
+    // the city's other favourites, and those cards say so.
+    const fits = c => !only || openStatus(c);
+    deck = all.filter(fits).slice(0, FEW);
+    own = new Set(deck.map(c => c.id));
+    if (deck.length) deck = deck.concat(cafesIn(city).filter(c => !own.has(c.id) && fits(c)).sort((a, b) => rankOf(b) - rankOf(a)).slice(0, FEW - deck.length));
     $("#swRoom").classList.toggle("bare", !deck.length);
     $("#swNone").textContent = deck.length ? "" : only && all.length ? `None of these are open right now in ${city}. Try another mood.` : `No “${MOODS[mood].title}” cafes in ${city} yet. Try another mood.`;
     slots.forEach(s => (s.dataset.id = ""));
@@ -161,7 +165,7 @@ const swipe = (() => {
       <div class="sw-text">
         <b>${esc(c.name)}</b>
         <span class="sw-place">${ICON.star}${ratingLabel(c)} · ${esc(c.area)}</span>
-        <div class="sw-dish"><p>${dish ? "Try the " + esc(dish) : esc(hoursLine(c))}</p></div>
+        <div class="sw-dish"><p>${!own.has(c.id) ? `Also good in ${esc(city)}` : dish ? "Try the " + esc(dish) : esc(hoursLine(c))}</p></div>
       </div>
       <i class="sw-says">Keep it</i><i class="sw-badge">${ICON.bookmark}</i>`;
   }
