@@ -337,14 +337,14 @@ const sky = (() => {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(U.res, canvas.width, canvas.height);
       gl.uniform1f(U.t, t % 1000);
-      const x = (p.left + (p.right - p.left) * s.x) * dpr, y = up(p.ground + p.r * 1.1 - s.high * (p.ground + p.r * 1.1 - p.top));
+      const x = (p.left + (p.right - p.left) * s.x) * dpr, low = p.low || p.ground + p.r * 1.1, y = up(low - s.high * (low - p.top));
       gl.enable(gl.SCISSOR_TEST); // nothing in the sky shows below the ground
       gl.scissor(0, Math.round(up(p.ground)), canvas.width, canvas.height);
       gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       if (s.night > 0.05) stretch(w, h, p, dpr, s, air);
-      const low = 1 - smooth(s.high, 0.1, 0.65), disc = s.sun ? mix(DAY, ROSE, low * 0.55) : MOON, r = p.r * dpr;
+      const rosy = 1 - smooth(s.high, 0.1, 0.65), disc = s.sun ? mix(DAY, ROSE, rosy * 0.55) : MOON, r = p.r * dpr;
       if (s.sun) draw(parts.halo, { at: [x, y], scale: r, size: 2.1 * dpr, live: 6, dim: air, bright: disc });
       draw(s.sun ? parts.sun : parts.moon, {
         at: [x, y], scale: r, size: 3.2 * dpr, ball: 1, ry: s.sun ? t * 0.12 : Math.sin(t * 0.1) * 0.25, rx: 0.2,
@@ -499,9 +499,10 @@ const sky = (() => {
           art.classList.toggle("is-day", s.sun);
           if (!bandView.works) plain(art, s);
         },
+        // Always in the open sky to the right of the landmark, above the city picker
         place: (w, h) => w < 700
-          ? { left: w * 0.76, right: w * 0.9, top: 52, ground: h, r: 27 }
-          : { left: w * 0.57, right: w * 0.715, top: h * 0.27, ground: h, r: 42 } // clear of the name and the city picker
+          ? { left: w * 0.8, right: w * 0.88, top: 46, low: 58, ground: h, r: 24 }
+          : { left: w * 0.81, right: w * 0.93, top: h * 0.24, low: h * 0.37, ground: h, r: 34 }
       });
     }
     art.classList.toggle("no-3d", !bandView.works);

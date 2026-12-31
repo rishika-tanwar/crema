@@ -19,7 +19,7 @@
 
 /* Without WebGL: a plain sun or moon, and the landmark as a drawing */
 .no-3d::before { content: ""; position: absolute; left: calc(40% + var(--sky-x, .5) * 50%); top: calc(88% - var(--sky-high, 1) * 72%); width: 92px; aspect-ratio: 1; border-radius: 50%; background: #fbeadb; }
-.band.no-3d::before { left: calc(54% + var(--sky-x, .5) * 14%); }
+.band.no-3d::before { left: calc(77% + var(--sky-x, .5) * 12%); top: calc(24% - var(--sky-high, 1) * 13%); width: 66px; }
 .no-3d.is-night::before { background: #f3e8d4; }
 .no-3d::after { content: ""; position: absolute; right: 4%; bottom: 0; width: 56%; aspect-ratio: 300 / 130; background: var(--art, none) center / contain no-repeat; pointer-events: none; }
 
