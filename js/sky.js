@@ -16,7 +16,7 @@ const sky = (() => {
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const hex = s => [1, 3, 5].map(i => parseInt(s.trim().slice(i, i + 2), 16) / 255);
   const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(" ")})`;
-  const MILK = hex("#fff6e8"), DAY = hex("#fbeadb"), ROSE = hex("#e8b09a"), MOON = hex("#f3e8d4"), NIGHT = hex("#1c1310");
+  const MILK = hex("#fff6e8"), DAY = hex("#fbeadb"), ROSE = hex("#e8b09a"), MOON = hex("#f3e8d4"), CLAY = hex("#a9564a"), PEACH = hex("#e9a58c"), GLOW = hex("#ffe6d3"), NIGHT = hex("#1c1310");
   const ESPRESSO = hex("#3b2115"), COFFEE = hex("#a3714b"), CREAM = hex("#fff3df"); // the grains of a landmark
   const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const wrap = h => ((h % 24) + 24) % 24;
@@ -102,13 +102,24 @@ const sky = (() => {
     }
     return { a: pos, b: pos, seed, n };
   }
-  // A flat round of grains, laid like the seeds of a sunflower.
-  function round(n) {
+  // The sun: a ball like the moon, with a slow, marbled surface instead of craters
+  function marbled(n) {
+    const c = ball(n, false);
+    for (let i = 0; i < n; i++) {
+      const [x, y, z] = c.a.subarray(i * 3, i * 3 + 3);
+      const u = x + 0.35 * Math.sin(y * 4.1 + z * 2.3), v = y + 0.3 * Math.sin(x * 3.7 - z * 2.9);
+      const vein = Math.sin(u * 9 + 1.3 * Math.sin(v * 5)) * Math.sin(v * 9.5 + 1.2 * Math.sin(u * 6 + z * 4));
+      c.seed[i * 4 + 2] = clamp(0.62 + 0.34 * Math.min(1, Math.abs(vein) * 1.9) + (rnd() - 0.5) * 0.1);
+    }
+    return c;
+  }
+  // Loose grains around the sun, thinning out
+  function halo(n) {
     const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
-      const far = Math.sqrt((i + 0.5) / n), a = i * 2.39996;
-      pos.set([Math.cos(a) * far + (rnd() - 0.5) * 0.02, Math.sin(a) * far + (rnd() - 0.5) * 0.02, 0], i * 3);
-      seed.set([rnd(), rnd(), 0.8 + rnd() * 0.2, 0], i * 4);
+      const a = rnd() * Math.PI * 2, out = rnd() ** 2.4 * 0.85;
+      pos.set([Math.cos(a) * (1 + out), Math.sin(a) * (1 + out), 0], i * 3);
+      seed.set([rnd(), rnd(), clamp((1 - out / 0.95) * (0.75 + rnd() * 0.25)), 0], i * 4);
     }
     return { a: pos, b: pos, seed, n };
   }
@@ -204,7 +215,7 @@ const sky = (() => {
         ["a", "b", "seed"].forEach(n => fill(c, n));
         return c;
       };
-      parts = { sun: load(round(small ? 9000 : 26000)), moon: load(ball(small ? 5000 : 9000, true)), stars: load(stars(small ? 90 : 190)) };
+      parts = { sun: load(marbled(small ? 9000 : 17000)), halo: load(halo(small ? 1500 : 3600)), moon: load(ball(small ? 5000 : 9000, true)), stars: load(stars(small ? 90 : 190)) };
       if (land) {
         const flat = new Float32Array(N * 3), seed = new Float32Array(N * 4);
         for (let i = 0; i < N; i++) {
@@ -337,7 +348,11 @@ const sky = (() => {
         at: [x, y], scale: p.r * dpr, size: 3.2 * dpr, ball: 1, ry: Math.sin(t * 0.1) * 0.25, rx: 0.2,
         light: [-0.62, 0.3, 0.72], dim: mix(air, MOON, 0.2), bright: MOON
       });
-      else if (sun) draw(parts.sun, { at: [p.x * dpr, up(p.ground + p.r * 2.2 - s.high * (p.ground - p.top + p.r * 0.6))], scale: p.r * 3 * dpr, size: 3 * dpr, live: 1, dim: air, bright: mix(air, DAY, 0.34) });
+      else if (sun) {
+        const at = [x, y], scale = p.r * 1.12 * dpr;
+        draw(parts.halo, { at, scale, size: 2.6 * dpr, live: 1, dim: air, mid: mix(air, PEACH, 0.45), bright: PEACH });
+        draw(parts.sun, { at, scale, size: 2.8 * dpr, ball: 1, ry: t * 0.06, rx: 0.2, light: [0.2, 0.15, 0.85], dim: CLAY, mid: PEACH, bright: GLOW });
+      }
       gl.disable(gl.SCISSOR_TEST);
       if (!land) return;
       draw(parts.land, {

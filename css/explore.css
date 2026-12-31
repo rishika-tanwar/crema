@@ -419,16 +419,23 @@
   color: var(--ink-2);
 }
 
+/* The dish to try: a small plate that stands up from the card */
 .dish-tag {
+  display: block;
   margin-top: auto;
-  padding-top: 11px;
-  border-top: 1.5px dotted var(--latte);
-  font-size: 14px;
+  padding: 11px 15px 13px;
+  border-radius: 12px;
+  background: var(--sand);
+  box-shadow: 0 1px 0 rgb(255 250 243 / .55) inset, 0 6px 14px rgb(43 29 22 / .16);
   color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
 }
+.cafe-info .cafe-area { margin-bottom: 14px; }
+.dish-tag small { display: block; font-size: 13px; color: var(--ink-2); }
+.dish-tag b { display: block; overflow: hidden; font: 400 22px/1.25 var(--logo); text-wrap: balance; }
+.cafe-card:hover .dish-tag:not(.via-google) { transform: translateY(-3px); box-shadow: 0 1px 0 rgb(255 250 243 / .55) inset, 0 12px 22px rgb(43 29 22 / .24); }
+html[data-theme="dark"] .dish-tag:not(.via-google) { background: #4a372b; box-shadow: 0 1px 0 rgb(255 250 243 / .1) inset, 0 8px 18px rgb(0 0 0 / .34); }
+@media (prefers-reduced-motion: reduce) { .dish-tag { transition: none; } .cafe-card:hover .dish-tag:not(.via-google) { transform: none; } }
 
 .pin {
   background: var(--crema-fill);
@@ -1515,7 +1522,7 @@ html[data-theme="dark"] .surprise {
 }
 
 /* Cafes found by the daily Google sync */
-.dish-tag.via-google { background: transparent; color: var(--muted, #8a7a6c); padding-left: 0; }
+.dish-tag.via-google { background: transparent; box-shadow: none; font-size: 14px; color: var(--muted, #8a7a6c); padding-left: 0; }
 
 /* ---------- Crema dropdowns (js/dropdown.js) ---------- */
 .cdrop-native { display: none !important; }

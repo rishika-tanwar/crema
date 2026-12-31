@@ -130,7 +130,7 @@ function cardHtml(c, showCity) {
     "</div>" +
     (com.top || c.dishes[0]
       ? '<span class="dish-tag">' +
-        (com.top ? "People love: " + esc(com.top) : "Try: " + esc(c.dishes[0])) +
+        "<small>" + (com.top ? "People love" : "Try") + "</small> <b>" + esc(com.top || c.dishes[0]) + "</b>" +
         "</span>"
       : '<span class="dish-tag via-google">' +
         (c.ratingCount ? c.ratingCount.toLocaleString("en-IN") + " Google reviews" : "Found on Google Maps") +
