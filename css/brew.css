@@ -1,23 +1,7 @@
 /* ==========================================================================
    Crema · brew.css
-   The grains that turn from a bean into a map pin, the ring of cafes, and the
-   small movements on the home page (js/brew.js)
+   The ring of cafes and the small movements on the home page (js/brew.js)
    ========================================================================== */
-.brew-scene { position: relative; height: 600px; border-radius: 28px; overflow: hidden; background: #332019; color: #fffaf3; box-shadow: var(--shadow); isolation: isolate; }
-.brew-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
-.brew-scene canvas:active { cursor: grabbing; }
-.brew-text { position: absolute; left: clamp(24px, 4.5vw, 60px); top: 50%; transform: translateY(-50%); pointer-events: none; }
-.brew-text ol { margin: 0 0 26px; padding: 0; list-style: none; }
-.brew-text [data-step] { display: block; padding: 6px 0; border: 0; background: none; color: rgb(255 250 243 / .56); font: 600 clamp(24px, 2.5vw, 34px)/1.25 var(--display); text-align: left; pointer-events: auto; transition: color .6s, translate .6s var(--ease); }
-.brew-text [data-step]:hover { color: rgb(255 250 243 / .85); }
-.brew-text [aria-pressed="true"] { color: #fffaf3; translate: 14px; }
-.brew-text .btn { pointer-events: auto; }
-.brew-hint { position: absolute; right: 78px; bottom: 25px; margin: 0; font-size: 14.5px; pointer-events: none; transition: opacity .5s; }
-.touched .brew-hint { opacity: 0; }
-#brewStop { position: absolute; right: 20px; bottom: 14px; }
-.brew-scene .play, .brew-scene.paused .stop { display: none; }
-.brew-scene.paused .play { display: block; }
-
 /* ---------- The ring ---------- */
 .ring { --w: 236px; --r: 580px; position: relative; height: 480px; margin: 0 calc(50% - 50vw); overflow: hidden; perspective: 1700px; perspective-origin: 50% -25%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .ring:active { cursor: grabbing; }
@@ -46,13 +30,6 @@
 .leans { transition: background-color .2s, color .2s, translate .25s ease-out; }
 
 @media (max-width: 760px) {
-  .brew-scene { height: 660px; border-radius: 22px; }
-  .brew-text { left: 22px; right: 22px; top: auto; bottom: 24px; transform: none; }
-  .brew-text ol { margin-bottom: 16px; }
-  .brew-text [data-step] { padding: 5px 0; font-size: 23px; }
-  .brew-text .btn { width: calc(100% - 58px); }
-  .brew-hint { left: 22px; right: auto; top: 18px; bottom: auto; }
-  #brewStop { right: 22px; bottom: 24px; }
   .ring { --w: 184px; --r: 440px; height: 404px; perspective: 1200px; }
   .ring-wheel { top: 88px; height: 286px; }
 }

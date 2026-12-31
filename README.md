@@ -107,7 +107,7 @@ crema/
 │   ├── live.js             Google cafes and city updates
 │   ├── reels.js            the four small reels on the home page
 │   ├── sky.js              sun and moon by the visitor's clock, grains that gather into landmarks
-│   ├── brew.js             grains that turn from a bean into a map pin, the ring of cafes, small movements
+│   ├── brew.js             the ring of cafes, small movements on the home page
 │   ├── coffee.js           coffee running down between pages, the city band on Explore, "Surprise me"
 │   ├── home.js  finder.js  now.js  visit.js  compare.js  explore.js  drawer.js ...
 │   ├── main.js             starts the app

@@ -57,7 +57,7 @@
   <link rel="stylesheet" href="css/reels.css?v=20261231f">
   <link rel="stylesheet" href="css/coffee.css?v=20261231e">
   <link rel="stylesheet" href="css/sky.css?v=20261231f">
-  <link rel="stylesheet" href="css/brew.css?v=20261231f">
+  <link rel="stylesheet" href="css/brew.css?v=20261231g">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the cafes</a>
@@ -162,17 +162,12 @@
       <div class="mood-grid" id="moodGrid"></div>
     </section>
 
-    <!-- One handful of grains, four shapes (js/brew.js) -->
-    <section class="brew reveal" aria-label="From a bean to your cafe">
-      <div class="brew-scene" id="brewScene">
-        <canvas aria-hidden="true"></canvas>
-        <div class="brew-text">
-          <ol><li><button type="button" data-step>It starts with a bean.</button></li><li><button type="button" data-step>Give it a good stir.</button></li><li><button type="button" data-step>Add a little love.</button></li><li><button type="button" data-step>And there’s your cafe.</button></li></ol>
-          <button type="button" class="btn btn-cream" id="brewGo">Find my cafe</button>
-        </div>
-        <p class="brew-hint" aria-hidden="true">Drag to turn it, tap to stir it up</p>
-        <button type="button" class="sky-turn" id="brewStop" aria-label="Pause the animation"><svg viewBox="0 0 24 24"><path class="stop" d="M9 6v12M15 6v12"/><path class="play" d="M8.500 5.500v13l10-6.500Z"/></svg></button>
-      </div>
+    <!-- Top rated cafes on a ring (js/brew.js) -->
+    <section class="ring-home reveal" aria-labelledby="ringTitle">
+      <div class="section-head"><h2 id="ringTitle">Take a cafe for a spin</h2><p>Top rated cafes from twelve cities. Drag the ring, then tap one to open it.</p></div>
+      <div class="ring" id="ring"><div class="ring-wheel" id="ringWheel"></div></div>
+      <div class="ring-turns"><button type="button" class="sky-turn" id="ringBack" aria-label="Previous cafe"><svg viewBox="0 0 24 24"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button>
+        <button type="button" class="sky-turn" id="ringNext" aria-label="Next cafe"><svg viewBox="0 0 24 24"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
     </section>
 
     <!-- 4. Open right now, in the visitor's city -->
@@ -199,14 +194,6 @@
             <button type="button" class="sky-turn" id="skyNext" aria-label="Next city"><svg viewBox="0 0 24 24"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div></div>
       </div>
       <div class="city-tiles" id="cityCards"></div>
-    </section>
-
-    <!-- Top rated cafes on a ring (js/brew.js) -->
-    <section class="ring-home reveal" aria-labelledby="ringTitle">
-      <div class="section-head"><h2 id="ringTitle">Take a cafe for a spin</h2><p>Top rated cafes from twelve cities. Drag the ring, then tap one to open it.</p></div>
-      <div class="ring" id="ring"><div class="ring-wheel" id="ringWheel"></div></div>
-      <div class="ring-turns"><button type="button" class="sky-turn" id="ringBack" aria-label="Previous cafe"><svg viewBox="0 0 24 24"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button>
-        <button type="button" class="sky-turn" id="ringNext" aria-label="Next cafe"><svg viewBox="0 0 24 24"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
     </section>
 
     <!-- Brew Pass (demo) -->
@@ -545,12 +532,12 @@
 <script src="js/idea-around.js?v=20261225r"></script>
 <script src="js/reels.js?v=20261231f"></script>
 <script src="js/sky.js?v=20261231f"></script>
-<script src="js/brew.js?v=20261231f"></script>
+<script src="js/brew.js?v=20261231g"></script>
 <script src="js/coffee.js?v=20261231e"></script>
 <script src="js/router.js?v=20261231c"></script>
 <script src="js/photos.js?v=20261225r"></script>
 <script src="js/login.js?v=20261225r"></script>
-<script src="js/main.js?v=20261231f"></script>
+<script src="js/main.js?v=20261231g"></script>
 <script src="js/social.js?v=20261225r"></script>
 <script src="js/feedback.js?v=20261225r"></script>
 <script src="js/suggest.js?v=20261225r"></script>
