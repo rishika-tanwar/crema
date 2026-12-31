@@ -237,5 +237,8 @@ const monument = (() => {
   }
 
   const drawn = {};
-  return city => (drawn[city] = drawn[city] || (CITY[city] || street)());
+  const draw = city => (drawn[city] = drawn[city] || (CITY[city] || street)());
+  // js/places.js adds the other cities with the same parts
+  draw.more = make => Object.assign(CITY, make({ n, p, box, each, GROUND, arch, round, gate, wall, ledge, finial, dome, kiosk, merlons, ground, palm, tree }));
+  return draw;
 })();

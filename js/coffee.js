@@ -106,6 +106,22 @@ const coffee = (() => {
   }
 
   /* ---------- Explore: the city itself, behind its name ---------- */
+  // A slow halo of loose grains behind the landmark, in two layers that turn against each other
+  let halo;
+  function haloArt() {
+    if (halo) return halo;
+    const layer = (count, inner, outer, arms) => {
+      const size = ["", "", ""];
+      for (let i = 0; i < count; i++) {
+        const far = Math.random() ** 2, r = inner + (outer - inner) * far + (Math.random() - 0.5) * 7;
+        // Grains gather along curved arms, like crema stirred once
+        const a = ((i % arms) / arms) * Math.PI * 2 + far * 1.9 + (Math.random() + Math.random() - 1) * (0.85 + far * 0.5);
+        size[Math.random() < 0.15 ? 2 : Math.random() < 0.5 ? 1 : 0] += `M${(100 + Math.cos(a) * r).toFixed(1)} ${(100 + Math.sin(a) * r).toFixed(1)}h0`;
+      }
+      return `<svg viewBox="0 0 200 200">${size.map((d, i) => `<path d="${d}" stroke-width="${[0.42, 0.62, 0.86][i]}"/>`).join("")}</svg>`;
+    };
+    return (halo = `<div class="band-halo">${layer(4600, 46, 88, 3)}${layer(1600, 54, 99, 2)}</div>`);
+  }
   function cityBand() {
     const head = $(".explore-head");
     let art = $(".band", head);
@@ -121,7 +137,8 @@ const coffee = (() => {
     if (art.dataset.city === state.city) return;
     art.dataset.city = state.city;
     art.className = "band city-" + state.city.toLowerCase().replace(/\W+/g, "-");
-    $$("svg", art).forEach(old => old.remove());
+    $$(".band-near, .band-birds", art).forEach(old => old.remove());
+    if (!$(".band-halo", art)) art.insertAdjacentHTML("beforeend", haloArt());
     art.insertAdjacentHTML("beforeend", `<svg class="band-near" viewBox="0 0 300 140">${monument(state.city)}</svg>
       <svg class="band-birds" viewBox="0 0 120 40"><path d="M6 20q7-9 13 0 7-9 13 0M52 10q5-7 10 0 5-7 10 0M88 26q6-8 11 0 6-8 11 0"/></svg>`);
     sky.band(art); // the moon, from the evening on
