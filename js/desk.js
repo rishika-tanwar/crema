@@ -1,6 +1,6 @@
 /* ==========================================================================
    Crema · desk.js
-   Under the journal book: a calendar of your cafe days, and a page to write.
+   Under the journal book: a page to write, with a calendar of your cafe days behind a button.
      desk.render()        draws it (called with the journal page)
      desk.write(id, day)  brings it into view, filled in for a cafe or a day
    A finished page goes into the book, and the book turns to it.
@@ -21,16 +21,18 @@ const desk = (() => {
     cups = 0;
     photos = [];
     box.innerHTML = `
-      <div class="dk-cal">
-        <div class="dk-month"><button type="button" class="dk-turn" id="dkBack" aria-label="Month before"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-          <h2 id="dkMonth" aria-live="polite"></h2>
-          <button type="button" class="dk-turn" id="dkNext" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>
-        <div class="dk-week" aria-hidden="true">${["M", "T", "W", "T", "F", "S", "S"].map(d => `<span>${d}</span>`).join("")}</div>
-        <div class="dk-days" id="dkDays"></div>
-        <p class="dk-sum" id="dkSum"></p>
-      </div>
       <form class="dk-form" id="dkForm" novalidate>
-        <div class="dk-top"><h2 id="dkTitle">Write a page</h2><span id="dkDay"></span></div>
+        <div class="dk-top"><h2 id="dkTitle">Write a page</h2>
+          <button type="button" class="btn btn-ghost dk-open" id="dkOpen" aria-expanded="false" aria-controls="dkCal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3v4.500M15.500 3v4.500"/></svg><span id="dkDay"></span></button>
+          <div class="dk-cal" id="dkCal" role="group" aria-label="Calendar" hidden>
+            <div class="dk-month"><button type="button" class="dk-turn" id="dkBack" aria-label="Month before"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+              <h2 id="dkMonth" aria-live="polite"></h2>
+              <button type="button" class="dk-turn" id="dkNext" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>
+            <div class="dk-week" aria-hidden="true">${["M", "T", "W", "T", "F", "S", "S"].map(d => `<span>${d}</span>`).join("")}</div>
+            <div class="dk-days" id="dkDays"></div>
+            <p class="dk-sum" id="dkSum"></p>
+          </div>
+        </div>
         <div class="field"><span>Which cafe?</span><select id="dkCafe" aria-label="Which cafe?"></select><small class="field-error" role="alert" id="dkErr"></small></div>
         <div class="dk-two">
           <label class="field"><span>What did you have?</span><input id="dkHad" maxlength="60" autocomplete="off" placeholder="Cold coffee, two spoons"></label>
@@ -49,14 +51,22 @@ const desk = (() => {
     fillCafes(u);
     fancySelect($("#dkCafe"), { className: "cdrop--field", search: "Search cafes or cities" });
     $("#dkCafe").onchange = e => chosen(e.target.value);
+    $("#dkOpen").onclick = () => peek($("#dkCal").hidden);
+    box.onkeydown = e => {
+      if (e.key !== "Escape" || $("#dkCal").hidden) return;
+      peek(false);
+      $("#dkOpen").focus();
+    };
     $("#dkBack").onclick = () => turn(-1);
     $("#dkNext").onclick = () => turn(1);
     $("#dkDays").onclick = e => {
       const b = e.target.closest("[data-day]");
       if (!b) return;
+      peek(false);
       if (b.dataset.cafe && book.open(b.dataset.cafe)) return;
       day = b.dataset.day;
       calendar();
+      $("#dkOpen").focus();
     };
     $("#dkDishes").onclick = e => {
       const b = e.target.closest("button");
@@ -121,6 +131,16 @@ const desk = (() => {
     month = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1);
     calendar();
   }
+  // The calendar stays folded away until its button is pressed
+  function peek(on) {
+    $("#dkCal").hidden = !on;
+    $("#dkOpen").setAttribute("aria-expanded", on);
+    if (on) document.addEventListener("pointerdown", away);
+    else document.removeEventListener("pointerdown", away);
+  }
+  function away(e) {
+    if (!e.target.closest("#dkCal, #dkOpen")) peek(false);
+  }
   function turn(by) {
     month = new Date(month.getFullYear(), month.getMonth() + by, 1);
     calendar();
@@ -139,7 +159,7 @@ const desk = (() => {
       html += `<button type="button" data-day="${key}" class="${cafes ? "went" : ""}${key === day ? " on" : ""}"${cafes ? ` data-cafe="${cafes[0].id}"` : ""}${key > today ? " disabled" : ""} aria-label="${d} ${month.toLocaleDateString("en-IN", { month: "long" })}${cafes ? ", " + esc(cafes.map(c => c.name).join(", ")) : ""}"${key === day ? ' aria-pressed="true"' : ""}>${cafes ? LI("cup") : d}</button>`;
     }
     $("#dkDays").innerHTML = html;
-    $("#dkSum").textContent = n ? `${plural(n, "cafe visit")} this month. Tap a cup to open its page.` : "Tap the day you went. It gets a cup once you write its page.";
+    $("#dkSum").textContent = n ? `${plural(n, "cafe visit")} this month. Tap a cup to open its page.` : "Tap the day you went. It gets a cup once its page is written.";
     $("#dkDay").textContent = long(day);
   }
 

@@ -308,7 +308,7 @@
 }
 
 /* Menu highlights: a printed menu, one dish to a line (js/menu.js) */
-.dm-card { padding: 8px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); outline: 1px solid var(--line); outline-offset: -6px; }
+.dm-card { padding: 8px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .dm-card ul { margin: 0; padding: 8px 0; list-style: none; }
 .dm-card li { display: flex; align-items: baseline; gap: 10px; padding: 11px 0; }
 .dm-card b { flex: none; max-width: 56%; font: 400 20px/1.25 var(--logo); }

@@ -27,12 +27,12 @@ const book = (() => {
     <button type="button" class="bk-photo" data-bk-open="${e.c.id}" aria-label="Open ${esc(e.c.name)}">
       <span style="background:${grad(e.c.name)}">${own ? `<img src="${esc(own)}" alt="">` : photoHtml(e.c, 900, 940)}</span>
     </button>`;
-  const words = (e, n) => `
-    ${CUP_MARK}
-    ${e.sample ? '<span class="bk-sample">Example page</span>' : ""}
+  const badge = e => (e.sample ? '<span class="bk-sample">Example page</span>' : "");
+  const about = e => `
     <h3>${esc(e.c.name)}</h3>
     <p class="bk-where">${esc(e.c.area + ", " + e.c.city)}</p>
-    ${e.m.visited ? `<p class="bk-stars" aria-label="${e.m.rating ? `My rating: ${e.m.rating} of 5` : "Not rated yet"}">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= e.m.rating ? "on" : ""}">${LI("cup")}</i>`).join("")}</p>` : ""}
+    ${e.m.visited ? `<p class="bk-stars" aria-label="${e.m.rating ? `My rating: ${e.m.rating} of 5` : "Not rated yet"}">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= e.m.rating ? "on" : ""}">${LI("cup")}</i>`).join("")}</p>` : ""}`;
+  const words = (e, n) => `
     <p class="bk-note">${esc(e.m.note || (e.m.visited ? "No note yet. What do you remember?" : "Not been yet. This page is waiting."))}</p>
     ${e.m.had || e.m.with ? `<p class="bk-had">${[e.m.had && "Had " + esc(e.m.had), e.m.with && "With " + esc(e.m.with)].filter(Boolean).join("<br>")}</p>` : ""}
     ${stamp(e.m.date)}
@@ -54,9 +54,9 @@ const book = (() => {
     const where = { html: `<h3>Where to next?</h3><div class="bk-next">${next.map(c => `
       <button type="button" data-bk-open="${c.id}"><span style="background:${grad(c.name)}">${photoHtml(c, 160, 160)}</span><span><b>${esc(c.name)}</b>${esc(c.area)}</span></button>`).join("")}</div>` };
     const blank = { cls: "bk-blank", html: `${CUP_MARK}<h3>${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</h3><p class="bk-lines">Today I had…</p><button type="button" class="btn btn-primary btn-sm" data-bk-new>Write this page</button>` };
-    if (single) return [cover, index, ...list.map((e, i) => ({ cls: "bk-one", html: photo(e, mine[e.c.id]) + `<div>${words(e, i)}</div>` })), where, blank];
+    if (single) return [cover, index, ...list.map((e, i) => ({ cls: "bk-one", html: badge(e) + photo(e, mine[e.c.id]) + `<div>${about(e) + words(e, i)}</div>` })), where, blank];
     const plate = { cls: "bk-plate", html: `<div class="bk-mid bk-name">${LI("cup")}<p class="bk-note">This book belongs to</p><h3>${who}</h3>${list[0].sample ? "" : `<p class="bk-where">${plural(been.length, "cafe")} visited, ${plural(new Set(been.map(e => e.c.city)).size, "city").replace("citys", "cities")}</p>`}</div>` };
-    return [cover, plate, index, ...list.flatMap((e, i) => [{ cls: "bk-pic", html: photo(e, mine[e.c.id]) }, { html: words(e, i) }]), where, blank];
+    return [cover, plate, index, ...list.flatMap((e, i) => [{ cls: "bk-pic", html: photo(e, mine[e.c.id]) + about(e) }, { cls: "bk-words", html: CUP_MARK + badge(e) + words(e, i) }]), where, blank];
   }
 
   /* ---------- Turning ---------- */
