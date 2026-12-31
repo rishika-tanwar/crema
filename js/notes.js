@@ -90,14 +90,15 @@ var notes = (() => {
       d.addEventListener("close", () => done(d.returnValue === "yes"));
     });
   }
-  function link(address) {
-    const d = open("Copy this link", "Your browser didn’t let us copy it, so press and hold, or press Ctrl + C.", "Done");
+  function link(address, title = "Copy this link") {
+    const lines = address.includes("\n");
+    const d = open(title, "Your browser didn’t let us copy it, so press and hold, or press Ctrl + C.", "Done");
     const label = document.createElement("label");
     label.className = "field";
-    label.innerHTML = "<span>Link</span><input readonly>";
+    label.innerHTML = lines ? "<span>Your list</span><textarea rows=\"6\" readonly></textarea>" : "<span>Link</span><input readonly>";
     d.querySelector("p").after(label);
     d.querySelector(".btn-ghost").remove();
-    const box = label.querySelector("input");
+    const box = label.querySelector("input, textarea");
     box.value = address;
     box.focus();
     box.select();

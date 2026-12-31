@@ -32,7 +32,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Courier+Prime:wght@400;700&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 
   <!-- Styles: map library first, then Crema, one file per part of the app -->
   <link rel="stylesheet" href="css/vendor/leaflet.css">
@@ -51,15 +51,16 @@
   <link rel="stylesheet" href="css/mobile.css?v=20261225r">
   <link rel="stylesheet" href="css/install.css?v=20261225r">
   <link rel="stylesheet" href="css/offers.css?v=20261225r">
-  <link rel="stylesheet" href="css/pass.css?v=20261231c">
+  <link rel="stylesheet" href="css/pass.css?v=20261231i">
   <!-- Ideas to try. Each is one idea-….js file below, and one part of ideas.css -->
   <link rel="stylesheet" href="css/ideas.css?v=20261225r">
   <link rel="stylesheet" href="css/reels.css?v=20261231f">
   <link rel="stylesheet" href="css/coffee.css?v=20261231e">
   <link rel="stylesheet" href="css/sky.css?v=20261231f">
-  <link rel="stylesheet" href="css/brew.css?v=20261231g">
-  <link rel="stylesheet" href="css/play.css?v=20261231h">
-  <link rel="stylesheet" href="css/book.css?v=20261231h">
+  <link rel="stylesheet" href="css/brew.css?v=20261231i">
+  <link rel="stylesheet" href="css/play.css?v=20261231i">
+  <link rel="stylesheet" href="css/swipe.css?v=20261231i">
+  <link rel="stylesheet" href="css/book.css?v=20261231i">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the cafes</a>
@@ -79,7 +80,7 @@
   <nav class="nav" aria-label="Main">
     <a href="#/" data-route="home">Home</a>
     <a class="a-own" href="#/explore" data-route="explore">Explore</a>
-    <a href="#/swipe" data-route="swipe">Swipe</a>
+    <a href="#/swipe" data-route="swipe">Sip &amp; Swipe</a>
     <a href="#/pass" data-route="pass">Brew Pass</a>
     <a href="#/favourites" data-route="favourites">My journal <span class="pill" id="favCount" hidden>0</span></a>
   </nav>
@@ -163,14 +164,7 @@
       <div class="section-head"><p class="eyebrow">Mood finder</p><h2 id="moodsTitle">What are you in the mood for?</h2><p id="moodsSub"></p>
       </div>
       <div class="mood-grid" id="moodGrid"></div>
-    </section>
-
-    <!-- Top rated cafes on a ring (js/brew.js) -->
-    <section class="ring-home reveal" aria-labelledby="ringTitle">
-      <div class="section-head"><h2 id="ringTitle">Take a cafe for a spin</h2><p>Top rated cafes from twelve cities. Drag the ring, then tap one to open it.</p></div>
-      <div class="ring" id="ring"><div class="ring-wheel" id="ringWheel"></div></div>
-      <div class="ring-turns"><button type="button" class="sky-turn" id="ringBack" aria-label="Previous cafe"><svg viewBox="0 0 24 24"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button>
-        <button type="button" class="sky-turn" id="ringNext" aria-label="Next cafe"><svg viewBox="0 0 24 24"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button><a class="btn btn-ghost" href="#/swipe">Or swipe through them</a></div>
+      <p class="mood-swipe">Can’t decide? <a href="#/swipe">Sip &amp; Swipe through them</a></p>
     </section>
 
     <!-- 4. Open right now, in the visitor's city -->
@@ -222,41 +216,50 @@
 
   <!-- ======================= SWIPE (js/play.js) ======================= -->
   <section class="page" id="page-swipe" hidden>
-    <div class="sw-head">
-      <div>
-        <h1>Swipe till one feels right</h1>
-        <p class="muted">Turn the cup to your mood. Swipe right to keep a cafe, left for the next.</p>
-      </div>
-      <label class="city-pick"><span>City</span>
-        <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
-        <select id="swCity" aria-label="Change city"></select>
-      </label>
-    </div>
-    <div class="sw">
-      <div class="sw-left">
-        <div class="deck" id="deck"></div>
-        <div class="sw-acts">
-          <button type="button" class="btn btn-ghost" id="swUndo" aria-label="Bring the last cafe back" title="Bring the last cafe back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4 9.5 8.5 14"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
-          <button type="button" class="btn btn-ghost" id="swNext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Next</button>
-          <button type="button" class="btn btn-primary" id="swKeep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21V3Z"/></svg>Keep</button>
-        </div>
-        <span class="sw-count" id="swCount"></span>
-      </div>
-      <div class="sw-right">
-        <div class="dial">
-          <div class="dial-cup" id="dialCup">
-            <svg viewBox="0 0 200 200" aria-hidden="true">
-              <circle cx="100" cy="100" r="98" fill="#e3d4be"/><circle cx="100" cy="100" r="80" fill="none" stroke="#cdb794" stroke-width="2"/>
-              <g class="cup"><path d="M90 40V14a10 10 0 0 1 20 0v26" fill="#fffaf3" stroke="#cdb794" stroke-width="2"/><circle cx="100" cy="100" r="64" fill="#fffaf3" stroke="#cdb794" stroke-width="2"/></g>
-              <circle cx="100" cy="100" r="55" fill="#5b3a2d"/>
-              <g class="milk" fill="none" stroke="#c79f78" stroke-linecap="round"><path d="M100 100c0-9 13-9 14 1 1 13-18 19-28 9-13-13-4-37 17-38 25-1 37 26 28 45" stroke-width="6"/><path d="M64 88c-7 25 8 50 35 51" stroke-width="4"/></g>
-            </svg>
+    <div class="sw-room" id="swRoom">
+      <div class="sw-backdrop" id="swBack" aria-hidden="true"></div>
+      <div class="sw-in">
+        <header class="sw-head frost">
+          <div><h1>Sip &amp; Swipe</h1><p>Swipe right to keep a cafe, left for the next. Drag the others to spin.</p></div>
+          <label class="toggle">Open now<input type="checkbox" id="swOpen"><span></span></label>
+          <label class="city-pick"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+            <select id="swCity" aria-label="Change city"></select></label>
+        </header>
+        <div class="sw-ring" id="swRing"><div class="sw-wheel" id="swWheel"></div><p class="sw-none" id="swNone"></p></div>
+        <div class="sw-low">
+          <section class="sw-mood frost" aria-label="Mood">
+            <div class="dial">
+              <div class="dial-cup" id="dialCup">
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <circle cx="100" cy="100" r="98" fill="#e3d4be"/><circle cx="100" cy="100" r="80" fill="none" stroke="#cdb794" stroke-width="2"/>
+                  <g class="cup"><path d="M90 40V14a10 10 0 0 1 20 0v26" fill="#fffaf3" stroke="#cdb794" stroke-width="2"/><circle cx="100" cy="100" r="64" fill="#fffaf3" stroke="#cdb794" stroke-width="2"/></g>
+                  <circle cx="100" cy="100" r="55" fill="#5b3a2d"/>
+                  <g class="milk" fill="none" stroke="#c79f78" stroke-linecap="round"><path d="M100 100c0-9 13-9 14 1 1 13-18 19-28 9-13-13-4-37 17-38 25-1 37 26 28 45" stroke-width="6"/><path d="M64 88c-7 25 8 50 35 51" stroke-width="4"/></g>
+                </svg>
+              </div>
+              <div id="dialMoods" role="radiogroup" aria-label="Mood"></div>
+            </div>
+            <div class="dial-says" aria-live="polite"><b id="dialName"></b><span id="dialLine"></span></div>
+          </section>
+          <div class="sw-acts">
+            <span class="sw-count" id="swCount"></span>
+            <div class="frost">
+              <button type="button" class="btn sw-btn" id="swNext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5.5 4.5 12l6.5 6.5"/></svg>Next</button>
+              <button type="button" class="btn sw-btn" id="swSpin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.5v4h-4"/></svg>Spin</button>
+              <button type="button" class="btn btn-primary" id="swKeep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21V3Z"/></svg><span>Keep</span></button>
+            </div>
           </div>
-          <div id="dialMoods" role="radiogroup" aria-label="Mood"></div>
+          <section class="sw-shelf frost" id="swShelf" aria-label="Cafes you kept">
+            <canvas id="swGlass" width="132" height="168" aria-hidden="true"></canvas>
+            <div class="sw-list">
+              <a class="sw-kept" id="swKept"></a>
+              <div class="sw-tray" id="swTray"></div>
+              <div class="sw-more" id="swActs" hidden><button type="button" id="swDuel">Help me choose</button><button type="button" id="swSend">Send the list</button></div>
+            </div>
+          </section>
         </div>
-        <div class="dial-says" aria-live="polite"><b id="dialName"></b><span id="dialLine"></span></div>
-        <a class="sw-kept" href="#/favourites" id="swJournal"><span class="glass" id="swGlass"><i></i></span><span id="swKept"></span></a>
       </div>
+      <dialog class="duel" id="duel" aria-label="Help me choose"></dialog>
     </div>
   </section>
 
@@ -291,7 +294,7 @@
         </select>
         <input type="search" id="filterInput" placeholder="Search name, area or dish" aria-label="Search cafes">
         <button type="button" class="surprise" id="surpriseBtn" title="Open a random cafe from this list"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>Surprise me</button>
-        <a class="surprise sw-go" href="#/swipe"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="4" width="11" height="15" rx="2"/><path d="M5.5 7.5 4 8l3.5 12 7-1"/></svg>Swipe</a>
+        <a class="surprise sw-go" href="#/swipe"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="4" width="11" height="15" rx="2"/><path d="M5.5 7.5 4 8l3.5 12 7-1"/></svg>Sip &amp; Swipe</a>
       </div>
     </div>
     <!-- Offers from cafes (demo), filled in by offers.js -->
@@ -443,6 +446,7 @@
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <a href="#/" data-route="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"/></svg><span>Home</span></a>
   <a href="#/explore" data-route="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Explore</span></a>
+  <a href="#/swipe" data-route="swipe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="4" width="11" height="15" rx="2"/><path d="M5.5 7.5 4 8l3.5 12 7-1"/></svg><span>Swipe</span></a>
   <a href="#/pass" data-route="pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Zm13 2h1.5a2.5 2.5 0 0 1 0 5H17"/></svg><span>Pass</span></a>
   <a href="#/favourites" data-route="favourites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10.5A1.5 1.5 0 0 1 18 5.5V20l-6-3.5L6 20Z"/></svg><span>Journal</span></a>
   <button type="button" id="tabMe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>You</span></button>
@@ -538,7 +542,7 @@
 
 <!-- Crema: these load in order, each file builds on the ones above it -->
 <script src="js/supabase-config.js?v=20261225r"></script>
-<script src="js/notes.js?v=20261225r"></script>
+<script src="js/notes.js?v=20261231i"></script>
 <script src="js/config.js?v=20261225r"></script>
 <script src="js/data.js?v=20261225s"></script>
 <script src="js/core.js?v=20261225r"></script>
@@ -577,14 +581,16 @@
 <script src="js/idea-around.js?v=20261225r"></script>
 <script src="js/reels.js?v=20261231f"></script>
 <script src="js/sky.js?v=20261231f"></script>
-<script src="js/brew.js?v=20261231g"></script>
-<script src="js/play.js?v=20261231h"></script>
-<script src="js/book.js?v=20261231h"></script>
+<script src="js/brew.js?v=20261231i"></script>
+<script src="js/play.js?v=20261231i"></script>
+<script src="js/tumbler.js?v=20261231i"></script>
+<script src="js/swipe.js?v=20261231i"></script>
+<script src="js/book.js?v=20261231i"></script>
 <script src="js/coffee.js?v=20261231e"></script>
-<script src="js/router.js?v=20261231h"></script>
+<script src="js/router.js?v=20261231i"></script>
 <script src="js/photos.js?v=20261225r"></script>
 <script src="js/login.js?v=20261225r"></script>
-<script src="js/main.js?v=20261231h"></script>
+<script src="js/main.js?v=20261231i"></script>
 <script src="js/social.js?v=20261225r"></script>
 <script src="js/feedback.js?v=20261225r"></script>
 <script src="js/suggest.js?v=20261225r"></script>

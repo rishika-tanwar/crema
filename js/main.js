@@ -9,7 +9,6 @@ buildHome();
 buildMoods();
 finder.start();
 openNow.start();
-brew.ring();
 brew.touches();
 play.start();
 HL.inject(document);

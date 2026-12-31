@@ -1,35 +1,9 @@
 /* ==========================================================================
    Crema · brew.css
-   The ring of cafes and the small movements on the home page (js/brew.js)
+   Small movements on the home page (js/brew.js)
    ========================================================================== */
-/* ---------- The ring ---------- */
-.ring { --w: 236px; --r: 580px; position: relative; height: 480px; margin: 0 calc(50% - 50vw); overflow: hidden; perspective: 1700px; perspective-origin: 50% -25%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.ring:active { cursor: grabbing; }
-.ring-wheel { position: absolute; left: 50%; top: 104px; width: var(--w); height: 344px; margin-left: calc(var(--w) / -2); transform-style: preserve-3d; transform: translateZ(calc(var(--r) * -1)) rotateY(var(--turn, 0deg)); }
-.ring-card { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(var(--a)) translateZ(var(--r)); }
-.ring-card button, .ring-card > i { position: absolute; inset: 0; border: 0; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.ring-card button { display: flex; flex-direction: column; padding: 10px 10px 14px; overflow: hidden; background: var(--card); color: var(--ink); text-align: left; box-shadow: var(--shadow); cursor: inherit; transition: scale .5s var(--ease); }
-.ring-card.front button { scale: 1.05; cursor: pointer; }
-.ring-card .photo { position: relative; flex: 1; min-height: 0; margin-bottom: 12px; border-radius: 11px; overflow: hidden; }
-.ring-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.ring-card b { padding: 0 4px; font: 600 17px/1.25 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ring-line { display: flex; justify-content: space-between; padding: 3px 4px 0; font-size: 14px; color: var(--ink-2); }
-.ring-line > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
-.ring-line svg { width: 14px; height: 14px; }
-.ring-card > i { display: grid; place-items: center; transform: rotateY(180deg); background: #6b4637; color: #eedfca; }
-.ring-card > i svg { width: 44px; height: 44px; }
-.ring-turns { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
-.ring-turns .sky-turn { border-color: rgb(var(--shade) / .3); color: var(--ink); }
-.ring-turns .sky-turn:hover { background: rgb(var(--shade) / .08); }
-[data-theme="dark"] .ring-turns .sky-turn { border-color: rgb(var(--milk-rgb) / .34); }
-
 /* ---------- Small movements ---------- */
 .word { display: inline-block; }
 .city-tiles, .mood-grid, .rl-pins { perspective: 1300px; }
 .tilts { transition-property: transform, box-shadow, rotate; transition-duration: .45s, .45s, .25s; }
 .leans { transition: background-color .2s, color .2s, translate .25s ease-out; }
-
-@media (max-width: 760px) {
-  .ring { --w: 184px; --r: 440px; height: 404px; perspective: 1200px; }
-  .ring-wheel { top: 88px; height: 286px; }
-}

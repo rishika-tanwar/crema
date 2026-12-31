@@ -174,7 +174,7 @@ html[data-theme="dark"] :is(.cp-plate, .cp-window, .of-tile, .of-coupon) { --was
   .cp-back-text .cp-name { font-size: 20px; }
 }
 @media (max-width: 760px) {
-  .tabbar { grid-template-columns: repeat(5, 1fr); }
+  .tabbar { grid-template-columns: repeat(6, 1fr); }
   .cp-intro, .cp-now, .cp-calc { grid-template-columns: 1fr; }
   .cp-intro, .cp-now { gap: 32px; padding-top: 32px; }
   .cp-head { padding-top: 32px; }

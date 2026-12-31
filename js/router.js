@@ -54,7 +54,7 @@ function route() {
   closeDrawer(true);
   if (page === "home") openNow.render();
   if (page === "explore") renderExplore();
-  if (page === "swipe") play.swipe();
+  if (page === "swipe") swipe.open();
   if (page === "favourites") renderFavourites();
   if (page === "inbox" && typeof inbox !== "undefined") inbox.render();
   observeReveals();
@@ -71,7 +71,7 @@ function route() {
     page === "explore"
       ? "Cafes in " + state.city + " · Crema"
       : page === "swipe"
-        ? "Swipe through cafes · Crema"
+        ? "Sip & Swipe · Crema"
       : page === "favourites"
         ? "My cafe journal · Crema"
         : page === "pass"
