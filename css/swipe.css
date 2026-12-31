@@ -35,7 +35,7 @@
 /* ---------- The ring ---------- */
 .sw-ring { position: relative; height: var(--stage); margin: 0 calc(50% - 50vw); perspective: 1700px; perspective-origin: 50% -16%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .sw-ring.held { cursor: grabbing; }
-.sw-wheel { --r: calc(var(--w) * 2.62); position: absolute; left: 50%; bottom: 14px; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); transform-style: preserve-3d; transform: translateZ(calc(var(--r) * -1)) rotateY(var(--turn, 0deg)); }
+.sw-wheel { --r: calc(var(--w) * 1.86); position: absolute; left: 50%; bottom: 14px; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); transform-style: preserve-3d; transform: translateZ(calc(var(--r) * -1)) rotateY(var(--turn, 0deg)); }
 .sw-slot { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; transform: rotateY(var(--a)) translateZ(var(--r)); }
 .sw-slot > * { pointer-events: auto; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .sw-card, .duel-card {

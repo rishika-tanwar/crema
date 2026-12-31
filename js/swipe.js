@@ -11,7 +11,7 @@
    ========================================================================== */
 const swipe = (() => {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const STEP = 360 / MOODS.length, SLOTS = 16, TURN = 360 / SLOTS;
+  const STEP = 360 / MOODS.length, SLOTS = 10, FEW = 6, TURN = 360 / SLOTS;
   let built = false, mood = 0, turn = 0, city = "", deck = [], glass;
   const wish = () => (((currentUser() || {}).wish || []).map(cafeById).filter(Boolean));
 
@@ -132,7 +132,8 @@ const swipe = (() => {
   function deal() {
     city = lastCity();
     const all = moodCafes(MOODS[mood].kind, city), only = $("#swOpen").checked;
-    deck = only ? all.filter(c => openStatus(c)) : all;
+    // A short list: the best few for the mood. Explore has all of them.
+    deck = (only ? all.filter(c => openStatus(c)) : all).slice(0, FEW);
     $("#swRoom").classList.toggle("bare", !deck.length);
     $("#swNone").textContent = deck.length ? "" : only && all.length ? `None of these are open right now in ${city}. Try another mood.` : `No “${MOODS[mood].title}” cafes in ${city} yet. Try another mood.`;
     slots.forEach(s => (s.dataset.id = ""));
@@ -140,7 +141,7 @@ const swipe = (() => {
     whirl = null;
     speed = 0;
     goal = 0;
-    pos = calm() ? 0 : -5; // they come round as they arrive
+    pos = calm() ? 0 : -3; // they come round as they arrive
     paintRing();
     wake();
     paintKept();
@@ -162,10 +163,10 @@ const swipe = (() => {
     const mid = front();
     slots.forEach((s, i) => {
       const k = i + SLOTS * Math.round((mid - i) / SLOTS), c = cafeAt(k), card = s.firstChild;
-      const off = Math.min(1, Math.abs(k - pos) / 4);
+      const off = Math.min(1, Math.abs(k - pos) / 2.5);
       s.style.setProperty("--off", off.toFixed(2));
       s.dataset.k = k;
-      s.classList.toggle("far", Math.abs(k - pos) > SLOTS / 4);
+      s.classList.toggle("far", Math.abs(k - pos) > Math.min(SLOTS / 4, deck.length / 2));
       if (c && s.dataset.id !== c.id) {
         s.dataset.id = c.id;
         card.innerHTML = cardFor(c);
@@ -251,7 +252,7 @@ const swipe = (() => {
   // Take a cafe for a spin: round and round, and it stops on one of them
   function spin() {
     if (!deck.length || whirl) return;
-    const to = front() + SLOTS * 2 + Math.floor(Math.random() * Math.max(SLOTS, deck.length));
+    const to = front() + SLOTS * 2 + Math.floor(Math.random() * deck.length);
     const land = () => {
       const el = $(".sw-slot.front");
       el.classList.remove("won");
@@ -290,7 +291,7 @@ const swipe = (() => {
         hold.card.style.setProperty("--yes", Math.min(1, x / 90));
       } else {
         hold.seen = hold.seen.concat([[performance.now(), e.clientX]]).slice(-5);
-        pos = hold.at - hold.dx / (hold.card ? 210 : 170);
+        pos = hold.at - hold.dx / (hold.card ? 230 : 210);
         paintRing();
       }
     });
