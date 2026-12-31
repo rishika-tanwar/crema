@@ -16,7 +16,7 @@ const sky = (() => {
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const hex = s => [1, 3, 5].map(i => parseInt(s.trim().slice(i, i + 2), 16) / 255);
   const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(" ")})`;
-  const MILK = hex("#fff6e8"), DAY = hex("#fbeadb"), ROSE = hex("#e8b09a"), MOON = hex("#f3e8d4"), SUN = hex("#ffd3b4"), NIGHT = hex("#1c1310");
+  const MILK = hex("#fff6e8"), DAY = hex("#fbeadb"), ROSE = hex("#e8b09a"), MOON = hex("#f3e8d4"), NIGHT = hex("#1c1310");
   const ESPRESSO = hex("#3b2115"), COFFEE = hex("#a3714b"), CREAM = hex("#fff3df"); // the grains of a landmark
   const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const wrap = h => ((h % 24) + 24) % 24;
@@ -102,14 +102,13 @@ const sky = (() => {
     }
     return { a: pos, b: pos, seed, n };
   }
-  // The sun's rays: long and short ones by turns, thinning towards their tips
-  function rays(n) {
-    const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4), many = 16;
+  // A flat round of grains, laid like the seeds of a sunflower.
+  function round(n) {
+    const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
-      const ray = i % many, long = ray % 2 ? 0.3 : 0.52, far = rnd() ** 1.25, r = 1.2 + far * long;
-      const a = (ray / many) * 6.2832 + (rnd() + rnd() - 1) * 0.085 * (1 - far * 0.75);
-      pos.set([Math.cos(a) * r, Math.sin(a) * r, 0], i * 3);
-      seed.set([rnd(), rnd(), 1 - far * 0.35, 0], i * 4);
+      const far = Math.sqrt((i + 0.5) / n), a = i * 2.39996;
+      pos.set([Math.cos(a) * far + (rnd() - 0.5) * 0.02, Math.sin(a) * far + (rnd() - 0.5) * 0.02, 0], i * 3);
+      seed.set([rnd(), rnd(), 0.8 + rnd() * 0.2, 0], i * 4);
     }
     return { a: pos, b: pos, seed, n };
   }
@@ -122,13 +121,14 @@ const sky = (() => {
     return { a: pos, b: pos, seed, n };
   }
 
-  // A landmark as grains: its drawing (js/skylines.js) is painted small, then grains are laid
-  // evenly over it: fine bright lines round every block, softly shaded walls, dark windows
+  // A landmark as grains: its drawing (js/monuments.js) is painted in greys, then fine grains are laid
+  // evenly over it. Each takes the shade under it: cream where the light falls, coffee in the shade.
   const shapes = {};
+  const SHADES = { a: 226, b: 140, c: 78, d: 8, k: 40, leaf: 96, "leaf.lit": 136, trunk: 96, water: 44 };
   function shape(city, n) {
     const key = city + n;
     return (shapes[key] = shapes[key] || new Promise((done, fail) => {
-      const W = 900, H = 390, img = new Image();
+      const W = 1200, H = 560, UNIT = 260, DEEP = 0.17, img = new Image();
       img.onerror = fail;
       img.onload = () => {
         const c = document.createElement("canvas");
@@ -136,49 +136,33 @@ const sky = (() => {
         c.height = H;
         const g = c.getContext("2d", { willReadFrequently: true });
         g.drawImage(img, 0, 0, W, H);
-        const px = g.getImageData(0, 0, W, H).data, kind = new Uint8Array(W * H), size = [0, 0, 0, 0];
-        const WALL = 1, LINE = 2, OPEN = 3, DEEP = 0.17;
-        let wall = new Float32Array(W * H);
-        for (let i = 0; i < W * H; i++) {
-          if (px[i * 4 + 3] < 110) continue;
-          kind[i] = px[i * 4 + 1] > 120 ? OPEN : px[i * 4 + 2] > 120 ? LINE : WALL;
-          size[kind[i]]++;
-          wall[i] = kind[i] === WALL ? 1 : 0;
-        }
-        // Blurred, the walls become low hills, and the slope says which side catches the light
-        [1, W, 1, W].forEach(step => {
-          const out = new Float32Array(W * H);
-          for (let i = 5 * step; i < W * H - 5 * step; i++) for (let d = -5; d <= 5; d++) out[i] += wall[i + d * step] / 11;
-          wall = out;
-        });
-        const slope = i => (wall[i + 3] || 0) - (wall[i - 3] || 0) + (wall[i + 3 * W] || 0) - (wall[i - 3 * W] || 0);
+        const px = g.getImageData(0, 0, W, H).data, inside = [];
+        for (let i = 0; i < W * H; i++) if (px[i * 4 + 3] > 120) inside.push(i);
         const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4);
         let i = 0;
         const put = (x, y, z, tone, lamp = 0) => {
           if (i >= n) return;
-          pos.set([(x - W / 2) / 195, (H - y) / 195, z], i * 3);
+          pos.set([(x - W / 2) / UNIT, (H - y) / UNIT, z], i * 3);
           seed.set([rnd(), rnd(), tone, lamp], i++ * 4);
         };
-        const pools = [[], [], [], []];
-        kind.forEach((k, at) => k && pools[k].push(at));
-        const any = k => pools[k][Math.floor(rnd() * pools[k].length)];
-        // Its sides, for when it turns, and a few grains spilled at its feet
-        for (const end = n * 0.08; i < end;) { const at = any(LINE); put(at % W, (at / W) | 0, (rnd() * 2 - 1) * DEEP, 0.3); }
-        for (const end = n * 0.12; i < end;) put(W / 2 + (rnd() + rnd() - 1) * W * 0.56, H + rnd() * 5, (rnd() * 2 - 1) * 0.8 * rnd(), 0.2 + rnd() * 0.3);
-        // Even rows with every other one set in, each grain nudged a little so it looks poured
-        const lay = (k, count, tone, z, lamp) => {
-          const end = Math.min(n, i + Math.round(count)), gap = Math.sqrt((size[k] / count) * 1.1547);
-          for (let row = 0, y = 0; y < H; y += gap * 0.866, row++)
-            for (let x = (row % 2) * gap * 0.5; x < W && i < end; x += gap) {
-              const u = x + (rnd() - 0.5) * gap * 0.5, v = y + (rnd() - 0.5) * gap * 0.5, at = Math.round(v) * W + Math.round(u);
-              if (kind[at] === k) put(u, v, z, tone(at, v), lamp);
-            }
-          while (i < end) { const at = any(k); put((at % W) + rnd(), ((at / W) | 0) + rnd(), z, tone(at, (at / W) | 0), lamp); }
+        const lay = (x, y, at) => {
+          const lamp = px[at * 4 + 2] > 128, tone = px[at * 4] / 255;
+          // What is lit stands a little forward and openings lie deeper, so it has some relief as it turns
+          put(x, y, DEEP * (lamp ? 0.45 : 0.55 + tone * 0.5), lamp ? 0 : clamp(tone + (rnd() - 0.5) * 0.12), lamp ? 1 : 0);
         };
-        const rest = n - i, lines = Math.min(rest * 0.45, size[LINE] / 2.6), weight = size[WALL] + size[OPEN] * 0.7;
-        if (size[WALL]) lay(WALL, (rest - lines) * (size[WALL] / weight), (at, y) => clamp(0.56 - (y / H) * 0.14 + slope(at) * 0.5 + (rnd() - 0.5) * 0.36, 0.12, 0.8), DEEP);
-        if (size[OPEN]) lay(OPEN, n - i - lines, () => 0, DEEP * 0.6, 1);
-        lay(LINE, n - i, () => 0.92 + rnd() * 0.1, DEEP);
+        // A few grains spilled at its feet
+        for (const end = n * 0.05; i < end;) put(W / 2 + (rnd() + rnd() - 1) * W * 0.56, H + rnd() * 6, (rnd() * 2 - 1) * 0.8 * rnd(), 0.2 + rnd() * 0.3);
+        // Even rows with every other one set in, each grain nudged a little so it looks poured
+        const gap = Math.sqrt((inside.length / (n - i)) * 1.1547);
+        for (let row = 0, y = 0; y < H; y += gap * 0.866, row++)
+          for (let x = (row % 2) * gap * 0.5; x < W; x += gap) {
+            const u = x + (rnd() - 0.5) * gap * 0.26, v = y + (rnd() - 0.5) * gap * 0.26, at = Math.min(H - 1, Math.max(0, Math.round(v))) * W + Math.min(W - 1, Math.max(0, Math.round(u)));
+            if (px[at * 4 + 3] > 120) lay(u, v, at);
+          }
+        while (i < n) {
+          const at = inside[Math.floor(rnd() * inside.length)];
+          lay((at % W) + rnd(), ((at / W) | 0) + rnd(), at);
+        }
         // In order from left to right, so that grains only move a little between two cities
         const order = Array.from({ length: n }, (_, j) => j).sort((a, b) => pos[a * 3] - pos[b * 3]);
         const pos2 = new Float32Array(n * 3), seed2 = new Float32Array(n * 4);
@@ -188,14 +172,16 @@ const sky = (() => {
         });
         done({ pos: pos2, seed: seed2 });
       };
-      const style = "<style>path{fill:#f00;stroke:#00f;stroke-width:1}.far{display:none}.w{fill:#0f0;stroke:none}.ln{fill:none;stroke:#00f;stroke-width:1.6}g{stroke:#00f!important;stroke-width:2.6!important}g path{fill:none;stroke:inherit;stroke-width:inherit}</style>";
-      img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 300 130">${style}${SKYLINES[city] || LITTLE_STREET}</svg>`);
+      const grey = v => `rgb(${v},${v},0)`;
+      const style = "<style>" + Object.entries(SHADES).map(([name, v]) => `.${name}{fill:${grey(v)}}`).join("")
+        + `.w{fill:#00f}.l,.k{fill:none;stroke:${grey(SHADES.a)};stroke-width:.9}.k{stroke:${grey(SHADES.k)};stroke-width:.7}.beam{fill:none;stroke:${grey(SHADES.b)}}.beam.a{stroke:${grey(SHADES.a)}}.beam.c{stroke:${grey(SHADES.c)}}</style>`;
+      img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 300 140">${style}${monument(city)}</svg>`);
     }));
   }
 
   /* ==================== One sky ==================== */
   function make(canvas, { paint, place, land = false, sun = false, onHour = () => {} }) {
-    const small = innerWidth < 760, N = small ? 18000 : 42000;
+    const small = innerWidth < 760, N = small ? 30000 : 80000;
     const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
     let prog, U, parts;
     function build() {
@@ -218,7 +204,7 @@ const sky = (() => {
         ["a", "b", "seed"].forEach(n => fill(c, n));
         return c;
       };
-      parts = { sun: load(ball(small ? 5000 : 9000)), rays: load(rays(small ? 2200 : 4200)), moon: load(ball(small ? 5000 : 9000, true)), stars: load(stars(small ? 90 : 190)) };
+      parts = { sun: load(round(small ? 9000 : 26000)), moon: load(ball(small ? 5000 : 9000, true)), stars: load(stars(small ? 90 : 190)) };
       if (land) {
         const flat = new Float32Array(N * 3), seed = new Float32Array(N * 4);
         for (let i = 0; i < N; i++) {
@@ -351,10 +337,7 @@ const sky = (() => {
         at: [x, y], scale: p.r * dpr, size: 3.2 * dpr, ball: 1, ry: Math.sin(t * 0.1) * 0.25, rx: 0.2,
         light: [-0.62, 0.3, 0.72], dim: mix(air, MOON, 0.2), bright: MOON
       });
-      else if (sun) {
-        draw(parts.rays, { at: [x, y], scale: p.r * dpr, size: 2.4 * dpr, live: 5, dim: air, bright: SUN });
-        draw(parts.sun, { at: [x, y], scale: p.r * dpr, size: 3.4 * dpr, ball: 1, ry: t * 0.12, rx: 0.2, light: [0.25, 0.35, 0.95], dim: mix(air, SUN, 0.72), bright: SUN });
-      }
+      else if (sun) draw(parts.sun, { at: [p.x * dpr, up(p.ground + p.r * 2.2 - s.high * (p.ground - p.top + p.r * 0.6))], scale: p.r * 3 * dpr, size: 3 * dpr, live: 1, dim: air, bright: mix(air, DAY, 0.34) });
       gl.disable(gl.SCISSOR_TEST);
       if (!land) return;
       draw(parts.land, {
@@ -417,8 +400,8 @@ dim: ESPRESSO, mid: mix(COFFEE, NIGHT, s.night * 0.12), bright: mix(CREAM, NIGHT
         if (!view.works) plain(box, s);
       },
       place: (w, h) => w < 700
-        ? { left: w * 0.12, right: w * 0.88, top: 104, ground: h * 0.56, r: 32, x: w / 2, scale: w * 0.2, grain: 1.7 }
-        : { left: w * 0.36, right: w * 0.96, top: h * 0.2, ground: h * 0.86, r: 50, x: w * 0.68, scale: Math.min(w * 0.125, h * 0.31), grain: 2.35 }
+        ? { left: w * 0.12, right: w * 0.88, top: 104, ground: h * 0.56, r: 32, x: w / 2, scale: w * 0.2, grain: 1.35 }
+        : { left: w * 0.36, right: w * 0.96, top: h * 0.2, ground: h * 0.86, r: 50, x: w * 0.68, scale: Math.min(w * 0.125, h * 0.31), grain: 1.8 }
     });
     box.classList.toggle("no-3d", !view.works);
     const colour = city => {
@@ -436,7 +419,7 @@ dim: ESPRESSO, mid: mix(COFFEE, NIGHT, s.night * 0.12), bright: mix(CREAM, NIGHT
       name.textContent = city;
       line.textContent = `${CITY_NICK[city]}. ${cityCount(city)}.`;
       if (!calm()) [name, line].forEach(el => el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: "ease-out" }));
-      if (!view.works) box.style.setProperty("--art", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 130" fill="#fff6e8" fill-opacity=".45"><style>.far,.ln{display:none}.w{fill:#3a241c}</style>${SKYLINES[city]}</svg>`)}")`);
+      if (!view.works) box.style.setProperty("--art", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 140"><style>.a{fill:#fff3df}.b,.leaf,.trunk{fill:#a3714b}.c,.water{fill:#7a5036}.d,.w{fill:#3b2115}.l,.k,.beam{fill:none;stroke:#fff3df;stroke-width:.7}.k{stroke:#3b2115}.beam{stroke:#a3714b;stroke-width:2}</style>${monument(city)}</svg>`)}")`);
       view.colour(colour(city));
       view.go(city);
       next = performance.now() + 9000;
