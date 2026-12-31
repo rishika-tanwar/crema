@@ -514,7 +514,7 @@ const reels = (() => {
         ${SAMPLES.map(([name, words], i) => `<button type="button" data-photo="${name}" aria-pressed="${!i}" aria-label="${words}"><img src="${pic(name)}" alt=""></button>`).join("")}
         <label class="rl-own">${LI("camera")}<span>Yours</span><input type="file" accept="image/*" aria-label="Use a photo of your own"></label>
       </div>
-      <div class="rl-acts"><button type="button" class="btn btn-primary" data-save>Use my own photo</button><button type="button" class="btn btn-cream" data-next>Back to the first reel</button></div>
+      <div class="rl-acts"><button type="button" class="btn btn-primary" data-save>Use my own photo</button><button type="button" class="btn btn-cream" data-next>First reel</button></div>
       <p class="rl-small" data-note>Your photo stays on your phone or computer.</p>`;
     const deck = $(".rl-deck", stage);
     const details = () => ({ c: cafe, img: photo, mem: {}, stars: 0, dish: (cafe.dishes || [])[0] || "", loved: false, note: "", mood: mood ? mood.title : "Good vibes", who: "", date: new Date() });
