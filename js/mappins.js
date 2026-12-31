@@ -251,10 +251,7 @@ var mapPins = (function () {
       var b = e.target.closest("[data-map]");
       if (!b) return;
       var a = b.dataset.map;
-      if (a === "full") {
-        if (history.state && history.state.crMap) return history.back();
-        return full(!$(".map-wrap").classList.contains("full"));
-      }
+      if (a === "full") return full(!$(".map-wrap").classList.contains("full"));
       if (!gmap) return;
       if (a === "near") nearMe();
       else if (a === "in") gmap.setZoom(gmap.getZoom() + 1);
@@ -271,13 +268,6 @@ var mapPins = (function () {
       if (e.key === "Escape" && !$("dialog[open]")) full(false);
     });
     window.addEventListener("hashchange", () => full(false));
-    // Phones open the map from a button. It gets a step in the browser's history, so Back
-    // closes the map, and Back from a cafe opened on the map returns to the map.
-    $("#mapOpen").onclick = function () {
-      history.pushState({ crMap: 1 }, "", location.href);
-      full(true);
-    };
-    window.addEventListener("popstate", () => full(!!(history.state && history.state.crMap)));
   }
 
   function makeLayer() {

@@ -27,16 +27,14 @@
       `<path d="M74 86h8v26l-4-5-4 5Z" fill="${C.gold}"/>` + line("M102 24V84", C.biscuit, 6) + `<path d="M99 84h6l-3 10Z" fill="${C.bean}"/>`)
   };
   // The scene is drawn twice: across for wide screens, upwards for phones
-  // The mask is what makes the steam rise: js/motion.js uncovers it as you scroll
-  const steam = (d, id) =>
-    `<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1300" height="920"><path class="ar-rise" pathLength="1" d="${d}"/></mask><g mask="url(#${id})"><path class="ar-steam" d="${d}"/><path class="ar-drift" d="${d}"/></g>`;
-  const cup = (x, y, size) => `<g class="ar-mugs" transform="translate(${x} ${y}) scale(${size})">
+  const steam = d => `<path class="ar-steam" d="${d}"/><path class="ar-drift" d="${d}"/>`;
+  const cup = (x, y, size) => `<g transform="translate(${x} ${y}) scale(${size})">
       <path class="ar-mug-line" d="M206 60h20a44 44 0 0 1 0 88h-36"/><path class="ar-mug" d="M0 28H214V96a107 107 0 0 1-214 0Z"/>
       <ellipse class="ar-rim" cx="107" cy="28" rx="107" ry="18"/><ellipse cx="107" cy="30" rx="94" ry="12.5" fill="#c9a98d"/>
       <path d="M107 158c-26-18-36-30-36-44a18 18 0 0 1 36-5 18 18 0 0 1 36 5c0 14-10 26-36 44Z" fill="${C.gold}"/>
       <path d="M-32 200H246Q228 228 196 228H18Q-14 228-32 200Z" fill="${C.rose}"/></g>`;
-  const SCENE = `<svg class="ar-wide" viewBox="0 0 1180 470" aria-hidden="true">${steam("M150 262C70 190 210 160 150 96S260 10 345 80 490 300 590 300 670 110 770 110 880 300 1050 300", "arWide")}${cup(44, 250, 0.86)}</svg>
-    <svg class="ar-tall" viewBox="0 0 358 790" aria-hidden="true">${steam("M150 640C90 590 250 570 262 520S96 430 96 380 262 300 262 235 96 170 96 80", "arTall")}${cup(88, 640, 0.62)}</svg>`;
+  const SCENE = `<svg class="ar-wide" viewBox="0 0 1180 470" aria-hidden="true">${steam("M150 262C70 190 210 160 150 96S260 10 345 80 490 300 590 300 670 110 770 110 880 300 1050 300")}${cup(44, 250, 0.86)}</svg>
+    <svg class="ar-tall" viewBox="0 0 358 790" aria-hidden="true">${steam("M150 640C90 590 250 570 262 520S96 430 96 380 262 300 262 235 96 170 96 80")}${cup(88, 640, 0.62)}</svg>`;
 
   // An entry without a `when`, or whose `when` is true, gets a place along the steam
   const THINGS = [
@@ -63,5 +61,4 @@
   if ("IntersectionObserver" in window)
     new IntersectionObserver(seen => section.classList.toggle("ar-hot", seen[0].isIntersecting)).observe(section);
   $("#search").after(section);
-  motion.steam(section);
 })();

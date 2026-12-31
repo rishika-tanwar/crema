@@ -36,11 +36,7 @@ const openNow = (() => {
       : { cafes: known.sort(byFit).slice(0, HOW_MANY), open: false };
   }
 
-  // The moods that suit this hour, best first
-  const moodsNow = () => DAY_PARTS.find(p => new Date().getHours() < p.until).moods;
-
   function render() {
-    renderStarters(); // the quick starts follow the same city
     const here = nearMe.status();
     renderTools(here);
 
@@ -98,5 +94,5 @@ const openNow = (() => {
     $("#nowCity").addEventListener("change", e => setHomeCity(e.target.value));
   }
 
-  return { start, render, moodsNow };
+  return { start, render };
 })();

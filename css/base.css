@@ -83,15 +83,11 @@
   --shadow-up: 0 2px 4px rgb(var(--shade) / .06), 0 22px 44px rgb(var(--shade) / .18);
   --shadow-lg: 0 24px 64px rgb(var(--shade) / .24);
 
-  /* Letters with a hand behind them. Young Serif, cut like wood type, for names and
-     headings. Alegreya Sans, drawn with a pen in mind, for everything you read.
-     Shantell Sans, an artist's own handwriting, for the small notes in the margin.
-     The Crema and Brew Pass names keep DM Serif: the logo never changes. */
-  --display: "Young Serif", Georgia, serif;
-  --logo: "Young Serif", Georgia, serif;
-  --sans: "Alegreya Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --hand: "Shantell Sans", "Alegreya Sans", sans-serif;
-  --brand: "DM Serif Display", Georgia, serif;
+  /* Playfair for names and headings, Inter for everything you read,
+     DM Serif for the wordmark and the big line on the home photo. */
+  --display: "Playfair Display", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --logo: "DM Serif Display", Georgia, serif;
 
   /* One curve for everything that moves */
   --ease: cubic-bezier(.22, 1, .36, 1);

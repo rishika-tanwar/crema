@@ -35,7 +35,6 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 - **Little touches.** Light and dark themes, an optional cafe jazz soundtrack, and an opening quote.
 
 - **Home page for everyone.** Anyone can look at the home page; a city, mood, cafe or the journal asks for a login first, then carries on there.
-- **One search.** A search box with quick starts under it (near you, your last cafe, moods that suit the hour), or pick a city and a kind of cafe.
 - **Open right now.** Four cafes that suit the hour, in the visitor's city (with their permission) or one they pick.
 - **Mood tables.** Tap a mood and its best cafes open underneath. The eight tables are drawn in `js/tables.js`.
 - **Plan and compare.** Pick a time and send it on WhatsApp or add it to Google Calendar; compare up to three cafes side by side; see what's close by.
@@ -82,8 +81,8 @@ You can also install it any time from **Install the app** in the profile menu.
 | Hosting | Vercel, deployed automatically from the `main` branch |
 | Build | `build.mjs` with esbuild (CSS) and javascript-obfuscator (JS) |
 | Offline and install | Web app manifest and a service worker (`sw.js`) |
-| Fonts | Young Serif for headings, Alegreya Sans for text, Shantell Sans for the handwritten notes, DM Serif Display for the wordmark |
-| 3D | three.js (MIT), only the parts Crema uses; `tools/three-entry.mjs` says how to rebuild it |
+| Fonts | Playfair Display for headings, Inter for text, DM Serif Display for the wordmark and the home page headline |
+| Line drawing | [Hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques, MIT |
 
 ## Project structure
 
@@ -106,15 +105,11 @@ crema/
 │   ├── data.js             hand-picked cities and cafes (add new ones here)
 │   ├── cloud.js            Supabase: accounts, journal, reviews
 │   ├── live.js             Google cafes and city updates
-│   ├── motion.js           how things move: menu lines, rising steam, a cafe opening out of its card
-│   ├── stage.js            the 3D engine: the cup, the coffee, the steam and the logo biscuit
-│   ├── scenes.js           where the cup appears: photo, three steps, around your cup, empty journal
-│   ├── glass.js            glass that cracks and falls: the opening quote and the last shop window
-│   ├── fx.js               the small sounds: pour, dip, crack, stamp
-│   ├── rich.js             film grain, headings, city band, coffee running between pages
+│   ├── reels.js            the four small reels on the home page
+│   ├── coffee.js           coffee running down between pages, the city band on Explore, "Surprise me"
 │   ├── home.js  finder.js  now.js  visit.js  compare.js  explore.js  drawer.js ...
 │   ├── main.js             starts the app
-│   └── vendor/             Leaflet, Supabase and three.js libraries
+│   └── vendor/             Leaflet and Supabase libraries
 ├── cafes/                  Crema for Cafes, the side cafe owners see
 ├── android/                wrapper for a future Play Store app
 ├── supabase/               database setup scripts and the cafe sync function

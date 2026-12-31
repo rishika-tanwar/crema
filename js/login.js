@@ -26,13 +26,10 @@ function runSplash(done) {
   $("#splashQuote").innerHTML = `“${COFFEE_QUOTES[i]}”`;
   document.body.style.overflow = "hidden";
   var closed = false;
-  function close(e) {
+  function close() {
     if (closed) return;
     closed = true;
-    // The quote is on glass: it breaks where you tap it, or by itself
-    var tapped = !!(e && e.type);
-    if (!glass.smash(el, { tapped: tapped, at: e && e.clientX ? [e.clientX, e.clientY] : null })) el.classList.add("out");
-    document.documentElement.classList.add("hello"); // the home page fades in, line by line
+    el.classList.add("out");
     document.body.style.overflow = "";
     setTimeout(function () {
       el.hidden = true;
@@ -42,7 +39,7 @@ function runSplash(done) {
   el.onclick = close;
   document.addEventListener("keydown", function k(e) {
     document.removeEventListener("keydown", k);
-    close(e);
+    close();
   });
   setTimeout(close, 1900);
 }

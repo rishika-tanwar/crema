@@ -21,24 +21,7 @@ function refreshCurrentPage() {
   if (p === "pass" && !document.activeElement.closest("#gpForm")) coffeePass.render();
   renderProfile();
 }
-// "Come for the coffee, stay for the feeling." drifts by when you go from Home to Explore
 var lastPage = null;
-function showVeil(id) {
-  var v = $(id);
-  if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  clearTimeout(showVeil.t1);
-  clearTimeout(showVeil.t2);
-  v.classList.remove("out");
-  v.hidden = false;
-  // The quote is on glass, and the glass breaks. Without 3D it fades.
-  showVeil.t1 = setTimeout(function () {
-    if (!glass.smash(v)) v.classList.add("out");
-  }, 1200);
-  showVeil.t2 = setTimeout(function () {
-    v.hidden = true;
-    v.classList.remove("out");
-  }, 1850);
-}
 function route() {
   var page = currentPage();
   // Not logged in yet: the home page stays behind the login page, and the address
@@ -50,18 +33,6 @@ function route() {
     openGate("signup");
   } else if (!currentUser() && location.hash === "#/for-cafes") openGate("signup", "cafe"); // a link for cafe owners
   else if (!currentUser() && !gateNext && !$("#gate").hidden) closeGate(); // the Back button
-  // The Explore quote is a welcome: each person sees it once, on their first trip to Explore.
-  if (lastPage === "home" && page === "explore") {
-    var who = currentUser(),
-      vk = "veilSeen:" + (who ? who.email : "guest");
-    if (!store.get(vk, false) && !store.get("veilSeen", false)) {
-      store.set(vk, true);
-      store.set("veilSeen", true);
-      showVeil("#veil");
-    }
-  }
-  // Brew Pass says hello each time you open it.
-  if (page === "pass" && lastPage && lastPage !== "pass") showVeil("#passVeil");
   if (page === "favourites" && lastPage !== "favourites" && typeof suggest !== "undefined") suggest.welcome();
   lastPage = page;
   $$("main > .page").forEach(function (s) {
@@ -129,12 +100,11 @@ function openLinkedCafe() {
 
 /* ---------------- Events ---------------- */
 function bind() {
-  // Coffee runs down the screen on the way from one page to another
+  // Coffee runs down the screen, with a quote, on the way from one page to another
   window.addEventListener("hashchange", function () {
-    var to = currentPage(),
-      quote = to === "pass" || (to === "explore" && !store.get("veilSeen", false)); // these open with a quote instead
-    if (!currentUser() || to === lastPage || quote || !lastPage) route();
-    else rich.through(route);
+    var to = currentPage();
+    if (!currentUser() || !lastPage || to === lastPage) route();
+    else coffee.through(route, to);
   });
   $("#menuBtn").onclick = function () {
     $(".topbar").classList.toggle("open");
@@ -195,13 +165,9 @@ function bind() {
     state.open = e.target.checked;
     renderResults();
   };
-  $("#filtersBtn").onclick = function () {
-    var on = $(".toolbar").classList.toggle("show-filters");
-    this.setAttribute("aria-expanded", on);
-  };
   $("#soundBtn").onclick = toggleSound;
   bindSound();
-  $("#finalPick").onclick = glass.shopWindow(); // breaks the window, and there's a cafe behind it
+  $("#finalPick").onclick = $("#cups").onclick = coffee.surprise();
   $(".skip-link").onclick = function (e) {
     e.preventDefault(); // "#main" would look like a page address to the router
     $("#main").focus();

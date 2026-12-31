@@ -38,7 +38,11 @@ var nearMe = (function () {
     var before = lastCity();
     store.set(NEAR, { city: n.city, d: n.d, rough: n.rough, at: Date.now() });
     setHomeCity(n.city);
-    $("#citySelect").value = n.city;
+    var s = $("#stateSelect"),
+      cs = $("#citySelect");
+    s.value = n.state;
+    fillCities();
+    cs.value = n.city;
     // On Explore, a city or cafe opened from a link stays put unless they pressed the button
     if (currentPage() === "explore" && !quiet && !readExploreParams().cafe && state.city !== n.city)
       goExplore(n.city, state.kind);
@@ -49,8 +53,7 @@ var nearMe = (function () {
           : "The closest Crema city is " + n.city + ", about " + Math.round(n.d) + " km away."
       );
   }
-  // `then` gets the city, for a button that goes straight to its cafes
-  function locate(quiet, then) {
+  function locate(quiet) {
     if (busy || !navigator.geolocation) return;
     busy = true;
     openNow.render();
@@ -61,7 +64,6 @@ var nearMe = (function () {
         var n = nearest(p.coords.latitude, p.coords.longitude);
         n.rough = p.coords.accuracy > 25000;
         use(n, quiet);
-        if (then) then(n.city);
       },
       function (e) {
         busy = false;
@@ -118,24 +120,10 @@ var nearMe = (function () {
     permission().then(function (answer) {
       if (answer === "granted") return locate(true);
       if (answer === "denied" || Date.now() - store.get(NO, 0) < WEEK) return;
-      whenItMatters(function () {
+      setTimeout(function () {
         if (!gateOpen()) ask();
-      });
+      }, 1200);
     });
-  }
-  // On the home page the card waits for "Open right now", which is what the location is for.
-  // Before that it would sit on top of the search box.
-  function whenItMatters(go) {
-    var now = $("#now");
-    if (currentPage() !== "home" || !("IntersectionObserver" in window)) return setTimeout(go, 1200);
-    new IntersectionObserver(
-      function (seen, watch) {
-        if (!seen[0].isIntersecting) return;
-        watch.disconnect();
-        if (status().how !== "near") go();
-      },
-      { threshold: 0.6 }
-    ).observe(now);
   }
   function permission() {
     if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve("prompt");

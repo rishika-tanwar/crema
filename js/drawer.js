@@ -59,7 +59,7 @@ function openCafe(id) {
     drawMarkers(lastList);
   renderDrawer(c);
   realPhotos.hydrate($("#drawerContent"));
-  motion.openFrom(id, showDrawer);
+  showDrawer();
 }
 function showDrawer() {
   $("#drawer").classList.add("open");
@@ -160,7 +160,7 @@ function renderDrawer(c) {
     c.id +
     '" hidden><small>Google rating</small><div></div></div>' +
     "</div>" +
-    '<div class="row d-links"><a class="btn btn-primary" href="' +
+    '<div class="row"><a class="btn btn-primary" href="' +
     dir +
     '" target="_blank" rel="noopener">' +
     ICON.route +
@@ -303,18 +303,10 @@ function renderDrawer(c) {
       : '<p class="muted" style="margin:0">No posts yet. Yours could be the first.</p>') +
     "</section>" +
     nearbyHtml(c) +
-    "</div>" +
-    // Phones: the two things people do next, always under the thumb
-    '<div class="d-bar"><a class="btn btn-primary" href="' +
-    dir +
-    '" target="_blank" rel="noopener">' +
-    ICON.route +
-    'Directions</a><button type="button" class="btn btn-ghost" id="dVisitBar">' +
-    ICON.clock +
-    "Plan a visit</button></div>";
+    "</div>";
 
   $("#dClose").onclick = closeDrawer;
-  $("#dVisit").onclick = $("#dVisitBar").onclick = function () {
+  $("#dVisit").onclick = function () {
     visit.plan(c.id);
   };
   $$("#drawerContent [data-near]").forEach(function (b) {
