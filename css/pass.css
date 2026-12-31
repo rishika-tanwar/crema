@@ -27,7 +27,7 @@
 .cp-start .field { flex: 1 1 200px; max-width: 280px; }
 
 /* The name is set like the Crema wordmark: same face, same leaning e */
-.cp-name { display: block; font-family: var(--logo); font-weight: 400; line-height: 1; letter-spacing: -.5px; white-space: nowrap; }
+.cp-name { display: block; font-family: var(--brand); font-weight: 400; line-height: 1; letter-spacing: -.5px; white-space: nowrap; }
 .cp-name i { font-style: italic; color: var(--crema); }
 .cp-card .cp-name i { color: var(--gilt); }
 #page-pass h1 .cp-name { font-size: clamp(60px, 8.4vw, 104px); letter-spacing: -2px; }
@@ -47,7 +47,7 @@
 .cp-scene { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; }
 .cp-card > :not(.cp-scene) { position: relative; }
 .cp-card-top { display: flex; align-items: baseline; gap: 12px; font-size: 14px; font-weight: 500; }
-.cp-maker { font-family: var(--logo); font-weight: 400; font-size: 21px; }
+.cp-maker { font-family: var(--brand); font-weight: 400; font-size: 21px; }
 .cp-maker i { color: var(--gilt); }
 .cp-card-mid, .cp-card-price { display: block; }
 .cp-card-mid .cp-name { font-size: 46px; }

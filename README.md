@@ -82,8 +82,8 @@ You can also install it any time from **Install the app** in the profile menu.
 | Hosting | Vercel, deployed automatically from the `main` branch |
 | Build | `build.mjs` with esbuild (CSS) and javascript-obfuscator (JS) |
 | Offline and install | Web app manifest and a service worker (`sw.js`) |
-| Fonts | Playfair Display for headings, Inter for text, DM Serif Display for the wordmark and the home page headline |
-| Line drawing | [Hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques, MIT |
+| Fonts | Young Serif for headings, Alegreya Sans for text, Shantell Sans for the handwritten notes, DM Serif Display for the wordmark |
+| 3D | three.js (MIT), only the parts Crema uses; `tools/three-entry.mjs` says how to rebuild it |
 
 ## Project structure
 
@@ -107,9 +107,14 @@ crema/
 │   ├── cloud.js            Supabase: accounts, journal, reviews
 │   ├── live.js             Google cafes and city updates
 │   ├── motion.js           how things move: menu lines, rising steam, a cafe opening out of its card
+│   ├── stage.js            the 3D engine: the cup, the coffee, the steam and the logo biscuit
+│   ├── scenes.js           where the cup appears: photo, three steps, around your cup, empty journal
+│   ├── glass.js            glass that cracks and falls: the opening quote and the last shop window
+│   ├── fx.js               the small sounds: pour, dip, crack, stamp
+│   ├── rich.js             film grain, headings, city band, coffee running between pages
 │   ├── home.js  finder.js  now.js  visit.js  compare.js  explore.js  drawer.js ...
 │   ├── main.js             starts the app
-│   └── vendor/             Leaflet and Supabase libraries
+│   └── vendor/             Leaflet, Supabase and three.js libraries
 ├── cafes/                  Crema for Cafes, the side cafe owners see
 ├── android/                wrapper for a future Play Store app
 ├── supabase/               database setup scripts and the cafe sync function

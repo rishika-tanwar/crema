@@ -32,7 +32,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Young+Serif&family=Shantell+Sans:wght@400;500;600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 
   <!-- Styles: map library first, then Crema, one file per part of the app -->
   <link rel="stylesheet" href="css/vendor/leaflet.css">
@@ -57,6 +57,8 @@
   <!-- How things move: the opening, the steam, a cafe opening out of its card -->
   <link rel="stylesheet" href="css/motion.css?v=20261231a">
   <link rel="stylesheet" href="css/reels.css?v=20261231a">
+  <!-- 3D, glass, grain, and the hand-made touches -->
+  <link rel="stylesheet" href="css/rich.css?v=20261231b">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the cafes</a>
@@ -186,8 +188,7 @@
             <button type="button" class="btn btn-outline" id="finalPick">Surprise me</button>
           </div>
         </div>
-        <div class="cups" id="cups" data-hairline="cups"></div>
-      </div>
+              </div>
     </section>
   </section>
 
@@ -466,7 +467,6 @@
 <!-- Libraries: Leaflet (maps), Supabase (database) and Hairline (line drawings) -->
 <script src="js/vendor/leaflet.js"></script>
 <script src="js/vendor/supabase.js"></script>
-<script src="js/vendor/hairline.js"></script>
 <script src="js/vendor/qrcode.js"></script>
 
 <!-- Crema: these load in order, each file builds on the ones above it -->
@@ -480,10 +480,13 @@
 <script src="js/auth.js?v=20261231a"></script>
 <script src="js/skylines.js?v=20261231a"></script>
 <script src="js/motion.js?v=20261231a"></script>
+<script src="js/fx.js?v=20261231b"></script>
+<script src="js/stage.js?v=20261231b"></script>
+<script src="js/glass.js?v=20261231b"></script>
+<script src="js/rich.js?v=20261231b"></script>
 <script src="js/tables.js?v=20261231a"></script>
 <script src="js/home.js?v=20261231a"></script>
 <script src="js/finder.js?v=20261231a"></script>
-<script src="js/cups.js?v=20261231a"></script>
 <script src="js/locate.js?v=20261231a"></script>
 <script src="js/now.js?v=20261231a"></script>
 <script src="js/visit.js?v=20261231a"></script>
@@ -513,6 +516,7 @@
 <script src="js/router.js?v=20261231a"></script>
 <script src="js/photos.js?v=20261231a"></script>
 <script src="js/login.js?v=20261231a"></script>
+<script src="js/scenes.js?v=20261231b"></script>
 <script src="js/main.js?v=20261231a"></script>
 <script src="js/social.js?v=20261231a"></script>
 <script src="js/feedback.js?v=20261231a"></script>

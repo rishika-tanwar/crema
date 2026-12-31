@@ -4,6 +4,37 @@
    came from, and all of it stays still for people who ask for less motion.
    The styles are in css/motion.css.
    ========================================================================== */
+
+/* Some phones and laptops have animations switched off in their settings, and Crema keeps
+   still for them. Anyone who wants the moving version can still ask for it: this remembers
+   the answer and lets the rest of the site carry on as if animations were on. */
+const moving = (() => {
+  const QUIET = "(prefers-reduced-motion: reduce)";
+  const real = window.matchMedia.bind(window), still = real(QUIET).matches;
+  const on = still && store.get("moving") === true;
+  if (on) {
+    window.matchMedia = q => real(q === QUIET ? "not all" : q);
+    for (const sheet of document.styleSheets) {
+      let rules = [];
+      try { rules = sheet.cssRules; } catch (e) {} // a font sheet from another address
+      for (const rule of rules) {
+        const text = rule.media ? rule.media.mediaText : "";
+        if (text.includes("prefers-reduced-motion")) rule.media.mediaText = text.includes("no-preference") ? "all" : "not all";
+      }
+    }
+  }
+  function offer() {
+    if (!still) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "wake";
+    b.textContent = on ? "Keep Crema still" : "Animations are off on your device. Play them here";
+    b.onclick = () => { store.set("moving", !on); location.reload(); };
+    $("#heroCount").after(b);
+  }
+  return { offer };
+})();
+
 const motion = (() => {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 

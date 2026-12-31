@@ -30,13 +30,14 @@ function showVeil(id) {
   clearTimeout(showVeil.t2);
   v.classList.remove("out");
   v.hidden = false;
+  // The quote is on glass, and the glass breaks. Without 3D it fades.
   showVeil.t1 = setTimeout(function () {
-    v.classList.add("out");
-  }, 1100);
+    if (!glass.smash(v)) v.classList.add("out");
+  }, 1200);
   showVeil.t2 = setTimeout(function () {
     v.hidden = true;
     v.classList.remove("out");
-  }, 1750);
+  }, 1850);
 }
 function route() {
   var page = currentPage();
@@ -128,7 +129,13 @@ function openLinkedCafe() {
 
 /* ---------------- Events ---------------- */
 function bind() {
-  window.addEventListener("hashchange", route);
+  // Coffee runs down the screen on the way from one page to another
+  window.addEventListener("hashchange", function () {
+    var to = currentPage(),
+      quote = to === "pass" || (to === "explore" && !store.get("veilSeen", false)); // these open with a quote instead
+    if (!currentUser() || to === lastPage || quote || !lastPage) route();
+    else rich.through(route);
+  });
   $("#menuBtn").onclick = function () {
     $(".topbar").classList.toggle("open");
   };
@@ -194,10 +201,7 @@ function bind() {
   };
   $("#soundBtn").onclick = toggleSound;
   bindSound();
-  $("#finalPick").onclick = $("#cups").onclick = function () {
-    var list = cafesIn(lastCity());
-    if (list.length) openCafe(list[Math.floor(Math.random() * list.length)].id);
-  };
+  $("#finalPick").onclick = glass.shopWindow(); // breaks the window, and there's a cafe behind it
   $(".skip-link").onclick = function (e) {
     e.preventDefault(); // "#main" would look like a page address to the router
     $("#main").focus();

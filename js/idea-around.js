@@ -30,7 +30,7 @@
   // The mask is what makes the steam rise: js/motion.js uncovers it as you scroll
   const steam = (d, id) =>
     `<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1300" height="920"><path class="ar-rise" pathLength="1" d="${d}"/></mask><g mask="url(#${id})"><path class="ar-steam" d="${d}"/><path class="ar-drift" d="${d}"/></g>`;
-  const cup = (x, y, size) => `<g transform="translate(${x} ${y}) scale(${size})">
+  const cup = (x, y, size) => `<g class="ar-mugs" transform="translate(${x} ${y}) scale(${size})">
       <path class="ar-mug-line" d="M206 60h20a44 44 0 0 1 0 88h-36"/><path class="ar-mug" d="M0 28H214V96a107 107 0 0 1-214 0Z"/>
       <ellipse class="ar-rim" cx="107" cy="28" rx="107" ry="18"/><ellipse cx="107" cy="30" rx="94" ry="12.5" fill="#c9a98d"/>
       <path d="M107 158c-26-18-36-30-36-44a18 18 0 0 1 36-5 18 18 0 0 1 36 5c0 14-10 26-36 44Z" fill="${C.gold}"/>
