@@ -52,6 +52,8 @@ cpSync("manifest.webmanifest", OUT + "/manifest.webmanifest");
 cpSync("sw.js", OUT + "/sw.js");
 // Proves to Android that the Play Store app belongs to this website (no browser bar in the app).
 cpSync(".well-known", OUT + "/.well-known", { recursive: true });
+// Photos for the four reels on the home page
+cpSync("reels", OUT + "/reels", { recursive: true });
 cpSync("privacy.html", OUT + "/privacy.html");
 // Crema for Cafes: what cafe owners see after logging in, at /cafes/. It needs no build step,
 // but it shares the Supabase project and the form messages with the main site.
