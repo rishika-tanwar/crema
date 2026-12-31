@@ -46,7 +46,7 @@ const coffee = (() => {
     quote.innerHTML = quoteFor(to);
     document.body.append(sheet);
     const w = innerWidth, h = innerHeight, g = sharp(sheet.firstChild, w, h);
-    const brown = colour("--crema-fill");
+    const dark = document.documentElement.dataset.theme === "dark", brown = dark ? "#432819" : "#362015", rim = "#a87850"; // dark coffee, with a thin line of crema at its edge
     const n = Math.max(6, Math.round(w / 95)), step = w / n;
     const runs = Array.from({ length: n + 1 }, () => 0.35 + Math.random());
     // The wet edge: soft, uneven tongues, some running ahead of the others
@@ -89,7 +89,7 @@ const coffee = (() => {
       if (t > DOWN * 0.7) quote.classList.toggle("on", !leave);
       g.clearRect(0, 0, w, h);
       const foot = smooth(a) * h * 1.5 - h * 0.25, head = smooth(b) * h * 1.6 - h * 0.3;
-      [["rgb(43 29 22 / .28)", 26], [brown, 0], ["rgb(255 240 220 / .07)", -34]].forEach(([fill, off]) => {
+      [["rgb(43 29 22 / .28)", 26], [rim, 5], [brown, 0], ["rgb(255 240 220 / .035)", -34]].forEach(([fill, off]) => {
         g.fillStyle = fill;
         g.beginPath();
         g.moveTo(0, b ? head + (runs[0] - 0.85) * h * 0.2 : -10);

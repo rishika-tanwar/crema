@@ -307,29 +307,26 @@
   color: var(--gold);
 }
 
-.menu-card {
-  background: var(--cream);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 18px 20px;
-  position: relative;
-}
-
-.menu-item {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 4px 0;
-  font-weight: 500;
-}
-
-.menu-foot {
-  text-align: center;
-  font-size: 13px;
-  color: var(--ink-2);
-  margin-top: 10px;
-  letter-spacing: .3px;
-}
+/* Menu highlights: a drawing and a plain line for each dish (js/menu.js) */
+.dm-list { margin: 0; padding: 4px 18px; list-style: none; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.dm-list li { display: flex; align-items: center; gap: 16px; padding: 14px 0; }
+.dm-list li + li { border-top: 1px solid var(--line); }
+.dm-list b { display: block; font: 400 21px/1.2 var(--logo); }
+.dm-list div span { display: block; margin-top: 3px; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.dm-art { flex: none; display: grid; place-items: center; width: 80px; height: 80px; border-radius: 14px; background: #a9826a; }
+.dm-art.t1 { background: #7f8a6c; }
+.dm-art.t2 { background: #b98079; }
+.dm-art svg { width: 62px; height: 62px; overflow: visible; stroke: none; transition: transform .35s var(--ease); }
+.dm-list li:hover svg { transform: translateY(-3px) rotate(-4deg); }
+.dm-art .m { fill: #fffaf3; } .dm-art .s { fill: #eed9ba; } .dm-art .c { fill: #cf9f6b; } .dm-art .b { fill: #4b2f25; }
+.dm-art .g { fill: #5c7050; } .dm-art .r { fill: #a4533f; } .dm-art .y { fill: #ebc169; }
+.dm-art .l, .dm-art .o { fill: none; stroke: #4b2f25; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dm-art .o { stroke: #fffaf3; stroke-width: 3; }
+.dm-art .o.t { stroke: #cdb794; stroke-width: 1.6; }
+.dm-foot { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); }
+.drawer.open .dm-list li { animation: dmIn .5s calc(.15s + var(--i) * .08s) var(--ease) backwards; }
+@keyframes dmIn { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .drawer.open .dm-list li { animation: none; } .dm-art svg { transition: none; } }
 
 /* The first lines under the photo: where it is, then what it's like */
 .d-place {

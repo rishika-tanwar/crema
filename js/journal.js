@@ -268,6 +268,7 @@ function renderFavourites() {
     grid = $("#favGrid");
   if (typeof suggest !== "undefined") suggest.render();
   book.render();
+  desk.render();
   $$("#journalSwitch button").forEach(function (b) {
     b.classList.toggle("active", b.dataset.js === journalTab);
   });
@@ -290,10 +291,7 @@ function renderFavourites() {
   $("#favTitle").textContent = u.name.split(" ")[0] + "'s cafe journal";
   var list = u.favs.map(cafeById).filter(Boolean);
   if (!list.length) {
-    grid.innerHTML =
-      '<div class="empty">' +
-      ICON.heart +
-      '<h3>Your journal is empty</h3><p>Tap the heart on any cafe to save it here, then add photos and notes after you visit.</p><a class="btn btn-primary btn-sm" href="#/explore">Find a cafe</a></div>';
+    grid.innerHTML = ""; // the book and the page to write (js/desk.js) are enough
     return;
   }
   var visited = list.filter(function (c) {

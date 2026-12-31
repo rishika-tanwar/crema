@@ -23,7 +23,7 @@
 .bk-strip { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; }
 .bk-slice { position: absolute; inset: 0; overflow: hidden; background: var(--page); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .bk-slice.back { transform: rotateY(180deg); }
-.bk-slice .bk-page { transform: none; backface-visibility: visible; -webkit-backface-visibility: visible; }
+.bk-slice .bk-page.front, .bk-slice .bk-page.back { transform: none; backface-visibility: visible; -webkit-backface-visibility: visible; }
 .bk-slice::after { content: ""; position: absolute; inset: 0; background: #4a3222; opacity: var(--dim, 0); }
 .bk-page {
   pointer-events: auto; position: absolute; inset: 0; overflow: hidden; padding: 36px 38px 30px; background: var(--page);
@@ -37,9 +37,24 @@
 .bk-cover b { max-width: 8em; font: var(--head); font-size: 43px; color: var(--foil); }
 .bk-cover small { font: var(--small); color: var(--foil); }
 .bk-mark svg { width: 56px; height: 56px; fill: none; stroke: var(--foil); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.bk-plate { background: var(--rule); box-shadow: 0 0 0 11px var(--cover) !important; }
+.bk-plate { background: var(--rule); box-shadow: 0 0 0 11px var(--cover) !important; clip-path: inset(-11px 0 -11px -11px); }
 .bk-page h3 { margin: 0; font: var(--head); color: var(--write); text-wrap: balance; }
 .bk-mid { display: grid; height: 100%; align-content: center; justify-items: center; gap: 12px; text-align: center; }
+.bk-had { margin: 12px 0 0; font: var(--small); color: var(--soft); }
+.bk-name { position: relative; }
+.bk-name::before { content: ""; position: absolute; inset: 0; border: 1.5px solid var(--soft); outline: 1px solid var(--soft); outline-offset: -7px; border-radius: 6px; opacity: .55; }
+.bk-name svg { width: 54px; height: 54px; fill: none; stroke: var(--soft); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.bk-next { display: grid; gap: 14px; margin-top: 22px; }
+.bk-next button { display: flex; align-items: center; gap: 16px; padding: 0; border: 0; background: none; color: var(--soft); font: var(--small); text-align: left; }
+.bk-next button > span:first-child { position: relative; flex: none; width: 84px; height: 84px; overflow: hidden; border: 5px solid #fff; box-shadow: 0 4px 10px rgb(43 29 22 / .2); rotate: -2deg; }
+.bk-next button:nth-child(2) > span:first-child { rotate: 2deg; }
+.bk-next img { width: 100%; height: 100%; object-fit: cover; }
+.bk-next .photo-src { display: none; }
+.bk-next b { display: block; font: 600 23px/1.15 "Cormorant Garamond", Georgia, serif; color: var(--write); }
+.bk-next button:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+/* Ruled paper, waiting */
+.bk-lines { position: relative; height: 190px; margin: 22px 0 24px; font: var(--body); line-height: 38px; color: var(--soft); }
+.bk-lines::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 36.5px, var(--rule) 36.5px 38px); }
 .bk-where { margin: 8px 0 0; font: var(--small); color: var(--soft); }
 .bk-note { position: relative; margin: 18px 0 0; font: var(--body); color: var(--write); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .bk-mid .bk-note { margin: 0; }
@@ -85,5 +100,7 @@
   .bk-one .bk-stamp b { font-size: 23px; }
   .bk-one h3 { max-width: 210px; }
   .bk-link { margin-top: 4px; }
+  .bk-one .bk-had { margin-top: 6px; font-size: 16px; }
+  .bk-next button > span:first-child { width: 76px; height: 76px; }
 }
 @media (prefers-reduced-motion: reduce) { .bk { transition: none; } }

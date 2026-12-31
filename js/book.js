@@ -2,6 +2,7 @@
    Crema · book.js
    The journal as a book you page through (after Vengeance UI's Interactive Book).
      book.render()  draws it on the journal page: a cover, a list, then a spread for each cafe
+     book.open(id)  turns to a cafe's page
      book.soon()    redraws it a moment after a note, rating or date changes
    Drag a page, tap a side, use the arrows or the arrow keys. On phones it shows one page at a time.
    Before anything is saved, it opens with example pages, marked as examples.
@@ -11,7 +12,7 @@ const book = (() => {
   const MOST = 12;
   const arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const NOTES = ["Got the window seat. Stayed for a second cup.", "Came for the coffee, stayed for the feeling.", "Bring a friend next time, and an empty stomach."];
-  let at = 0, leaves = [], made = "", single = false, timer, wired = false, opened = false;
+  let at = 0, shown = [], wanted = "", leaves = [], made = "", single = false, timer, wired = false, opened = false;
 
   const small = matchMedia("(max-width: 760px)");
   const stamp = d => {
@@ -33,6 +34,7 @@ const book = (() => {
     <p class="bk-where">${esc(e.c.area + ", " + e.c.city)}</p>
     ${e.m.visited ? `<p class="bk-stars" aria-label="${e.m.rating ? `My rating: ${e.m.rating} of 5` : "Not rated yet"}">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= e.m.rating ? "on" : ""}">${LI("cup")}</i>`).join("")}</p>` : ""}
     <p class="bk-note">${esc(e.m.note || (e.m.visited ? "No note yet. What do you remember?" : "Not been yet. This page is waiting."))}</p>
+    ${e.m.had || e.m.with ? `<p class="bk-had">${[e.m.had && "Had " + esc(e.m.had), e.m.with && "With " + esc(e.m.with)].filter(Boolean).join("<br>")}</p>` : ""}
     ${stamp(e.m.date)}
     ${e.sample ? "" : `<button type="button" class="bk-link" data-bk-write="${e.c.id}">${e.m.note ? "Change this page" : "Write on this page"}</button>`}
     <span class="bk-num">${n + 1}</span>`;
@@ -40,15 +42,21 @@ const book = (() => {
   function pages(u, list, mine) {
     const who = esc(u.name.split(" ")[0]);
     const cover = { cls: "bk-cover", html: `<span class="bk-mark">${LI("cup")}</span><b>${who}’s cafe journal</b><small>Every good cup, kept</small>` };
+    const been = list.filter(e => e.m.visited), best = been.filter(e => e.m.rating).sort((a, b) => b.m.rating - a.m.rating)[0];
     const index = {
       html: `<h3>${list[0].sample ? "How it could look" : "Cafes in this book"}</h3>
         <ol class="bk-list">${list.map((e, i) => `<li><button type="button" data-bk-to="${i}"><span>${esc(e.c.name)}</span><i></i><span>${i + 1}</span></button></li>`).join("")}</ol>
-        ${list[0].sample ? '<p class="bk-note">Tap the heart on a cafe and it gets a page here.</p>' : ""}`
+        ${list[0].sample ? '<p class="bk-note">Tap the heart on a cafe and it gets a page here, or write one below.</p>' : best ? `<p class="bk-note">Best cup so far: ${esc(best.c.name)}.</p>` : ""}`
     };
-    const last = { html: `<div class="bk-mid"><h3>The next page is yours</h3><p class="bk-note">Which cafe goes here?</p><a class="btn btn-primary btn-sm" href="#/swipe">Find one</a></div>` };
-    if (single) return [cover, index, ...list.map((e, i) => ({ cls: "bk-one", html: photo(e, mine[e.c.id]) + `<div>${words(e, i)}</div>` })), last];
-    const plate = { cls: "bk-plate", html: `<div class="bk-mid"><p class="bk-note">This book belongs to</p><h3>${who}</h3></div>` };
-    return [cover, plate, index, ...list.flatMap((e, i) => [{ cls: "bk-pic", html: photo(e, mine[e.c.id]) }, { html: words(e, i) }]), last];
+    // The last two pages: cafes to try next, and a page waiting to be written
+    const saved = list.map(e => e.c.id), wish = (u.wish || []).map(cafeById).filter(Boolean);
+    const next = [...new Set([...wish, ...cafesIn(lastCity()).sort((a, b) => rankOf(b) - rankOf(a))])].filter(c => !saved.includes(c.id)).slice(0, 3);
+    const where = { html: `<h3>Where to next?</h3><div class="bk-next">${next.map(c => `
+      <button type="button" data-bk-open="${c.id}"><span style="background:${grad(c.name)}">${photoHtml(c, 160, 160)}</span><span><b>${esc(c.name)}</b>${esc(c.area)}</span></button>`).join("")}</div>` };
+    const blank = { cls: "bk-blank", html: `${CUP_MARK}<h3>${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</h3><p class="bk-lines">Today I had…</p><button type="button" class="btn btn-primary btn-sm" data-bk-new>Write this page</button>` };
+    if (single) return [cover, index, ...list.map((e, i) => ({ cls: "bk-one", html: photo(e, mine[e.c.id]) + `<div>${words(e, i)}</div>` })), where, blank];
+    const plate = { cls: "bk-plate", html: `<div class="bk-mid bk-name">${LI("cup")}<p class="bk-note">This book belongs to</p><h3>${who}</h3>${list[0].sample ? "" : `<p class="bk-where">${plural(been.length, "cafe")} visited, ${plural(new Set(been.map(e => e.c.city)).size, "city").replace("citys", "cities")}</p>`}</div>` };
+    return [cover, plate, index, ...list.flatMap((e, i) => [{ cls: "bk-pic", html: photo(e, mine[e.c.id]) }, { html: words(e, i) }]), where, blank];
   }
 
   /* ---------- Turning ---------- */
@@ -68,6 +76,8 @@ const book = (() => {
       el.firstChild.inert = over || i !== at;
       el.lastChild.inert = !over || i !== at - 1;
     });
+    const board = $(".bk-board .bk-page");
+    if (board) board.inert = at !== top();
     $("#bkBook").dataset.at = at === 0 ? "shut" : "open";
     $("#bkBack").disabled = at === 0;
     $("#bkNext").disabled = at === top();
@@ -155,15 +165,12 @@ const book = (() => {
     wired = true;
     let hold = null;
     box.addEventListener("click", e => {
-      const open = e.target.closest("[data-bk-open]"), to = e.target.closest("[data-bk-to]"), write = e.target.closest("[data-bk-write]");
+      const open = e.target.closest("[data-bk-open]"), to = e.target.closest("[data-bk-to]"), write = e.target.closest("[data-bk-write]"), fresh = e.target.closest("[data-bk-new]");
       if (box.dataset.moved) return e.preventDefault();
       if (open) return openCafe(open.dataset.bkOpen);
       if (to) return go(spread(+to.dataset.bkTo));
-      if (write) {
-        const card = $(`[data-mem="${write.dataset.bkWrite}"]`);
-        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
+      if (write) return desk.write(write.dataset.bkWrite);
+      if (fresh) return desk.write();
       if (e.target.closest("#bkBack")) return go(at - 1);
       if (e.target.closest("#bkNext")) return go(at + 1);
       const b = e.target.closest("#bkBook");
@@ -222,7 +229,7 @@ const book = (() => {
     let list = u.favs.map(cafeById).filter(Boolean).slice(0, MOST).map(c => ({ c, m: memoryOf(u, c.id) }));
     if (!list.length)
       list = cafesIn(lastCity()).sort((a, b) => rankOf(b) - rankOf(a)).slice(0, 3)
-        .map((c, i) => ({ c, sample: true, m: { visited: true, rating: 5 - (i % 2), date: ["2026-12-20", "2026-12-06", "2026-11-22"][i], note: NOTES[i] } }));
+        .map((c, i) => ({ c, sample: true, m: { visited: true, rating: 5 - (i % 2), date: ["2026-12-20", "2026-12-06", "2026-11-22"][i], note: NOTES[i], had: c.dishes[0] || "" } }));
     if (!list.length) return void (box.hidden = true);
     photoDB.list(u.email).then(all => {
       const mine = {};
@@ -236,21 +243,23 @@ const book = (() => {
   function draw(box, u, list, mine) {
     single = small.matches;
     const all = pages(u, list, mine), now = single + all.map(p => p.html).join();
-    if (now === made) return;
+    if (now === made) return void find();
+    shown = list;
     const again = made && $("#bkBook"); // a changed note keeps your place
     made = now;
     const face = (p, side) => `<div class="bk-page ${side} ${(p && p.cls) || ""}">${p ? p.html : ""}</div>`;
-    const html = [];
+    const html = [], back = single ? "" : face(all.pop(), "front"); // the last one lies on the back cover
     if (single) all.forEach(p => html.push(face(p, "front") + face(null, "back")));
     else for (let i = 0; i < all.length; i += 2) html.push(face(all[i], "front") + face(all[i + 1], "back"));
     box.innerHTML = `
-      <div class="bk-stage"><div class="bk" id="bkBook" data-at="shut"><div class="bk-board"></div>${html.map(h => `<div class="bk-leaf">${h}</div>`).join("")}</div></div>
+      <div class="bk-stage"><div class="bk" id="bkBook" data-at="shut"><div class="bk-board">${back}</div>${html.map(h => `<div class="bk-leaf">${h}</div>`).join("")}</div></div>
       <div class="bk-turns"><button type="button" class="sky-turn" id="bkBack" aria-label="Page back">${arrow("M14.5 5.5 8 12l6.5 6.5")}</button><span>Drag a page to turn it</span><button type="button" class="sky-turn" id="bkNext" aria-label="Next page">${arrow("M9.5 5.5 16 12l-6.5 6.5")}</button></div>`;
     air.clear();
     leaves = $$(".bk-leaf", box);
     at = again ? Math.min(at, top()) : 0;
     place();
     realPhotos.hydrate(box);
+    find();
     if (!wired) wire(box);
     // It opens by itself the first time it comes into view
     if (!opened && !calm()) {
@@ -267,9 +276,25 @@ const book = (() => {
       eye.observe($(".bk-stage", box));
     }
   }
+  // Turn to a cafe's page, now or once the book has been drawn again
+  function find() {
+    const i = wanted ? shown.findIndex(e => e.c.id === wanted && !e.sample) : -1;
+    if (i < 0) return;
+    wanted = "";
+    opened = true;
+    $("#bkBook").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "center" });
+    setTimeout(() => go(spread(i)), calm() ? 0 : 500);
+  }
+  function open(id) {
+    const i = currentUser().favs.indexOf(id);
+    if (i < 0 || i >= MOST) return false;
+    wanted = id;
+    render();
+    return true;
+  }
   function soon() {
     clearTimeout(timer);
     timer = setTimeout(render, 700);
   }
-  return { render, soon };
+  return { render, open, soon };
 })();
