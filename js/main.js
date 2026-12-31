@@ -11,6 +11,7 @@ finder.start();
 openNow.start();
 brew.ring();
 brew.touches();
+play.start();
 HL.inject(document);
 drawCups($("#cups"));
 bind();

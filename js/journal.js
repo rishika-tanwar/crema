@@ -105,6 +105,7 @@ function saveMemory(id, patch) {
   me.memories = me.memories || {};
   me.memories[id] = Object.assign(memoryOf(me, id), patch);
   saveUsers(all);
+  book.soon();
 }
 
 // Shrink a photo to at most 1200px on the long side, as a JPEG.
@@ -266,6 +267,7 @@ function renderFavourites() {
   var u = currentUser(),
     grid = $("#favGrid");
   if (typeof suggest !== "undefined") suggest.render();
+  book.render();
   $$("#journalSwitch button").forEach(function (b) {
     b.classList.toggle("active", b.dataset.js === journalTab);
   });

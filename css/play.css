@@ -1,0 +1,155 @@
+/* ==========================================================================
+   Crema · play.css
+   The Swipe page, buttons that fill with coffee, the scroll line (js/play.js)
+   ========================================================================== */
+:root {
+  /* A warm, easy to read serif for small personal touches only. Headings and text keep their fonts. */
+  --warm: "Averia Serif Libre", Georgia, serif;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='12' preserveAspectRatio='none' viewBox='0 0 80 12'%3E%3Cpath d='M0 6C13 0 27 0 40 6s27 6 40 0v6.500H0Z'/%3E%3C/svg%3E");
+}
+
+/* ---------- Buttons fill with coffee ---------- */
+.btn-primary, .btn-cream { position: relative; overflow: hidden; isolation: isolate; transition: background-color .2s, color .3s, translate .25s ease-out; }
+.btn-primary::before, .btn-cream::before {
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -12px; bottom: 0;
+  background: #5b3a2d;
+  -webkit-mask: var(--wave) 0 0 / 80px 12px repeat-x, linear-gradient(#000 0 0) 0 11.5px / 100% 100% no-repeat;
+  mask: var(--wave) 0 0 / 80px 12px repeat-x, linear-gradient(#000 0 0) 0 11.5px / 100% 100% no-repeat;
+  transform: translateY(103%); transition: transform .65s cubic-bezier(.3, .7, .3, 1);
+}
+.btn-primary:active::before, .btn-cream:active::before { transform: none; animation: slosh 1.2s linear infinite; }
+.btn-primary:active, .btn-cream:active { color: var(--milk); }
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover::before, .btn-cream:not(:disabled):hover::before { transform: none; animation: slosh 1.2s linear infinite; }
+  .btn-primary:not(:disabled):hover, .btn-cream:not(:disabled):hover { color: var(--milk); }
+  .btn-cream:hover { background: var(--milk); }
+}
+@keyframes slosh { to { -webkit-mask-position: 80px 0, 0 11.5px; mask-position: 80px 0, 0 11.5px; } }
+
+/* ---------- The line under the top bar ---------- */
+.sip { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; overflow: hidden; pointer-events: none; }
+.sip i { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--caramel); transform: translateX(-100%); }
+
+/* ---------- A photo on its way from its card to the cafe's page ---------- */
+.fly { position: fixed; z-index: 1001; margin: 0; object-fit: cover; pointer-events: none; box-shadow: var(--shadow-lg); }
+
+/* ---------- Swipe ---------- */
+#page-swipe { max-width: 1120px; padding-top: 24px; }
+.sw-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+.sw-head h1 { font-size: 36px; margin-bottom: 6px; }
+.sw { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 24px 56px; margin-top: 18px; }
+.sw-left { display: grid; justify-items: center; gap: 20px; min-width: 0; }
+.deck { position: relative; width: 330px; max-width: 78vw; height: min(432px, 100vh - 380px); min-height: 292px; perspective: 1100px; perspective-origin: 50% 20%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.sw-card {
+  --yes: 0; --no: 0;
+  position: absolute; inset: 0; display: flex; flex-direction: column; padding: 10px 10px 16px; overflow: hidden;
+  border-radius: 20px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-up);
+  transform: translate3d(calc(var(--i) * 15px), calc(var(--i) * 27px), calc(var(--i) * -60px)) rotateZ(calc(var(--i) * 2.6deg));
+  transition: transform .55s var(--ease);
+}
+.sw-card.top { cursor: grab; }
+.sw-card.held { cursor: grabbing; transition: none; }
+.sw-card:not(.top):not(.gone) .sw-text { opacity: .35; }
+.sw-text { transition: opacity .4s; }
+.sw-card:focus-visible { outline: 3px solid rgb(var(--focus)); outline-offset: 3px; }
+.deck.dealt .sw-card { animation: dealt .6s var(--ease) backwards; animation-delay: calc((3 - var(--i)) * 70ms); }
+@keyframes dealt { from { opacity: 0; transform: translate3d(0, -70px, -240px) rotateX(38deg); } }
+.sw-photo { position: relative; flex: 1; min-height: 0; border-radius: 13px; overflow: hidden; }
+.sw-photo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.sw-text { padding: 14px 8px 0; }
+.sw-text b, .sw-end b { display: block; font: 400 26px/1.1 var(--logo); text-wrap: balance; }
+.sw-place { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 14.5px; color: var(--ink-2); }
+.sw-place svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
+.sw-text p { margin: 8px 0 0; font: 400 17px/1.35 var(--warm); color: var(--ink); }
+.sw-says { position: absolute; top: 26px; padding: 7px 13px; border-radius: 8px; font: 700 19px/1.2 var(--warm); color: var(--milk); }
+.sw-says.keep { left: 24px; rotate: -7deg; background: #40503b; opacity: var(--yes); }
+.sw-says.next { right: 24px; rotate: 7deg; background: #40291f; opacity: var(--no); }
+.sw-end { align-items: center; justify-content: center; gap: 12px; padding: 32px; text-align: center; }
+.sw-end svg { width: 46px; height: 46px; fill: none; stroke: var(--caramel); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sw-end .btn { flex: none; }
+.sw-end p { margin: 0 0 6px; color: var(--ink-2); }
+.sw-card.sw-end:not(.top) > * { opacity: 0; }
+
+.sw-acts { display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 34px; }
+.sw-acts .btn { min-width: 118px; }
+.sw-acts svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.sw-acts .btn:disabled { opacity: .45; cursor: default; }
+.sw-acts #swUndo { min-width: 46px; padding: 0; }
+
+.sw-count { min-height: 22px; margin-top: -8px; font: 400 16px/22px var(--warm); color: var(--ink-2); }
+
+.sw-right { display: grid; justify-items: center; gap: 18px; text-align: center; }
+.dial { --d: 300px; position: relative; width: var(--d); height: var(--d); }
+.dial-cup { position: absolute; inset: 17%; border: 0; padding: 0; background: none; cursor: grab; touch-action: none; }
+.dial-cup.held { cursor: grabbing; }
+.dial-cup svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dial-cup .cup { transform-origin: 100px 100px; transform: rotate(var(--turn, 0deg)); transition: transform .75s cubic-bezier(.3, 1.5, .5, 1); }
+.dial-cup .milk { transform-origin: 100px 100px; transform: rotate(calc(var(--turn, 0deg) * 1.7)); transition: transform 2s cubic-bezier(.2, .8, .2, 1); }
+.dial-cup.held .cup { transition: none; }
+.dial-cup.held .milk { transition-duration: .5s; }
+#dialMoods button {
+  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; padding: 0; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--ink-2);
+  transform: rotate(var(--at)) translateY(calc(var(--d) / -2 + 23px)) rotate(calc(var(--at) * -1));
+  transition: background-color .3s, color .3s, scale .4s var(--ease);
+}
+#dialMoods button:hover { color: var(--ink); scale: 1.08; }
+#dialMoods button[aria-checked="true"] { background: #5b3a2d; border-color: #5b3a2d; color: var(--milk); scale: 1.16; }
+#dialMoods svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dial-says b { display: block; font: 600 27px/1.2 var(--display); }
+.dial-says span { font: 400 18px/1.4 var(--warm); color: var(--ink-2); }
+
+.sw-kept { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 12px; color: var(--ink); text-decoration: none; font: 400 17px/1.3 var(--warm); }
+.sw-kept:hover { background: rgb(var(--shade) / .07); }
+[data-theme="dark"] .sw-kept:hover { background: rgb(var(--milk-rgb) / .08); }
+.glass { --full: 0; position: relative; flex: none; width: 34px; height: 44px; border: 2px solid var(--caramel); border-top: 0; border-radius: 3px 3px 10px 10px; overflow: hidden; }
+.glass i {
+  position: absolute; left: 0; right: 0; top: 0; height: 100%; background: #6b4637;
+  -webkit-mask: var(--wave) 0 0 / 34px 6px repeat-x, linear-gradient(#000 0 0) 0 5.5px / 100% 100% no-repeat;
+  mask: var(--wave) 0 0 / 34px 6px repeat-x, linear-gradient(#000 0 0) 0 5.5px / 100% 100% no-repeat;
+  transform: translateY(calc(100% - var(--full) * 88%)); transition: transform 1s cubic-bezier(.3, 1.5, .5, 1);
+}
+[data-theme="dark"] .glass i { background: #a97b5d; }
+.glass.drip i { animation: ripple .45s linear 3; }
+@keyframes ripple { to { -webkit-mask-position: 34px 0, 0 5.5px; mask-position: 34px 0, 0 5.5px; } }
+
+.sw-go { text-decoration: none; }
+#page-swipe .city-pick > span:first-child { flex: none; }
+
+/* Small personal lines elsewhere */
+.mood-line, .cp-tag { font-family: var(--warm); }
+
+@media (max-width: 760px) {
+  #page-swipe { padding-top: 16px; }
+  .sw-head { gap: 10px; }
+  .sw-head h1 { font-size: 28px; }
+  .sw-head { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .sw-head > div { display: contents; }
+  .sw-head h1 { grid-column: 1 / -1; margin: 0; }
+  .sw-head p { margin: 0; font-size: 14.5px; line-height: 1.4; }
+  .sw-head .city-pick > span:first-child { display: none; }
+  .sw-head .city-pick .li { left: 14px; }
+  .toolbar-right .sw-go { grid-column: 1 / -1; }
+  .sw { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+  .deck { width: 262px; height: 292px; }
+  .sw-count { display: none; }
+  .sw-right { grid-template-columns: auto 1fr; gap: 6px 18px; justify-items: start; text-align: left; }
+  .sw-right .dial { grid-row: 1 / 3; }
+  .dial-says { align-self: end; }
+  .dial-says b { font-size: 22px; }
+  .dial-says span { font-size: 16px; }
+  .sw-kept { align-self: start; padding: 4px 8px 4px 0; font-size: 16px; }
+  #dialMoods button { width: 40px; height: 40px; margin: -20px; transform: rotate(var(--at)) translateY(calc(var(--d) / -2 + 20px)) rotate(calc(var(--at) * -1)); }
+  #dialMoods svg { width: 20px; height: 20px; }
+  .sw-text b, .sw-end b { font-size: 23px; }
+  .sw-end { gap: 8px; padding: 16px 20px; font-size: 14.5px; }
+  .sw-end svg { width: 34px; height: 34px; }
+  .sw-text p { font-size: 16px; }
+  .sw-left { gap: 10px; }
+  .dial { --d: 196px; }
+  .sw-acts .btn { min-width: 104px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary::before, .btn-cream::before { transition: none; animation: none !important; }
+  .sw-card, .deck.dealt .sw-card, .dial-cup .cup, .dial-cup .milk, .glass i { transition: none; animation: none !important; }
+}

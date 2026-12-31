@@ -9,7 +9,7 @@ function currentPage() {
   if (p.indexOf("/cafe/") === 0) return "explore";
   if (p.indexOf("/pass/") === 0) return "pass";
   return (
-    { "/": "home", "/explore": "explore", "/favourites": "favourites", "/pass": "pass" }[p] ||
+    { "/": "home", "/explore": "explore", "/swipe": "swipe", "/favourites": "favourites", "/pass": "pass" }[p] ||
     (p === "/inbox" && typeof inbox !== "undefined" && inbox.isAdmin() ? "inbox" : "home")
   );
 }
@@ -54,6 +54,7 @@ function route() {
   closeDrawer(true);
   if (page === "home") openNow.render();
   if (page === "explore") renderExplore();
+  if (page === "swipe") play.swipe();
   if (page === "favourites") renderFavourites();
   if (page === "inbox" && typeof inbox !== "undefined") inbox.render();
   observeReveals();
@@ -69,6 +70,8 @@ function route() {
   document.title =
     page === "explore"
       ? "Cafes in " + state.city + " · Crema"
+      : page === "swipe"
+        ? "Swipe through cafes · Crema"
       : page === "favourites"
         ? "My cafe journal · Crema"
         : page === "pass"

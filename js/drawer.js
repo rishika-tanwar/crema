@@ -66,6 +66,7 @@ function showDrawer() {
   $("#drawer").setAttribute("aria-hidden", "false");
   $("#scrim").hidden = false;
   $("#drawer").scrollTop = 0;
+  play.fly();
   // An open cafe gets its own step in the browser's history, so the phone's Back
   // button closes the cafe and leaves you on Explore instead of leaving the page.
   if (!(history.state && history.state.crDrawer)) {
