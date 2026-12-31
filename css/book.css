@@ -1,22 +1,11 @@
 /* ==========================================================================
    Crema · book.css
-   The journal as a book with pages that curl (js/book.js), in three looks
+   The journal as a book with pages that curl (js/book.js)
    ========================================================================== */
 .book-home {
   margin-top: 22px;
-  /* Novel: a classic bound book */
   --page: #fbf5ea; --rule: #e3d5bf; --write: #35231b; --soft: #6d4c3c; --cover: #4b2f25; --spine: #38221a; --foil: #d9b46f;
   --head: 600 38px/1.02 "Cormorant Garamond", Georgia, serif; --body: 500 23px/1.5 "Cormorant Garamond", Georgia, serif; --small: 600 18px/1.35 "Cormorant Garamond", Georgia, serif;
-}
-/* Typewriter: brown paper, taped photos */
-.book-home[data-look="typed"] {
-  --page: #ecdcc2; --rule: #d3bd9a; --write: #33251c; --soft: #5f4534; --cover: #a98258; --spine: #8a6742; --foil: #33251c;
-  --head: 700 26px/1.2 "Courier Prime", "Courier New", monospace; --body: 400 17.5px/1.75 "Courier Prime", "Courier New", monospace; --small: 400 15px/1.45 "Courier Prime", "Courier New", monospace;
-}
-/* Magazine: big headlines, photos to the edge of the page */
-.book-home[data-look="magazine"] {
-  --page: #fffaf3; --rule: #eadfce; --write: #2b1d16; --soft: #5f4f45; --cover: #40503b; --spine: #32402e; --foil: #fffaf3;
-  --head: 700 41px/1.02 "Playfair Display", Georgia, serif; --body: 400 17px/1.7 "Inter", system-ui, sans-serif; --small: 500 14.5px/1.45 "Inter", system-ui, sans-serif;
 }
 .bk-stage { overflow-x: clip; padding: 26px 0 40px; margin: 0 -16px; perspective: 1900px; perspective-origin: 50% 24%; }
 .bk {
@@ -72,29 +61,11 @@
 .bk-photo > span { position: relative; display: block; height: 100%; overflow: hidden; }
 .bk-photo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
-[data-look="typed"] .bk-photo { padding: 9px; height: 84%; margin-top: 7%; rotate: 1.6deg; }
-[data-look="typed"] .bk-photo::before, [data-look="typed"] .bk-photo::after { content: ""; position: absolute; z-index: 1; top: -13px; width: 84px; height: 27px; background: rgb(250 240 214 / .8); box-shadow: 0 1px 3px rgb(43 29 22 / .18); }
-[data-look="typed"] .bk-photo::before { left: -26px; rotate: -32deg; }
-[data-look="typed"] .bk-photo::after { right: -26px; rotate: 30deg; }
-[data-look="typed"] .bk-cover b { font-size: 29px; }
-[data-look="typed"] .bk-stamp { border-radius: 8px; outline: 0; height: 70px; border-color: #7c3b32; color: #7c3b32; }
-[data-look="typed"] .bk-stamp b { font-size: 26px; }
-[data-look="magazine"] .bk-photo, [data-look="magazine"] .bk-one .bk-photo { position: absolute; inset: 0; width: auto; height: auto; margin: 0; padding: 0; background: none; box-shadow: none; rotate: none; }
-[data-look="magazine"] .bk-stamp { place-content: end; width: auto; height: auto; border: 0; outline: 0; rotate: none; opacity: 1; text-align: right; }
-[data-look="magazine"] .bk-stamp b { font-size: 46px; }
-[data-look="magazine"] .bk-mark-ring { display: none; }
-[data-look="magazine"] .bk-cover::before { border: 0; box-shadow: none; }
 
 .bk-turns { display: flex; align-items: center; justify-content: center; gap: 14px; font: 400 16px var(--sans); color: var(--ink-2); }
 .bk-turns .sky-turn { border-color: rgb(var(--shade) / .3); color: var(--ink); }
 .bk-turns .sky-turn:disabled { opacity: .4; cursor: default; }
 [data-theme="dark"] .bk-turns .sky-turn { border-color: rgb(var(--milk-rgb) / .34); }
-.bk-looks { display: flex; justify-content: center; gap: 10px; margin: 18px 0 6px; }
-.bk-looks button { height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); }
-.bk-looks button[aria-pressed="true"] { border-color: var(--caramel); box-shadow: 0 0 0 1px var(--caramel); }
-.look-novel { font: 700 20px "Cormorant Garamond", Georgia, serif; }
-.look-typed { font: 700 15px "Courier Prime", monospace; }
-.look-magazine { font: 700 16px "Playfair Display", Georgia, serif; }
 
 /* Phones: one page at a time, bound on the left */
 @media (max-width: 760px) {
@@ -102,26 +73,17 @@
   .bk, .bk[data-at="shut"] { width: min(320px, 100% - 60px); height: 468px; transform: rotateX(5deg); }
   .bk-board, .bk-leaf, .bk-curl { left: 0; width: 100%; }
   .bk-page { padding: 24px 24px 20px 28px; }
-  .bk-photo, [data-look="typed"] .bk-photo { width: 190px; height: 172px; margin: 4px auto 18px; padding: 8px 8px 22px; }
-  [data-look="typed"] .bk-photo { padding: 7px; }
+  .bk-photo { width: 190px; height: 172px; margin: 4px auto 18px; padding: 8px 8px 22px; }
   .bk-page h3 { font-size: 28px; }
-  [data-look="typed"] .bk-page h3 { font-size: 21px; }
   .bk-one .bk-where { margin-top: 4px; }
   .bk-one .bk-note { margin-top: 8px; font-size: 19px; line-height: 1.35; -webkit-line-clamp: 3; }
-  [data-look="typed"] .bk-one .bk-note { font-size: 15px; line-height: 1.5; }
-  [data-look="magazine"] .bk-one .bk-note { font-size: 15px; line-height: 1.5; }
   .bk-one .bk-stars { margin-top: 8px; }
   .bk-one .bk-sample { position: absolute; top: 14px; right: 14px; z-index: 2; margin: 0; }
   .bk-one .bk-mark-ring { display: none; }
   .bk-one .bk-num { left: auto; right: 24px; bottom: 18px; }
   .bk-one .bk-stamp { top: 196px; right: 18px; bottom: auto; width: 74px; height: 74px; font-size: 11px; }
-  .bk-one .bk-stamp b, [data-look="typed"] .bk-one .bk-stamp b { font-size: 23px; }
-  [data-look="typed"] .bk-one .bk-stamp { height: 58px; }
-  [data-look="magazine"] .bk-one .bk-photo { inset: 0 0 auto; height: 218px; }
-  [data-look="magazine"] .bk-one > div { padding-top: 204px; }
-  [data-look="magazine"] .bk-one .bk-stamp { top: auto; bottom: 16px; right: auto; left: 28px; width: auto; height: auto; display: flex; gap: 6px; align-items: baseline; }
+  .bk-one .bk-stamp b { font-size: 23px; }
   .bk-one h3 { max-width: 210px; }
-  [data-look="magazine"] .bk-one h3 { max-width: none; }
   .bk-link { margin-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .bk { transition: none; } }

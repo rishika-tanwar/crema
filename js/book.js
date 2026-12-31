@@ -4,7 +4,7 @@
      book.render()  draws it on the journal page: a cover, a list, then a spread for each cafe
      book.soon()    redraws it a moment after a note, rating or date changes
    Drag a page, tap a side, use the arrows or the arrow keys. On phones it shows one page at a time.
-   Three looks (data-look): novel, typed, magazine. Before anything is saved, it opens with example pages, marked as examples.
+   Before anything is saved, it opens with example pages, marked as examples.
    Styles are in css/book.css.
    ========================================================================== */
 const book = (() => {
@@ -12,8 +12,6 @@ const book = (() => {
   const arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const NOTES = ["Got the window seat. Stayed for a second cup.", "Came for the coffee, stayed for the feeling.", "Bring a friend next time, and an empty stomach."];
   let at = 0, leaves = [], made = "", single = false, timer, wired = false, opened = false;
-  const LOOKS = [["novel", "Novel"], ["typed", "Typewriter"], ["magazine", "Magazine"]];
-  const look = () => { const l = store.get("bookLook", "novel"); return LOOKS.some(x => x[0] === l) ? l : "novel"; };
 
   const small = matchMedia("(max-width: 760px)");
   const stamp = d => {
@@ -159,12 +157,6 @@ const book = (() => {
     box.addEventListener("click", e => {
       const open = e.target.closest("[data-bk-open]"), to = e.target.closest("[data-bk-to]"), write = e.target.closest("[data-bk-write]");
       if (box.dataset.moved) return e.preventDefault();
-      const pickLook = e.target.closest("[data-look]:not(#book)");
-      if (pickLook) {
-        store.set("bookLook", (box.dataset.look = pickLook.dataset.look));
-        $$("[data-look]", box).forEach(b => b.setAttribute("aria-pressed", b === pickLook));
-        return;
-      }
       if (open) return openCafe(open.dataset.bkOpen);
       if (to) return go(spread(+to.dataset.bkTo));
       if (write) {
@@ -253,9 +245,7 @@ const book = (() => {
     else for (let i = 0; i < all.length; i += 2) html.push(face(all[i], "front") + face(all[i + 1], "back"));
     box.innerHTML = `
       <div class="bk-stage"><div class="bk" id="bkBook" data-at="shut"><div class="bk-board"></div>${html.map(h => `<div class="bk-leaf">${h}</div>`).join("")}</div></div>
-      <div class="bk-turns"><button type="button" class="sky-turn" id="bkBack" aria-label="Page back">${arrow("M14.5 5.5 8 12l6.5 6.5")}</button><span>Drag a page to turn it</span><button type="button" class="sky-turn" id="bkNext" aria-label="Next page">${arrow("M9.5 5.5 16 12l-6.5 6.5")}</button></div>
-      <div class="bk-looks" role="group" aria-label="How the book looks">${LOOKS.map(([k, name]) => `<button type="button" data-look="${k}" class="look-${k}" aria-pressed="${look() === k}">${name}</button>`).join("")}</div>`;
-    box.dataset.look = look();
+      <div class="bk-turns"><button type="button" class="sky-turn" id="bkBack" aria-label="Page back">${arrow("M14.5 5.5 8 12l6.5 6.5")}</button><span>Drag a page to turn it</span><button type="button" class="sky-turn" id="bkNext" aria-label="Next page">${arrow("M9.5 5.5 16 12l-6.5 6.5")}</button></div>`;
     air.clear();
     leaves = $$(".bk-leaf", box);
     at = again ? Math.min(at, top()) : 0;

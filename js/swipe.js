@@ -2,8 +2,8 @@
    Crema · swipe.js
    Sip & Swipe: a room behind frosted glass where you find a cafe by swiping.
      swipe.open()   draws the page and deals the cafes
-   Turn the cup to a mood (after Scrolltide's Detent Dial). That mood's cafes stand on a ring
-   that turns in 3D (after Vengeance UI's Cylinder Carousel). Swipe the front one right to keep
+   Turn the cup to a mood (after Scrolltide's Detent Dial). That mood's cafes curve round you
+   in 3D and turn (after Vengeance UI's Cylinder Carousel). Swipe the front one right to keep
    it (after Skiper UI's Card swipe carousel), left for the next, or drag the others to spin.
    Kept cafes drop into the glass (js/tumbler.js). From two up, "Help me choose" puts them
    head to head, and the list can be sent to a friend.
@@ -11,7 +11,7 @@
    ========================================================================== */
 const swipe = (() => {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const STEP = 360 / MOODS.length, SLOTS = 10, FEW = 6, TURN = 360 / SLOTS;
+  const STEP = 360 / MOODS.length, SLOTS = 8, FEW = 6;
   let built = false, mood = 0, turn = 0, city = "", deck = [], glass;
   const wish = () => (((currentUser() || {}).wish || []).map(cafeById).filter(Boolean));
 
@@ -41,8 +41,8 @@ const swipe = (() => {
     });
     turnable($("#dialCup"));
     glass = tumbler($("#swGlass"));
-    $("#swWheel").innerHTML = Array.from({ length: SLOTS }, (_, i) =>
-      `<div class="sw-slot" style="--a:${i * TURN}deg"><article class="sw-card"></article><i class="sw-back" aria-hidden="true">${LI("cup")}</i></div>`).join("");
+    $("#swWheel").innerHTML = Array.from({ length: SLOTS }, () =>
+      `<div class="sw-slot"><article class="sw-card"></article></div>`).join("");
     slots = $$(".sw-slot");
     spinnable($("#swRing"));
     $("#swNext").onclick = () => go(Math.round(goal) + 1);
@@ -153,20 +153,25 @@ const swipe = (() => {
       <div class="sw-text">
         <b>${esc(c.name)}</b>
         <span class="sw-place">${ICON.star}${ratingLabel(c)} · ${esc(c.area)}</span>
-        <p>${dish ? "Try the " + esc(dish) : esc(hoursLine(c))}</p>
+        <div class="sw-dish"><p>${dish ? "Try the " + esc(dish) : esc(hoursLine(c))}</p></div>
       </div>
       <i class="sw-says">Keep it</i><i class="sw-badge">${ICON.bookmark}</i>`;
   }
   // Each place on the ring shows the cafe nearest to it, changed while it's round the back
   function paintRing() {
-    $("#swWheel").style.setProperty("--turn", (-pos * TURN).toFixed(3) + "deg");
-    const mid = front();
+    const mid = front(), n = deck.length, w = $("#swWheel").offsetWidth;
     slots.forEach((s, i) => {
       const k = i + SLOTS * Math.round((mid - i) / SLOTS), c = cafeAt(k), card = s.firstChild;
-      const off = Math.min(1, Math.abs(k - pos) / 2.5);
-      s.style.setProperty("--off", off.toFixed(2));
+      // They curve round you like a gallery wall: the front one flat, the others turned in and further back
+      const d = k - pos, a = Math.abs(d), one = Math.min(a, 1), more = Math.max(0, a - 1), side = Math.sign(d);
+      const edge = n === 2 && d > 0 ? 1.5 : Math.min(2.5, n / 2), seen = Math.max(0, Math.min(1, (edge - a) / 0.5)); // never the same cafe twice
       s.dataset.k = k;
-      s.classList.toggle("far", Math.abs(k - pos) > Math.min(SLOTS / 4, deck.length / 2));
+      s.style.transform = `translateX(${(side * (one * 0.98 + more * 0.72) * w).toFixed(1)}px) perspective(1100px) translateZ(${(-one * 110 - more * 90).toFixed(1)}px) rotateY(${(-side * (one * 24 + more * 12)).toFixed(2)}deg)`;
+      s.style.zIndex = 20 - Math.round(a * 4);
+      s.style.opacity = seen.toFixed(2);
+      s.style.visibility = seen ? "" : "hidden";
+      s.style.setProperty("--off", Math.min(1, a / 2).toFixed(2));
+      s.style.setProperty("--slide", (Math.max(-2, Math.min(2, d)) * -4).toFixed(2) + "%");
       if (c && s.dataset.id !== c.id) {
         s.dataset.id = c.id;
         card.innerHTML = cardFor(c);
@@ -291,7 +296,7 @@ const swipe = (() => {
         hold.card.style.setProperty("--yes", Math.min(1, x / 90));
       } else {
         hold.seen = hold.seen.concat([[performance.now(), e.clientX]]).slice(-5);
-        pos = hold.at - hold.dx / (hold.card ? 230 : 210);
+        pos = hold.at - hold.dx / $("#swWheel").offsetWidth;
         paintRing();
       }
     });
@@ -323,9 +328,7 @@ const swipe = (() => {
       if (box.dataset.moved || whirl) return;
       const s = e.target.closest(".sw-slot");
       if (s && s.classList.contains("front")) return openCafe(s.dataset.id);
-      // A card beside it: bring it round
-      const r = box.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, w = $("#swWheel").offsetWidth;
-      if (Math.abs(x) > w / 2) go(Math.round(goal) + Math.sign(x) * (Math.abs(x) > w * 1.45 ? 2 : 1));
+      if (s) go(+s.dataset.k); // a card beside it: bring it round
     });
     box.addEventListener("keydown", e => {
       if ((e.key === "Enter" || e.key === " ") && e.target.matches(".front .sw-card")) {
