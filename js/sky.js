@@ -1,12 +1,12 @@
 /* ==========================================================================
    Crema · sky.js
-   The sky over Crema, by the visitor's own clock: the sun climbs in the morning,
-   sinks in the evening, and the moon is out at night. All of it is made of grains.
+   The sky over Crema, by the visitor's own clock: an open sky by day,
+   and the moon from "Good evening" until morning. All of it is made of grains.
      sky.make(canvas, opts)   a sky in a canvas; with opts.land, grains also gather
                               into a city's landmark, in 3D
      sky.home()               the scene above the city tiles on the home page
      sky.band(art)            the sky behind "Cafes in ..." on Explore
-   Drawn with plain WebGL. Without it, a simple sun or moon is drawn in CSS.
+   Drawn with plain WebGL. Without it, a simple moon is drawn in CSS.
    Styles are in css/sky.css.
    ========================================================================== */
 const sky = (() => {
@@ -21,14 +21,14 @@ const sky = (() => {
   const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const wrap = h => ((h % 24) + 24) % 24;
 
-  // Where the sun or moon is (0 to 1 across the sky, and how high), and what the light is like
+  // The moon is out from "Good evening" until morning; by day the landmark has the sky to itself.
+  // Where the moon is (0 to 1 across the sky, and how high), and what the light is like
   function at(hour) {
-    const h = wrap(hour), sun = h >= 5.5 && h < 18.75;
-    const x = sun ? (h - 5.5) / 13.25 : wrap(h - 18.75) / 10.75;
+    const h = wrap(hour), late = wrap(h - 17), moon = late < 12, x = moon ? 0.08 + (late / 12) * 0.84 : (h - 5) / 12;
     return {
-      sun, x, high: Math.sin(Math.PI * x),
-      night: h < 12 ? 1 - smooth(h, 4.8, 6.6) : smooth(h, 18.2, 20),
-      glow: h < 12 ? smooth(h, 4.8, 6.2) * (1 - smooth(h, 6.4, 8.6)) : smooth(h, 16, 18.2) * (1 - smooth(h, 18.4, 20)),
+      moon, x, high: moon ? Math.sqrt(Math.sin(Math.PI * x)) * smooth(late, -0.15, 0.3) * (1 - smooth(late, 11.7, 12)) : 0,
+      night: h < 12 ? 1 - smooth(h, 4.8, 6.6) : smooth(h, 16.1, 18),
+      glow: h < 12 ? smooth(h, 4.8, 6.2) * (1 - smooth(h, 6.4, 8.6)) : smooth(h, 15.2, 16.8) * (1 - smooth(h, 17, 18.4)),
       hello: h < 5 ? "Late night in" : h < 12 ? "Good morning from" : h < 17 ? "Good afternoon from" : h < 21 ? "Good evening from" : "Late night in"
     };
   }
@@ -71,7 +71,7 @@ const sky = (() => {
       gl_PointSize *= 1. - rise * .7;
       tone = s.z; lit = s.w;
       if (land > .5) {
-        tone = mix(was.x, s.z, left) * (1. + clamp(p.x * light.x, -1., 1.) * .16) + glint * .3; // brighter on the sun's side
+        tone = mix(was.x, s.z, left) * (1. + clamp(p.x * light.x, -1., 1.) * .16) + glint * .3; // brighter on the lit side
         lit = mix(was.y, s.w, left);
       }
       if (ball > .5) {
@@ -99,16 +99,6 @@ const sky = (() => {
       pos.set(p, i * 3);
       const pit = pits.some(([x, py, z, size]) => Math.hypot(p[0] - x, p[1] - py, p[2] - z) < size);
       seed.set([rnd(), rnd(), (pit ? 0.66 : 0.9) + rnd() * 0.1, 0], i * 4);
-    }
-    return { a: pos, b: pos, seed, n };
-  }
-  // The light around the sun: loose grains, fewer further out
-  function halo(n) {
-    const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4);
-    for (let i = 0; i < n; i++) {
-      const far = rnd() ** 1.8, r = 1.1 + far * 1.15, a = rnd() * 6.283;
-      pos.set([Math.cos(a) * r, Math.sin(a) * r, 0], i * 3);
-      seed.set([rnd(), rnd(), 0.75 * (1 - far) + 0.06, 0], i * 4);
     }
     return { a: pos, b: pos, seed, n };
   }
@@ -217,7 +207,7 @@ const sky = (() => {
         ["a", "b", "seed"].forEach(n => fill(c, n));
         return c;
       };
-      parts = { sun: load(ball(small ? 5000 : 9000)), moon: load(ball(small ? 5000 : 9000, true)), halo: load(halo(700)), stars: load(stars(small ? 90 : 190)) };
+      parts = { moon: load(ball(small ? 5000 : 9000, true)), stars: load(stars(small ? 90 : 190)) };
       if (land) {
         const flat = new Float32Array(N * 3), seed = new Float32Array(N * 4);
         for (let i = 0; i < N; i++) {
@@ -346,11 +336,9 @@ const sky = (() => {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       if (s.night > 0.05) stretch(w, h, p, dpr, s, air);
-      const rosy = 1 - smooth(s.high, 0.1, 0.65), disc = s.sun ? mix(DAY, ROSE, rosy * 0.55) : MOON, r = p.r * dpr;
-      if (s.sun) draw(parts.halo, { at: [x, y], scale: r, size: 2.1 * dpr, live: 6, dim: air, bright: disc });
-      draw(s.sun ? parts.sun : parts.moon, {
-        at: [x, y], scale: r, size: 3.2 * dpr, ball: 1, ry: s.sun ? t * 0.12 : Math.sin(t * 0.1) * 0.25, rx: 0.2,
-        light: s.sun ? [0.25, 0.35, 0.95] : [-0.62, 0.3, 0.72], dim: mix(air, disc, s.sun ? 0.62 : 0.2), bright: disc
+      if (s.moon) draw(parts.moon, {
+        at: [x, y], scale: p.r * dpr, size: 3.2 * dpr, ball: 1, ry: Math.sin(t * 0.1) * 0.25, rx: 0.2,
+        light: [-0.62, 0.3, 0.72], dim: mix(air, MOON, 0.2), bright: MOON
       });
       gl.disable(gl.SCISSOR_TEST);
       if (!land) return;
@@ -358,7 +346,7 @@ const sky = (() => {
         k, at: [p.x * dpr, up(p.ground)], scale: p.scale * dpr, size: p.grain * dpr, live: 1,
         ry: Math.sin(t * 0.35) * 0.2 + turn[0] * 0.55, rx: 0.1 - turn[1] * 0.12,
         push: touch ? [touch[0] * dpr, up(touch[1]), 92 * dpr] : null,
-        land: 1, stir, light: [s.sun ? s.x * 2 - 1 : 0.5 - s.x, 0, 0],
+        land: 1, stir, light: [s.moon ? 0.5 - s.x : s.x * 2 - 1, 0, 0],
 dim: ESPRESSO, mid: mix(COFFEE, NIGHT, s.night * 0.12), bright: mix(CREAM, NIGHT, s.night * 0.1), lamp: mix(ESPRESSO, CREAM, Math.max(s.night, s.glow * 0.6))
       });
     }
@@ -397,7 +385,7 @@ dim: ESPRESSO, mid: mix(COFFEE, NIGHT, s.night * 0.12), bright: mix(CREAM, NIGHT
   const plain = (box, s) => {
     box.style.setProperty("--sky-x", s.x.toFixed(3));
     box.style.setProperty("--sky-high", s.high.toFixed(3));
-    box.classList.toggle("is-night", !s.sun);
+    box.classList.toggle("is-night", s.moon);
   };
 
   /* ==================== Home: grains gather into one city after another ==================== */
@@ -497,7 +485,7 @@ dim: ESPRESSO, mid: mix(COFFEE, NIGHT, s.night * 0.12), bright: mix(CREAM, NIGHT
       bandView = make(canvas, {
         paint: (colour, s) => {
           art.style.backgroundColor = colour;
-          art.classList.toggle("is-day", s.sun);
+          art.classList.toggle("is-day", !s.moon);
           if (!bandView.works) plain(art, s);
         },
         // Always in the open sky to the right of the landmark; above it on a phone

@@ -124,7 +124,7 @@ const coffee = (() => {
     $$("svg", art).forEach(old => old.remove());
     art.insertAdjacentHTML("beforeend", `<svg class="band-near" viewBox="0 0 300 140">${monument(state.city)}</svg>
       <svg class="band-birds" viewBox="0 0 120 40"><path d="M6 20q7-9 13 0 7-9 13 0M52 10q5-7 10 0 5-7 10 0M88 26q6-8 11 0 6-8 11 0"/></svg>`);
-    sky.band(art); // the sun or the moon, by the clock
+    sky.band(art); // the moon, from the evening on
   }
 
   /* ---------- "Surprise me", at the end of the home page ---------- */

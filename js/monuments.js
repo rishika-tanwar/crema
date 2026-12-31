@@ -1,7 +1,7 @@
 /* ==========================================================================
    Crema · monuments.js
    The landmark behind "Cafes in ..." on Explore, built up from arches, domes and
-   balconies. The light comes from the right, where the sun and the moon are.
+   balconies. The light comes from the right, where the moon is.
      monument(city)   what goes inside an <svg viewBox="0 0 300 140">
    Tones, lightest to deepest: a b c d; "w" is a window, lit after dark; "l" is a
    fine light line and "k" a fine dark one. Colours are in css/monuments.css.
