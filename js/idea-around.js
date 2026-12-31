@@ -1,6 +1,6 @@
 /* ==========================================================================
    Crema · idea-around.js  ·  "Around your cup" (an idea to try)
-   One hot cup on the home page and on Sip & Swipe. Its steam winds past four things, and each opens
+   One hot cup on Sip & Swipe, under the counter. Its steam winds past four things, and each opens
    a part of Crema.
    To remove it: delete this file, its <script> line in index.html and the
    "Around your cup" part of css/ideas.css.
@@ -44,7 +44,6 @@
     { art: "book", title: "Your cafe journal", line: "The places you loved", go: () => (location.hash = "#/favourites") }
   ].filter(t => t.when !== false);
 
-  // The home page has it, and so does Sip & Swipe, under the counter
   function make(title) {
     const section = document.createElement("section");
     section.className = "around reveal";
@@ -64,6 +63,5 @@
       new IntersectionObserver(seen => section.classList.toggle("ar-hot", seen[0].isIntersecting)).observe(section);
     return section;
   }
-  $("#search").after(make("aroundTitle"));
   $("#swRoom").after(make("swAroundTitle"));
 })();
