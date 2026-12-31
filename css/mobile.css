@@ -149,3 +149,33 @@ h1, h2, h3 { text-wrap: balance; }
   .page-head h1, #page-explore h1, #page-favourites h1, .journal-head h1 { font-size: 28px; line-height: 1.12; }
 
 }
+
+/* Only phones fold the filters, float the Map button and keep a bar under a cafe */
+.filters-btn, .map-open, .d-bar { display: none; }
+
+/* ---------------- Explore on phones: cafes first ---------------- */
+@media (max-width: 760px) {
+  /* Search and one Filters button; the rest opens when asked for */
+  .toolbar-right { grid-template-columns: minmax(0, 1fr) auto; }
+  .toolbar-right input[type=search] { grid-column: 1; }
+  .filters-btn { display: inline-flex; order: -1; height: 46px; }
+  .filters-btn[aria-expanded="true"] { background: var(--crema-fill); border-color: transparent; color: var(--milk); }
+  .toolbar:not(.show-filters) :is(.mood-select, .toolbar-right > :not(#filterInput, .filters-btn)) { display: none; }
+  .show-filters .toolbar-right > :not(#filterInput, .filters-btn) { grid-column: 1 / -1; }
+
+  /* The map waits off screen at full size, so it's ready the moment it's opened */
+  .map-wrap:not(.full) { position: fixed; inset: 0 auto auto -200vw; width: 100vw; height: 100dvh; visibility: hidden; }
+  .map-open {
+    position: fixed; z-index: 700; left: 50%; bottom: calc(var(--tabbar) + 14px); transform: translateX(-50%);
+    display: inline-flex; background: var(--crema-fill); color: var(--milk); box-shadow: var(--shadow-lg);
+  }
+  #results .of-strip { grid-column: 1 / -1; min-width: 0; margin: 14px 0 18px; }
+
+  /* ---------------- A cafe on phones ---------------- */
+  .d-bar {
+    position: sticky; z-index: 3; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line); background: var(--paper);
+  }
+  .d-links > :is(.btn-primary, #dVisit) { display: none; }
+}

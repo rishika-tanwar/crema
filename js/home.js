@@ -39,10 +39,7 @@ function cafeTile(cafe) {
 
 /* ---------------- Home ---------------- */
 function buildHome() {
-  $("#stateSelect").insertAdjacentHTML(
-    "beforeend",
-    allStates().map(s => `<option>${esc(s)}</option>`).join("")
-  );
+  fillCities();
   $("#kindSelect").innerHTML = Object.keys(KINDS)
     .map(k => `<option value="${k}">${k === "all" ? "What's the plan?" : esc(KINDS[k])}</option>`)
     .join("");
@@ -50,16 +47,12 @@ function buildHome() {
   buildCityTiles();
   renderHeroCount();
 
-  $("#stateSelect").addEventListener("change", () => {
-    fillCities();
-    setErr("stateSelect", "");
-    setErr("citySelect", "");
-  });
   $("#citySelect").addEventListener("change", () => setErr("citySelect", ""));
   $("#searchForm").addEventListener("submit", e => {
     e.preventDefault();
     submitSearch();
   });
+  $("#starters").addEventListener("click", openStarter);
   $("#heroCta").addEventListener("click", e => {
     e.preventDefault();
     $("#cities").scrollIntoView({ behavior: "smooth" });
@@ -108,47 +101,73 @@ const cityCount = city => `${plural(cafesIn(city).length, "cafe")} rated 4★+`;
 function renderHeroCount() {
   $("#heroCount").textContent = `${plural(CAFES.length, "cafe")} in ${CITY_LIST.length} cities. Only 4★+ cafes.`;
 }
+// Every city in one list, with its state beside it, so typing "Rajasthan" finds Jaipur too
 function fillCities() {
-  var s = $("#stateSelect").value,
-    sel = $("#citySelect");
-  if (!s) {
-    sel.innerHTML = '<option value="">Pick a state first</option>';
-    sel.disabled = true;
-    return;
-  }
-  var list = citiesIn(s);
+  const sel = $("#citySelect");
+  const chosen = sel.value;
   sel.innerHTML =
     '<option value="">Choose a city</option>' +
-    list
-      .map(function (c) {
-        return "<option>" + esc(c) + "</option>";
-      })
+    CITY_LIST.slice()
+      .sort((a, b) => a.city.localeCompare(b.city))
+      .map(c => `<option value="${esc(c.city)}">${esc(c.city === c.state ? c.city : `${c.city}, ${c.state}`)}</option>`)
       .join("");
-  sel.disabled = false;
-  if (list.length === 1) sel.value = list[0]; // only one city in this state, so pick it
+  sel.value = chosen || (nearMe.status().how === "unknown" ? "" : lastCity());
 }
 function submitSearch() {
-  var s = $("#stateSelect").value,
-    c = $("#citySelect").value,
-    ok = true;
-  if (!s || !citiesIn(s).length) {
-    setErr("stateSelect", "Choose a state first");
-    ok = false;
-  } else setErr("stateSelect", "");
-  if (!c) {
-    setErr("citySelect", s ? "Please choose a city" : "Pick the state first, then the city");
-    ok = false;
-  } else if (citiesIn(s).indexOf(c) < 0) {
-    setErr("citySelect", c + " isn't in " + s);
-    ok = false;
-  } else setErr("citySelect", "");
-  if (!ok) {
-    var bad = $("#searchForm .field.invalid select");
-    if (bad) bad.focus();
+  const city = $("#citySelect").value;
+  if (!city) {
+    setErr("citySelect", "Please choose a city");
+    $("#citySelect").focus();
     return;
   }
-  goExplore(c, $("#kindSelect").value);
+  setErr("citySelect", "");
+  goExplore(city, $("#kindSelect").value);
 }
+
+/* ---------- Quick starts under the search box ----------
+   Near you, the cafe you looked at last, and moods that suit the hour in your city.
+   A new visitor sees three cities instead. */
+const STARTER_MOODS = {
+  romantic: ["candle", "Romantic cafes"],
+  cozy: ["heart", "Cozy dates"],
+  work: ["laptop", "Places to work"],
+  rooftop: ["sunset", "Rooftops"],
+  dessert: ["cake", "Something sweet"],
+  heritage: ["columns", "Old-world cafes"],
+  coffee: ["bean", "Really good coffee"],
+  aesthetic: ["leaf", "Pretty cafes"],
+  budget: ["coin", "Easy on the wallet"]
+};
+function renderStarters() {
+  const here = nearMe.status();
+  const starts = [];
+  const add = (icon, text, data) => starts.push(`<button type="button" ${data}>${LI(icon)}<span>${esc(text)}</span></button>`);
+
+  if (navigator.geolocation) add("pin", here.looking ? "Finding you…" : "Near me", `data-near${here.looking ? " disabled" : ""}`);
+  const last = store.get("recent", []).map(cafeById).filter(Boolean)[0];
+  if (last) add("cup", `Back to ${last.name}`, `data-cafe="${esc(last.id)}"`);
+  if (here.how === "unknown") {
+    ["Jaipur", "Delhi", "Mumbai"].forEach(city => add("map", city, `data-city="${city}" data-kind="all"`));
+  } else {
+    const city = lastCity();
+    openNow
+      .moodsNow()
+      .filter(kind => cafesIn(city).some(c => c.kinds.includes(kind)))
+      .forEach(kind => {
+        const [icon, name] = STARTER_MOODS[kind];
+        add(icon, `${name} in ${city}`, `data-city="${esc(city)}" data-kind="${kind}"`);
+      });
+  }
+  $("#starters").innerHTML = starts.join("");
+}
+function openStarter(e) {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.cafe) openCafe(b.dataset.cafe);
+  else if (b.dataset.city) goExplore(b.dataset.city, b.dataset.kind);
+  else nearMe.locate(false, city => goExplore(city, "all"));
+}
+
 // The city the home page is about: "open right now" and the mood trays
 function setHomeCity(city) {
   store.set("lastCity", city);

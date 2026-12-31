@@ -1603,3 +1603,4 @@ html[data-theme="dark"] .cdrop-item.is-on { color: var(--latte); }
 html[data-theme="dark"] 
 /* A mood with no cafes in this city yet */
 .kind-tabs button.none:not(.active) { opacity: .45; }
+.cdrop-search input::-webkit-search-cancel-button { display: none; }

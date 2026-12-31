@@ -30,6 +30,7 @@ function runSplash(done) {
     if (closed) return;
     closed = true;
     el.classList.add("out");
+    document.documentElement.classList.add("hello"); // the home page fades in, line by line
     document.body.style.overflow = "";
     setTimeout(function () {
       el.hidden = true;

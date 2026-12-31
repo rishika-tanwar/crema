@@ -188,6 +188,10 @@ function bind() {
     state.open = e.target.checked;
     renderResults();
   };
+  $("#filtersBtn").onclick = function () {
+    var on = $(".toolbar").classList.toggle("show-filters");
+    this.setAttribute("aria-expanded", on);
+  };
   $("#soundBtn").onclick = toggleSound;
   bindSound();
   $("#finalPick").onclick = $("#cups").onclick = function () {

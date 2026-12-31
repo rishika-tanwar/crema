@@ -178,6 +178,7 @@ function renderKindPicker() {
       "</button>"
     );
   }).join("");
+  motion.tabLine();
   var sel = $("#moodSelect");
   // One entry per mood name: "romantic" is also called "Cozy date" on the home page, so the
   // list keeps only the kind whose own name matches (cozy) and Romantic stays a tab above.
@@ -245,6 +246,11 @@ function renderMoodNote() {
   }
   el.hidden = false;
 }
+// Phones: the filters fold away behind one button that says how many are on
+function renderFilterCount() {
+  var on = (state.best ? 1 : 0) + (state.open ? 1 : 0) + (state.sort && state.sort !== "best" ? 1 : 0) + (TOP_KINDS.indexOf(state.kind) < 0 ? 1 : 0);
+  $("#filtersBtn").textContent = on ? "Filters (" + on + ")" : "Filters";
+}
 function renderResults() {
   renderMoodNote();
   var list = filtered(),
@@ -272,6 +278,9 @@ function renderResults() {
     (state.best ? ", best only" : "") +
     (state.open ? ", open now" : "") +
     (live.busyCity() === state.city ? ". Checking Google for more…" : "");
+  // On phones the offers sit between the cafes, so real cafes come first
+  var offers = $("#offerStrip");
+  $(".explore-body").before(offers);
   $("#results").innerHTML = list.length
     ? list
         .map(function (c) {
@@ -302,6 +311,9 @@ function renderResults() {
         : '<div class="empty">' +
           ICON.cup +
           '<h3>No cafes match</h3><p>Try another kind of cafe or turn off "Best only".</p></div>';
+  var third = $$("#results .cafe-card")[2];
+  if (third && matchMedia("(max-width: 760px)").matches) third.after(offers);
+  renderFilterCount();
   drawMarkers(list);
   observeReveals();
   realPhotos.hydrate($("#results"));

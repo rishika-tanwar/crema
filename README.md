@@ -35,6 +35,7 @@ It is a plain HTML, CSS and JavaScript web app backed by [Supabase](https://supa
 - **Little touches.** Light and dark themes, an optional cafe jazz soundtrack, and an opening quote.
 
 - **Home page for everyone.** Anyone can look at the home page; a city, mood, cafe or the journal asks for a login first, then carries on there.
+- **One search.** A search box with quick starts under it (near you, your last cafe, moods that suit the hour), or pick a city and a kind of cafe.
 - **Open right now.** Four cafes that suit the hour, in the visitor's city (with their permission) or one they pick.
 - **Mood tables.** Tap a mood and its best cafes open underneath. The eight tables are drawn in `js/tables.js`.
 - **Plan and compare.** Pick a time and send it on WhatsApp or add it to Google Calendar; compare up to three cafes side by side; see what's close by.
@@ -105,6 +106,7 @@ crema/
 │   ├── data.js             hand-picked cities and cafes (add new ones here)
 │   ├── cloud.js            Supabase: accounts, journal, reviews
 │   ├── live.js             Google cafes and city updates
+│   ├── motion.js           how things move: menu lines, rising steam, a cafe opening out of its card
 │   ├── home.js  finder.js  now.js  visit.js  compare.js  explore.js  drawer.js ...
 │   ├── main.js             starts the app
 │   └── vendor/             Leaflet and Supabase libraries

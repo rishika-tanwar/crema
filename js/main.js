@@ -32,8 +32,7 @@ fancySelect($("#sortSelect"), {
   }
 });
 // ...and on the home page search
-fancySelect($("#stateSelect"), { className: "cdrop--field", search: "Search states", hideEmpty: true });
-fancySelect($("#citySelect"), { className: "cdrop--field", hideEmpty: true });
+fancySelect($("#citySelect"), { className: "cdrop--field", search: "Search a city or a state", hideEmpty: true });
 fancySelect($("#kindSelect"), {
   className: "cdrop--field",
   unsetValue: "all",
@@ -49,6 +48,7 @@ fancySelect($("#kindSelect"), {
 });
 renderProfile();
 route();
+motion.start();
 cloud.start(function () {
   if (goToCafeSide()) return; // they moved to the cafe side on another device
   if (cloud.configured()) {

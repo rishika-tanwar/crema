@@ -844,24 +844,7 @@ function refreshLiveViews() {
   renderMoodCounts();
   renderHeroCount();
   openNow.render();
-  var ss = $("#stateSelect");
-  if (ss) {
-    var cur = ss.value,
-      first = ss.options[0] ? ss.options[0].outerHTML : "";
-    ss.innerHTML =
-      first +
-      allStates()
-        .map(function (s) {
-          return "<option>" + esc(s) + "</option>";
-        })
-        .join("");
-    ss.value = cur;
-    if (ss.value === cur && cur) {
-      var cc = $("#citySelect").value;
-      fillCities();
-      $("#citySelect").value = cc;
-    }
-  }
+  fillCities();
   if (currentPage() === "explore") renderExplore();
   else refreshCurrentPage();
   if (cafeOnItsWay) openLinkedCafe();
