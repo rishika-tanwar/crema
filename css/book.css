@@ -72,8 +72,12 @@
 .bk-list button:hover { color: #8a5a3c; }
 .bk-list button span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bk-list i { flex: 1; min-width: 14px; border-bottom: 1.5px dotted var(--soft); opacity: .6; }
-.bk-photo { position: relative; display: block; width: 88%; height: 94%; margin: 2% auto 0; padding: 12px 12px 46px; border: 0; background: #fff; box-shadow: 0 8px 20px rgb(43 29 22 / .22); rotate: -2.2deg; }
-.bk-photo > span { position: relative; display: block; height: 100%; overflow: hidden; }
+/* The photo fills its whole page and runs into the spine */
+.bk-pic { padding: 0; }
+.bk-photo { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; }
+.bk-photo > span { position: absolute; inset: 0; display: block; overflow: hidden; }
+.bk-pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset -22px 0 20px -16px rgb(43 29 22 / .5); }
+.bk-photo .photo-src { inset: auto auto 16px 16px; }
 .bk-photo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
 
@@ -85,10 +89,11 @@
 /* Phones: one page at a time, bound on the left */
 @media (max-width: 760px) {
   .bk-stage { margin: 0 -16px; padding: 18px 0 34px; perspective: 1200px; }
-  .bk, .bk[data-at="shut"] { width: min(320px, 100% - 60px); height: 468px; transform: rotateX(5deg); }
+  .bk, .bk[data-at="shut"] { width: min(320px, 100% - 60px); height: 530px; transform: rotateX(5deg); }
   .bk-board, .bk-leaf, .bk-curl { left: 0; width: 100%; }
   .bk-page { padding: 24px 24px 20px 28px; }
-  .bk-photo { width: 190px; height: 172px; margin: 4px auto 18px; padding: 8px 8px 22px; }
+  .bk-photo { width: calc(100% + 52px); height: 226px; margin: -24px -24px 18px -28px; }
+  .bk-photo .photo-src { inset: 12px auto auto 14px; }
   .bk-page h3 { font-size: 28px; }
   .bk-one .bk-where { margin-top: 4px; }
   .bk-one .bk-note { margin-top: 8px; font-size: 19px; line-height: 1.35; -webkit-line-clamp: 3; }
@@ -96,7 +101,7 @@
   .bk-one .bk-sample { position: absolute; top: 14px; right: 14px; z-index: 2; margin: 0; }
   .bk-one .bk-mark-ring { display: none; }
   .bk-one .bk-num { left: auto; right: 24px; bottom: 18px; }
-  .bk-one .bk-stamp { top: 196px; right: 18px; bottom: auto; width: 74px; height: 74px; font-size: 11px; }
+  .bk-one .bk-stamp { top: 184px; right: 16px; background: var(--page); opacity: 1; bottom: auto; width: 74px; height: 74px; font-size: 11px; }
   .bk-one .bk-stamp b { font-size: 23px; }
   .bk-one h3 { max-width: 210px; }
   .bk-link { margin-top: 4px; }

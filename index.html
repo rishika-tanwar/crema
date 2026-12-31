@@ -41,7 +41,7 @@
   <link rel="stylesheet" href="css/home.css?v=20261231e">
   <link rel="stylesheet" href="css/explore.css?v=20261225r">
   <link rel="stylesheet" href="css/map.css?v=20261225r">
-  <link rel="stylesheet" href="css/drawer.css?v=20261231l">
+  <link rel="stylesheet" href="css/drawer.css?v=20261231m">
   <link rel="stylesheet" href="css/journal.css?v=20261225r">
   <link rel="stylesheet" href="css/share.css?v=20261225r">
   <link rel="stylesheet" href="css/splash.css?v=20261225r">
@@ -51,17 +51,17 @@
   <link rel="stylesheet" href="css/mobile.css?v=20261225r">
   <link rel="stylesheet" href="css/install.css?v=20261225r">
   <link rel="stylesheet" href="css/offers.css?v=20261225r">
-  <link rel="stylesheet" href="css/pass.css?v=20261231l">
+  <link rel="stylesheet" href="css/pass.css?v=20261231m">
   <!-- Ideas to try. Each is one idea-….js file below, and one part of ideas.css -->
   <link rel="stylesheet" href="css/ideas.css?v=20261225r">
   <link rel="stylesheet" href="css/reels.css?v=20261231f">
   <link rel="stylesheet" href="css/coffee.css?v=20261231e">
-  <link rel="stylesheet" href="css/sky.css?v=20261231l">
-  <link rel="stylesheet" href="css/brew.css?v=20261231l">
-  <link rel="stylesheet" href="css/play.css?v=20261231l">
-  <link rel="stylesheet" href="css/swipe.css?v=20261231l">
-  <link rel="stylesheet" href="css/book.css?v=20261231l">
-  <link rel="stylesheet" href="css/desk.css?v=20261231l">
+  <link rel="stylesheet" href="css/sky.css?v=20261231m">
+  <link rel="stylesheet" href="css/brew.css?v=20261231m">
+  <link rel="stylesheet" href="css/play.css?v=20261231m">
+  <link rel="stylesheet" href="css/swipe.css?v=20261231m">
+  <link rel="stylesheet" href="css/book.css?v=20261231m">
+  <link rel="stylesheet" href="css/desk.css?v=20261231m">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the cafes</a>
@@ -220,37 +220,30 @@
     <div class="sw-room" id="swRoom">
       <div class="sw-backdrop" id="swBack" aria-hidden="true"></div>
       <div class="sw-in">
-        <header class="sw-head frost">
+        <header class="sw-head">
           <div><h1>Sip &amp; Swipe</h1><p>Swipe right to keep a cafe, left for the next. Drag the others to spin.</p></div>
           <label class="toggle">Open now<input type="checkbox" id="swOpen"><span></span></label>
           <label class="city-pick"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
             <select id="swCity" aria-label="Change city"></select></label>
         </header>
         <div class="sw-ring" id="swRing"><div class="sw-wheel" id="swWheel"></div><p class="sw-none" id="swNone"></p></div>
-        <div class="sw-low">
-          <section class="sw-mood frost" aria-label="Mood">
+        <div class="sw-low frost">
+          <section class="sw-mood" aria-label="Mood">
             <div class="dial">
-              <div class="dial-cup" id="dialCup">
-                <svg viewBox="0 0 200 200" aria-hidden="true">
-                  <circle cx="100" cy="100" r="98" fill="#e3d4be"/><circle cx="100" cy="100" r="80" fill="none" stroke="#cdb794" stroke-width="2"/>
-                  <g class="cup"><path d="M90 40V14a10 10 0 0 1 20 0v26" fill="#fffaf3" stroke="#cdb794" stroke-width="2"/><circle cx="100" cy="100" r="64" fill="#fffaf3" stroke="#cdb794" stroke-width="2"/></g>
-                  <circle cx="100" cy="100" r="55" fill="#5b3a2d"/>
-                  <g class="milk" fill="none" stroke="#c79f78" stroke-linecap="round"><path d="M100 100c0-9 13-9 14 1 1 13-18 19-28 9-13-13-4-37 17-38 25-1 37 26 28 45" stroke-width="6"/><path d="M64 88c-7 25 8 50 35 51" stroke-width="4"/></g>
-                </svg>
-              </div>
+              <div class="dial-cup" id="dialCup"></div>
               <div id="dialMoods" role="radiogroup" aria-label="Mood"></div>
             </div>
             <div class="dial-says" aria-live="polite"><b id="dialName"></b><span id="dialLine"></span></div>
           </section>
           <div class="sw-acts">
             <span class="sw-count" id="swCount"></span>
-            <div class="frost">
+            <div class="sw-btns">
               <button type="button" class="btn sw-btn" id="swNext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5.5 4.5 12l6.5 6.5"/></svg>Next</button>
               <button type="button" class="btn sw-btn" id="swSpin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.5v4h-4"/></svg>Spin</button>
               <button type="button" class="btn btn-primary" id="swKeep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21V3Z"/></svg><span>Keep</span></button>
             </div>
           </div>
-          <section class="sw-shelf frost" id="swShelf" aria-label="Cafes you kept">
+          <section class="sw-shelf" id="swShelf" aria-label="Cafes you kept">
             <canvas id="swGlass" width="132" height="168" aria-hidden="true"></canvas>
             <div class="sw-list">
               <a class="sw-kept" id="swKept"></a>
@@ -544,7 +537,7 @@
 
 <!-- Crema: these load in order, each file builds on the ones above it -->
 <script src="js/supabase-config.js?v=20261225r"></script>
-<script src="js/notes.js?v=20261231l"></script>
+<script src="js/notes.js?v=20261231m"></script>
 <script src="js/config.js?v=20261225r"></script>
 <script src="js/data.js?v=20261225s"></script>
 <script src="js/core.js?v=20261225r"></script>
@@ -564,13 +557,13 @@
 <script src="js/mappins.js?v=20261225r"></script>
 <script src="js/dropdown.js?v=20261225r"></script>
 <script src="js/explore.js?v=20261231c"></script>
-<script src="js/journal.js?v=20261231l"></script>
+<script src="js/journal.js?v=20261231m"></script>
 <script src="js/features.js?v=20261225r"></script>
 <script src="js/passport.js?v=20261225r"></script>
 <script src="js/sound.js?v=20261225r"></script>
 <script src="js/share.js?v=20261227a"></script>
-<script src="js/menu.js?v=20261231l"></script>
-<script src="js/drawer.js?v=20261231l"></script>
+<script src="js/menu.js?v=20261231m"></script>
+<script src="js/drawer.js?v=20261231m"></script>
 <script src="js/qr.js?v=20261225r"></script>
 <script src="js/counter.js?v=20261225r"></script>
 <script src="js/idea-stamps.js?v=20261225r"></script>
@@ -583,18 +576,18 @@
 <script src="js/idea-talk.js?v=20261225r"></script>
 <script src="js/idea-around.js?v=20261225r"></script>
 <script src="js/reels.js?v=20261231f"></script>
-<script src="js/sky.js?v=20261231l"></script>
-<script src="js/brew.js?v=20261231l"></script>
-<script src="js/play.js?v=20261231l"></script>
-<script src="js/tumbler.js?v=20261231l"></script>
-<script src="js/swipe.js?v=20261231l"></script>
-<script src="js/book.js?v=20261231l"></script>
-<script src="js/desk.js?v=20261231l"></script>
-<script src="js/coffee.js?v=20261231l"></script>
-<script src="js/router.js?v=20261231l"></script>
+<script src="js/sky.js?v=20261231m"></script>
+<script src="js/brew.js?v=20261231m"></script>
+<script src="js/play.js?v=20261231m"></script>
+<script src="js/tumbler.js?v=20261231m"></script>
+<script src="js/swipe.js?v=20261231m"></script>
+<script src="js/book.js?v=20261231m"></script>
+<script src="js/desk.js?v=20261231m"></script>
+<script src="js/coffee.js?v=20261231m"></script>
+<script src="js/router.js?v=20261231m"></script>
 <script src="js/photos.js?v=20261225r"></script>
 <script src="js/login.js?v=20261225r"></script>
-<script src="js/main.js?v=20261231l"></script>
+<script src="js/main.js?v=20261231m"></script>
 <script src="js/social.js?v=20261225r"></script>
 <script src="js/feedback.js?v=20261225r"></script>
 <script src="js/suggest.js?v=20261225r"></script>

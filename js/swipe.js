@@ -1,8 +1,8 @@
 /* ==========================================================================
    Crema · swipe.js
-   Sip & Swipe: a room behind frosted glass where you find a cafe by swiping.
+   Sip & Swipe: a room in the mood's own colours where you find a cafe by swiping.
      swipe.open()   draws the page and deals the cafes
-   Turn the cup to a mood (after Scrolltide's Detent Dial). That mood's cafes curve round you
+   Turn the little table to a mood (after Scrolltide's Detent Dial) and its colour spreads over the room. That mood's cafes curve round you
    in 3D and turn (after Vengeance UI's Cylinder Carousel). Swipe the front one right to keep
    it (after Skiper UI's Card swipe carousel), left for the next, or drag the others to spin.
    Kept cafes drop into the glass (js/tumbler.js). From two up, "Help me choose" puts them
@@ -12,7 +12,7 @@
 const swipe = (() => {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const STEP = 360 / MOODS.length, SLOTS = 8, FEW = 6;
-  let built = false, mood = 0, turn = 0, city = "", deck = [], glass;
+  let built = false, mood = MOODS.findIndex(m => m.kind === "coffee"), turn = mood * STEP, city = "", deck = [], glass;
   const wish = () => (((currentUser() || {}).wish || []).map(cafeById).filter(Boolean));
 
   function build() {
@@ -67,7 +67,7 @@ const swipe = (() => {
     });
   }
 
-  /* ---------- The dial: a cup from above. Its handle points at the mood. ---------- */
+  /* ---------- The dial: the mood's table from above, with the moods around it. ---------- */
   function pick(i) {
     const by = ((i * STEP - turn) % 360 + 540) % 360 - 180; // the short way round
     turn += by;
@@ -82,6 +82,7 @@ const swipe = (() => {
   }
   function paintMood() {
     const m = MOODS[mood];
+    paintRoom(m.kind);
     $("#dialName").textContent = m.title;
     $("#dialLine").textContent = m.line;
     $$("#dialMoods button").forEach((b, i) => {
@@ -194,9 +195,9 @@ const swipe = (() => {
       if (c) card.setAttribute("aria-label", `${c.name}, ${c.area}. Open it. The right arrow keeps it, the left arrow shows the next.`);
     });
     const c = cafeAt(mid);
-    $("#swCount").textContent = c ? `${(((mid % deck.length) + deck.length) % deck.length) + 1} of ${deck.length}` : "";
+    const at = deck.length ? ((mid % deck.length) + deck.length) % deck.length : 0;
+    $("#swCount").innerHTML = c ? `<span>${at + 1} of ${deck.length}</span>` + deck.map((d, i) => `<i class="${i === at ? "on" : ""}"></i>`).join("") : "";
     paintKeep(c);
-    if (c) clearTimeout(settle.t), (settle.t = setTimeout(backdrop, 160));
   }
   function paintKeep(c) {
     const on = !!c && isWish(c.id);
@@ -204,21 +205,23 @@ const swipe = (() => {
     $("#swKeep span").textContent = on ? "Kept" : "Keep";
     ["#swKeep", "#swNext", "#swSpin"].forEach(b => ($(b).disabled = !c));
   }
-  // The room behind the glass takes the front cafe's photo
-  function backdrop() {
-    const img = $(".sw-slot.front .sw-photo img"), room = $("#swBack");
-    const src = img && !img.hidden && img.src, now = room.lastElementChild;
-    if (!src || (now && now.dataset.src === src)) return;
-    const next = new Image();
-    next.alt = "";
-    next.dataset.src = src;
-    next.onload = () => {
-      room.append(next);
-      void next.offsetWidth;
-      next.classList.add("on");
-      setTimeout(() => { while (room.children.length > 1 && room.firstChild !== next) room.firstChild.remove(); }, 1000);
-    };
-    next.src = src;
+  // The room wears the mood tile's colour, pattern and rug. A new mood spreads out from its table.
+  function paintRoom(kind) {
+    const room = $("#swBack"), now = room.lastElementChild;
+    if (now && now.dataset.kind === kind) return;
+    const next = document.createElement("div");
+    next.className = `sw-scene mood-${kind}`;
+    next.dataset.kind = kind;
+    room.append(next);
+    $("#swRoom").style.setProperty("--tone", getComputedStyle(next).getPropertyValue("--tone"));
+    $("#dialCup").innerHTML = TABLES[kind];
+    $("#dialCup svg").removeAttribute("class");
+    const tidy = () => { while (room.firstChild !== next && next.parentNode) room.firstChild.remove(); };
+    if (!now || calm()) return tidy();
+    const r = room.getBoundingClientRect(), d = $("#dialCup").getBoundingClientRect();
+    const x = d.left + d.width / 2 - r.left, y = d.top + d.height / 2 - r.top, far = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+    next.animate([{ clipPath: `circle(40px at ${x}px ${y}px)` }, { clipPath: `circle(${far}px at ${x}px ${y}px)` }],
+      { duration: 950, easing: "cubic-bezier(.45,.05,.25,1)" }).finished.then(tidy, tidy);
   }
   function frame(now) {
     if (currentPage() !== "swipe") return void (running = false);

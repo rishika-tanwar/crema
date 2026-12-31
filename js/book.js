@@ -25,7 +25,7 @@ const book = (() => {
   /* ---------- What's on each page ---------- */
   const photo = (e, own) => `
     <button type="button" class="bk-photo" data-bk-open="${e.c.id}" aria-label="Open ${esc(e.c.name)}">
-      <span style="background:${grad(e.c.name)}">${own ? `<img src="${esc(own)}" alt="">` : photoHtml(e.c, 560, 560)}</span>
+      <span style="background:${grad(e.c.name)}">${own ? `<img src="${esc(own)}" alt="">` : photoHtml(e.c, 900, 940)}</span>
     </button>`;
   const words = (e, n) => `
     ${CUP_MARK}
