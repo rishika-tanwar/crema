@@ -1,17 +1,18 @@
 /* ==========================================================================
    Crema · desk.js
-   Under the journal book: a page to write, with a calendar of your cafe days behind a button.
+   Under the journal book, folded away until "Write this page" is pressed: a calendar of your
+   cafe days to pick the day from, then the page to write.
      desk.render()        draws it (called with the journal page)
-     desk.write(id, day)  brings it into view, filled in for a cafe or a day
+     desk.write(id)       opens it: with the calendar for a new page, or filled in for a cafe
    A finished page goes into the book, and the book turns to it.
    Styles are in css/desk.css.
    ========================================================================== */
 const desk = (() => {
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const STARTS = ["The best thing about it was ", "We sat by ", "I'd go back for ", "It smelled of ", "Next time, "];
-  let owner = "", month, day, cups = 0, photos = [], from = "", start = 0;
+  let owner = "", month, day, cups = 0, photos = [], from = "", start = 0, up = false;
 
-  const long = d => (d === iso(new Date()) ? "Today" : new Date(d + "T12:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long" }));
+  const long = d => (d === iso(new Date()) ? "Today" : new Date(d + "T12:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }));
 
   function build(box, u) {
     owner = u.email;
@@ -24,6 +25,7 @@ const desk = (() => {
       <form class="dk-form" id="dkForm" novalidate>
         <div class="dk-top"><h2 id="dkTitle">Write a page</h2>
           <button type="button" class="btn btn-ghost dk-open" id="dkOpen" aria-expanded="false" aria-controls="dkCal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3v4.500M15.500 3v4.500"/></svg><span id="dkDay"></span></button>
+          <button type="button" class="dk-turn" id="dkShut" aria-label="Close this page"><svg viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg></button>
           <div class="dk-cal" id="dkCal" role="group" aria-label="Calendar" hidden>
             <div class="dk-month"><button type="button" class="dk-turn" id="dkBack" aria-label="Month before"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
               <h2 id="dkMonth" aria-live="polite"></h2>
@@ -56,6 +58,10 @@ const desk = (() => {
       if (e.key !== "Escape" || $("#dkCal").hidden) return;
       peek(false);
       $("#dkOpen").focus();
+    };
+    $("#dkShut").onclick = () => {
+      fold();
+      $("#bkWrite").focus();
     };
     $("#dkBack").onclick = () => turn(-1);
     $("#dkNext").onclick = () => turn(1);
@@ -184,34 +190,47 @@ const desk = (() => {
       failed = true;
     }
     delete form.dataset.busy;
-    form.reset();
-    $("#dkCafe").value = "";
-    $("#dkCafe").dispatchEvent(new Event("change"));
-    photos = [];
-    $("#dkPhotoSays").textContent = "Add a photo";
-    rate(0);
+    clear();
+    fold();
     renderFavourites();
     book.open(id);
     toast(failed ? "Your page is in the book, but the photo couldn't be saved" : "Your page is in the book");
   }
 
+  function clear() {
+    $("#dkForm").reset();
+    $("#dkCafe").value = "";
+    $("#dkCafe").dispatchEvent(new Event("change"));
+    photos = [];
+    $("#dkPhotoSays").textContent = "Add a photo";
+    rate(0);
+    show(iso(new Date()));
+  }
+  function fold() {
+    up = false;
+    peek(false);
+    $("#desk").hidden = true;
+  }
+
   function render() {
-    const box = $("#desk"), u = currentUser();
-    box.hidden = !u || journalTab !== "fav";
-    if (box.hidden) return;
+    const box = $("#desk"), u = currentUser(), here = !!u && journalTab === "fav";
+    box.hidden = !here || !up;
+    if (!here) return;
     if (owner !== u.email || !box.firstElementChild) (from = ""), build(box, u);
     fillCafes(u);
     calendar();
   }
-  function write(id, when) {
-    const box = $("#desk");
+  function write(id) {
+    up = true;
+    render();
     if (id) {
       $("#dkCafe").value = id;
       $("#dkCafe").dispatchEvent(new Event("change"));
-    }
-    if (when) show(when);
-    $("#dkForm").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-    if (!box.hidden) $(id ? "#dkNote" : "#dkForm .cdrop-btn").focus({ preventScroll: true });
+    } else if ($("#dkTitle").textContent !== "Write a page") clear();
+    peek(!id); // a new page starts with its day
+    $("#desk").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    (id ? $("#dkNote") : $("#dkDays .on") || $("#dkOpen")).focus({ preventScroll: true });
   }
+  addEventListener("hashchange", () => up && currentPage() !== "favourites" && fold());
   return { render, write };
 })();

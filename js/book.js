@@ -47,7 +47,7 @@ const book = (() => {
     const index = {
       html: `<h3>${list[0].sample ? "How it could look" : "Cafes in this book"}</h3>
         <ol class="bk-list">${list.map((e, i) => `<li><button type="button" data-bk-to="${i}"><span>${esc(e.c.name)}</span><i></i><span>${i + 1}</span></button></li>`).join("")}</ol>
-        ${list[0].sample ? '<p class="bk-note">Tap the heart on a cafe and it gets a page here, or write one below.</p>' : best ? `<p class="bk-note">Best cup so far: ${esc(best.c.name)}.</p>` : ""}`
+        ${list[0].sample ? '<p class="bk-note">Tap the heart on a cafe and it gets a page here, or write one with the button below.</p>' : best ? `<p class="bk-note">Best cup so far: ${esc(best.c.name)}.</p>` : ""}`
     };
     // The last two pages: cafes to try next, and a page waiting to be written
     const saved = list.map(e => e.c.id), wish = (u.wish || []).map(cafeById).filter(Boolean);
@@ -254,7 +254,8 @@ const book = (() => {
     else for (let i = 0; i < all.length; i += 2) html.push(face(all[i], "front") + face(all[i + 1], "back"));
     box.innerHTML = `
       <div class="bk-stage"><div class="bk" id="bkBook" data-at="shut"><div class="bk-board">${back}</div>${html.map(h => `<div class="bk-leaf">${h}</div>`).join("")}</div></div>
-      <div class="bk-turns"><button type="button" class="sky-turn" id="bkBack" aria-label="Page back">${arrow("M14.5 5.5 8 12l6.5 6.5")}</button><span>Drag a page to turn it</span><button type="button" class="sky-turn" id="bkNext" aria-label="Next page">${arrow("M9.5 5.5 16 12l-6.5 6.5")}</button></div>`;
+      <div class="bk-turns"><button type="button" class="sky-turn" id="bkBack" aria-label="Page back">${arrow("M14.5 5.5 8 12l6.5 6.5")}</button><span>Drag a page to turn it</span><button type="button" class="sky-turn" id="bkNext" aria-label="Next page">${arrow("M9.5 5.5 16 12l-6.5 6.5")}</button></div>
+      <button type="button" class="btn btn-primary bk-write" id="bkWrite" data-bk-new>Write this page</button>`;
     air.clear();
     leaves = $$(".bk-leaf", box);
     at = again ? Math.min(at, top()) : 0;

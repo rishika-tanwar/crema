@@ -85,6 +85,8 @@
 
 .bk-turns { display: flex; align-items: center; justify-content: center; gap: 14px; font: 400 16px var(--sans); color: var(--ink-2); }
 .bk-turns .sky-turn { border-color: rgb(var(--shade) / .3); color: var(--ink); }
+.bk .btn, .bk .btn:hover, .bk .btn:active { transform: none; } /* moved, it slips behind the page and the press is lost */
+.bk-write { display: flex; width: max-content; margin: 20px auto 0; }
 .bk-turns .sky-turn:disabled { opacity: .4; cursor: default; }
 [data-theme="dark"] .bk-turns .sky-turn { border-color: rgb(var(--milk-rgb) / .34); }
 

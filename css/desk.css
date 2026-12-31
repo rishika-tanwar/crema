@@ -1,11 +1,11 @@
 /* ==========================================================================
    Crema · desk.css
-   Under the journal book: the calendar of cafe days and the page to write (js/desk.js)
+   Under the journal book, once "Write this page" is pressed: the calendar of cafe days and the page to write (js/desk.js)
    ========================================================================== */
 .desk { margin-top: 30px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); box-shadow: var(--shadow); }
 .desk[hidden] { display: none; }
 .desk h2 { margin: 0; font-size: 24px; }
-.dk-open { gap: 9px; }
+.dk-open { gap: 9px; margin-left: auto; }
 .dk-open svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 .dk-cal { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; width: min(340px, 100%); padding: 16px 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow-lg); animation: dkIn .25s var(--ease); }
 .dk-cal[hidden] { display: none; }
@@ -28,7 +28,7 @@
 .dk-days svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .dk-sum { margin: 16px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
 
-.dk-form { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 26px 28px 28px; }
+.dk-form { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; min-width: 0; padding: 26px 28px 28px; }
 .dk-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .dk-form .field { font-size: 14px; }
 .dk-form .field-error:empty { display: none; }
@@ -54,6 +54,9 @@
 
 @media (max-width: 760px) {
   .dk-form { padding: 20px 16px; }
+  .dk-top { gap: 6px; }
+  .dk-top h2:first-child { font-size: 21px; white-space: nowrap; }
+  .dk-open { padding-left: 12px; padding-right: 12px; }
   .dk-two { grid-template-columns: minmax(0, 1fr); }
   .dk-dishes { order: 0; }
   .dk-end .btn { flex: 1; padding-left: 10px; padding-right: 10px; }

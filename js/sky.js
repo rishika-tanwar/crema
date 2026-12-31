@@ -41,23 +41,12 @@ const sky = (() => {
       vec3 p = b;
       float left = 1., glint = 0., rise = 0.;
       if (land > .5) {
-        // The old landmark crumbles from the top, its grains gather into a cup with the
-        // coffee turning in it, and the new one is built from the ground up
-        float from = (1. - clamp(a.y * .5, 0., 1.)) * .1 + s.y * .05, to = .52 + clamp(b.y * .5, 0., 1.) * .13 + s.x * .05;
-        left = smoothstep(from, from + .26, k);
-        float there = smoothstep(to, to + .3, k), turn = fract(s.x * 97.) * 6.283;
-        vec3 cup;
-        if (s.x < .52) cup = vec3(cos(turn), 0., sin(turn)) * (.3 + .72 * pow(s.y, .5)) + vec3(0., .1 + s.y * 1.05, 0.);
-        else if (s.x < .74) { // the coffee, in three arms
-          float r = sqrt(s.y) * .96, arm = floor(fract(s.x * 53.) * 3.) * 2.094 + r * 4.5 - k * 9. + (fract(s.x * 211.) - .5) * .75;
-          cup = vec3(cos(arm) * r, 1.1, sin(arm) * r);
-        } else if (s.x < .84) { // the handle
-          float bow = (s.y - .5) * 4., ring = turn;
-          cup = vec3(1. + cos(bow) * (.32 + cos(ring) * .055), .72 + sin(bow) * (.32 + cos(ring) * .055), sin(ring) * .055);
-        } else cup = vec3(cos(turn) * (.5 + s.y * .85), .12, sin(turn) * (.5 + s.y * .85)); // the saucer
-        cup.y -= cup.z * .3; // seen a little from above
-        cup.x += sin(s.y * 6.283) * .02;
-        p = mix(mix(a, cup, left), b, there);
+        // One landmark turns straight into the next, in a soft wave from left to right. Grains are
+        // sorted by where they stand (see shape), so each has only a short way to go
+        float from = clamp(b.x * .2 + .5, 0., 1.) * .45 + s.x * .12;
+        left = smoothstep(from, from + .43, k);
+        float there = left, way = sin(left * 3.1416);
+        p = mix(a, b, left) + vec3(0., way * .1 * s.y, way * (s.x - .5) * .5);
         // Now and then a light passes over it, and a few grains drift up like steam
         glint = exp(-pow((b.x + b.y * .5 - mod(t * .8, 9.) + 4.) * 2.4, 2.)) * there;
         p.z += glint * .05;
@@ -188,7 +177,14 @@ const sky = (() => {
         if (size[WALL]) lay(WALL, (rest - lines) * (size[WALL] / weight), (at, y) => clamp(0.56 - (y / H) * 0.2 + slope(at) * 0.5, 0.2, 0.8), DEEP);
         if (size[OPEN]) lay(OPEN, n - i - lines, () => 0, DEEP * 0.6, 1);
         lay(LINE, n - i, () => 0.92 + rnd() * 0.1, DEEP);
-        done({ pos, seed });
+        // In order from left to right, so that grains only move a little between two cities
+        const order = Array.from({ length: n }, (_, j) => j).sort((a, b) => pos[a * 3] - pos[b * 3]);
+        const pos2 = new Float32Array(n * 3), seed2 = new Float32Array(n * 4);
+        order.forEach((from, to) => {
+          pos2.set(pos.subarray(from * 3, from * 3 + 3), to * 3);
+          seed2.set(seed.subarray(from * 4, from * 4 + 4), to * 4);
+        });
+        done({ pos: pos2, seed: seed2 });
       };
       const style = "<style>path{fill:#f00;stroke:#00f;stroke-width:1}.far{display:none}.w{fill:#0f0;stroke:none}.ln{fill:none;stroke:#00f;stroke-width:1.6}g{stroke:#00f!important;stroke-width:2.6!important}g path{fill:none;stroke:inherit;stroke-width:inherit}</style>";
       img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 300 130">${style}${SKYLINES[city] || LITTLE_STREET}</svg>`);
@@ -224,7 +220,7 @@ const sky = (() => {
       if (land) {
         const flat = new Float32Array(N * 3), seed = new Float32Array(N * 4);
         for (let i = 0; i < N; i++) {
-          flat.set([(rnd() + rnd() - 1) * 2.6, rnd() * 0.05, (rnd() * 2 - 1) * 1.4], i * 3);
+          flat.set([(i / N - 0.5) * 4.6, rnd() * 0.05, (rnd() * 2 - 1) * 1.4], i * 3);
           seed.set([rnd(), rnd(), 0.5, 0], i * 4);
         }
         parts.land = load({ a: flat, b: flat, seed, was: new Float32Array(N * 2).fill(0.4), n: N });
@@ -313,7 +309,7 @@ const sky = (() => {
       if (Math.abs(offset) < 0.004) offset = 0;
       offset = offset > 12 ? offset - 24 : offset < -12 ? offset + 24 : offset; // back to now by the shorter way
       tint = Math.min(1, tint + dt / 1.4);
-      if (gathering) k = Math.min(1, k + dt / 4.4);
+      if (gathering) k = Math.min(1, k + dt / 2.8);
       if (k === 1 && waiting) (gathering = false), me.go(waiting), (waiting = null);
       stir += ((stirring ? 1 : 0) - stir) * Math.min(1, dt * 5); // the grains part and close again gently
       turn = turn.map((v, i) => v + (look[i] - v) * Math.min(1, dt * 4));
