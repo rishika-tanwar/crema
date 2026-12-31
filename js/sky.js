@@ -1,0 +1,448 @@
+/* ==========================================================================
+   Crema · sky.js
+   The sky over Crema, by the visitor's own clock: the sun climbs in the morning,
+   sinks in the evening, and the moon is out at night. All of it is made of grains.
+     sky.make(canvas, opts)   a sky in a canvas; with opts.land, grains also gather
+                              into a city's landmark, in 3D
+     sky.home()               the scene above the city tiles on the home page
+     sky.band(art)            the sky behind "Cafes in ..." on Explore
+   Drawn with plain WebGL. Without it, a simple sun or moon is drawn in CSS.
+   Styles are in css/sky.css.
+   ========================================================================== */
+const sky = (() => {
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const smooth = (x, a = 0, b = 1) => ((x = clamp((x - a) / (b - a))), x * x * (3 - 2 * x));
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const hex = s => [1, 3, 5].map(i => parseInt(s.trim().slice(i, i + 2), 16) / 255);
+  const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(" ")})`;
+  const MILK = hex("#fff6e8"), GOLD = hex("#f4d794"), ROSE = hex("#e8b09a"), MOON = hex("#f3e8d4"), NIGHT = hex("#1c1310");
+  const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+  const wrap = h => ((h % 24) + 24) % 24;
+
+  // Where the sun or moon is (0 to 1 across the sky, and how high), and what the light is like
+  function at(hour) {
+    const h = wrap(hour), sun = h >= 5.5 && h < 18.75;
+    const x = sun ? (h - 5.5) / 13.25 : wrap(h - 18.75) / 10.75;
+    return {
+      sun, x, high: Math.sin(Math.PI * x),
+      night: h < 12 ? 1 - smooth(h, 4.8, 6.6) : smooth(h, 18.2, 20),
+      glow: h < 12 ? smooth(h, 4.8, 6.2) * (1 - smooth(h, 6.4, 8.6)) : smooth(h, 16, 18.2) * (1 - smooth(h, 18.4, 20)),
+      hello: h < 5 ? "Late night in" : h < 12 ? "Good morning from" : h < 17 ? "Good afternoon from" : h < 21 ? "Good evening from" : "Late night in"
+    };
+  }
+
+  /* ==================== The grains ==================== */
+  const VERT = `
+    attribute vec3 a, b; attribute vec4 s;
+    uniform float k, t, ry, rx, scale, size, live, ball, twinkle; uniform vec2 res, at; uniform vec3 push, light;
+    varying float tone, lit;
+    void main() {
+      float q = smoothstep(s.x * .5, s.x * .5 + .5, k), air = sin(q * 3.1416);
+      vec3 p = mix(a, b, q);
+      p += air * vec3(sin(s.x * 40. + q * 4.) * .55, .2 + s.y * .7, cos(s.y * 50. + q * 5.) * .8);
+      p += live * vec3(sin(t * 1.3 + s.x * 60.), cos(t * 1.1 + s.y * 60.), 0.) * .006;
+      float c = cos(ry), n = sin(ry);
+      p = vec3(p.x * c + p.z * n, p.y, p.z * c - p.x * n);
+      c = cos(rx); n = sin(rx);
+      p = vec3(p.x, p.y * c - p.z * n, p.z * c + p.y * n);
+      float w = 1. / (1. - p.z * .15);
+      vec2 px = at + p.xy * scale * w, d = px - push.xy;
+      float l = max(length(d), .01);
+      px += d / l * max(push.z - l, 0.) * (.25 + s.y * .7);
+      gl_Position = vec4(px / res * 2. - 1., -p.z * .2, 1.);
+      gl_PointSize = size * w * (.72 + .56 * s.y) * mix(1., .35 + .65 * sin(t * (.6 + s.x) + s.y * 40.), twinkle);
+      tone = s.z; lit = s.w;
+      if (ball > .5) {
+        tone = s.z * clamp(dot(p, light) * .75 + .5, 0., 1.);
+        if (p.z < -.05) gl_PointSize = 0.;
+      }
+    }`;
+  const FRAG = `
+    precision mediump float; varying float tone, lit; uniform vec3 dim, bright, lamp;
+    void main() {
+      vec2 d = gl_PointCoord - .5;
+      if (dot(d, d) > .25) discard;
+      gl_FragColor = vec4(mix(mix(dim, bright, tone), lamp, lit), 1.);
+    }`;
+
+  const rnd = Math.random;
+  // A ball of grains. The moon has craters: patches where its grains are darker.
+  function ball(n, craters) {
+    const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4);
+    const pits = craters ? [[0.3, 0.35, 0.88, 0.34], [-0.42, 0.1, 0.9, 0.26], [0.1, -0.45, 0.88, 0.3], [0.62, -0.12, 0.77, 0.18], [-0.2, 0.68, 0.7, 0.2], [-0.5, -0.5, 0.7, 0.16]] : [];
+    for (let i = 0; i < n; i++) {
+      const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996 + rnd() * 0.05;
+      const p = [Math.cos(a) * r, y, Math.sin(a) * r];
+      pos.set(p, i * 3);
+      const pit = pits.some(([x, py, z, size]) => Math.hypot(p[0] - x, p[1] - py, p[2] - z) < size);
+      seed.set([rnd(), rnd(), (pit ? 0.66 : 0.9) + rnd() * 0.1, 0], i * 4);
+    }
+    return { a: pos, b: pos, seed, n };
+  }
+  // The light around the sun: loose grains, fewer further out
+  function halo(n) {
+    const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      const far = rnd() ** 1.8, r = 1.1 + far * 1.15, a = rnd() * 6.283;
+      pos.set([Math.cos(a) * r, Math.sin(a) * r, 0], i * 3);
+      seed.set([rnd(), rnd(), 0.75 * (1 - far) + 0.06, 0], i * 4);
+    }
+    return { a: pos, b: pos, seed, n };
+  }
+  function stars(n) {
+    const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      pos.set([rnd(), rnd() ** 0.8, 0], i * 3);
+      seed.set([rnd(), rnd() ** 3, 0.35 + rnd() * 0.65, 0], i * 4);
+    }
+    return { a: pos, b: pos, seed, n };
+  }
+
+  // A landmark as grains: its drawing (js/skylines.js) is painted small, then filled with
+  // grains in front, behind and along the edges, so it has a depth when it turns
+  const shapes = {};
+  function shape(city, n) {
+    const key = city + n;
+    return (shapes[key] = shapes[key] || new Promise((done, fail) => {
+      const W = 900, H = 390, img = new Image();
+      img.onerror = fail;
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(img, 0, 0, W, H);
+        const px = g.getImageData(0, 0, W, H).data, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 110;
+        const inside = [];
+        for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (on(x, y)) inside.push(y * W + x);
+        const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4), floor = Math.round(n * 0.13), DEEP = 0.2;
+        for (let i = 0; i < n; i++) {
+          if (i < floor) { // spilled around its feet
+            const r = rnd() ** 0.6;
+            pos.set([(rnd() + rnd() - 1) * 3.1, -0.02 - rnd() * 0.03, (rnd() * 2 - 1) * 1.2 * r], i * 3);
+            seed.set([rnd(), rnd(), 0.25 + rnd() * 0.35, 0], i * 4);
+            continue;
+          }
+          const p = inside[Math.floor(((i - floor + rnd()) / (n - floor)) * inside.length) % inside.length], x = p % W, y = (p / W) | 0;
+          const open = px[p * 4 + 1] > 120; // a door or a window
+          const edge = !on(x - 5, y) || !on(x + 5, y) || !on(x, y - 5) || !on(x, y + 5), roll = rnd();
+          const z = open ? DEEP * 0.4 : edge ? (rnd() * 2 - 1) * DEEP : roll < 0.82 ? DEEP : -DEEP;
+          pos.set([(x + rnd() * 2 - W / 2) / 195, (H - y - rnd() * 2) / 195, z], i * 3);
+          seed.set([rnd(), rnd(), open ? 0 : edge ? 0.9 + rnd() * 0.1 : 0.55 + rnd() * 0.3, open ? 1 : 0], i * 4);
+        }
+        done({ pos, seed });
+      };
+      const style = "<style>path{fill:#f00}.far{display:none}.w{fill:#0f0}.ln{fill:none;stroke:#f00;stroke-width:2.4}g{stroke:#f00!important}</style>";
+      img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 300 130">${style}${SKYLINES[city] || LITTLE_STREET}</svg>`);
+    }));
+  }
+
+  /* ==================== One sky ==================== */
+  function make(canvas, { paint, place, land = false, onHour = () => {} }) {
+    const small = innerWidth < 760, N = small ? 9000 : 17000;
+    const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
+    let prog, U, parts;
+    function build() {
+      const part = (type, code) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, code);
+        gl.compileShader(s);
+        return s;
+      };
+      prog = gl.createProgram();
+      gl.attachShader(prog, part(gl.VERTEX_SHADER, VERT));
+      gl.attachShader(prog, part(gl.FRAGMENT_SHADER, FRAG));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("sky: no shader");
+      gl.useProgram(prog);
+      U = name => gl.getUniformLocation(prog, name);
+      U = Object.fromEntries(["k", "t", "ry", "rx", "scale", "size", "live", "ball", "twinkle", "res", "at", "push", "light", "dim", "bright", "lamp"].map(n => [n, U(n)]));
+      const load = c => {
+        c.buf = {};
+        ["a", "b", "seed"].forEach(n => fill(c, n));
+        return c;
+      };
+      parts = { sun: load(ball(small ? 5000 : 9000)), moon: load(ball(small ? 5000 : 9000, true)), halo: load(halo(700)), stars: load(stars(small ? 90 : 190)) };
+      if (land) {
+        const flat = new Float32Array(N * 3), seed = new Float32Array(N * 4);
+        for (let i = 0; i < N; i++) {
+          flat.set([(rnd() + rnd() - 1) * 4.2, rnd() * 0.05, (rnd() * 2 - 1) * 1.4], i * 3);
+          seed.set([rnd(), rnd(), 0.5, 0], i * 4);
+        }
+        parts.land = load({ a: flat, b: flat, seed, n: N });
+      }
+    }
+    function fill(c, name) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, (c.buf[name] = c.buf[name] || gl.createBuffer()));
+      gl.bufferData(gl.ARRAY_BUFFER, c[name], gl.STATIC_DRAW);
+    }
+    function draw(c, o) {
+      [["a", "a", 3], ["b", "b", 3], ["s", "seed", 4]].forEach(([attr, buf, size]) => {
+        const at = gl.getAttribLocation(prog, attr);
+        gl.bindBuffer(gl.ARRAY_BUFFER, c.buf[buf]);
+        gl.enableVertexAttribArray(at);
+        gl.vertexAttribPointer(at, size, gl.FLOAT, false, 0, 0);
+      });
+      const v = { k: 1, ry: 0, rx: 0, live: 0, ball: 0, twinkle: 0, ...o };
+      ["k", "ry", "rx", "scale", "size", "live", "ball", "twinkle"].forEach(n => gl.uniform1f(U[n], v[n]));
+      gl.uniform2fv(U.at, v.at);
+      gl.uniform3fv(U.push, v.push || [0, 0, 0]);
+      gl.uniform3fv(U.light, v.light || [0, 0, 1]);
+      gl.uniform3fv(U.dim, v.dim);
+      gl.uniform3fv(U.bright, v.bright);
+      gl.uniform3fv(U.lamp, v.lamp || v.bright);
+      gl.drawArrays(gl.POINTS, 0, c.n);
+    }
+
+    const me = { hour: clock(), roast: hex("#5b3a2d"), works: false };
+    let from = me.roast, tint = 1, k = calm() ? 1 : 0, gathering = false, waiting = null, seen = false, running = false, last = 0;
+    let offset = calm() ? 0 : -2.6, held = false, homeAt = 0, look = [0, 0], turn = [0, 0], touch = null;
+
+    try {
+      if (gl) build(), (me.works = true);
+    } catch (e) {}
+    canvas.addEventListener("webglcontextlost", e => (e.preventDefault(), (me.works = false)));
+    canvas.addEventListener("webglcontextrestored", () => {
+      build();
+      me.works = true;
+      if (me.city) me.go(me.city);
+    });
+
+    me.colour = roast => {
+      from = mix(from, me.roast, tint);
+      me.roast = hex(roast);
+      tint = calm() ? 1 : 0;
+      wake();
+    };
+    // Grains let go of one landmark and gather into the next
+    me.go = async city => {
+      me.city = city;
+      if (!me.works || !land) return;
+      const next = await shape(city, N).catch(() => null);
+      if (!next || me.city !== city) return;
+      if (gathering && k < 1) return void (waiting = city);
+      const c = parts.land;
+      c.a = c.b;
+      c.b = next.pos;
+      c.seed = next.seed;
+      ["a", "b", "seed"].forEach(n => fill(c, n));
+      k = calm() ? 1 : 0;
+      gathering = true;
+      wake();
+    };
+    me.hold = on => {
+      held = on;
+      homeAt = performance.now() + 3200;
+      wake();
+    };
+    me.shift = h => ((offset += h), wake());
+    me.look = (x, y, where) => ((look = [x, y]), (touch = where));
+
+    function frame(now) {
+      running = false;
+      if (!seen || document.hidden) return;
+      const dt = Math.min((now - last) / 1000, 0.05), t = now / 1000;
+      last = now;
+      if (!held && now > homeAt) offset += (0 - offset) * Math.min(1, dt * 1.5);
+      if (Math.abs(offset) < 0.004) offset = 0;
+      offset = offset > 12 ? offset - 24 : offset < -12 ? offset + 24 : offset; // back to now by the shorter way
+      tint = Math.min(1, tint + dt / 1.4);
+      if (gathering) k = Math.min(1, k + dt / 2.6);
+      if (k === 1 && waiting) (gathering = false), me.go(waiting), (waiting = null);
+      turn = turn.map((v, i) => v + (look[i] - v) * Math.min(1, dt * 4));
+
+      const s = at(clock() + offset);
+      onHour(s);
+      const roast = mix(from, me.roast, smooth(tint));
+      const air = mix(mix(roast, s.x < 0.5 ? GOLD : ROSE, s.glow * 0.11), NIGHT, s.night * 0.68);
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      paint(css(air), s);
+      if (me.works && w && h) scene(s, air, roast, w, h, t);
+      // On a still page one drawing is enough
+      if (!calm() || held || offset) wake();
+    }
+    function scene(s, air, roast, w, h, t) {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const p = place(w, h), up = y => (h - y) * dpr; // measured from the top, drawn from the bottom
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform2f(U.res, canvas.width, canvas.height);
+      gl.uniform1f(U.t, t % 1000);
+      const x = (p.left + (p.right - p.left) * s.x) * dpr, y = up(p.ground + p.r * 1.1 - s.high * (p.ground + p.r * 1.1 - p.top));
+      gl.enable(gl.SCISSOR_TEST); // nothing in the sky shows below the ground
+      gl.scissor(0, Math.round(up(p.ground)), canvas.width, canvas.height);
+      gl.disable(gl.DEPTH_TEST);
+      if (s.night > 0.05) stretch(w, h, p, dpr, s, air);
+      const low = 1 - smooth(s.high, 0.1, 0.65), disc = s.sun ? mix(GOLD, ROSE, low * 0.55) : MOON, r = p.r * dpr;
+      if (s.sun) draw(parts.halo, { at: [x, y], scale: r, size: 2.1 * dpr, live: 6, dim: air, bright: disc });
+      gl.enable(gl.DEPTH_TEST);
+      draw(s.sun ? parts.sun : parts.moon, {
+        at: [x, y], scale: r, size: 2.5 * dpr, ball: 1, ry: s.sun ? t * 0.12 : Math.sin(t * 0.1) * 0.25, rx: 0.2,
+        light: s.sun ? [0.25, 0.35, 0.95] : [-0.62, 0.3, 0.72], dim: mix(air, disc, s.sun ? 0.62 : 0.2), bright: disc
+      });
+      gl.disable(gl.SCISSOR_TEST);
+      if (!land) return;
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      const ink = mix(MILK, NIGHT, s.night * 0.24);
+      draw(parts.land, {
+        k, at: [p.x * dpr, up(p.ground)], scale: p.scale * dpr, size: p.grain * dpr, live: 1,
+        ry: Math.sin(t * 0.35) * 0.2 + turn[0] * 0.55, rx: 0.1 - turn[1] * 0.12,
+        push: touch ? [touch[0] * dpr, up(touch[1]), 62 * dpr] : null,
+        dim: mix(roast, ink, 0.2 - s.night * 0.08), bright: mix(roast, ink, 0.86), lamp: mix(mix(roast, NIGHT, 0.3), GOLD, Math.max(s.night, s.glow * 0.6))
+      });
+    }
+    // Stars are kept as fractions of the sky, so they are laid out again when it changes size
+    function stretch(w, h, p, dpr, s, air) {
+      const c = parts.stars, key = w + "x" + h;
+      if (c.key !== key) {
+        c.key = key;
+        c.unit = c.unit || c.a;
+        c.a = c.b = c.unit.map((v, i) => (i % 3 === 0 ? v * w : i % 3 === 1 ? h - v * p.ground : 0));
+        fill(c, "a");
+        fill(c, "b");
+      }
+      draw(c, { at: [0, 0], scale: dpr, size: 3.4 * dpr, twinkle: calm() ? 0 : 1, dim: air, bright: mix(air, MOON, s.night) });
+    }
+    function wake() {
+      if (running || !seen) return;
+      running = true;
+      requestAnimationFrame(frame);
+    }
+    me.wake = wake;
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      last = performance.now();
+      me.onSeen && me.onSeen(e);
+      wake();
+    }, { threshold: [0, 0.35] }).observe(canvas);
+    document.addEventListener("visibilitychange", () => ((last = performance.now()), wake()));
+    addEventListener("resize", wake);
+    // A still page is drawn again as the hour goes on
+    setInterval(wake, 60000);
+    return me;
+  }
+
+  // For browsers without WebGL
+  const plain = (box, s) => {
+    box.style.setProperty("--sky-x", s.x.toFixed(3));
+    box.style.setProperty("--sky-high", s.high.toFixed(3));
+    box.classList.toggle("is-night", !s.sun);
+  };
+
+  /* ==================== Home: grains gather into one city after another ==================== */
+  function home() {
+    const box = $("#skyScene"), canvas = $("canvas", box), hello = $("#skyHello"), name = $("#skyCity"), line = $("#skyLine");
+    const cities = CITY_LIST.map(c => c.city).filter(c => SKYLINES[c]);
+    let i = Math.max(0, cities.indexOf(lastCity())), started = false, own = false, over = false, next = 0;
+    const view = make(canvas, {
+      land: true,
+      paint: (colour, s) => {
+        box.style.backgroundColor = colour;
+        if (hello.textContent !== s.hello) hello.textContent = s.hello;
+        if (!view.works) plain(box, s);
+      },
+      place: (w, h) => w < 700
+        ? { left: w * 0.12, right: w * 0.88, top: 104, ground: h * 0.56, r: 32, x: w / 2, scale: w * 0.2, grain: 1.9 }
+        : { left: w * 0.36, right: w * 0.96, top: h * 0.2, ground: h * 0.86, r: 50, x: w * 0.68, scale: Math.min(w * 0.125, h * 0.31), grain: 2.5 }
+    });
+    box.classList.toggle("no-3d", !view.works);
+    const colour = city => {
+      const chip = document.createElement("i");
+      chip.className = "city-" + city.toLowerCase();
+      box.append(chip);
+      const c = getComputedStyle(chip).getPropertyValue("--roast");
+      chip.remove();
+      return c;
+    };
+    function show(n) {
+      i = (n + cities.length) % cities.length;
+      const city = cities[i];
+      name.textContent = city;
+      line.textContent = `${CITY_NICK[city]}. ${cityCount(city)}.`;
+      if (!calm()) [name, line].forEach(el => el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: "ease-out" }));
+      if (!view.works) box.style.setProperty("--art", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 130" fill="#fff6e8" fill-opacity=".45"><style>.far,.ln{display:none}.w{fill:#3a241c}</style>${SKYLINES[city]}</svg>`)}")`);
+      view.colour(colour(city));
+      view.go(city);
+      next = performance.now() + 7500;
+    }
+    // The grains lie on the ground until the scene is properly in view
+    view.onSeen = e => {
+      if (started || e.intersectionRatio < 0.3) return;
+      started = true;
+      show(i);
+    };
+    view.colour(colour(cities[i]));
+    name.textContent = cities[i];
+    line.textContent = `${CITY_NICK[cities[i]]}. ${cityCount(cities[i])}.`;
+    // It moves on by itself until someone takes over
+    setInterval(() => {
+      const r = box.getBoundingClientRect();
+      if (started && !own && !over && !calm() && !document.hidden && performance.now() > next && r.bottom > 80 && r.top < innerHeight - 80) show(i + 1);
+    }, 500);
+    box.addEventListener("focusin", () => (over = true));
+    box.addEventListener("focusout", () => (over = false));
+    $("#skyBack").onclick = () => ((own = true), show(i - 1));
+    $("#skyNext").onclick = () => ((own = true), show(i + 1));
+    $("#skyGo").onclick = () => goExplore(cities[i], "all");
+
+    // Drag sideways and the hours go by; let go and it comes back to now
+    let grab = null;
+    canvas.addEventListener("pointerdown", e => {
+      grab = e.clientX;
+      canvas.setPointerCapture(e.pointerId);
+      box.classList.add("held");
+      view.look(0, 0, null);
+      view.hold(true);
+    });
+    canvas.addEventListener("pointermove", e => {
+      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (grab !== null) {
+        view.shift(((e.clientX - grab) / r.width) * 20);
+        grab = e.clientX;
+      } else if (e.pointerType === "mouse") {
+        over = true;
+        view.look(x / r.width - 0.5, y / r.height - 0.5, [x, y]);
+      }
+    });
+    const drop = () => {
+      if (grab === null) return;
+      grab = null;
+      box.classList.remove("held");
+      view.hold(false);
+    };
+    canvas.addEventListener("pointerup", drop);
+    canvas.addEventListener("pointercancel", drop);
+    canvas.addEventListener("pointerleave", () => ((over = false), view.look(0, 0, null)));
+  }
+
+  /* ==================== Explore: the sky behind the city's name ==================== */
+  let bandView;
+  function band(art) {
+    let canvas = $("canvas", art);
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      art.prepend(canvas);
+      bandView = make(canvas, {
+        paint: (colour, s) => {
+          art.style.backgroundColor = colour;
+          art.classList.toggle("is-day", s.sun);
+          if (!bandView.works) plain(art, s);
+        },
+        place: (w, h) => w < 700
+          ? { left: w * 0.76, right: w * 0.9, top: 52, ground: h, r: 27 }
+          : { left: w * 0.57, right: w * 0.715, top: h * 0.27, ground: h, r: 42 } // clear of the name and the city picker
+      });
+    }
+    art.classList.toggle("no-3d", !bandView.works);
+    bandView.colour(getComputedStyle(art).getPropertyValue("--roast"));
+  }
+
+  return { make, home, band };
+})();

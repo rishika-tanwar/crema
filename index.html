@@ -37,8 +37,8 @@
   <!-- Styles: map library first, then Crema, one file per part of the app -->
   <link rel="stylesheet" href="css/vendor/leaflet.css">
   <link rel="stylesheet" href="css/base.css?v=20261225r">
-  <link rel="stylesheet" href="css/layout.css?v=20261225r">
-  <link rel="stylesheet" href="css/home.css?v=20261231d">
+  <link rel="stylesheet" href="css/layout.css?v=20261231e">
+  <link rel="stylesheet" href="css/home.css?v=20261231e">
   <link rel="stylesheet" href="css/explore.css?v=20261225r">
   <link rel="stylesheet" href="css/map.css?v=20261225r">
   <link rel="stylesheet" href="css/drawer.css?v=20261225r">
@@ -55,7 +55,8 @@
   <!-- Ideas to try. Each is one idea-….js file below, and one part of ideas.css -->
   <link rel="stylesheet" href="css/ideas.css?v=20261225r">
   <link rel="stylesheet" href="css/reels.css?v=20261231a">
-  <link rel="stylesheet" href="css/coffee.css?v=20261231c">
+  <link rel="stylesheet" href="css/coffee.css?v=20261231e">
+  <link rel="stylesheet" href="css/sky.css?v=20261231e">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the cafes</a>
@@ -129,7 +130,7 @@
           <button class="btn btn-primary find-btn" type="submit">Explore cafes</button>
         </form>
         <div class="find-or">
-          <label for="finderInput">Already have something in mind?</label>
+          <label for="finderInput"><b>Already have something in mind?</b><span>Search for it, or start with a city people love.</span></label>
           <div class="find-search">
           <div class="finder" id="finder">
             <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
@@ -174,6 +175,15 @@
     <!-- 5. Browse by city -->
     <section class="cities reveal" id="cities" aria-labelledby="citiesTitle">
       <div class="section-head"><h2 id="citiesTitle">One brew map, just for you</h2><p>Tap a city to see every cafe on the map.</p></div>
+      <!-- Grains that gather into a landmark, under the visitor's own sun or moon (js/sky.js) -->
+      <div class="sky-scene" id="skyScene">
+        <canvas aria-hidden="true"></canvas>
+        <p class="sky-hint" aria-hidden="true">Drag the sky to change the time</p>
+        <div class="sky-text"><p id="skyHello"></p><h3 id="skyCity"></h3><p id="skyLine"></p>
+          <div class="row"><button type="button" class="btn btn-cream" id="skyGo">See the cafes</button>
+            <button type="button" class="sky-turn" id="skyBack" aria-label="Previous city"><svg viewBox="0 0 24 24"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button>
+            <button type="button" class="sky-turn" id="skyNext" aria-label="Next city"><svg viewBox="0 0 24 24"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div></div>
+      </div>
       <div class="city-tiles" id="cityCards"></div>
     </section>
 
@@ -481,9 +491,9 @@
 <script src="js/cloud.js?v=20261225r"></script>
 <script src="js/live.js?v=20261225r"></script>
 <script src="js/auth.js?v=20261225r"></script>
-<script src="js/skylines.js?v=20261225r"></script>
+<script src="js/skylines.js?v=20261231e"></script>
 <script src="js/tables.js?v=20261225r"></script>
-<script src="js/home.js?v=20261231d"></script>
+<script src="js/home.js?v=20261231e"></script>
 <script src="js/finder.js?v=20261225r"></script>
 <script src="js/cups.js?v=20261225r"></script>
 <script src="js/locate.js?v=20261225r"></script>
@@ -512,7 +522,8 @@
 <script src="js/idea-talk.js?v=20261225r"></script>
 <script src="js/idea-around.js?v=20261225r"></script>
 <script src="js/reels.js?v=20261231a"></script>
-<script src="js/coffee.js?v=20261231c"></script>
+<script src="js/sky.js?v=20261231e"></script>
+<script src="js/coffee.js?v=20261231e"></script>
 <script src="js/router.js?v=20261231c"></script>
 <script src="js/photos.js?v=20261225r"></script>
 <script src="js/login.js?v=20261225r"></script>

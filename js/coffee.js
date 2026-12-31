@@ -121,11 +121,10 @@ const coffee = (() => {
     if (art.dataset.city === state.city) return;
     art.dataset.city = state.city;
     art.className = "band city-" + state.city.toLowerCase().replace(/\W+/g, "-");
-    const far = SKYLINES.Jaipur.match(/<path class="far"[^>]*>/)[0].replace("v24Z", "V134H0Z"); // plain rooftops, for every city
-    art.innerHTML = `<i class="band-sun"></i>
-      <svg class="band-far" viewBox="0 0 300 130" preserveAspectRatio="xMidYMax slice">${far}</svg>
-      <svg class="skyline band-near" viewBox="0 0 300 130">${SKYLINES[state.city] || far}</svg>
-      <svg class="band-birds" viewBox="0 0 120 40"><path d="M6 20q7-9 13 0 7-9 13 0M52 10q5-7 10 0 5-7 10 0M88 26q6-8 11 0 6-8 11 0"/></svg>`;
+    $$("svg", art).forEach(old => old.remove());
+    art.insertAdjacentHTML("beforeend", `<svg class="skyline band-near" viewBox="0 0 300 130">${SKYLINES[state.city] || LITTLE_STREET}</svg>
+      <svg class="band-birds" viewBox="0 0 120 40"><path d="M6 20q7-9 13 0 7-9 13 0M52 10q5-7 10 0 5-7 10 0M88 26q6-8 11 0 6-8 11 0"/></svg>`);
+    sky.band(art); // the sun or the moon, by the clock
   }
 
   /* ---------- "Surprise me", at the end of the home page ---------- */

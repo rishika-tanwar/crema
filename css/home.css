@@ -402,17 +402,27 @@
 .find-or {
   display: flex;
   align-items: flex-start;
-  gap: 12px 24px;
+  gap: 14px 40px;
   margin-top: 26px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
 
 .find-or > label {
-  flex: none;
-  padding-top: 14px; /* level with the search box */
-  font-size: 15px;
+  flex: 0 1 300px;
   color: var(--ink-2);
+}
+
+.find-or > label b {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 23px/1.22 var(--display);
+  color: var(--ink);
+}
+
+.find-or > label span {
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .find-search {
@@ -1085,7 +1095,7 @@
   }
 
   .find-or > label {
-    padding-top: 0;
+    flex: none;
   }
 
   .top-cities button {

@@ -49,6 +49,7 @@ function buildHome() {
     .join("");
 
   buildCityTiles();
+  sky.home();
   renderHeroCount();
   $("#topCities").innerHTML = TOP_CITIES.map(city => `<button type="button" data-city="${city}">${LI("map")}<span>${city}</span></button>`).join("");
   $("#topCities").addEventListener("click", e => {

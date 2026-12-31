@@ -23,15 +23,11 @@
 .explore-head .city-pick .cdrop .cdrop-btn { background: var(--paper); color: var(--ink); }
 .band { position: absolute; inset: 0; overflow: hidden; border-radius: 28px; background: var(--roast); box-shadow: var(--shadow); }
 .band svg { position: absolute; stroke: none; }
-.band-far { left: -4%; bottom: -16%; width: 108%; height: 66%; fill: var(--milk); transform: translateX(calc(var(--look) * 14px)); transition: transform .5s ease-out; }
-.band .band-far .far { fill-opacity: .1; }
 .band .band-near { right: 21%; width: min(52%, 470px); fill-opacity: .3; transform: translateX(calc(var(--look) * -30px)); transition: transform .5s ease-out; }
 .band .band-near .far { display: none; }
-.band-sun { position: absolute; right: 34%; top: 22%; width: 128px; aspect-ratio: 1; border-radius: 50%; background: rgb(255 240 214 / .2); transform: translateX(calc(var(--look) * 40px)); transition: transform .5s ease-out; }
 .band svg.band-birds { right: 60%; top: 24%; width: 92px; fill: none; stroke: rgb(255 246 232 / .6); stroke-width: 2; stroke-linecap: round; }
 @media (prefers-reduced-motion: no-preference) {
   .band-near { animation: rise-up 1.1s ease-out backwards .1s; }
-  .band-sun { animation: rise-up 1.6s ease-out backwards .2s; }
   .band-birds { animation: birds 26s linear infinite; }
 }
 @keyframes rise-up { from { translate: 0 90px; opacity: 0; } }
@@ -57,6 +53,5 @@
   .explore-head .city-pick { width: min(210px, 62%); }
   .band svg.band-birds { display: none; }
   .band .band-near { right: -4%; width: 78%; }
-  .band-sun { right: 16%; top: 12%; width: 92px; }
   .band, .sp { border-radius: 22px; }
 }
