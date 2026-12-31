@@ -40,12 +40,19 @@ const swipe = (() => {
       $(`[data-dial="${mood}"]`).focus();
     });
     turnable($("#dialCup"));
+    setCup(turn);
     glass = tumbler($("#swGlass"));
     $("#swWheel").innerHTML = Array.from({ length: SLOTS }, () =>
       `<div class="sw-slot"><article class="sw-card"></article></div>`).join("");
     slots = $$(".sw-slot");
     spinnable($("#swRing"));
     $("#swNext").onclick = () => go(Math.round(goal) + 1);
+    $("#swCount").onclick = e => {
+      const b = e.target.closest("[data-n]"), n = deck.length;
+      if (!b) return;
+      const by = ((+b.dataset.n - front()) % n + n) % n;
+      go(front() + (by > n / 2 ? by - n : by)); // the short way round
+    };
     $("#swSpin").onclick = spin;
     $("#swKeep").onclick = () => {
       const c = cafeAt(front());
@@ -78,7 +85,7 @@ const swipe = (() => {
     if (!same) deal();
   }
   function setCup(deg) {
-    $("#dialCup").style.setProperty("--turn", deg + "deg");
+    $("#dialCup").parentNode.style.setProperty("--turn", deg + "deg");
   }
   function paintMood() {
     const m = MOODS[mood];
@@ -196,7 +203,7 @@ const swipe = (() => {
     });
     const c = cafeAt(mid);
     const at = deck.length ? ((mid % deck.length) + deck.length) % deck.length : 0;
-    $("#swCount").innerHTML = c ? `<span>${at + 1} of ${deck.length}</span>` + deck.map((d, i) => `<i class="${i === at ? "on" : ""}"></i>`).join("") : "";
+    $("#swCount").innerHTML = c ? `<span>${at + 1} of ${deck.length}</span>` + deck.map((d, i) => `<button type="button" data-n="${i}" class="${i === at ? "on" : ""}" aria-label="${esc(d.name)}" title="${esc(d.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7.4" ry="10.400"/><path d="M12.800 2.600c-3.600 4 3 7.400-.4 11.400-1.500 1.800-1.700 4.600-1 7.200"/></svg></button>`).join("") : "";
     paintKeep(c);
   }
   function paintKeep(c) {

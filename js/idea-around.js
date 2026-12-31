@@ -1,6 +1,6 @@
 /* ==========================================================================
    Crema · idea-around.js  ·  "Around your cup" (an idea to try)
-   One hot cup on the home page. Its steam winds past four things, and each opens
+   One hot cup on the home page and on Sip & Swipe. Its steam winds past four things, and each opens
    a part of Crema.
    To remove it: delete this file, its <script> line in index.html and the
    "Around your cup" part of css/ideas.css.
@@ -44,21 +44,26 @@
     { art: "book", title: "Your cafe journal", line: "The places you loved", go: () => (location.hash = "#/favourites") }
   ].filter(t => t.when !== false);
 
-  const section = document.createElement("section");
-  section.className = "around reveal";
-  section.setAttribute("aria-labelledby", "aroundTitle");
-  section.innerHTML = `
-    <div class="section-head"><h2 id="aroundTitle">Everything around your cup</h2><p>Four things to do while it’s hot.</p></div>
-    <div class="ar-scene">${SCENE}${THINGS.map((t, i) => `<button type="button" class="ar-thing" data-thing="${i}"><i class="ar-coaster">${DRAWINGS[t.art]}</i><span class="ar-words"><b>${t.title}</b><small>${t.line}</small></span></button>`).join("")}</div>
-    ${typeof tableTalk !== "undefined" ? '<p class="ar-ask">Coffee’s on its way? <button type="button" class="linklike" data-talk>Take a question for the table</button></p>' : ""}`;
+  // The home page has it, and so does Sip & Swipe, under the counter
+  function make(title) {
+    const section = document.createElement("section");
+    section.className = "around reveal";
+    section.setAttribute("aria-labelledby", title);
+    section.innerHTML = `
+      <div class="section-head"><h2 id=title>Everything around your cup</h2><p>Four things to do while it’s hot.</p></div>
+      <div class="ar-scene">${SCENE}${THINGS.map((t, i) => `<button type="button" class="ar-thing" data-thing="${i}"><i class="ar-coaster">${DRAWINGS[t.art]}</i><span class="ar-words"><b>${t.title}</b><small>${t.line}</small></span></button>`).join("")}</div>
+      ${typeof tableTalk !== "undefined" ? '<p class="ar-ask">Coffee’s on its way? <button type="button" class="linklike" data-talk>Take a question for the table</button></p>' : ""}`;
 
-  section.addEventListener("click", e => {
-    if (e.target.closest("[data-talk]")) tableTalk.open();
-    const b = e.target.closest("[data-thing]");
-    if (b) THINGS[b.dataset.thing].go();
-  });
-  // The steam only drifts while it can be seen
-  if ("IntersectionObserver" in window)
-    new IntersectionObserver(seen => section.classList.toggle("ar-hot", seen[0].isIntersecting)).observe(section);
-  $("#search").after(section);
+    section.addEventListener("click", e => {
+      if (e.target.closest("[data-talk]")) tableTalk.open();
+      const b = e.target.closest("[data-thing]");
+      if (b) THINGS[b.dataset.thing].go();
+    });
+    // The steam only drifts while it can be seen
+    if ("IntersectionObserver" in window)
+      new IntersectionObserver(seen => section.classList.toggle("ar-hot", seen[0].isIntersecting)).observe(section);
+    return section;
+  }
+  $("#search").after(make("aroundTitle"));
+  $("#swRoom").after(make("swAroundTitle"));
 })();

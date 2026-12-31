@@ -25,7 +25,8 @@ const book = (() => {
   /* ---------- What's on each page ---------- */
   const photo = (e, own) => `
     <button type="button" class="bk-photo" data-bk-open="${e.c.id}" aria-label="Open ${esc(e.c.name)}">
-      <span style="background:${grad(e.c.name)}">${own ? `<img src="${esc(own)}" alt="">` : photoHtml(e.c, 900, 940)}</span>
+      <span style="background:${grad(e.c.name)}">${own ? `<img src="${esc(own)}" alt="">` : photoHtml(e.c, 640, 640)}</span>
+      <em>${esc(e.m.had || e.c.city)}</em>
     </button>`;
   const badge = e => (e.sample ? '<span class="bk-sample">Example page</span>' : "");
   const about = e => `
@@ -56,7 +57,7 @@ const book = (() => {
     const blank = { cls: "bk-blank", html: `${CUP_MARK}<h3>${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</h3><p class="bk-lines">Today I had…</p><button type="button" class="btn btn-primary btn-sm" data-bk-new>Write this page</button>` };
     if (single) return [cover, index, ...list.map((e, i) => ({ cls: "bk-one", html: badge(e) + photo(e, mine[e.c.id]) + `<div>${about(e) + words(e, i)}</div>` })), where, blank];
     const plate = { cls: "bk-plate", html: `<div class="bk-mid bk-name">${LI("cup")}<p class="bk-note">This book belongs to</p><h3>${who}</h3>${list[0].sample ? "" : `<p class="bk-where">${plural(been.length, "cafe")} visited, ${plural(new Set(been.map(e => e.c.city)).size, "city").replace("citys", "cities")}</p>`}</div>` };
-    return [cover, plate, index, ...list.flatMap((e, i) => [{ cls: "bk-pic", html: photo(e, mine[e.c.id]) + about(e) }, { cls: "bk-words", html: CUP_MARK + badge(e) + words(e, i) }]), where, blank];
+    return [cover, plate, index, ...list.flatMap((e, i) => [{ cls: "bk-pic", html: photo(e, mine[e.c.id]) }, { html: CUP_MARK + badge(e) + about(e) + words(e, i) }]), where, blank];
   }
 
   /* ---------- Turning ---------- */

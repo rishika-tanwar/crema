@@ -16,7 +16,7 @@ const sky = (() => {
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const hex = s => [1, 3, 5].map(i => parseInt(s.trim().slice(i, i + 2), 16) / 255);
   const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(" ")})`;
-  const MILK = hex("#fff6e8"), GOLD = hex("#f4d794"), ROSE = hex("#e8b09a"), MOON = hex("#f3e8d4"), NIGHT = hex("#1c1310");
+  const MILK = hex("#fff6e8"), DAY = hex("#fbeadb"), ROSE = hex("#e8b09a"), MOON = hex("#f3e8d4"), NIGHT = hex("#1c1310");
   const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const wrap = h => ((h % 24) + 24) % 24;
 
@@ -41,22 +41,32 @@ const sky = (() => {
       vec3 p = b;
       float left = 1., glint = 0., rise = 0.;
       if (land > .5) {
-        // The old landmark crumbles from the top, its grains are stirred round like coffee
-        // in a cup, and the new one is built from the ground up
-        float from = (1. - clamp(a.y * .5, 0., 1.)) * .16 + s.y * .1, to = .3 + clamp(b.y * .5, 0., 1.) * .3 + s.x * .08;
-        left = smoothstep(from, from + .3, k);
-        float there = smoothstep(to, to + .32, k), r = .35 + s.y * 1.35, turn = s.x * 6.283 + k * (13. - r * 3.);
-        vec3 cup = vec3(cos(turn) * r * 1.15, .1 + r * r * .34 + sin(s.x * 90.) * .07, sin(turn) * r);
+        // The old landmark crumbles from the top, its grains gather into a cup with the
+        // coffee turning in it, and the new one is built from the ground up
+        float from = (1. - clamp(a.y * .5, 0., 1.)) * .1 + s.y * .05, to = .52 + clamp(b.y * .5, 0., 1.) * .13 + s.x * .05;
+        left = smoothstep(from, from + .26, k);
+        float there = smoothstep(to, to + .3, k), turn = fract(s.x * 97.) * 6.283;
+        vec3 cup;
+        if (s.x < .52) cup = vec3(cos(turn), 0., sin(turn)) * (.3 + .72 * pow(s.y, .5)) + vec3(0., .1 + s.y * 1.05, 0.);
+        else if (s.x < .74) { // the coffee, in three arms
+          float r = sqrt(s.y) * .96, arm = floor(fract(s.x * 53.) * 3.) * 2.094 + r * 4.5 - k * 9. + (fract(s.x * 211.) - .5) * .75;
+          cup = vec3(cos(arm) * r, 1.1, sin(arm) * r);
+        } else if (s.x < .84) { // the handle
+          float bow = (s.y - .5) * 4., ring = turn;
+          cup = vec3(1. + cos(bow) * (.32 + cos(ring) * .055), .72 + sin(bow) * (.32 + cos(ring) * .055), sin(ring) * .055);
+        } else cup = vec3(cos(turn) * (.5 + s.y * .85), .12, sin(turn) * (.5 + s.y * .85)); // the saucer
+        cup.y -= cup.z * .3; // seen a little from above
+        cup.x += sin(s.y * 6.283) * .02;
         p = mix(mix(a, cup, left), b, there);
         // Now and then a light passes over it, and a few grains drift up like steam
         glint = exp(-pow((b.x + b.y * .5 - mod(t * .8, 9.) + 4.) * 2.4, 2.)) * there;
         p.z += glint * .05;
-        if (s.x > .975 && b.y > .3) {
+        if (s.x > .992 && b.y > .3) {
           rise = fract(t * .07 + s.y * 7.) * there * live;
           p += vec3(sin(rise * 7. + s.y * 40.) * .16 * rise, rise * .85, 0.);
         }
       }
-      p += live * vec3(sin(t * 1.3 + s.x * 60.), cos(t * 1.1 + s.y * 60.), 0.) * .006;
+      p += live * vec3(sin(t * 1.3 + s.x * 60.), cos(t * 1.1 + s.y * 60.), 0.) * .003;
       float c = cos(ry), n = sin(ry);
       p = vec3(p.x * c + p.z * n, p.y, p.z * c - p.x * n);
       c = cos(rx); n = sin(rx);
@@ -67,7 +77,7 @@ const sky = (() => {
       float near = push.z > 0. ? max(1. - l / push.z, 0.) : 0.;
       px += (d * .25 + vec2(-d.y, d.x) * 1.5) * near * near * (.25 + s.y * .75) * stir; // stirred, still at the centre
       gl_Position = vec4(px / res * 2. - 1., -p.z * .2, 1.);
-      gl_PointSize = size * w * (.72 + .56 * s.y) * mix(1., .35 + .65 * sin(t * (.6 + s.x) + s.y * 40.), twinkle);
+      gl_PointSize = size * w * (land > .5 ? .9 + .25 * s.y : .72 + .56 * s.y) * mix(1., .35 + .65 * sin(t * (.6 + s.x) + s.y * 40.), twinkle);
       gl_PointSize *= 1. - rise * .7;
       tone = s.z; lit = s.w;
       if (land > .5) {
@@ -83,8 +93,9 @@ const sky = (() => {
     precision mediump float; varying float tone, lit; uniform vec3 dim, bright, lamp;
     void main() {
       vec2 d = gl_PointCoord - .5;
-      if (dot(d, d) > .25) discard;
-      gl_FragColor = vec4(mix(mix(dim, bright, tone), lamp, lit), 1.);
+      float a = 1. - smoothstep(.13, .25, dot(d, d)); // round, with a soft edge
+      if (a < .04) discard;
+      gl_FragColor = vec4(mix(mix(dim, bright, tone), lamp, lit) * a, a);
     }`;
 
   const rnd = Math.random;
@@ -120,8 +131,8 @@ const sky = (() => {
     return { a: pos, b: pos, seed, n };
   }
 
-  // A landmark as grains: its drawing (js/skylines.js) is painted small, then filled with
-  // grains in front, behind and along the edges, so it has a depth when it turns
+  // A landmark as grains: its drawing (js/skylines.js) is painted small, then grains are laid
+  // evenly over it: fine bright lines round every block, softly shaded walls, dark windows
   const shapes = {};
   function shape(city, n) {
     const key = city + n;
@@ -134,36 +145,59 @@ const sky = (() => {
         c.height = H;
         const g = c.getContext("2d", { willReadFrequently: true });
         g.drawImage(img, 0, 0, W, H);
-        const px = g.getImageData(0, 0, W, H).data, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 110;
-        const inside = [];
-        for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (on(x, y)) inside.push(y * W + x);
-        const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4), floor = Math.round(n * 0.1), DEEP = 0.2, rim = [];
-        inside.forEach(p => { const x = p % W, y = (p / W) | 0; if (!on(x - 4, y) || !on(x + 4, y) || !on(x, y - 4) || !on(x, y + 4)) rim.push(p); });
-        for (let i = 0; i < n; i++) {
-          if (i < floor) { // spilled around its feet
-            const r = rnd() ** 0.6;
-            pos.set([(rnd() + rnd() - 1) * 3.1, -0.02 - rnd() * 0.03, (rnd() * 2 - 1) * 1.2 * r], i * 3);
-            seed.set([rnd(), rnd(), 0.25 + rnd() * 0.35, 0], i * 4);
-            continue;
-          }
-          const pool = i % 4 ? inside : rim; // one in four draws the outline, so it stays crisp
-          const p = pool[Math.floor(((i - floor + rnd()) / (n - floor)) * pool.length) % pool.length], x = p % W, y = (p / W) | 0;
-          const open = px[p * 4 + 1] > 120; // a door or a window
-          const edge = !on(x - 5, y) || !on(x + 5, y) || !on(x, y - 5) || !on(x, y + 5), roll = rnd();
-          const z = open ? DEEP * 0.4 : edge ? (rnd() * 2 - 1) * DEEP : roll < 0.82 ? DEEP : -DEEP;
-          pos.set([(x + rnd() * 2 - W / 2) / 195, (H - y - rnd() * 2) / 195, z], i * 3);
-          seed.set([rnd(), rnd(), open ? 0 : edge ? 0.9 + rnd() * 0.12 : 0.5 + rnd() * 0.26, open ? 1 : 0], i * 4);
+        const px = g.getImageData(0, 0, W, H).data, kind = new Uint8Array(W * H), size = [0, 0, 0, 0];
+        const WALL = 1, LINE = 2, OPEN = 3, DEEP = 0.17;
+        let wall = new Float32Array(W * H);
+        for (let i = 0; i < W * H; i++) {
+          if (px[i * 4 + 3] < 110) continue;
+          kind[i] = px[i * 4 + 1] > 120 ? OPEN : px[i * 4 + 2] > 120 ? LINE : WALL;
+          size[kind[i]]++;
+          wall[i] = kind[i] === WALL ? 1 : 0;
         }
+        // Blurred, the walls become low hills, and the slope says which side catches the light
+        [1, W, 1, W].forEach(step => {
+          const out = new Float32Array(W * H);
+          for (let i = 5 * step; i < W * H - 5 * step; i++) for (let d = -5; d <= 5; d++) out[i] += wall[i + d * step] / 11;
+          wall = out;
+        });
+        const slope = i => (wall[i + 3] || 0) - (wall[i - 3] || 0) + (wall[i + 3 * W] || 0) - (wall[i - 3 * W] || 0);
+        const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4);
+        let i = 0;
+        const put = (x, y, z, tone, lamp = 0) => {
+          if (i >= n) return;
+          pos.set([(x - W / 2) / 195, (H - y) / 195, z], i * 3);
+          seed.set([rnd(), rnd(), tone, lamp], i++ * 4);
+        };
+        const pools = [[], [], [], []];
+        kind.forEach((k, at) => k && pools[k].push(at));
+        const any = k => pools[k][Math.floor(rnd() * pools[k].length)];
+        // Its sides, for when it turns, and a few grains spilled at its feet
+        for (const end = n * 0.08; i < end;) { const at = any(LINE); put(at % W, (at / W) | 0, (rnd() * 2 - 1) * DEEP, 0.3); }
+        for (const end = n * 0.12; i < end;) put(W / 2 + (rnd() + rnd() - 1) * W * 0.56, H + rnd() * 5, (rnd() * 2 - 1) * 0.8 * rnd(), 0.2 + rnd() * 0.3);
+        // Even rows with every other one set in, each grain nudged a little so it looks poured
+        const lay = (k, count, tone, z, lamp) => {
+          const end = Math.min(n, i + Math.round(count)), gap = Math.sqrt((size[k] / count) * 1.1547);
+          for (let row = 0, y = 0; y < H; y += gap * 0.866, row++)
+            for (let x = (row % 2) * gap * 0.5; x < W && i < end; x += gap) {
+              const u = x + (rnd() - 0.5) * gap * 0.5, v = y + (rnd() - 0.5) * gap * 0.5, at = Math.round(v) * W + Math.round(u);
+              if (kind[at] === k) put(u, v, z, tone(at, v), lamp);
+            }
+          while (i < end) { const at = any(k); put((at % W) + rnd(), ((at / W) | 0) + rnd(), z, tone(at, (at / W) | 0), lamp); }
+        };
+        const rest = n - i, lines = Math.min(rest * 0.45, size[LINE] / 2.6), weight = size[WALL] + size[OPEN] * 0.7;
+        if (size[WALL]) lay(WALL, (rest - lines) * (size[WALL] / weight), (at, y) => clamp(0.56 - (y / H) * 0.2 + slope(at) * 0.5, 0.2, 0.8), DEEP);
+        if (size[OPEN]) lay(OPEN, n - i - lines, () => 0, DEEP * 0.6, 1);
+        lay(LINE, n - i, () => 0.92 + rnd() * 0.1, DEEP);
         done({ pos, seed });
       };
-      const style = "<style>path{fill:#f00}.far{display:none}.w{fill:#0f0}.ln{fill:none;stroke:#f00;stroke-width:2.4}g{stroke:#f00!important}</style>";
+      const style = "<style>path{fill:#f00;stroke:#00f;stroke-width:1}.far{display:none}.w{fill:#0f0;stroke:none}.ln{fill:none;stroke:#00f;stroke-width:1.6}g{stroke:#00f!important;stroke-width:2.6!important}g path{fill:none;stroke:inherit;stroke-width:inherit}</style>";
       img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 300 130">${style}${SKYLINES[city] || LITTLE_STREET}</svg>`);
     }));
   }
 
   /* ==================== One sky ==================== */
   function make(canvas, { paint, place, land = false, onHour = () => {} }) {
-    const small = innerWidth < 760, N = small ? 15000 : 32000;
+    const small = innerWidth < 760, N = small ? 18000 : 42000;
     const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
     let prog, U, parts;
     function build() {
@@ -279,7 +313,7 @@ const sky = (() => {
       if (Math.abs(offset) < 0.004) offset = 0;
       offset = offset > 12 ? offset - 24 : offset < -12 ? offset + 24 : offset; // back to now by the shorter way
       tint = Math.min(1, tint + dt / 1.4);
-      if (gathering) k = Math.min(1, k + dt / 3.6);
+      if (gathering) k = Math.min(1, k + dt / 4.4);
       if (k === 1 && waiting) (gathering = false), me.go(waiting), (waiting = null);
       stir += ((stirring ? 1 : 0) - stir) * Math.min(1, dt * 5); // the grains part and close again gently
       turn = turn.map((v, i) => v + (look[i] - v) * Math.min(1, dt * 4));
@@ -287,7 +321,7 @@ const sky = (() => {
       const s = at(clock() + offset);
       onHour(s);
       const roast = mix(from, me.roast, smooth(tint));
-      const air = mix(mix(roast, s.x < 0.5 ? GOLD : ROSE, s.glow * 0.11), NIGHT, s.night * 0.68);
+      const air = mix(mix(roast, s.x < 0.5 ? DAY : ROSE, s.glow * 0.11), NIGHT, s.night * 0.68);
       const w = canvas.clientWidth, h = canvas.clientHeight;
       paint(css(air), s);
       if (me.works && w && h) scene(s, air, roast, w, h, t);
@@ -295,7 +329,7 @@ const sky = (() => {
       if (!calm() || held || offset) wake();
     }
     function scene(s, air, roast, w, h, t) {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const dpr = Math.min(Math.max(devicePixelRatio || 1, 1.5), 2); // fine grains need the pixels
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -304,31 +338,31 @@ const sky = (() => {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
       gl.disable(gl.SCISSOR_TEST);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(U.res, canvas.width, canvas.height);
       gl.uniform1f(U.t, t % 1000);
       const x = (p.left + (p.right - p.left) * s.x) * dpr, y = up(p.ground + p.r * 1.1 - s.high * (p.ground + p.r * 1.1 - p.top));
       gl.enable(gl.SCISSOR_TEST); // nothing in the sky shows below the ground
       gl.scissor(0, Math.round(up(p.ground)), canvas.width, canvas.height);
       gl.disable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       if (s.night > 0.05) stretch(w, h, p, dpr, s, air);
-      const low = 1 - smooth(s.high, 0.1, 0.65), disc = s.sun ? mix(GOLD, ROSE, low * 0.55) : MOON, r = p.r * dpr;
+      const low = 1 - smooth(s.high, 0.1, 0.65), disc = s.sun ? mix(DAY, ROSE, low * 0.55) : MOON, r = p.r * dpr;
       if (s.sun) draw(parts.halo, { at: [x, y], scale: r, size: 2.1 * dpr, live: 6, dim: air, bright: disc });
-      gl.enable(gl.DEPTH_TEST);
       draw(s.sun ? parts.sun : parts.moon, {
-        at: [x, y], scale: r, size: 2.5 * dpr, ball: 1, ry: s.sun ? t * 0.12 : Math.sin(t * 0.1) * 0.25, rx: 0.2,
+        at: [x, y], scale: r, size: 3.2 * dpr, ball: 1, ry: s.sun ? t * 0.12 : Math.sin(t * 0.1) * 0.25, rx: 0.2,
         light: s.sun ? [0.25, 0.35, 0.95] : [-0.62, 0.3, 0.72], dim: mix(air, disc, s.sun ? 0.62 : 0.2), bright: disc
       });
       gl.disable(gl.SCISSOR_TEST);
       if (!land) return;
-      gl.clear(gl.DEPTH_BUFFER_BIT);
       const ink = mix(MILK, NIGHT, s.night * 0.24);
       draw(parts.land, {
         k, at: [p.x * dpr, up(p.ground)], scale: p.scale * dpr, size: p.grain * dpr, live: 1,
         ry: Math.sin(t * 0.35) * 0.2 + turn[0] * 0.55, rx: 0.1 - turn[1] * 0.12,
         push: touch ? [touch[0] * dpr, up(touch[1]), 92 * dpr] : null,
         land: 1, stir, light: [s.sun ? s.x * 2 - 1 : 0.5 - s.x, 0, 0],
-        dim: mix(roast, ink, 0.2 - s.night * 0.08), bright: mix(roast, ink, 0.86), lamp: mix(mix(roast, NIGHT, 0.3), GOLD, Math.max(s.night, s.glow * 0.6))
+        dim: mix(roast, ink, 0.2 - s.night * 0.08), bright: mix(roast, ink, 0.86), lamp: mix(mix(roast, NIGHT, 0.3), DAY, Math.max(s.night, s.glow * 0.6))
       });
     }
     // Stars are kept as fractions of the sky, so they are laid out again when it changes size
@@ -382,11 +416,12 @@ const sky = (() => {
         if (!view.works) plain(box, s);
       },
       place: (w, h) => w < 700
-        ? { left: w * 0.12, right: w * 0.88, top: 104, ground: h * 0.56, r: 32, x: w / 2, scale: w * 0.2, grain: 1.7 }
-        : { left: w * 0.36, right: w * 0.96, top: h * 0.2, ground: h * 0.86, r: 50, x: w * 0.68, scale: Math.min(w * 0.125, h * 0.31), grain: 2.05 }
+        ? { left: w * 0.12, right: w * 0.88, top: 104, ground: h * 0.56, r: 32, x: w / 2, scale: w * 0.2, grain: 1.45 }
+        : { left: w * 0.36, right: w * 0.96, top: h * 0.2, ground: h * 0.86, r: 50, x: w * 0.68, scale: Math.min(w * 0.125, h * 0.31), grain: 1.75 }
     });
     box.classList.toggle("no-3d", !view.works);
     const colour = city => {
+      if (city === "Pune") return "#6a4a3b"; // its tile is ochre, too yellow at this size
       const chip = document.createElement("i");
       chip.className = "city-" + city.toLowerCase();
       box.append(chip);
