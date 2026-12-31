@@ -24,7 +24,12 @@ function embedUrl(q, zoom) {
   return "https://maps.google.com/maps?q=" + encodeURIComponent(q) + "&z=" + (zoom || 13) + "&output=embed";
 }
 function setFrame(frame, url) {
-  if (frame.getAttribute("src") !== url) frame.setAttribute("src", url);
+  if (frame.dataset.shows === url) return;
+  // Changing `src` adds a step to the browser's history, so Back would move the little
+  // map instead of closing the cafe. After the first time, swap the page in place.
+  if (frame.dataset.shows) frame.contentWindow.location.replace(url);
+  else frame.setAttribute("src", url);
+  frame.dataset.shows = url;
 }
 
 function initMap() {

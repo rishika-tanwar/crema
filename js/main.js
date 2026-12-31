@@ -9,6 +9,8 @@ buildHome();
 buildMoods();
 finder.start();
 openNow.start();
+brew.touches();
+play.start();
 HL.inject(document);
 drawCups($("#cups"));
 bind();

@@ -1,0 +1,46 @@
+/* ==========================================================================
+   Crema · play.css
+   Buttons that fill with coffee, the scroll line, flying photos (js/play.js)
+   ========================================================================== */
+:root {
+  /* A warm, easy to read serif for small personal touches only. Headings and text keep their fonts. */
+  --warm: "Averia Serif Libre", Georgia, serif;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='12' preserveAspectRatio='none' viewBox='0 0 80 12'%3E%3Cpath d='M0 6C13 0 27 0 40 6s27 6 40 0v6.500H0Z'/%3E%3C/svg%3E");
+}
+
+/* ---------- Buttons fill with coffee ---------- */
+.btn-primary, .btn-cream { position: relative; overflow: hidden; isolation: isolate; transition: background-color .2s, color .3s, translate .25s ease-out; }
+.btn-primary::before, .btn-cream::before {
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -12px; bottom: 0;
+  background: #5b3a2d;
+  -webkit-mask: var(--wave) 0 0 / 80px 12px repeat-x, linear-gradient(#000 0 0) 0 11.5px / 100% 100% no-repeat;
+  mask: var(--wave) 0 0 / 80px 12px repeat-x, linear-gradient(#000 0 0) 0 11.5px / 100% 100% no-repeat;
+  transform: translateY(103%); transition: transform .65s cubic-bezier(.3, .7, .3, 1);
+}
+.btn-primary:active::before, .btn-cream:active::before { transform: none; animation: slosh 1.2s linear infinite; }
+.btn-primary:active, .btn-cream:active { color: var(--milk); }
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover::before, .btn-cream:not(:disabled):hover::before { transform: none; animation: slosh 1.2s linear infinite; }
+  .btn-primary:not(:disabled):hover, .btn-cream:not(:disabled):hover { color: var(--milk); }
+  .btn-cream:hover { background: var(--milk); }
+}
+@keyframes slosh { to { -webkit-mask-position: 80px 0, 0 11.5px; mask-position: 80px 0, 0 11.5px; } }
+
+/* ---------- The line under the top bar ---------- */
+.sip { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; overflow: hidden; pointer-events: none; }
+.sip i { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--caramel); transform: translateX(-100%); }
+
+/* ---------- A photo on its way from its card to the cafe's page ---------- */
+.fly { position: fixed; z-index: 1001; margin: 0; object-fit: cover; pointer-events: none; box-shadow: var(--shadow-lg); }
+
+.sw-go { text-decoration: none; }
+
+/* Small personal lines elsewhere */
+.mood-line, .cp-tag { font-family: var(--warm); }
+
+@media (max-width: 760px) {
+  .toolbar-right .sw-go { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary::before, .btn-cream::before { transition: none; animation: none !important; }
+}

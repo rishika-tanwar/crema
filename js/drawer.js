@@ -66,6 +66,7 @@ function showDrawer() {
   $("#drawer").setAttribute("aria-hidden", "false");
   $("#scrim").hidden = false;
   $("#drawer").scrollTop = 0;
+  play.fly();
   // An open cafe gets its own step in the browser's history, so the phone's Back
   // button closes the cafe and leaves you on Explore instead of leaving the page.
   if (!(history.state && history.state.crDrawer)) {
@@ -199,17 +200,7 @@ function renderDrawer(c) {
       : "") +
     "</div>" +
     cupCheck.html(c.id) +
-    (!c.dishes.length
-      ? ""
-      : '<section><h3>Menu highlights</h3><div class="menu-card">' +
-        c.dishes
-          .map(function (d) {
-            return '<div class="menu-item"><span>' + esc(d) + "</span></div>";
-          })
-          .join("") +
-        '<div class="menu-foot">Around ' +
-        PRICE_PP[c.price] +
-        " per person</div></div></section>") +
+    dishMenu.html(c) +
     "<section><h3>Favourite dishes here</h3>" +
     (com.count
       ? '<div class="dish-board">' +

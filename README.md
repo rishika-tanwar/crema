@@ -105,6 +105,16 @@ crema/
 │   ├── data.js             hand-picked cities and cafes (add new ones here)
 │   ├── cloud.js            Supabase: accounts, journal, reviews
 │   ├── live.js             Google cafes and city updates
+│   ├── reels.js            the four small reels on the home page
+│   ├── sky.js              sun and moon by the visitor's clock, grains that gather into landmarks
+│   ├── brew.js             small movements on the home page
+│   ├── play.js             photos that fly into a cafe's page, the scroll line
+│   ├── desk.js             opened by "Write this page": a calendar of cafe days, and a page to write
+│   ├── menu.js             the line menu in Menu highlights
+│   ├── swipe.js            Sip & Swipe: the ring of cafes, the mood dial, Help me choose
+│   ├── tumbler.js          the glass of iced coffee on Sip & Swipe
+│   ├── book.js             the journal as a book with turning pages
+│   ├── coffee.js           coffee running down between pages, the city band on Explore, "Surprise me"
 │   ├── home.js  finder.js  now.js  visit.js  compare.js  explore.js  drawer.js ...
 │   ├── main.js             starts the app
 │   └── vendor/             Leaflet and Supabase libraries

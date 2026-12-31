@@ -1,0 +1,9 @@
+/* ==========================================================================
+   Crema · brew.css
+   Small movements on the home page (js/brew.js)
+   ========================================================================== */
+/* ---------- Small movements ---------- */
+.word { display: inline-block; }
+.city-tiles, .mood-grid, .rl-pins { perspective: 1300px; }
+.tilts { transition-property: transform, box-shadow, rotate; transition-duration: .45s, .45s, .25s; }
+.leans { transition: background-color .2s, color .2s, translate .25s ease-out; }

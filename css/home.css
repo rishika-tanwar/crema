@@ -401,21 +401,65 @@
 
 .find-or {
   display: flex;
-  align-items: center;
-  gap: 12px 24px;
+  align-items: flex-start;
+  gap: 14px 40px;
   margin-top: 26px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
 
 .find-or > label {
-  flex: none;
-  font-size: 15px;
+  flex: 0 1 300px;
   color: var(--ink-2);
 }
 
-.find-or .finder {
+.find-or > label b {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 23px/1.22 var(--display);
+  color: var(--ink);
+}
+
+.find-or > label span {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.find-search {
   flex: 1;
+  min-width: 0;
+}
+
+/* Top cities, one tap away */
+.top-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.top-cities button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 15px 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  transition: background-color .25s, border-color .25s;
+}
+
+.top-cities button:hover {
+  border-color: var(--latte);
+  background: var(--foam);
+}
+
+.top-cities .li {
+  color: var(--crema);
 }
 
 .find-head {
@@ -966,51 +1010,6 @@
   height: 100%;
 }
 
-/* ---------- The quote between Home and Explore ---------- */
-.veil {
-  position: fixed;
-  inset: 0;
-  z-index: 1900;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  pointer-events: none;
-  background: var(--mocha);
-  animation: gateIn .3s ease;
-  transition: opacity .6s ease;
-}
-
-.veil.out {
-  opacity: 0;
-}
-
-.veil-quote {
-  margin: 0;
-  max-width: 640px;
-  text-align: center;
-  font-family: var(--display);
-  font-size: clamp(26px, 3vw, 38px);
-  line-height: 1.25;
-  color: var(--milk);
-}
-
-.veil-quote em {
-  color: var(--honey);
-}
-
-.veil-sub {
-  display: block;
-  margin-top: 14px;
-  font-family: var(--sans);
-  font-style: normal;
-  font-size: 15px;
-}
-
-#journalVeil {
-  pointer-events: auto;
-  cursor: pointer;
-}
-
 /* ---------- Tablets ---------- */
 @media (max-width: 1020px) {
   .cafe-tiles,
@@ -1093,6 +1092,14 @@
   .find-or {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .find-or > label {
+    flex: none;
+  }
+
+  .top-cities button {
+    padding: 0 12px 0 10px;
   }
 
   .cdrop--field .cdrop-btn {

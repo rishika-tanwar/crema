@@ -143,6 +143,7 @@ function renderExplore() {
   state.city = p.city;
   state.kind = p.kind;
   $("#exploreTitle").textContent = "Cafes in " + state.city;
+  coffee.cityBand();
   // Just the cities, A to Z (no state headings).
   $("#cityPick").innerHTML = CITY_LIST.map(function (c) {
     return c.city;

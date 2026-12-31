@@ -117,9 +117,7 @@
 .cp-plate svg { position: static; align-self: center; width: 100%; max-width: 132px; height: auto; margin-bottom: 14px; stroke: none; }
 .cp-plate small { font-size: 14px; color: var(--ink-2); }
 .cp-plate b { margin-top: 2px; font-family: var(--display); font-weight: 600; font-size: 16.5px; line-height: 1.25; }
-.veil-pass { background: var(--mark-deep); }
 html[data-theme="dark"] :is(.cp-plate, .cp-window, .of-tile, .of-coupon) { --wash: 46%; }
-.veil-pass .veil-quote { font-size: clamp(38px, 5.6vw, 72px); line-height: 1.15; }
 
 /* Cafes you can pick: a drawn table on top, its name below */
 .cp-cafes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
@@ -176,7 +174,7 @@ html[data-theme="dark"] :is(.cp-plate, .cp-window, .of-tile, .of-coupon) { --was
   .cp-back-text .cp-name { font-size: 20px; }
 }
 @media (max-width: 760px) {
-  .tabbar { grid-template-columns: repeat(5, 1fr); }
+  .tabbar { grid-template-columns: repeat(6, 1fr); }
   .cp-intro, .cp-now, .cp-calc { grid-template-columns: 1fr; }
   .cp-intro, .cp-now { gap: 32px; padding-top: 32px; }
   .cp-head { padding-top: 32px; }

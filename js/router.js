@@ -9,7 +9,7 @@ function currentPage() {
   if (p.indexOf("/cafe/") === 0) return "explore";
   if (p.indexOf("/pass/") === 0) return "pass";
   return (
-    { "/": "home", "/explore": "explore", "/favourites": "favourites", "/pass": "pass" }[p] ||
+    { "/": "home", "/explore": "explore", "/swipe": "swipe", "/favourites": "favourites", "/pass": "pass" }[p] ||
     (p === "/inbox" && typeof inbox !== "undefined" && inbox.isAdmin() ? "inbox" : "home")
   );
 }
@@ -21,23 +21,7 @@ function refreshCurrentPage() {
   if (p === "pass" && !document.activeElement.closest("#gpForm")) coffeePass.render();
   renderProfile();
 }
-// "Come for the coffee, stay for the feeling." drifts by when you go from Home to Explore
 var lastPage = null;
-function showVeil(id) {
-  var v = $(id);
-  if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  clearTimeout(showVeil.t1);
-  clearTimeout(showVeil.t2);
-  v.classList.remove("out");
-  v.hidden = false;
-  showVeil.t1 = setTimeout(function () {
-    v.classList.add("out");
-  }, 1100);
-  showVeil.t2 = setTimeout(function () {
-    v.hidden = true;
-    v.classList.remove("out");
-  }, 1750);
-}
 function route() {
   var page = currentPage();
   // Not logged in yet: the home page stays behind the login page, and the address
@@ -49,18 +33,6 @@ function route() {
     openGate("signup");
   } else if (!currentUser() && location.hash === "#/for-cafes") openGate("signup", "cafe"); // a link for cafe owners
   else if (!currentUser() && !gateNext && !$("#gate").hidden) closeGate(); // the Back button
-  // The Explore quote is a welcome: each person sees it once, on their first trip to Explore.
-  if (lastPage === "home" && page === "explore") {
-    var who = currentUser(),
-      vk = "veilSeen:" + (who ? who.email : "guest");
-    if (!store.get(vk, false) && !store.get("veilSeen", false)) {
-      store.set(vk, true);
-      store.set("veilSeen", true);
-      showVeil("#veil");
-    }
-  }
-  // Brew Pass says hello each time you open it.
-  if (page === "pass" && lastPage && lastPage !== "pass") showVeil("#passVeil");
   if (page === "favourites" && lastPage !== "favourites" && typeof suggest !== "undefined") suggest.welcome();
   lastPage = page;
   $$("main > .page").forEach(function (s) {
@@ -82,6 +54,7 @@ function route() {
   closeDrawer(true);
   if (page === "home") openNow.render();
   if (page === "explore") renderExplore();
+  if (page === "swipe") swipe.open();
   if (page === "favourites") renderFavourites();
   if (page === "inbox" && typeof inbox !== "undefined") inbox.render();
   observeReveals();
@@ -97,6 +70,8 @@ function route() {
   document.title =
     page === "explore"
       ? "Cafes in " + state.city + " · Crema"
+      : page === "swipe"
+        ? "Sip & Swipe · Crema"
       : page === "favourites"
         ? "My cafe journal · Crema"
         : page === "pass"
@@ -128,7 +103,12 @@ function openLinkedCafe() {
 
 /* ---------------- Events ---------------- */
 function bind() {
-  window.addEventListener("hashchange", route);
+  // Coffee runs down the screen, with a quote, on the way from one page to another
+  window.addEventListener("hashchange", function () {
+    var to = currentPage();
+    if (!currentUser() || !lastPage || to === lastPage) route();
+    else coffee.through(route, to);
+  });
   $("#menuBtn").onclick = function () {
     $(".topbar").classList.toggle("open");
   };
@@ -190,10 +170,7 @@ function bind() {
   };
   $("#soundBtn").onclick = toggleSound;
   bindSound();
-  $("#finalPick").onclick = $("#cups").onclick = function () {
-    var list = cafesIn(lastCity());
-    if (list.length) openCafe(list[Math.floor(Math.random() * list.length)].id);
-  };
+  $("#finalPick").onclick = $("#cups").onclick = coffee.surprise();
   $(".skip-link").onclick = function (e) {
     e.preventDefault(); // "#main" would look like a page address to the router
     $("#main").focus();

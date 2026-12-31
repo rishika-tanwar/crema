@@ -1,0 +1,256 @@
+/* ==========================================================================
+   Crema · reels.css
+   The four reels (js/reels.js): the pins on the home page, then the player.
+   Inside the player, sizes follow the reel itself (cqw, cqh), so a reel looks
+   the same on a phone and in the middle of a laptop screen.
+   ========================================================================== */
+
+/* ---------- Pins on the home page ---------- */
+.rl-pins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 22px; margin-top: 30px; }
+.rl-pin { padding: 0; border: 0; background: none; color: var(--ink); text-align: left; }
+.rc { position: relative; display: block; overflow: hidden; aspect-ratio: 27 / 44; border-radius: 22px; box-shadow: var(--shadow); isolation: isolate; transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+.rl-pin:nth-child(even) .rc { aspect-ratio: 27 / 38; }
+.rl-pin:is(:hover, :focus-visible) .rc { transform: translateY(-6px); box-shadow: var(--shadow-up); }
+.rl-pin:active .rc { transform: scale(.98); }
+.rl-pin:focus-visible { outline: 2.5px solid var(--crema); outline-offset: 8px; border-radius: 16px; }
+.rc svg { display: block; width: 100%; height: 100%; stroke: none; }
+.rl-pin b { display: block; margin: 14px 4px 0; font: 600 20px/1.25 var(--display); }
+.rl-pin small { display: block; margin: 3px 4px 0; font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
+
+/* Each cover plays its own little loop */
+.moving .rc :is(.rc-wipe, .rc-rise, .rc-print, .rc-card) { animation: 7s var(--ease) infinite; }
+.rc-wipe { fill: none; stroke: #000; stroke-width: 54; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.4; stroke-dashoffset: .42; }
+.moving .rc .rc-wipe { animation-name: rcWipe; animation-timing-function: ease-in-out; }
+@keyframes rcWipe { 0%, 8% { stroke-dashoffset: 1.2; } 55%, 86% { stroke-dashoffset: 0; opacity: 1; } 96% { stroke-dashoffset: 0; opacity: 0; } 97%, 100% { stroke-dashoffset: 1.2; opacity: 0; } }
+
+.rc-pick { background: #cbb99c; }
+.rc-print { position: absolute; width: 58%; padding: 3% 3% 11%; background: #fffdfa; box-shadow: 0 10px 22px rgb(43 29 22 / .24); }
+.rc-print::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #9a4850; box-shadow: 2px 4px 5px rgb(43 29 22 / .35); }
+.rc-print img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.rc-a { left: 7%; top: 7%; rotate: -6deg; }
+.rc-b { right: 5%; top: 26%; rotate: 5deg; }
+.rc-c { left: 12%; top: 52%; rotate: -3deg; }
+.moving .rc .rc-print { animation-name: rcPin; }
+.moving .rc .rc-b { animation-delay: .5s; }
+.moving .rc .rc-c { animation-delay: 1s; }
+@keyframes rcPin { 0% { transform: translateY(-14%) scale(1.14); opacity: 0; } 9%, 80% { transform: none; opacity: 1; } 88%, 100% { transform: translateY(12%); opacity: 0; } }
+
+.rc-pour { background: #e3bfa6; }
+.moving .rc .rc-rise { animation-name: rcRise; animation-timing-function: cubic-bezier(.4, 0, .3, 1); }
+@keyframes rcRise { 0%, 6% { transform: translateY(150px); } 50%, 88% { transform: none; } 98%, 100% { transform: translateY(150px); } }
+
+.rc-card { background: #7d4a4a; }
+.rc-card img { position: absolute; left: 21%; top: 13%; width: 58%; border-radius: 8px; box-shadow: 0 14px 26px rgb(43 29 22 / .34); }
+.rc-card .rc-card-0 { transform: translate(24%, 3%) rotate(11deg); }
+.rc-card .rc-card-1 { transform: translate(-24%, 3%) rotate(-11deg); }
+.moving .rc .rc-card-0 { animation-name: rcRight; }
+.moving .rc .rc-card-1 { animation-name: rcLeft; }
+@keyframes rcRight { 0%, 8%, 96%, 100% { transform: none; } 30%, 80% { transform: translate(24%, 3%) rotate(11deg); } }
+@keyframes rcLeft { 0%, 8%, 96%, 100% { transform: none; } 30%, 80% { transform: translate(-24%, 3%) rotate(-11deg); } }
+
+@media (max-width: 760px) {
+  .rl-pins { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  /* Staggered, like a pin board */
+  .rl-pin:nth-child(even) .rc { aspect-ratio: 27 / 44; }
+  .rl-pin:nth-child(even) { margin-top: 34px; }
+  .rl-pin:nth-child(odd):not(:first-child) { margin-top: -14px; }
+  .rl-pin:nth-child(4) { margin-top: 20px; }
+  .rl-pin b { font-size: 18px; }
+  .rl-pin small { font-size: 14px; }
+}
+
+/* ---------- The player ---------- */
+.rl-open { overflow: hidden; }
+.rl { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: #2b1d16; }
+.rl[open] { display: flex; align-items: center; justify-content: center; gap: 26px; animation: rlIn .35s ease; }
+.rl::backdrop { background: rgb(var(--night) / .9); }
+@keyframes rlIn { from { opacity: 0; } }
+.rl-phone { position: relative; height: min(100dvh - 40px, 860px); aspect-ratio: 9 / 17.4; max-width: 100vw; overflow: hidden; border-radius: 28px; background: #2b1d16; }
+.rl-stage-wrap, .rl-stage, .rl-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rl-stage { container-type: size; overflow: hidden; animation: rlIn .45s ease; user-select: none; -webkit-user-select: none; }
+.rl-fill { object-fit: cover; object-position: 88% 50%; }
+.rl-phone:focus { outline: none; }
+.rl-side { display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 14px; background: rgb(var(--milk-rgb) / .12); color: var(--milk); transition: background-color .2s; }
+.rl-side:hover { background: rgb(var(--milk-rgb) / .24); }
+.rl-side svg { width: 24px; height: 24px; }
+.rl :focus-visible { outline-color: #fffaf3; box-shadow: 0 0 0 5px #2b1d16; }
+.rl .sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* Bars, title, link and close. They take their colour from the reel underneath. */
+.rl-top { --on: 43 29 22; position: absolute; z-index: 5; left: 0; right: 0; top: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 14px 0; color: rgb(var(--on)); pointer-events: none; }
+.rl[data-on="card"] .rl-top { --on: 255 250 243; }
+.rl-top button { pointer-events: auto; }
+.rl-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rl-bars button { padding: 11px 0; border: 0; background: none; }
+.rl-bars i { display: block; height: 4px; border-radius: 2px; background: rgb(var(--on) / .28); }
+.rl-bars .played i { background: rgb(var(--on) / .62); }
+.rl-bars [aria-current] i { background: rgb(var(--on)); }
+.rl-line { display: flex; align-items: center; }
+.rl-line span { flex: 1; font-size: 14.5px; font-weight: 600; }
+.rl-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: inherit; }
+.rl-icon:last-child { margin-right: -10px; }
+.rl-icon svg { width: 22px; height: 22px; }
+
+.rl-head { position: absolute; z-index: 2; left: 24px; right: 24px; top: calc(84px + env(safe-area-inset-top, 0px)); text-align: center; pointer-events: none; transition: opacity .5s; }
+.rl-head h3 { font: 400 min(38px, 9.6cqw)/1.08 var(--logo); letter-spacing: -.3px; }
+.rl-head p { margin: 10px 0 0; font-size: 16px; font-weight: 500; }
+
+/* The sheet of paper at the end */
+.rl-sheet { position: absolute; z-index: 4; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 22px 20px 16px; border-radius: 22px; background: #fffaf3; color: #2b1d16; box-shadow: 0 18px 50px rgb(28 20 16 / .4); animation: rlSheet .7s var(--ease) both .35s; user-select: text; }
+@keyframes rlSheet { from { transform: translateY(110%); } }
+.rl-sheet h3 { font: 400 32px/1.1 var(--logo); outline: none; box-shadow: none; }
+.rl-sheet p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: #514239; }
+.rl-sheet .rl-kicker { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #6b4637; }
+.rl-sheet :focus-visible { outline-color: #6b4637; box-shadow: none; }
+.rl-cafe { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; margin-top: 8px; padding: 8px 14px; border: 1px solid #dccdb5; border-radius: 14px; background: #f6ecde; color: inherit; text-align: left; transition: background-color .2s; }
+.rl-cafe + .rl-cafe { margin-top: 6px; }
+.rl-cafe:hover { background: #eee0cb; }
+.rl-cafe span { flex: 1; min-width: 0; }
+.rl-cafe b, .rl-cafe small { display: block; text-wrap: pretty; }
+.rl-cafe b { font: 600 17px/1.2 var(--display); }
+.rl-cafe small { margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: #5f4f45; }
+.rl-cafe i { font-style: normal; }
+.rl-cafe em { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-weight: 600; font-size: 14px; }
+.rl-cafe em svg { width: 14px; height: 14px; fill: currentColor; }
+.rl-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.rl-acts .btn { flex: 1 1 auto; min-width: 0; padding: 0 14px; }
+/* On the sheet: the main button, then the two others side by side */
+.rl-sheet .rl-acts { display: grid; grid-template-columns: 1fr 1fr; }
+.rl-sheet .rl-acts [data-go] { grid-column: 1 / -1; }
+.rl .btn-primary { background: #52644c; }
+.rl .btn-primary:hover { background: #40503b; }
+.rl .btn-ghost { background: none; border-color: #cbb99c; color: #2b1d16; }
+.rl .btn-ghost:hover { background: #f1e5d3; }
+
+/* A small reel, as on a short laptop window: less on the sheet, so what you made still shows above it */
+@container (max-width: 340px) {
+  .rl-sheet { padding: 15px 15px 12px; border-radius: 20px; }
+  .rl-sheet h3 { font-size: 25px; }
+  .rl-sheet .rl-kicker { margin: 0 0 2px; font-size: 13px; }
+  .rl-sheet p { margin-top: 5px; font-size: 14px; line-height: 1.4; }
+  .rl-cafe { min-height: 52px; padding: 7px 12px; }
+  .rl-cafe b { font-size: 16px; }
+  .rl-cafe i, .rl-cafe > svg { display: none; }
+  .rl-sheet .rl-acts { grid-template-columns: auto auto; gap: 6px; margin-top: 10px; }
+  .rl-sheet .rl-acts > * { min-height: 40px; height: 40px; padding: 0 9px; font-size: 14px; }
+}
+@container (max-height: 620px) {
+  .rl-cafe ~ .rl-cafe { display: none; }
+  .rl-made .rl-head { display: none; } /* the photos need the room, and the sheet names the mood */
+}
+
+/* 1. The window */
+.rl-is-window { background: #d9c8b1; }
+.rl-is-window > img { animation: rlBreathe 16s ease-in-out infinite alternate; }
+@keyframes rlBreathe { to { transform: scale(1.07); } }
+.rl-fog { touch-action: none; cursor: grab; transition: opacity 1.1s ease; }
+.rl-fog:active { cursor: grabbing; }
+.rl-clear .rl-fog { opacity: 0; pointer-events: none; }
+.rl-clear .rl-head, .rl-clear .rl-help { opacity: 0; visibility: hidden; }
+.rl-frame { position: absolute; inset: 0; pointer-events: none; border: 9px solid #40291f; border-radius: 28px; box-shadow: inset 0 0 0 2px rgb(255 250 243 / .22); }
+.rl-help { position: absolute; z-index: 2; left: 50%; bottom: calc(34px + env(safe-area-inset-bottom, 0px)); translate: -50%; transition: opacity .4s; }
+.rl-vibe { position: absolute; right: 22px; top: calc(92px + env(safe-area-inset-top, 0px)); padding: 3px 9px; border-radius: 6px; background: rgb(28 20 16 / .62); color: #fffaf3; font-size: 12.5px; opacity: 0; transition: opacity .8s .4s; }
+.rl-clear .rl-vibe { opacity: 1; }
+/* Once the glass is clear the bars sit on the photo, so they get a dark strip */
+.rl-phone:has(.rl-clear) .rl-top { --on: 255 250 243; background: rgb(28 20 16 / .55); }
+
+/* 2. This or that */
+.rl-is-pick { background: #dccdb4; transition: background-color .8s; }
+.rl-pair { position: absolute; z-index: 3; left: 5cqw; right: 5cqw; top: 25.5cqh; display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; }
+.rl-print { position: relative; padding: 2.2cqw 2.2cqw 0; border: 0; border-radius: 3px; background: #fffdfa; color: #2b1d16; box-shadow: 0 14px 30px rgb(43 29 22 / .24); rotate: -2.5deg; transition: scale .35s var(--ease), box-shadow .35s; }
+.rl-print + .rl-print { rotate: 2.5deg; margin-top: 3cqh; margin-bottom: -3cqh; }
+.rl-print img { display: block; width: 100%; height: 34cqh; object-fit: cover; pointer-events: none; }
+.rl-print b { display: grid; place-items: center; min-height: 54px; font: 600 17px/1.2 var(--display); }
+.rl-print:hover { scale: 1.03; box-shadow: 0 20px 40px rgb(43 29 22 / .32); }
+.rl-deal { animation: rlDeal .55s var(--ease) both; }
+.rl-print + .rl-deal { animation-delay: .09s; }
+@keyframes rlDeal { from { transform: translateY(40px) rotate(6deg); opacity: 0; } }
+.rl-board { position: absolute; inset: 0; }
+.rl-slot { position: absolute; top: 79cqh; left: calc(8cqw + 22cqw * var(--n)); width: 18cqw; aspect-ratio: 4 / 5; border: 2px dashed rgb(91 58 45 / .34); border-radius: 4px; transition: all .9s var(--ease); }
+.rl-slot-0 { --n: 0; --r: -5deg; } .rl-slot-1 { --n: 1; --r: 4deg; } .rl-slot-2 { --n: 2; --r: -3deg; } .rl-slot-3 { --n: 3; --r: 6deg; }
+.rl-slot.full { border: 0; padding: 1.1cqw 1.1cqw 0; background: #fffdfa; box-shadow: 0 8px 18px rgb(43 29 22 / .22); rotate: var(--r); aspect-ratio: 4 / 5.6; }
+.rl-slot img { display: block; width: 100%; height: 88%; object-fit: cover; }
+.rl-slot.full::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -6px; width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: #9a4850; box-shadow: 2px 4px 5px rgb(43 29 22 / .35); }
+.rl-made { background: var(--tone, #7d4a4a) var(--floor, none); }
+.rl-made .rl-head { color: #fffaf3; top: calc(72px + env(safe-area-inset-top, 0px)); }
+.rl-phone:has(.rl-made) .rl-top { --on: 255 250 243; }
+.rl-made .rl-head h3 { font-size: min(30px, 7.6cqw); }
+.rl-made .rl-slot { width: 14.6cqh; left: calc(50% + var(--x)); top: var(--y); }
+.rl-made .rl-slot-0 { --x: -19cqh; --y: 15.6cqh; }
+.rl-made .rl-slot-1 { --x: 2cqh; --y: 16.6cqh; }
+.rl-made .rl-slot-2 { --x: -12cqh; --y: 28.5cqh; }
+.rl-made .rl-slot-3 { --x: 6.5cqh; --y: 30.5cqh; }
+
+/* 3. Pour */
+.rl-is-pour { background: #e3bfa6; }
+.rl-sun { position: absolute; left: 6cqw; top: 9cqh; width: 88cqw; height: 52cqh; display: grid; grid-template-columns: 1fr 1fr; gap: 3.4cqw; transform: skewY(-16deg); animation: rlSun 9s ease-in-out infinite alternate; }
+.rl-sun i { background: #f1d5bb; }
+@keyframes rlSun { to { transform: skewY(-14deg) translateX(8px); } }
+.rl-counter { position: absolute; left: 0; right: 0; bottom: 0; height: 33cqh; background: #a9785f; transition: height .8s var(--ease); }
+.rl-pours { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; transition: opacity .3s; }
+.rl-hold { min-height: 76px; border: 0; border-radius: 16px; box-shadow: 0 6px 0 rgb(43 29 22 / .24); touch-action: none; -webkit-touch-callout: none; transition: transform .12s, box-shadow .12s; }
+.rl-hold b, .rl-hold small { display: block; pointer-events: none; }
+.rl-hold b { font: 600 19px/1.3 var(--display); }
+.rl-hold small { font-size: 13.5px; }
+.rl-hold-coffee { background: #4a2b1e; color: #fffaf3; }
+.rl-hold-milk { background: #fffaf3; color: #2b1d16; }
+.rl-hold.on { transform: translateY(5px); box-shadow: 0 1px 0 rgb(43 29 22 / .24); }
+.rl-pours .btn { grid-column: 1 / -1; height: 50px; }
+.rl-pours .btn:disabled { background: #8c6450; color: #fbeee2; cursor: default; }
+.rl-poured .rl-pours { opacity: 0; visibility: hidden; }
+.rl-poured .rl-glass { transition: transform .8s var(--ease); }
+.rl-poured .rl-head { opacity: 0; }
+
+/* 4. The card */
+.rl-is-card { background: #7d4a4a; color: #fffaf3; }
+/* Everything stacks, and the cards take whatever height is left */
+.rl-is-card { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; justify-items: center; padding: calc(84px + env(safe-area-inset-top, 0px)) 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.rl-is-card > * { position: relative; }
+.rl-is-card .rl-head { inset: auto; }
+.rl-is-card .rl-head h3 { font-size: min(32px, 8cqw, 5cqh); }
+.rl-deck { height: calc(100% - 38px); align-self: center; aspect-ratio: 9 / 16; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .5s; }
+.rl-deck.ready { opacity: 1; }
+.rl-deck.held { cursor: grabbing; }
+.rl-deck canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; background: #f6ecde; box-shadow: 0 14px 30px rgb(28 20 16 / .36); transition: transform .45s var(--ease); }
+.rl-deck.held canvas { transition: none; }
+.rl-flick { padding: 4px 14px; border: 0; background: none; color: inherit; white-space: nowrap; }
+.rl-flick span { display: block; font: 600 19px/1.3 var(--display); }
+.rl-flick small { font-size: 14px; }
+.rl-photos { display: flex; gap: 10px; margin: 8px 0 16px; }
+.rl-photos button, .rl-own { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #fffaf3; color: #2b1d16; cursor: pointer; }
+.rl-photos button[aria-pressed="true"] { box-shadow: 0 0 0 2px #7d4a4a, 0 0 0 5px #fffaf3; }
+.rl-photos img { width: 100%; height: 100%; object-fit: cover; }
+.rl-own { position: relative; align-content: center; font-size: 13px; font-weight: 600; line-height: 1.1; }
+.rl-own svg { width: 20px; height: 20px; }
+.rl-own input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.rl-own:focus-within { box-shadow: 0 0 0 2px #7d4a4a, 0 0 0 5px #fffaf3; }
+.rl-is-card .rl-acts { width: 100%; margin: 0; }
+.rl-small { margin: 9px 0 0; text-align: center; font-size: 13.5px; }
+
+/* On phones a reel fills the screen */
+@media (max-width: 760px) {
+  .rl-phone { width: 100vw; height: 100dvh; aspect-ratio: auto; border-radius: 0; }
+  .rl-frame { border-radius: 0; }
+  .rl-side { display: none; }
+}
+/* Short screens: a phone in the hand with the browser bars showing */
+@media (max-height: 700px) {
+  .rl-head { top: 72px; }
+  .rl-head p { margin-top: 6px; font-size: 15px; }
+  .rl-pair { top: 28.5cqh; }
+  .rl-print img { height: 32cqh; }
+  .rl-sheet { padding-top: 16px; }
+  .rl-sheet h3 { font-size: 27px; }
+  .rl-photos button, .rl-own { width: 46px; height: 46px; }
+  .rl-is-card { padding-top: 72px; padding-bottom: 8px; }
+  .rl-deck { height: calc(100% - 24px); }
+  .rl-flick { padding: 0 14px; }
+  .rl-photos { margin: 6px 0 10px; }
+  .rl-acts .btn { height: 42px; padding: 0 10px; font-size: 14px; }
+  .rl-small { margin-top: 6px; font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving .rc *, .rl[open], .rl-stage, .rl-stage *, .rl-sheet { animation: none !important; }
+  .rc, .rl-slot, .rl-deck canvas { transition: none; }
+}
