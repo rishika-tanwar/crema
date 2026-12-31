@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="css/vendor/leaflet.css">
   <link rel="stylesheet" href="css/base.css?v=20261225r">
   <link rel="stylesheet" href="css/layout.css?v=20261225r">
-  <link rel="stylesheet" href="css/home.css?v=20261231c">
+  <link rel="stylesheet" href="css/home.css?v=20261231d">
   <link rel="stylesheet" href="css/explore.css?v=20261225r">
   <link rel="stylesheet" href="css/map.css?v=20261225r">
   <link rel="stylesheet" href="css/drawer.css?v=20261225r">
@@ -130,12 +130,16 @@
         </form>
         <div class="find-or">
           <label for="finderInput">Already have something in mind?</label>
+          <div class="find-search">
           <div class="finder" id="finder">
             <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
             <input id="finderInput" type="text" role="combobox" autocomplete="off" spellcheck="false"
               aria-controls="finderList" aria-expanded="false" aria-autocomplete="list"
               placeholder="Search a cafe, a city or a dish">
             <div class="finder-list" id="finderList" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+          <!-- Top cities, one tap away; filled in by home.js -->
+          <div class="top-cities" id="topCities" role="group" aria-label="Top cities"></div>
           </div>
         </div>
       </div>
@@ -479,7 +483,7 @@
 <script src="js/auth.js?v=20261225r"></script>
 <script src="js/skylines.js?v=20261225r"></script>
 <script src="js/tables.js?v=20261225r"></script>
-<script src="js/home.js?v=20261225r"></script>
+<script src="js/home.js?v=20261231d"></script>
 <script src="js/finder.js?v=20261225r"></script>
 <script src="js/cups.js?v=20261225r"></script>
 <script src="js/locate.js?v=20261225r"></script>

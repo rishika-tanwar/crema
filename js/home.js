@@ -38,6 +38,7 @@ function cafeTile(cafe) {
 }
 
 /* ---------------- Home ---------------- */
+const TOP_CITIES = ["Jaipur", "Delhi", "Mumbai", "Bengaluru", "Goa"]; // under the search box
 function buildHome() {
   $("#stateSelect").insertAdjacentHTML(
     "beforeend",
@@ -49,6 +50,11 @@ function buildHome() {
 
   buildCityTiles();
   renderHeroCount();
+  $("#topCities").innerHTML = TOP_CITIES.map(city => `<button type="button" data-city="${city}">${LI("map")}<span>${city}</span></button>`).join("");
+  $("#topCities").addEventListener("click", e => {
+    const b = e.target.closest("[data-city]");
+    if (b) goExplore(b.dataset.city, "all");
+  });
 
   $("#stateSelect").addEventListener("change", () => {
     fillCities();
