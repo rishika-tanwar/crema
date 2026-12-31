@@ -1,12 +1,12 @@
 /* ==========================================================================
    Crema · sky.js
-   The sky over Crema, by the visitor's own clock: an open sky by day,
-   and the moon from "Good evening" until morning. All of it is made of grains.
+   The sky over Crema, by the visitor's own clock: the sun by day
+   (only a clear sky on Explore), and the moon from "Good evening" until morning. All of it is made of grains.
      sky.make(canvas, opts)   a sky in a canvas; with opts.land, grains also gather
                               into a city's landmark, in 3D
      sky.home()               the scene above the city tiles on the home page
      sky.band(art)            the sky behind "Cafes in ..." on Explore
-   Drawn with plain WebGL. Without it, a simple moon is drawn in CSS.
+   Drawn with plain WebGL. Without it, a simple sun or moon is drawn in CSS.
    Styles are in css/sky.css.
    ========================================================================== */
 const sky = (() => {
@@ -16,17 +16,17 @@ const sky = (() => {
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const hex = s => [1, 3, 5].map(i => parseInt(s.trim().slice(i, i + 2), 16) / 255);
   const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(" ")})`;
-  const MILK = hex("#fff6e8"), DAY = hex("#fbeadb"), ROSE = hex("#e8b09a"), MOON = hex("#f3e8d4"), NIGHT = hex("#1c1310");
+  const MILK = hex("#fff6e8"), DAY = hex("#fbeadb"), ROSE = hex("#e8b09a"), MOON = hex("#f3e8d4"), SUN = hex("#ffd3b4"), NIGHT = hex("#1c1310");
   const ESPRESSO = hex("#3b2115"), COFFEE = hex("#a3714b"), CREAM = hex("#fff3df"); // the grains of a landmark
   const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const wrap = h => ((h % 24) + 24) % 24;
 
-  // The moon is out from "Good evening" until morning; by day the landmark has the sky to itself.
-  // Where the moon is (0 to 1 across the sky, and how high), and what the light is like
+  // The sun rises with "Good morning" and sets as "Good evening" comes, when the moon takes over.
+  // Where it is (0 to 1 across the sky, and how high), and what the light is like
   function at(hour) {
-    const h = wrap(hour), late = wrap(h - 17), moon = late < 12, x = moon ? 0.08 + (late / 12) * 0.84 : (h - 5) / 12;
+    const h = wrap(hour), moon = h >= 17 || h < 5, since = moon ? wrap(h - 17) : h - 5, x = 0.08 + (since / 12) * 0.84;
     return {
-      moon, x, high: moon ? Math.sqrt(Math.sin(Math.PI * x)) * smooth(late, -0.15, 0.3) * (1 - smooth(late, 11.7, 12)) : 0,
+      moon, x, high: Math.sqrt(Math.sin(Math.PI * x)) * smooth(since, -0.15, 0.3) * (1 - smooth(since, 11.7, 12)),
       night: h < 12 ? 1 - smooth(h, 4.8, 6.6) : smooth(h, 16.1, 18),
       glow: h < 12 ? smooth(h, 4.8, 6.2) * (1 - smooth(h, 6.4, 8.6)) : smooth(h, 15.2, 16.8) * (1 - smooth(h, 17, 18.4)),
       hello: h < 5 ? "Late night in" : h < 12 ? "Good morning from" : h < 17 ? "Good afternoon from" : h < 21 ? "Good evening from" : "Late night in"
@@ -99,6 +99,17 @@ const sky = (() => {
       pos.set(p, i * 3);
       const pit = pits.some(([x, py, z, size]) => Math.hypot(p[0] - x, p[1] - py, p[2] - z) < size);
       seed.set([rnd(), rnd(), (pit ? 0.66 : 0.9) + rnd() * 0.1, 0], i * 4);
+    }
+    return { a: pos, b: pos, seed, n };
+  }
+  // The sun's rays: long and short ones by turns, thinning towards their tips
+  function rays(n) {
+    const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4), many = 16;
+    for (let i = 0; i < n; i++) {
+      const ray = i % many, long = ray % 2 ? 0.3 : 0.52, far = rnd() ** 1.25, r = 1.2 + far * long;
+      const a = (ray / many) * 6.2832 + (rnd() + rnd() - 1) * 0.085 * (1 - far * 0.75);
+      pos.set([Math.cos(a) * r, Math.sin(a) * r, 0], i * 3);
+      seed.set([rnd(), rnd(), 1 - far * 0.35, 0], i * 4);
     }
     return { a: pos, b: pos, seed, n };
   }
@@ -183,7 +194,7 @@ const sky = (() => {
   }
 
   /* ==================== One sky ==================== */
-  function make(canvas, { paint, place, land = false, onHour = () => {} }) {
+  function make(canvas, { paint, place, land = false, sun = false, onHour = () => {} }) {
     const small = innerWidth < 760, N = small ? 18000 : 42000;
     const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
     let prog, U, parts;
@@ -207,7 +218,7 @@ const sky = (() => {
         ["a", "b", "seed"].forEach(n => fill(c, n));
         return c;
       };
-      parts = { moon: load(ball(small ? 5000 : 9000, true)), stars: load(stars(small ? 90 : 190)) };
+      parts = { sun: load(ball(small ? 5000 : 9000)), rays: load(rays(small ? 2200 : 4200)), moon: load(ball(small ? 5000 : 9000, true)), stars: load(stars(small ? 90 : 190)) };
       if (land) {
         const flat = new Float32Array(N * 3), seed = new Float32Array(N * 4);
         for (let i = 0; i < N; i++) {
@@ -340,6 +351,10 @@ const sky = (() => {
         at: [x, y], scale: p.r * dpr, size: 3.2 * dpr, ball: 1, ry: Math.sin(t * 0.1) * 0.25, rx: 0.2,
         light: [-0.62, 0.3, 0.72], dim: mix(air, MOON, 0.2), bright: MOON
       });
+      else if (sun) {
+        draw(parts.rays, { at: [x, y], scale: p.r * dpr, size: 2.4 * dpr, live: 5, dim: air, bright: SUN });
+        draw(parts.sun, { at: [x, y], scale: p.r * dpr, size: 3.4 * dpr, ball: 1, ry: t * 0.12, rx: 0.2, light: [0.25, 0.35, 0.95], dim: mix(air, SUN, 0.72), bright: SUN });
+      }
       gl.disable(gl.SCISSOR_TEST);
       if (!land) return;
       draw(parts.land, {
@@ -395,6 +410,7 @@ dim: ESPRESSO, mid: mix(COFFEE, NIGHT, s.night * 0.12), bright: mix(CREAM, NIGHT
     let i = Math.max(0, cities.indexOf(lastCity())), started = false, own = false, over = false, next = 0;
     const view = make(canvas, {
       land: true,
+      sun: true,
       paint: (colour, s) => {
         box.style.backgroundColor = colour;
         if (hello.textContent !== s.hello) hello.textContent = s.hello;
