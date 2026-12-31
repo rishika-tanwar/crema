@@ -118,16 +118,18 @@ html:not([data-theme="dark"]) .sw-scene.mood-coffee::before { opacity: .13; }
 .dial-says span { display: block; margin-top: 5px; font: 400 16.5px/1.35 var(--warm); color: var(--ink-2); }
 
 .sw-acts { display: grid; justify-items: center; gap: 12px; }
-/* A bean for each cafe in the deal; the one in front is roasted */
-.sw-count { display: flex; align-items: center; gap: 3px; min-height: 34px; }
-.sw-count span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.sw-count button { display: grid; place-items: center; width: 30px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; }
-.sw-count svg { width: 20px; height: 20px; overflow: visible; rotate: 24deg; fill: rgb(var(--shade) / .1); stroke: rgb(var(--shade) / .5); stroke-width: 1.5; stroke-linecap: round; transition: scale .45s var(--ease), fill .4s, stroke .4s; }
-.sw-count button:not(.on):hover svg { scale: 1.15; fill: rgb(var(--shade) / .2); }
-.sw-count .on svg { scale: 1.4; fill: #6b4637; stroke: #38221a; }
-.sw-count .on path { stroke: #e3c3a0; }
-[data-theme="dark"] .sw-count svg { fill: rgb(var(--milk-rgb) / .1); stroke: rgb(var(--milk-rgb) / .5); }
-[data-theme="dark"] .sw-count .on svg { fill: #a87859; stroke: #f3dfc6; }
+/* The slider: a little numbered tile on a line, with a stop for every cafe. Drag it or press a stop. */
+.sw-count { --step: calc(100% / var(--n, 1)); position: relative; display: flex; width: min(100%, calc(var(--n, 1) * 34px)); height: 40px; touch-action: pan-y; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.sw-count::before { content: ""; position: absolute; left: calc(var(--step) / 2); right: calc(var(--step) / 2); top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: rgb(var(--shade) / .22); }
+.sw-count button { position: relative; flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 8px; background: none; cursor: inherit; }
+.sw-count button::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #a58a76; transition: scale .3s var(--ease), background-color .3s; }
+.sw-count button:hover::before { scale: 1.5; }
+.sw-count button.kept::before { background: #52684b; scale: 1.25; }
+.sw-tile { position: absolute; left: calc(var(--step) * (var(--at, 0) + .5)); top: 50%; width: 28px; height: 36px; margin: -18px -14px; display: grid; place-items: center; border: 2px solid #fffaf3; border-radius: 8px; background: var(--tone, #4a3026); color: #fffaf3; font: 600 14.5px/1 var(--sans); box-shadow: 0 4px 10px rgb(43 29 22 / .26); pointer-events: none; transition: left .4s var(--ease), background-color .5s; }
+[data-theme="dark"] .sw-count::before { background: rgb(var(--milk-rgb) / .24); }
+[data-theme="dark"] .sw-count button::before { background: #b89f8c; }
+[data-theme="dark"] .sw-count button.kept::before { background: #9db592; }
+@media (prefers-reduced-motion: reduce) { .sw-tile { transition: none; } }
 .sw-count:empty { visibility: hidden; }
 .sw-btns { display: flex; gap: 10px; }
 .sw-acts .btn { min-width: 104px; min-height: 52px; padding: 0 18px; border-radius: 15px; }
@@ -211,8 +213,6 @@ html:not([data-theme="dark"]) .sw-scene.mood-coffee::before { opacity: .13; }
   .duel-card .sw-place { align-items: flex-start; font-size: 13px; }
 }
 @media (max-width: 370px) {
-  .sw-count { gap: 1px; }
-  .sw-count button { width: 26px; }
   .sw-acts .btn { padding: 0 11px; }
   .dial { --d: 184px; }
   .sw-mood { gap: 12px; }
