@@ -33,7 +33,7 @@ const reels = (() => {
   const dishOf = (cafe, find) => (cafe.dishes || []).find(d => find && find.test(d)) || (cafe.dishes || [])[0];
   const cafeRow = (cafe, find) => `
     <button type="button" class="rl-cafe" data-cafe="${esc(cafe.id)}">
-      <span><b>${esc(cafe.name)}</b><small>${esc([cafe.area, dishOf(cafe, find) && "try the " + dishOf(cafe, find)].filter(Boolean).join(", "))}</small></span>
+      <span><b>${esc(cafe.name)}</b><small>${esc(cafe.area)}${dishOf(cafe, find) ? `<i>, try the ${esc(dishOf(cafe, find))}</i>` : ""}</small></span>
       <em>${ICON.star}${ratingLabel(cafe)}</em>${ARROW}
     </button>`;
 
@@ -638,6 +638,12 @@ const reels = (() => {
         go: [`More coffee in ${city}`, () => goExplore(city, "coffee")],
         again: "Pour another"
       });
+      // The glass moves up to stand in the space left above the card
+      const card = $(".rl-sheet", stage).offsetTop, rim = G.top - G.half * FLAT, room = card - 70;
+      const fit = clamp((room - 26) / (G.foot - rim), 0.3, 0.95), floor = card - 18;
+      canvas.style.transformOrigin = `50% ${G.foot}px`;
+      canvas.style.transform = `translateY(${floor - G.foot}px) scale(${fit})`;
+      $(".rl-counter", stage).style.height = `${h - floor + (h * 0.03 + 4) * fit}px`;
     }
     const pours = $(".rl-pours", stage);
     pours.addEventListener("pointerdown", hold);
@@ -881,8 +887,8 @@ const reels = (() => {
       <div class="rl-sheet" role="group" aria-label="${esc(title)}">
         <p class="rl-kicker">${esc(small)}</p><h3 tabindex="-1">${esc(title)}</h3><p>${text}</p>
         ${cafes.map(c => cafeRow(c, find)).join("")}
-        <div class="rl-acts"><button type="button" class="btn btn-primary" data-go>${esc(go[0])}</button><button type="button" class="btn btn-ghost" data-next>Next reel</button></div>
-        <button type="button" class="linklike" data-again>${again}</button>
+        <div class="rl-acts"><button type="button" class="btn btn-primary" data-go>${esc(go[0])}</button><button type="button" class="btn btn-ghost" data-next>Next reel</button>
+          <button type="button" class="btn btn-ghost" data-again>${again}</button></div>
       </div>`);
     $("[data-go]", sheet).addEventListener("click", () => {
       shut();
