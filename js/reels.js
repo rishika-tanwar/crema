@@ -293,109 +293,279 @@ const reels = (() => {
     canvas.width = w * size;
     canvas.height = h * size;
     ctx.scale(size, size);
-    // The glass: narrower at the foot
-    const G = { top: h * (h < 700 ? 0.37 : 0.29), foot: h * 0.695, half: Math.min(w * 0.2, h * 0.115), taper: 0.78 };
+    // A ribbed glass, a little narrower at the foot, seen slightly from above
+    const G = { top: h * (h < 700 ? 0.38 : 0.31), foot: clamp($(".rl-pours", stage).offsetTop - 22, h * 0.675, h * 0.7), // clear of the buttons on short screens
+      half: Math.min(w * 0.225, h * 0.122), taper: 0.8 };
+    const tall = G.foot - G.top, mid = w / 2, FLAT = 0.17, WALL = 6, BASE = Math.max(16, tall * 0.075);
     const full = () => layers.reduce((sum, l) => sum + l.much, 0);
     const milk = () => layers.reduce((sum, l) => sum + l.milk * l.much, 0) / (full() || 1);
-    const yOf = level => G.foot - 9 - (G.foot - G.top - 34) * level;
-    const halfAt = y => G.half * (G.taper + (1 - G.taper) * ((G.foot - y) / (G.foot - G.top)));
+    const yOf = level => G.foot - BASE - (tall - BASE - G.half * 0.4) * level;
+    const halfAt = y => G.half * (G.taper + (1 - G.taper) * ((G.foot - y) / tall));
+    const light = a => `rgb(255 253 250 / ${a})`, shade = a => `rgb(60 32 20 / ${a})`;
+    // Beads of cold on the outside, always in the same places
+    const BEADS = [[-0.7, 0.16, 2], [-0.34, 0.11, 1.5], [0.2, 0.18, 2.3], [0.52, 0.1, 1.6], [0.78, 0.2, 1.8], [-0.52, 0.43, 2], [0.1, 0.52, 1.6], [0.66, 0.47, 2.4], [-0.16, 0.7, 2], [0.42, 0.76, 1.5], [-0.74, 0.74, 1.6]];
 
-    function glassPath(inset) {
-      const top = G.top, foot = G.foot - inset, a = halfAt(top) - inset, b = halfAt(foot) - inset, r = 14;
+    // The outline of the glass, or of the space inside it
+    function glassPath(inset, foot = G.foot) {
+      const a = halfAt(G.top) - inset, b = halfAt(foot) - inset, r = Math.min(16, b * 0.3);
       ctx.beginPath();
-      ctx.moveTo(w / 2 - a, top);
-      ctx.lineTo(w / 2 - b, foot - r);
-      ctx.quadraticCurveTo(w / 2 - b, foot, w / 2 - b + r, foot);
-      ctx.lineTo(w / 2 + b - r, foot);
-      ctx.quadraticCurveTo(w / 2 + b, foot, w / 2 + b, foot - r);
-      ctx.lineTo(w / 2 + a, top);
+      ctx.moveTo(mid - a, G.top);
+      ctx.lineTo(mid - b, foot - r);
+      ctx.bezierCurveTo(mid - b, foot + b * FLAT * 0.75, mid - b * 0.5, foot + b * FLAT, mid, foot + b * FLAT);
+      ctx.bezierCurveTo(mid + b * 0.5, foot + b * FLAT, mid + b, foot + b * FLAT * 0.75, mid + b, foot - r);
+      ctx.lineTo(mid + a, G.top);
+      ctx.ellipse(mid, G.top, a, a * FLAT, 0, 0, Math.PI, true);
       ctx.closePath();
     }
-    // Everything from this level down, with a wavy top edge
+    function oval(y, rx, from = 0, to = 7) {
+      ctx.beginPath();
+      ctx.ellipse(mid, y, rx, rx * FLAT, 0, from, to);
+    }
+    // Everything from this level down; its front edge curves with the glass
     function band(level, colour, t, swell) {
-      const y = yOf(level);
+      const y = yOf(level), r = halfAt(y) - WALL;
       ctx.fillStyle = colour;
       ctx.beginPath();
-      ctx.moveTo(w / 2 - G.half - 4, G.foot);
-      for (let i = 0; i <= 24; i++) {
-        const x = w / 2 - G.half - 4 + ((G.half * 2 + 8) * i) / 24;
-        ctx.lineTo(x, y + Math.sin(i * 0.5 + t * 2.2 + level * 20) * swell + Math.sin(i * 0.23 - t * 1.4) * swell * 0.7);
+      ctx.moveTo(mid - G.half, G.foot + 30);
+      ctx.lineTo(mid - G.half, y);
+      for (let i = 0; i <= 32; i++) {
+        const u = i / 16 - 1, bow = Math.sqrt(1 - u * u);
+        ctx.lineTo(mid + u * r, y + r * FLAT * bow + (Math.sin(i * 0.4 + t * 2 + level * 20) + Math.sin(i * 0.19 - t * 1.3) * 0.7) * swell * bow);
       }
-      ctx.lineTo(w / 2 + G.half + 4, G.foot);
+      ctx.lineTo(mid + G.half, y);
+      ctx.lineTo(mid + G.half, G.foot + 30);
       ctx.fill();
     }
-    function draw(ms) {
-      const t = still() ? 0 : ms / 1000;
-      ctx.clearRect(0, 0, w, h);
-      // Late sun throws the glass's shadow across the counter
-      ctx.fillStyle = "rgb(43 29 22 / .13)";
+    // One clear cube: a lit top and two sides
+    function cube(x, y, s, turn, clear) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(turn);
+      ctx.lineJoin = "round";
+      const q = s * 0.5, d = s * 0.27;
+      const side = (points, a) => {
+        ctx.beginPath();
+        points.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+        ctx.closePath();
+        ctx.fillStyle = ctx.strokeStyle = light(a * clear);
+        ctx.lineWidth = s * 0.1; // rounds the corners
+        ctx.stroke();
+        ctx.fill();
+      };
+      side([[-q, -d], [0, 0], [0, s * 0.56], [-q, s * 0.3]], 0.3);
+      side([[q, -d], [0, 0], [0, s * 0.56], [q, s * 0.3]], 0.17);
+      side([[-q, -d], [0, -d * 2], [q, -d], [0, 0]], 0.5);
+      ctx.strokeStyle = light(0.85 * clear);
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(w / 2 - G.half * 0.7, G.foot - 2);
-      ctx.lineTo(w / 2 + G.half * 0.8, G.foot - 2);
-      ctx.lineTo(w / 2 + G.half * 2.5, G.foot + h * 0.05);
-      ctx.lineTo(w / 2 + G.half * 0.9, G.foot + h * 0.05);
+      ctx.moveTo(-q * 0.92, -d * 0.9);
+      ctx.lineTo(0, 0.5);
+      ctx.lineTo(q * 0.92, -d * 0.9);
+      ctx.moveTo(0, 1);
+      ctx.lineTo(0, s * 0.42);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // The ribs: each one catches the sun on its left and is a touch darker on its right
+    function ribs() {
+      const n = 11, up = G.top + tall * 0.3, low = G.foot - BASE * 0.7, step = Math.PI / n;
+      const at = (angle, y) => [mid + Math.sin(angle) * (halfAt(y) - 1.5), y + Math.cos(angle) * halfAt(y) * FLAT];
+      for (let i = 0; i < n; i++) {
+        const from = -Math.PI / 2 + i * step;
+        const strip = (a, b, colour) => {
+          const [x1, y1] = at(from + step * a, up), [x2, y2] = at(from + step * b, up), [x3, y3] = at(from + step * b, low), [x4, y4] = at(from + step * a, low);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x3, y3);
+          ctx.lineTo(x4, y4);
+          ctx.fillStyle = colour;
+          ctx.fill();
+        };
+        const sunny = [0.2, 0.42, 0.5, 0.3, 0.2, 0.15, 0.14, 0.14, 0.18, 0.28, 0.2][i];
+        strip(0.1, 0.36, light(sunny));
+        strip(0.36, 0.52, light(sunny * 0.4));
+        strip(0.8, 1, shade(0.13));
+        const [x1, y1] = at(from + step * 0.04, up), [x2, y2] = at(from + step * 0.96, up);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 - Math.max(5, (x2 - x1) * 0.62), x2, y2);
+        ctx.strokeStyle = light(0.6);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+    }
+    function draw(ms) {
+      const t = still() ? 0 : ms / 1000, level = full(), foot = halfAt(G.foot);
+      ctx.clearRect(0, 0, w, h);
+      // Late sun throws the glass's shadow across the counter, with the drink's colour glowing in it
+      const cast = (near, far, long, colour, alpha) => {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = colour;
+        ctx.beginPath();
+        ctx.moveTo(mid - foot * near, G.foot + foot * FLAT * 0.4);
+        ctx.lineTo(mid + foot * near, G.foot);
+        ctx.lineTo(mid + foot * (near + far), G.foot + h * long);
+        ctx.quadraticCurveTo(mid + foot * far, G.foot + h * (long + 0.012), mid + foot * (far - near * 0.9), G.foot + h * long);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      };
+      cast(0.96, 1.5, 0.055, "#2b1d16", 0.17);
+      cast(0.5, 1.35, 0.046, level > 0.02 ? blend(milk()) : "#fff6e6", level > 0.02 ? 0.42 : 0.3);
+      ctx.fillStyle = shade(0.3);
+      oval(G.foot + foot * FLAT * 0.35, foot * 1.02);
       ctx.fill();
 
-      const level = full();
+      // The glass itself, then the hollow in it
+      glassPath(0);
+      ctx.fillStyle = light(0.3);
+      ctx.fill();
       ctx.save();
-      glassPath(5);
-      ctx.fillStyle = "rgb(255 250 243 / .5)";
+      glassPath(WALL, G.foot - BASE);
+      ctx.fillStyle = light(0.2);
       ctx.fill();
       ctx.clip();
       // Draw from the top layer down, so each lower one covers what's beneath its edge.
-      // Where two layers meet, three in-between shades make them drift into each other.
+      // Where two layers meet, in-between shades make them drift into each other.
       let edge = level;
-      const lively = pouring === null ? 1.4 : 3.6;
+      const lively = pouring === null ? 0.7 : 2.2;
       for (let i = layers.length - 1; i >= 0; i--) {
         const above = layers[i + 1];
         if (!above) band(edge, blend(layers[i].milk), t, lively);
         else {
-          const soft = Math.min(0.055, above.much * 0.45, layers[i].much * 0.45);
-          [0.25, 0.5, 0.75].forEach((k, n) => band(edge + soft * (1 - n), blend(above.milk + (layers[i].milk - above.milk) * k), t + n, 3 + n));
-          band(edge - soft * 1.6, blend(layers[i].milk), t + 4, 4);
+          const soft = Math.min(0.07, above.much * 0.45, layers[i].much * 0.45);
+          for (let n = 0; n < 6; n++) band(edge + soft * (1 - n * 0.45), blend(above.milk + (layers[i].milk - above.milk) * ((n + 1) / 7)), t + n * 0.7, 2.4 + n * 0.25);
+          band(edge - soft * 1.8, blend(layers[i].milk), t + 4, 3);
         }
         edge -= layers[i].much;
       }
-      // Ice settles at the bottom, then floats up with the drink
-      const want = clamp(level - 0.2, 0, 1);
-      ice += (want - ice) * 0.12;
-      [[-0.42, 0.02, -14], [0.36, 0.045, 18], [-0.05, 0.17, 7]].forEach(([dx, up, turn], i) => {
-        const s = G.half * 0.62;
-        ctx.save();
-        ctx.translate(w / 2 + dx * G.half, yOf(ice + up) - s * 0.42 + Math.sin(t * 1.7 + i * 2) * (level > 0.2 ? 2.4 : 0));
-        ctx.rotate(((turn + Math.sin(t + i) * (level > 0.2 ? 3 : 0)) * Math.PI) / 180);
-        ctx.fillStyle = "rgb(255 253 250 / .42)";
-        ctx.strokeStyle = "rgb(255 253 250 / .8)";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect(-s / 2, -s / 2, s, s, 7);
+      const y = yOf(level), wide = halfAt(y) - WALL, last = layers[layers.length - 1];
+      if (level > 0.01) {
+        // The top of the drink, a shade lighter, with a bright line where it meets the glass
+        ctx.fillStyle = blend(last.milk);
+        oval(y, wide);
         ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(-s * 0.26, -s * 0.22);
-        ctx.lineTo(s * 0.04, -s * 0.22);
-        ctx.stroke();
-        ctx.restore();
+        ctx.fillStyle = light(last.milk ? 0.45 : 0.17);
+        ctx.fill();
+      }
+      // Ice settles at the bottom, then floats up with the drink
+      const want = clamp(level - 0.17, 0, 1), s = G.half * 0.62, floats = level > 0.2;
+      ice += (want - ice) * 0.12;
+      const cubes = clear => [[0.04, 0.205, 0.14], [-0.43, 0.1, -0.24], [0.45, 0.085, 0.3], [-0.03, 0.01, -0.1]].forEach(([dx, up, turn], i) => {
+        const bob = floats ? Math.sin(t * 1.5 + i * 2) * 2 : 0;
+        cube(mid + dx * wide, yOf(ice + up) - s * 0.3 + bob, s, turn + (floats ? Math.sin(t * 0.9 + i) * 0.045 : 0), clear);
       });
+      // Bright where it stands out of the drink, faint below
+      const part = (edgeY, clear) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, edgeY);
+        ctx.lineTo(mid - wide, y);
+        ctx.ellipse(mid, y, wide, wide * FLAT, 0, Math.PI, 0, true);
+        ctx.lineTo(w, edgeY);
+        ctx.clip();
+        cubes(clear);
+        ctx.restore();
+      };
+      if (level > 0.01) part(h, last.milk ? 0.5 : 0.36), part(0, 1);
+      else cubes(1);
+      if (level > 0.01) {
+        ctx.strokeStyle = light(last.milk ? 0.9 : 0.5);
+        ctx.lineWidth = 1.5;
+        oval(y, wide - 1, 0.1, Math.PI - 0.1);
+        ctx.stroke();
+      }
       if (pouring !== null) {
-        const x = w / 2 + G.half * 0.12, y = yOf(level) + 6;
+        const x = mid + G.half * 0.12, sway = Math.sin(t * 9) * 1.2;
+        [0, 0.5].forEach(k => {
+          const ring = (t * 1.6 + k) % 1;
+          ctx.strokeStyle = light(0.5 * (1 - ring));
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(x, y, 8 + ring * wide * 0.6, (8 + ring * wide * 0.6) * FLAT * 1.4, 0, 0, 7);
+          ctx.stroke();
+        });
         ctx.fillStyle = blend(pouring);
         ctx.beginPath();
         ctx.moveTo(x - 6, G.top - 30);
         ctx.lineTo(x + 6, G.top - 30);
-        ctx.lineTo(x + 4 + Math.sin(t * 9) * 1.3, y);
-        ctx.lineTo(x - 4 + Math.sin(t * 9) * 1.3, y);
+        ctx.quadraticCurveTo(x + 3 + sway, (G.top + y) / 2, x + 4.5 + sway, y + 2);
+        ctx.quadraticCurveTo(x + sway, y + 6, x - 4.5 + sway, y + 2);
+        ctx.quadraticCurveTo(x - 3 + sway, (G.top + y) / 2, x - 6, G.top - 30);
         ctx.fill();
+        ctx.strokeStyle = light(pouring ? 0.9 : 0.28);
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.ellipse(x, y - 3, 15 + Math.sin(t * 13) * 3, 5, 0, 0, 7);
-        ctx.fill();
+        ctx.moveTo(x - 2.5, G.top - 28);
+        ctx.quadraticCurveTo(x - 1 + sway, (G.top + y) / 2, x - 1.5 + sway, y - 3);
+        ctx.stroke();
       }
       ctx.restore();
+
+      // The thick foot: light gathers in it
+      ctx.save();
+      glassPath(0);
+      ctx.clip();
+      ctx.strokeStyle = light(0.75);
+      ctx.lineWidth = 2;
+      oval(G.foot - BASE * 0.42, foot * 0.86, 0.25, Math.PI - 0.25);
+      ctx.stroke();
+      ctx.strokeStyle = shade(0.16);
+      ctx.lineWidth = 3;
+      oval(G.foot - BASE * 0.12, foot * 0.9, 0.3, Math.PI - 0.3);
+      ctx.stroke();
+      ribs();
+      ctx.restore();
+
+      // Sun down the smooth part of the glass, and the beads of cold once there's a drink in it
+      const streak = (dx, from, to, width, a) => {
+        ctx.strokeStyle = light(a);
+        ctx.lineWidth = width;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(mid + dx * halfAt(G.top + tall * from), G.top + tall * from);
+        ctx.lineTo(mid + dx * halfAt(G.top + tall * to), G.top + tall * to);
+        ctx.stroke();
+      };
+      streak(-0.78, 0.085, 0.27, 6, 0.72);
+      streak(-0.62, 0.1, 0.2, 2.5, 0.5);
+      streak(0.84, 0.08, 0.25, 2.5, 0.5);
+      const cold = clamp((level - 0.25) * 3, 0, 1);
+      if (cold) BEADS.forEach(([dx, down, r]) => {
+        const by = G.top + tall * (0.06 + down * 0.88), bx = mid + dx * halfAt(by) * 0.96;
+        ctx.fillStyle = shade(0.2 * cold);
+        ctx.beginPath();
+        ctx.ellipse(bx + 0.5, by + 0.9, r, r * 1.25, 0, 0, 7);
+        ctx.fill();
+        ctx.fillStyle = light(0.75 * cold);
+        ctx.beginPath();
+        ctx.ellipse(bx, by, r * 0.85, r * 1.1, 0, 0, 7);
+        ctx.fill();
+      });
+
+      // Its edge: a fine line, darker outside, and a round lip
+      glassPath(-0.8);
+      ctx.strokeStyle = shade(0.2);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      glassPath(0.8);
+      ctx.strokeStyle = light(0.92);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.strokeStyle = shade(0.16);
+      ctx.lineWidth = 1.2;
+      oval(G.top + 2.4, G.half - 3);
+      ctx.stroke();
+      ctx.strokeStyle = light(0.95);
+      ctx.lineWidth = 3;
+      oval(G.top, G.half - 1);
+      ctx.stroke();
+
       if (pouring !== null) {
         // The part of the stream above the glass, and the little jug it comes from
-        const x = w / 2 + G.half * 0.12, y = G.top - 34;
+        const x = mid + G.half * 0.12, y = G.top - 34;
         ctx.fillStyle = blend(pouring);
-        ctx.fillRect(x - 6, y, 12, 36);
+        ctx.fillRect(x - 6, y, 12, 34 - G.half * FLAT * 0.4);
         ctx.save();
         ctx.translate(x - 2, y + 2);
         ctx.rotate(-1.02 + Math.sin(t * 5) * 0.015);
@@ -416,19 +586,6 @@ const reels = (() => {
         ctx.fillRect(4, 0, 48, 5);
         ctx.restore();
       }
-      glassPath(0);
-      ctx.fillStyle = "rgb(255 253 250 / .05)";
-      ctx.fill();
-      ctx.strokeStyle = "rgb(255 253 250 / .95)";
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-      ctx.strokeStyle = "rgb(255 253 250 / .55)";
-      ctx.lineCap = "round";
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.moveTo(w / 2 - halfAt(G.top + 40) + 17, G.top + 40);
-      ctx.lineTo(w / 2 - halfAt(G.foot - 90) + 17, G.foot - 90);
-      ctx.stroke();
     }
     function frame(ms) {
       const passed = Math.min(50, ms - (before || ms)) / 1000;
@@ -644,12 +801,14 @@ const reels = (() => {
     },
     {
       id: "pour", title: "Pour yourself one", line: "Hold, stop, see what you made", play: pourReel,
-      cover: `<svg viewBox="0 0 270 440" preserveAspectRatio="xMidYMid slice"><defs><clipPath id="rlGlass"><path d="M83 142H187L176 332Q175 342 165 342H105Q95 342 94 332Z"/></clipPath></defs>
+      cover: `<svg viewBox="0 0 270 440" preserveAspectRatio="xMidYMid slice"><defs><clipPath id="rlGlass"><path d="M84 146L94.4 314C94.4 331.2 114.7 332.9 135 332.9S175.6 331.2 175.6 314L186 146Z"/></clipPath></defs>
         <g fill="#fff6e6" opacity=".6"><path d="M20 60 92 30V122L20 152ZM104 25 176 -5V87L104 117ZM20 166 92 136V228L20 258ZM104 131 176 101V193L104 223Z"/></g>
-        <path d="M0 322H270V440H0Z" fill="#a9785f"/><path d="M104 340H166L236 372H152Z" fill="#2b1d16" opacity=".16"/>
-        <g clip-path="url(#rlGlass)"><path d="M80 140H190V345H80Z" fill="#fffaf3" opacity=".55"/><g class="rc-rise"><path d="M60 178q20-7 40 0t40 0 40 0 40 0V350H60Z" fill="#fbf3e7"/><path d="M60 212q20 9 40 0t40 0 40 0 40 0V350H60Z" fill="#d6b99a"/><path d="M60 232q20-9 40 0t40 0 40 0 40 0V350H60Z" fill="#9a6f52"/><path d="M60 254q20 8 40 0t40 0 40 0 40 0V350H60Z" fill="#4a2b1e"/>
-        <g fill="#fffdfa" fill-opacity=".45" stroke="#fffdfa" stroke-width="1.6"><rect x="98" y="164" width="32" height="32" rx="6" transform="rotate(-12 114 180)"/><rect x="138" y="170" width="32" height="32" rx="6" transform="rotate(16 154 186)"/></g></g></g>
-        <path d="M80 138H190L178 334Q177 346 165 346H105Q93 346 92 334Z" fill="none" stroke="#fffdfa" stroke-width="3.5"/><path d="M94 166 101 290" stroke="#fffdfa" stroke-width="6" stroke-linecap="round" opacity=".6"/></svg>`
+        <path d="M0 322H270V440H0Z" fill="#a9785f"/><path d="M96 346 180 340 262 370Q220 380 168 372Z" fill="#2b1d16" opacity=".17"/><ellipse cx="135" cy="343" rx="46" ry="8" fill="#3c2014" opacity=".3"/>
+        <path d="M79 146L90.2 328C90.2 345.7 112.6 347.6 135 347.6S179.8 345.7 179.8 328L191 146Z" fill="#fffdfa" opacity=".42"/>
+        <g clip-path="url(#rlGlass)"><g class="rc-rise"><path d="M60 178q20-7 40 0t40 0 40 0 40 0V350H60Z" fill="#fbf3e7"/><path d="M60 212q20 9 40 0t40 0 40 0 40 0V350H60Z" fill="#d6b99a"/><path d="M60 232q20-9 40 0t40 0 40 0 40 0V350H60Z" fill="#9a6f52"/><path d="M60 254q20 8 40 0t40 0 40 0 40 0V350H60Z" fill="#4a2b1e"/>
+        <g fill="#fffdfa"><g transform="translate(118 176)rotate(-10)"><path d="M-13.5 -7.3L0 0V15.1L-13.5 8.1Z" opacity=".55"/><path d="M13.5 -7.3L0 0V15.1L13.5 8.1Z" opacity=".32"/><path d="M-13.5 -7.3L0 -14.6 13.5 -7.3 0 0Z" opacity=".85"/></g><g transform="translate(151 179)rotate(14)"><path d="M-13.5 -7.3L0 0V15.1L-13.5 8.1Z" opacity=".55"/><path d="M13.5 -7.3L0 0V15.1L13.5 8.1Z" opacity=".32"/><path d="M-13.5 -7.3L0 -14.6 13.5 -7.3 0 0Z" opacity=".85"/></g></g></g></g>
+        <path d="M83.5 206.3L84 207.2 91.1 331.1 90.6 330.3ZM87.2 209.3L89.5 210.2 95.8 333.6 93.9 332.9ZM96.7 212L100.5 212.6 105.3 335.7 102 335.2ZM110.8 213.9L115.7 214.3 118.4 337.2 114.2 336.8ZM127.8 214.8L133.2 214.9 133.5 337.7 128.8 337.6ZM145.7 214.7L150.9 214.5 148.7 337.3 144.2 337.5ZM162.3 213.6L166.7 213 162.3 336.1 158.5 336.5ZM175.6 211.5L178.7 210.7 172.6 334.1 170 334.7ZM184 208.8L185.4 207.9 178.4 331.6 177.2 332.4Z" fill="#fffdfa" opacity=".26"/><path d="M85.5 208.5L86.6 209.1 93.3 332.6 92.3 332.1ZM93.3 211.2L95.5 211.7 101 335 99.1 334.5ZM106.2 213.4L109.2 213.7 112.8 336.7 110.2 336.4ZM122.5 214.7L126.1 214.8 127.3 337.6 124.3 337.5ZM140.4 214.9L143.9 214.8 142.7 337.6 139.6 337.7ZM157.6 214L160.8 213.7 157.2 336.7 154.5 336.9ZM172.1 212.2L174.5 211.7 169 335 166.9 335.4ZM182.1 209.6L183.4 209.1 176.7 332.6 175.5 333.1ZM186.4 206.6L186.5 206 179.4 330 179.3 330.5Z" fill="#3c2014" opacity=".13"/><path d="M83.5 206.1Q84.9 203.5 86.3 208.9M86.8 209.2Q90.9 205.5 95.1 211.6M96 211.8Q102.3 205.2 108.6 213.7M109.9 213.8Q117.6 205 125.3 214.8M126.8 214.8Q135 204.9 143.2 214.8M144.7 214.8Q152.4 205 160.1 213.8M161.4 213.7Q167.7 205.2 174 211.8M174.9 211.6Q179.1 205.5 183.2 209.2M183.7 208.9Q185.1 203.5 186.5 206.1" fill="none" stroke="#fffdfa" stroke-width="1.2" opacity=".65"/>
+        <g fill="none" stroke="#fffdfa" stroke-linecap="round"><path d="M99.2 337Q135 349 170.8 337" stroke-width="1.6" opacity=".75"/><path d="M91 164 94 196" stroke-width="5" opacity=".7"/><path d="M79.6 146L90.8 328C90.8 345.6 112.9 347.5 135 347.5S179.2 345.6 179.2 328L190.4 146" stroke-width="1.8"/><ellipse cx="135" cy="146" rx="55" ry="9.5" stroke-width="2.6"/></g></svg>`
     },
     {
       id: "card", title: "Send a postcard", line: "Your photo, four looks", play: cardReel,
