@@ -96,7 +96,7 @@ html[data-theme="dark"] .chip-check:not(:has(:checked)), html[data-theme="dark"]
 /* A narrow window keeps every page name on one line */
 .nav a { white-space: nowrap; }
 @media (min-width: 761px) and (max-width: 1100px) { .topbar { gap: 16px; } .nav { margin-left: 0; gap: 0; } .nav a { padding: 0 9px; } .nav a.active::after { left: 9px; right: 9px; } .brand-sub { display: none; } .topbar-right { gap: 8px; margin-left: -8px; } }
-@media (min-width: 761px) and (max-width: 900px) { .a-own { background: none; } .topbar { gap: 8px; } .nav a { padding: 0 5px; } .nav a.active::after { left: 5px; right: 5px; } .topbar-right { gap: 4px; margin-left: -4px; } .profile-btn { padding: 4px; gap: 0; font-size: 0; } }
+@media (min-width: 761px) and (max-width: 900px) { .a-own { background: none; } .topbar { gap: 8px; } .nav a { padding: 0 5px; font-size: 14px; } .nav a.active::after { left: 5px; right: 5px; } .topbar-right { gap: 4px; margin-left: -4px; } .profile-btn { padding: 4px; gap: 0; font-size: 0; } }
 @media (min-width: 1180px) {
   .quick-btn { display: flex; align-items: center; gap: 8px; width: auto; padding: 0 8px 0 12px; font-size: 14px; }
   .quick-btn span { display: inline; margin-right: 20px; }
