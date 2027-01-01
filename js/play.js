@@ -21,7 +21,7 @@ const play = (() => {
     const from = tapped, hero = $("#drawer .d-hero"), to = hero && $("img", hero);
     tapped = null;
     if (!from || !to || calm() || performance.now() - from.t > 500 || !from.img.isConnected) return;
-    const a = from.img.getBoundingClientRect(), wide = $("#drawer").offsetWidth;
+    const a = from.img.getBoundingClientRect(), wide = $("#drawer").offsetWidth, top = $("#drawer").offsetTop;
     if (a.bottom < 0 || a.top > innerHeight || !a.width) return;
     const ghost = from.img.cloneNode();
     ghost.className = "fly";
@@ -35,7 +35,7 @@ const play = (() => {
     const go = ghost.animate(
       [{ ...box(a.left, a.top, a.width, a.height, 14), transform: "perspective(900px) rotateY(0)" },
        { transform: "perspective(900px) rotateY(-16deg)", offset: 0.45 },
-       { ...box(innerWidth - wide, 0, wide, hero.offsetHeight, 0), transform: "perspective(900px) rotateY(0)" }],
+       { ...box(innerWidth - wide, top, wide, hero.offsetHeight, 0), transform: "perspective(900px) rotateY(0)" }],
       { duration: 560, easing: "cubic-bezier(.3,.8,.25,1)", fill: "forwards" }
     );
     const land = () => {

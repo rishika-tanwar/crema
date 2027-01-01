@@ -84,7 +84,7 @@
 }
 
 .drawer-body h3 {
-  font-size: 19px;
+  font-size: 20px;
   margin-bottom: 10px;
 }
 
@@ -153,7 +153,7 @@
   background: var(--blush);
   color: var(--ink);
   padding: 3px 8px;
-  border-radius: 7px;
+  border-radius: 8px;
 }
 
 .dish-board {
@@ -283,7 +283,7 @@
   place-items: center;
   padding: 32px;
   opacity: 0;
-  transition: opacity .25s;
+  transition: opacity .2s;
 }
 
 .lightbox.show {
@@ -312,7 +312,7 @@
 .dm-card ul { margin: 0; padding: 0; list-style: none; }
 .dm-card li { padding: 16px 0 17px; }
 .dm-card li + li { border-top: 1px solid var(--line); }
-.dm-card b { display: block; font: 400 21px/1.25 var(--logo); }
+.dm-card b { display: block; font: 400 20px/1.25 var(--logo); }
 .dm-card span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.45; text-wrap: pretty; color: var(--ink-2); }
 .dm-card p { margin: 0; padding: 13px 0 14px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
 .drawer.open .dm-card li { animation: dmIn .5s calc(.15s + var(--i) * .08s) var(--ease) backwards; }
@@ -327,7 +327,7 @@
 
 .d-about {
   margin: 12px 0 0;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.5;
 }
 
@@ -337,4 +337,4 @@ html[data-theme="dark"] .score:nth-child(n) { background: #503527; box-shadow: i
 html[data-theme="dark"] .score div { color: #f2cf8b; }
 html[data-theme="dark"] .score :is(small, div span) { color: #e6d5c1; }
 .tag { font-size: 13px; padding: 5px 11px; }
-.drawer-body h2 { font-family: var(--logo); font-weight: 400; font-size: 34px; }
+.drawer-body h2 { font-family: var(--logo); font-weight: 400; font-size: 36px; }

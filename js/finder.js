@@ -32,6 +32,17 @@ const finder = (() => {
     return t.includes(query) ? 1 : 0;
   }
 
+  // Your words underlined where they were found. Accents are ignored, as in the search.
+  function marked(text, query) {
+    const q = plain(query).trim();
+    const at = q ? plain(text).indexOf(q) : -1;
+    if (at < 0) return esc(text);
+    const from = [...text].reduce((m, ch, i) => m.concat(Array(plain(ch).length).fill(i)), []);
+    const letters = [...text];
+    const a = from[at], b = from[at + q.length - 1] + 1;
+    return esc(letters.slice(0, a).join("")) + "<mark>" + esc(letters.slice(a, b).join("")) + "</mark>" + esc(letters.slice(b).join(""));
+  }
+
   function search(text) {
     const query = plain(text).trim();
     const here = lastCity();
@@ -60,16 +71,16 @@ const finder = (() => {
   }
 
   /* ---------- Drawing the list ---------- */
-  function rowHtml(r, i) {
+  function rowHtml(r, i, query, id = "finder-") {
     const isCity = r.type === "city";
     const title = isCity ? r.city : r.cafe.name;
     const where = isCity ? r.state : `${r.cafe.area}, ${r.cafe.city}`;
-    const detail = r.dish ? `${r.dish} at ${where}` : where;
+    const detail = r.dish ? `${marked(r.dish, query)} at ${esc(where)}` : marked(where, query);
     const side = isCity ? plural(cafesIn(r.city).length, "cafe") : `★ ${ratingLabel(r.cafe)}`;
     return `
-      <div class="finder-item" role="option" id="finder-${i}" data-i="${i}" aria-selected="${i === picked}">
+      <div class="finder-item" role="option" id="${id}${i}" data-i="${i}" aria-selected="${i === picked}">
         ${LI(isCity ? "pin" : "cup")}
-        <span><b>${esc(title)}</b><small>${esc(detail)}</small></span>
+        <span><b>${marked(title, query)}</b><small>${detail}</small></span>
         <em>${esc(side)}</em>
       </div>`;
   }
@@ -88,7 +99,7 @@ const finder = (() => {
     results.forEach((r, i) => {
       const heading = !query ? "You looked at these" : r.type === "city" ? "Cities" : "Cafes";
       if (heading !== group) html += `<p class="finder-group" role="presentation">${(group = heading)}</p>`;
-      html += rowHtml(r, i);
+      html += rowHtml(r, i, query);
     });
     if (query && !results.length) {
       html = `<p class="finder-none">Nothing called “${esc(query)}” yet. Try a shorter word, or
@@ -173,7 +184,7 @@ const finder = (() => {
     });
   }
 
-  return { start, remember };
+  return { start, remember, search, rowHtml };
 })();
 
 function focusFinder() {

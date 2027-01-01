@@ -196,7 +196,7 @@ h3 {
 
 .section-head .eyebrow {
   margin-bottom: 8px;
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--caramel);
 }
 
@@ -451,7 +451,7 @@ h3 {
   border: 0;
   background: none;
   padding: 8px;
-  border-radius: 9px;
+  border-radius: 10px;
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -520,7 +520,7 @@ main {
   color: var(--ink);
   text-align: left;
   text-decoration: none;
-  transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .25s, opacity .6s;
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .2s, opacity .6s;
 }
 
 @media (hover: hover) {
@@ -551,7 +551,7 @@ main {
 }
 
 .toast {
-  transition: opacity .3s,transform .35s var(--ease);
+  transition: opacity .3s,transform .3s var(--ease);
 }
 
 @media (prefers-reduced-motion: reduce) {

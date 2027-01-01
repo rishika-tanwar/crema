@@ -107,6 +107,10 @@ function cardHtml(c, showCity) {
     '<div class="cafe-name">' +
     esc(c.name) +
     "</div>" +
+    '<div class="cafe-area">' +
+    esc(c.area + (showCity ? ", " + c.city : "")) +
+    dist +
+    "</div>" +
     '<div class="cafe-meta">' +
     (ratingOf(c)
       ? ""
@@ -121,11 +125,6 @@ function cardHtml(c, showCity) {
     (com.count
       ? "<span>" + com.count + (com.count === 1 ? " person rated" : " people rated") + "</span>"
       : "") +
-    "</div>" +
-    '<div class="cafe-area">' +
-    esc(c.area + (showCity ? ", " + c.city : "")) +
-    dist +
-    " " +
     openBadge(c) +
     "</div>" +
     (com.top || c.dishes[0]
@@ -246,8 +245,21 @@ function renderMoodNote() {
   }
   el.hidden = false;
 }
+// "Clear filters" shows only when something is hiding cafes
+function clearFilters() {
+  state.best = state.open = false;
+  state.q = "";
+  $("#bestOnly").checked = $("#openNow").checked = false;
+  $("#filterInput").value = "";
+  if (state.kind !== "all") goExplore(state.city, "all");
+  else renderResults();
+}
+function noCafes(title, text, button) {
+  return '<div class="empty">' + emptyTray.html() + "<h3>" + esc(title) + "</h3><p>" + esc(text) + "</p>" + button + "</div>";
+}
 function renderResults() {
   renderMoodNote();
+  $("#clearFilters").hidden = !(state.best || state.open || state.q || state.kind !== "all");
   var list = filtered(),
     here = CAFES.filter(function (c) {
       return c.city === state.city;
@@ -281,28 +293,25 @@ function renderResults() {
         .join("")
     : total === 0
       ? // A city whose cafes haven't been gathered yet (the daily Google sync fills it in).
-        '<div class="empty">' +
-        ICON.cup +
-        "<h3>We're gathering the best cafes in " +
-        esc(state.city) +
-        "</h3>" +
-        "<p>They'll appear here soon, all rated 4★ and above. Meanwhile, see what's nearby on the map.</p>" +
-        '<a class="btn btn-ghost" style="margin-top:12px" target="_blank" rel="noopener" href="' +
-        mapsSearchLink("cafes in " + state.city + ", " + stateOf(state.city)) +
-        '">Open cafes in Google Maps</a></div>'
+        noCafes(
+          "We're gathering the best cafes in " + state.city,
+          "They'll appear here soon, all rated 4★ and above. Meanwhile, see what's nearby on the map.",
+          '<a class="btn btn-ghost" target="_blank" rel="noopener" href="' +
+            mapsSearchLink("cafes in " + state.city + ", " + stateOf(state.city)) +
+            '">Open cafes in Google Maps</a>'
+        )
       : state.kind !== "all" && !state.best && !state.open && !(state.q || "").trim()
-        ? '<div class="empty">' +
-          ICON.cup +
-          "<h3>No " +
-          esc(moodName(state.kind).toLowerCase()) +
-          " cafes in " +
-          esc(state.city) +
-          " yet</h3><p>We haven't found one we'd recommend here. Try another kind of cafe, or see all " +
-          total +
-          " cafes.</p></div>"
-        : '<div class="empty">' +
-          ICON.cup +
-          '<h3>No cafes match</h3><p>Try another kind of cafe or turn off "Best only".</p></div>';
+        ? noCafes(
+            "No " + moodName(state.kind).toLowerCase() + " cafes in " + state.city + " yet",
+            "We haven't found one we'd recommend here. Try another kind of cafe, or see them all.",
+            '<button type="button" class="btn btn-ghost" data-clear>See all ' + plural(total, "cafe") + "</button>"
+          )
+        : noCafes(
+            "No cafes match",
+            state.q ? "Nothing here matches “" + state.q + "” with these filters." : "Nothing in " + state.city + " fits all of these filters at once.",
+            '<button type="button" class="btn btn-ghost" data-clear>Clear filters</button>'
+          );
+  if (!list.length) emptyTray.wake($("#results"));
   drawMarkers(list);
   observeReveals();
   realPhotos.hydrate($("#results"));

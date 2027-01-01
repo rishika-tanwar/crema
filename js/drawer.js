@@ -61,11 +61,17 @@ function openCafe(id) {
   realPhotos.hydrate($("#drawerContent"));
   showDrawer();
 }
+var drawerFrom = null; // what had the focus before the cafe opened
 function showDrawer() {
+  if (!$("#drawer").classList.contains("open")) drawerFrom = document.activeElement;
   $("#drawer").classList.add("open");
   $("#drawer").setAttribute("aria-hidden", "false");
   $("#scrim").hidden = false;
   $("#drawer").scrollTop = 0;
+  setTimeout(function () {
+    // once it is showing, unless something inside already has the cursor
+    if ($("#drawer").classList.contains("open") && !$("#drawer").contains(document.activeElement)) $("#drawer").focus({ preventScroll: true });
+  }, 60);
   play.fly();
   // An open cafe gets its own step in the browser's history, so the phone's Back
   // button closes the cafe and leaves you on Explore instead of leaving the page.
@@ -90,8 +96,65 @@ function closeDrawer(fromHistory) {
   $("#drawer").classList.remove("open");
   $("#drawer").setAttribute("aria-hidden", "true");
   $("#scrim").hidden = true;
+  // Keyboard users go back to the card they opened
+  if (wasOpen && $("#drawer").contains(document.activeElement)) {
+    var back = drawerFrom && drawerFrom !== document.body && drawerFrom.isConnected ? drawerFrom : $('.cafe-card[data-id="' + state.activeId + '"]');
+    if (back && back !== document.body) back.focus({ preventScroll: true });
+    else document.activeElement.blur();
+  }
   // Closed with the X, the backdrop or Esc: take back the history step the cafe added.
   if (wasOpen && fromHistory !== true && history.state && history.state.crDrawer) history.back();
+}
+// On phones the cafe is a sheet: pull it down from the top to close it
+function pullToClose() {
+  var d = $("#drawer"),
+    y0 = null,
+    x0 = 0,
+    pull = 0,
+    t0 = 0;
+  function end() {
+    if (y0 === null) return;
+    y0 = null;
+    d.classList.remove("pulled");
+    d.style.removeProperty("--pull");
+    if (pull > 120 || (pull > 40 && pull / (Date.now() - t0) > 0.5)) closeDrawer();
+    pull = 0;
+  }
+  d.addEventListener(
+    "touchstart",
+    function (e) {
+      y0 = null;
+      if (innerWidth > 760 || e.touches.length > 1 || d.scrollTop > 0 || e.target.closest("input, textarea")) return;
+      y0 = e.touches[0].clientY;
+      x0 = e.touches[0].clientX;
+      t0 = Date.now();
+      pull = 0;
+    },
+    { passive: true }
+  );
+  d.addEventListener(
+    "touchmove",
+    function (e) {
+      if (y0 === null) return;
+      var dy = e.touches[0].clientY - y0;
+      // Scrolling up the page, or swiping sideways: not a pull
+      if (!pull && (dy < 0 || Math.abs(e.touches[0].clientX - x0) > dy)) {
+        if (Math.abs(dy) > 6 || Math.abs(e.touches[0].clientX - x0) > 6) y0 = null;
+        return;
+      }
+      if (!pull && dy < 6) return;
+      e.preventDefault();
+      pull = Math.max(1, dy);
+      d.classList.add("pulled");
+      d.style.setProperty("--pull", pull + "px");
+    },
+    { passive: false }
+  );
+  d.addEventListener("touchend", end);
+  d.addEventListener("touchcancel", function () {
+    pull = 0;
+    end();
+  });
 }
 window.addEventListener("popstate", function () {
   if ($("#drawer").classList.contains("open") && !(history.state && history.state.crDrawer))
@@ -118,7 +181,7 @@ function renderDrawer(c) {
     '">' +
     esc(initials(c.name)) +
     photoHtml(c, 1000, 480) +
-    '<div class="d-actions"><button class="icon-btn' +
+    '<span class="d-grip" aria-hidden="true"></span><div class="d-actions"><button class="icon-btn' +
     (isWish(c.id) ? " on wish-on" : "") +
     '" id="dWish" aria-label="Want to try" title="Want to try">' +
     ICON.bookmark +
@@ -161,17 +224,19 @@ function renderDrawer(c) {
     c.id +
     '" hidden><small>Google rating</small><div></div></div>' +
     "</div>" +
-    '<div class="row"><a class="btn btn-primary" href="' +
+    '<div><div class="d-go"><a class="btn btn-primary" href="' +
     dir +
     '" target="_blank" rel="noopener">' +
     ICON.route +
     'Directions</a><button type="button" class="btn btn-ghost" id="dVisit">' +
     ICON.clock +
-    'Plan a visit</button><a class="btn btn-ghost" href="' +
+    'Plan a visit</button></div><div class="d-more"><a href="' +
     gmap +
-    '" target="_blank" rel="noopener">Open in Google Maps</a><button type="button" class="btn btn-ghost" id="dShare">' +
+    '" target="_blank" rel="noopener">' +
+    ICON.pin +
+    'Open in Google Maps</a><button type="button" id="dShare">' +
     ICON.share +
-    'Share card</button><button type="button" class="btn btn-ghost" id="dLink"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy link</button></div>' +
+    'Share card</button><button type="button" id="dLink"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy link</button></div></div>' +
     '<div class="info-list"><div>' +
     ICON.pin +
     "<span>" +

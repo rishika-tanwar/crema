@@ -9,13 +9,13 @@
 }
 
 /* ---------- Buttons fill with coffee ---------- */
-.btn-primary, .btn-cream { position: relative; overflow: hidden; isolation: isolate; transition: background-color .2s, color .3s, translate .25s ease-out; }
+.btn-primary, .btn-cream { position: relative; overflow: hidden; isolation: isolate; transition: background-color .2s, color .3s, translate .2s ease-out; }
 .btn-primary::before, .btn-cream::before {
   content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -12px; bottom: 0;
   background: #5b3a2d;
   -webkit-mask: var(--wave) 0 0 / 80px 12px repeat-x, linear-gradient(#000 0 0) 0 11.5px / 100% 100% no-repeat;
   mask: var(--wave) 0 0 / 80px 12px repeat-x, linear-gradient(#000 0 0) 0 11.5px / 100% 100% no-repeat;
-  transform: translateY(103%); transition: transform .65s cubic-bezier(.3, .7, .3, 1);
+  transform: translateY(103%); transition: transform .6s cubic-bezier(.3, .7, .3, 1);
 }
 .btn-primary:active::before, .btn-cream:active::before { transform: none; animation: slosh 1.2s linear infinite; }
 .btn-primary:active, .btn-cream:active { color: var(--milk); }

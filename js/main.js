@@ -8,6 +8,7 @@ applyTheme(store.get("theme", "light"));
 buildHome();
 buildMoods();
 finder.start();
+quick.start();
 openNow.start();
 brew.touches();
 play.start();

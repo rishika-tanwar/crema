@@ -54,7 +54,7 @@ html[data-theme="dark"] .map-stack {
   place-items: center;
   cursor: pointer;
   transform-origin: 50% 100%;
-  transition: transform .18s var(--ease);
+  transition: transform .2s var(--ease);
 }
 
 .mp-pin i {
@@ -116,7 +116,7 @@ html[data-theme="dark"] .map-stack {
 }
 
 .mp-pin.on b {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .mp-pin:hover,
@@ -137,7 +137,7 @@ html[data-theme="dark"] .map-stack {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform .18s var(--ease);
+  transition: transform .2s var(--ease);
 }
 
 .mp-cup.big {

@@ -168,6 +168,7 @@ function bind() {
     state.open = e.target.checked;
     renderResults();
   };
+  $("#clearFilters").onclick = clearFilters;
   $("#soundBtn").onclick = toggleSound;
   bindSound();
   $("#finalPick").onclick = $("#cups").onclick = coffee.surprise();
@@ -250,6 +251,7 @@ function bind() {
   };
 
   function onCards(e) {
+    if (e.target.closest("[data-clear]")) return clearFilters();
     var h = e.target.closest("[data-heart]");
     if (h) {
       e.stopPropagation();
@@ -288,6 +290,7 @@ function bind() {
   });
 
   $("#scrim").onclick = closeDrawer;
+  pullToClose();
   bindJournal();
   $("#journalSwitch").onclick = function (e) {
     var b = e.target.closest("[data-js]");
