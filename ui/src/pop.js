@@ -174,29 +174,33 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     g.userData.glass = glass;
     return g;
   }
-  // A little coffee bar shaped like a takeaway cup
-  function cupBar(tone, sign) {
-    const g = new Group(), ink = mix(tone, "#2b1d16", .45), frame = paper(ink), H = 1.16, at = y => .4 + .15 * y / H;
+  // A street coffee cart: striped roof, a counter with an espresso machine and cups, two wheels
+  function cart(tone, sign) {
+    const g = new Group(), ink = mix(tone, "#2b1d16", .45), frame = paper(ink), wood = paper("#7a5240"), cream = paper("#fbf1df"), steel = paper("#d8c8b2"), dark = paper("#3b261d");
     const glass = new MeshStandardMaterial({ color: "#ffd9a0", emissive: "#ffa64d", emissiveIntensity: .35, roughness: .5 });
-    const ring = (y, h, out, mat) => mesh(new CylinderGeometry(at(y + h) + out, at(y) + out, h, 48), mat, 0, y + h / 2, 0);
-    const band = canvas(2048, 200, (c, w, h) => { c.fillStyle = ink; c.fillRect(0, 0, w, h); c.fillStyle = "#fbf1df"; c.font = '400 138px "DM Serif Display", serif'; c.textAlign = "center"; c.fillText(sign, w / 2, 146); grains(c, w, h, 9000); });
-    band.wrapS = RepeatWrapping; band.offset.x = .5; // the word faces us
-    g.add(ring(0, H, 0, paper("#f8ead4")), ring(.67, .3, .016, new MeshStandardMaterial({ map: band, roughness: .95 })));
-    g.add(mesh(new CylinderGeometry(.605, .605, .07, 48), paper("#6b4333"), 0, H + .035, 0), mesh(new CylinderGeometry(.5, .56, .12, 48), paper("#6b4333"), 0, H + .13, 0), mesh(new CylinderGeometry(.05, .05, .02, 16), frame, 0, H + .195, .33, false));
-    g.add(mesh(new BoxGeometry(.25, .5, .1), frame, .17, .25, .36), mesh(new BoxGeometry(.17, .3, .1), glass, .17, .31, .367, false), mesh(new BoxGeometry(.31, .3, .1), frame, -.15, .33, .368), mesh(new BoxGeometry(.25, .24, .1), glass, -.15, .33, .376, false));
-    const shade = mesh(new PlaneGeometry(.84, .24), new MeshStandardMaterial({ map: stripes("#fbf1df", tone), alphaTest: .5, side: DoubleSide, roughness: .95 }), 0, .585, .5);
-    shade.rotation.x = -.95; g.add(shade);
+    // The box, its sign and the counter
+    g.add(mesh(new BoxGeometry(1.24, .4, .56), paper(tone), 0, .38, 0), mesh(new BoxGeometry(1.36, .05, .68), wood, 0, .605, 0), mesh(new BoxGeometry(1.24, .05, .58), frame, 0, .19, 0));
+    const board = canvas(880, 250, (c, w, h) => { c.fillStyle = "#fbf1df"; c.fillRect(0, 0, w, h); c.fillStyle = ink; c.font = '400 176px "DM Serif Display", serif'; c.textAlign = "center"; c.fillText(sign, w / 2, 184); grains(c, w, h, 6000); });
+    g.add(mesh(new BoxGeometry(.9, .255, .03), [frame, frame, frame, frame, new MeshStandardMaterial({ map: board, roughness: .95 }), frame], 0, .39, .285));
+    // Wheels with spokes
+    for (const x of [-.4, .4]) {
+      const w = new Group(); w.add(mesh(new CylinderGeometry(.2, .2, .05, 32).rotateX(Math.PI / 2), dark), mesh(new CylinderGeometry(.15, .15, .056, 32).rotateX(Math.PI / 2), cream, 0, 0, 0, false));
+      for (let i = 0; i < 4; i++) { const s = mesh(new BoxGeometry(.3, .024, .062), dark, 0, 0, 0, false); s.rotation.z = i * Math.PI / 4; w.add(s); }
+      w.add(mesh(new CylinderGeometry(.04, .04, .07, 16).rotateX(Math.PI / 2), wood, 0, 0, 0, false)); w.position.set(x, .2, .33); g.add(w);
+    }
+    // Espresso machine: body, a lit front, the group head, a cup under it
+    g.add(mesh(new BoxGeometry(.42, .1, .3), dark, -.3, .68, -.02), mesh(new BoxGeometry(.42, .2, .16), steel, -.3, .8, -.09), mesh(new BoxGeometry(.46, .09, .32), steel, -.3, .935, -.02), mesh(new BoxGeometry(.3, .04, .01), glass, -.3, .935, .145, false));
+    for (const x of [-.4, -.2]) g.add(mesh(new CylinderGeometry(.035, .035, .05, 14), dark, x, .87, .07), mesh(new CylinderGeometry(.038, .026, .055, 14), cream, x, .758, .07));
+    for (const [x, y] of [[-.42, 1.005], [-.32, 1.005], [-.22, 1.005]]) g.add(mesh(new CylinderGeometry(.042, .03, .055, 14), cream, x, y, -.02));
+    // A jar of beans and two takeaway cups on the counter
+    g.add(mesh(new CylinderGeometry(.075, .075, .17, 20), paper("#5a3424"), .12, .715, .04), mesh(new CylinderGeometry(.08, .08, .035, 20), cream, .12, .815, .04));
+    for (const x of [.34, .48]) g.add(mesh(new CylinderGeometry(.05, .036, .13, 18), cream, x, .695, .1), mesh(new CylinderGeometry(.0475, .0425, .05, 18), paper(tone), x, .7, .1), mesh(new CylinderGeometry(.054, .054, .022, 18), dark, x, .77, .1));
+    // Posts and the roof
+    for (const x of [-.6, .6]) for (const z of [-.24, .24]) g.add(mesh(new CylinderGeometry(.016, .016, .72, 8), wood, x, .97, z));
+    const cloth = new MeshStandardMaterial({ map: stripes("#fbf1df", tone), alphaTest: .5, side: DoubleSide, roughness: .95 });
+    for (const z of [1, -1]) { const s = mesh(new PlaneGeometry(1.44, .46), cloth, 0, 1.385, z * .2); s.rotation.x = z > 0 ? -.98 : Math.PI + .98; if (z < 0) s.rotation.x = .98; g.add(s); }
+    g.add(mesh(new CylinderGeometry(.022, .022, 1.46, 10).rotateZ(Math.PI / 2), frame, 0, 1.515, 0));
     g.userData.glass = glass;
-    return g;
-  }
-  // Steam, cut out of thin paper
-  function steam(size = 1) {
-    const g = new Group();
-    [[-.15, .5, 0], [.03, .68, .5], [.2, .46, 1]].forEach(([x, h, k]) => {
-      const pts = Array.from({ length: 13 }, (_, i) => new Vector3(Math.sin(i / 12 * 6.3 + k) * .05, i / 12 * h, 0));
-      g.add(mesh(new TubeGeometry(new CatmullRomCurve3(pts), 24, .021, 6).scale(1, 1, .5), new MeshStandardMaterial({ color: "#fff6e6", roughness: 1, transparent: true, opacity: .8 }), x, 0, 0, false));
-    });
-    g.scale.setScalar(size);
     return g;
   }
   // A latte seen from above: what rises behind the landmark
@@ -307,10 +311,9 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     const land = add(stand(main, 5.5, 2.57, 0, { lit }), .24, 0, -.78);
     add(tree(1.15, leafy, palm), .46, -3.05, -.25); add(tree(1.25, leafy, palm), .5, 3.05, -.25); add(tree(.72, leafy, palm), .6, -1.5, .1); add(tree(.72, leafy, palm), .6, 1.55, .1);
     // Crema isn't a cafe: it's the many small ones, each with its own pin
-    const bar = cupBar(green, "Coffee"); glass.push(bar.userData.glass); add(bar, .6, -2.3, .42);
-    const puffs = new Group(); puffs.add(steam(.92)); puffs.position.set(-2.3, lie(2.3) + 1.4, .42); g.add(puffs); pins.push({ f: puffs, p: puffs.children[0], when: 1.3, x: -2.3, steam: true });
+    const stall = cart(green, "Coffee"); stall.scale.setScalar(.95); glass.push(stall.userData.glass); add(stall, .6, -2.28, .5);
     shop(-.72, .62, .72, .86, sand, "Bakery", "gable"); shop(.78, .62, .82, .86, mocha, "Roastery", "terrace"); shop(2.32, .42, .92, .98, tone, "Chai", "gable");
-    drop(-.72, 1.28, .62, 1.18, rose, .17); drop(.78, 1.3, .62, 1.3, "#d9b46f", .17); drop(2.32, 1.5, .42, 1.42, rose, .19);
+    drop(-2.28, 1.62, .5, 1.05, "#d9b46f", .18); drop(-.72, 1.28, .62, 1.18, rose, .17); drop(.78, 1.3, .62, 1.3, "#d9b46f", .17); drop(2.32, 1.5, .42, 1.42, rose, .19);
     const road = add(rider, 1.0, 0, 1.3);
     // The name, printed on the page
     const words = canvas(1400, 260, (x, w, h) => {
@@ -398,7 +401,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
         u.road.position.x = x; u.road.position.y = lie(x) - lie(0) + Math.abs(Math.sin(time * 9)) * .012;
         u.road.scale.setScalar(Math.max(.001, edge)); u.road.visible = edge > .01;
       }
-      if (stage !== "down") u.pins.forEach(({ p, f, steam }, i) => { if (steam) p.children.forEach((c, k) => { c.rotation.z = Math.sin(time * 1.3 + k * 1.9) * .09; c.scale.y = 1 + Math.sin(time * 1.1 + k * 2.3) * .1; c.material.opacity = .62 + Math.sin(time * 1.5 + k * 2) * .22; }); else { p.rotation.y = Math.sin(time * 1.1 + i * 1.7) * .5; if (!stage) p.position.y = Math.max(0, Math.sin(time * 1.6 + i * 1.3)) * .07; } });
+      if (stage !== "down") u.pins.forEach(({ p, f }, i) => { { p.rotation.y = Math.sin(time * 1.1 + i * 1.7) * .5; if (!stage) p.position.y = Math.max(0, Math.sin(time * 1.6 + i * 1.3)) * .07; } });
     }
     dark += (toDark - dark) * Math.min(1, dt * 2.2);
     light();
