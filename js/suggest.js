@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Crema · suggest.js  ·  Help shape Crema (at the end of My journal)
+   Crema · suggest.js  ·  Help shape Crema (at the end of My journal, and on #/feedback)
    - A short welcome line each time you open your journal (once per visit),
      inviting ideas and feedback.
    - "Suggest a cafe": a cafe Crema hasn't listed. It's checked on Google
@@ -38,7 +38,7 @@ var suggest = (function () {
   /* ---------- The welcome line, like the quote on Home ---------- */
   // A small card at the bottom of the screen (no blur), once per visit.
   function welcome() {
-    if (welcomed || !me()) return;
+    if (welcomed || !currentUser()) return;
     welcomed = true;
     var el = document.createElement("div");
     el.className = "hc-nudge";
@@ -238,11 +238,6 @@ var suggest = (function () {
   function render() {
     var sec = $("#helpCrema");
     if (!sec) return;
-    if (!me()) {
-      sec.hidden = true;
-      return;
-    }
-    sec.hidden = false;
     var sel = $("#hcCity");
     if (sel && sel.options.length < 2) {
       sel.innerHTML = cityOptions();
@@ -265,6 +260,28 @@ var suggest = (function () {
       .catch(function (e) {
         console.warn("Crema suggestions:", e);
       });
+  }
+  // Opened from a link that names one of the two forms
+  function point(id) {
+    var f = $("#" + id), phone = innerWidth < 761;
+    $$(".hc-card").forEach(function (c) { c.classList.toggle("here", c === f); });
+    if (f && phone) setTimeout(function () { f.scrollIntoView({ block: "start" }); }, 60);
+  }
+  // Why a note can't go out right now, if it can't
+  function stuck() {
+    if (!cloud.configured()) return "This is a preview, so nothing is sent. On the live site this goes to the Crema team.";
+    return sb() && me() ? "" : "Couldn't reach Crema. Check your internet and try again.";
+  }
+  // A note to the Crema inbox
+  function send(message, page) {
+    if (stuck()) return Promise.reject(new Error(stuck()));
+    return q(sb().from("feedback").insert({ message: message, page: page })).catch(function (e) {
+      console.warn("Crema feedback:", e);
+      throw new Error("Couldn't send it. Try again.");
+    });
+  }
+  function sent() {
+    if (api.onSent) api.onSent();
   }
   function err(id, msg) {
     var e = $("#" + id);
@@ -303,6 +320,7 @@ var suggest = (function () {
         toast("Good news: " + listed.name + " is already on Crema");
         return;
       }
+      if (stuck()) return err("hcErr", stuck());
       var btn = f.querySelector("button[type=submit]");
       if (btn.disabled) return;
       btn.disabled = true;
@@ -321,6 +339,7 @@ var suggest = (function () {
       )
         .then(function (s) {
           mine.unshift(s);
+          sent();
           paintList();
           f.reset();
           $("#hcCity").value = city;
@@ -343,7 +362,7 @@ var suggest = (function () {
         })
         .then(function () {
           btn.disabled = false;
-          btn.textContent = "Send for review";
+          btn.textContent = "Suggest this cafe";
         });
     };
     $("#hcMine").onclick = function (e) {
@@ -367,18 +386,14 @@ var suggest = (function () {
       var btn = fb.querySelector("button[type=submit]");
       if (btn.disabled) return;
       btn.disabled = true;
-      q(
-        sb()
-          .from("feedback")
-          .insert({ message: t.slice(0, 2000), page: "journal" })
-      )
+      send(t.slice(0, 2000), currentPage() === "feedback" ? "feedback" : "journal")
         .then(function () {
           fb.reset();
+          sent();
           toast("Thank you! Your note reached the Crema team.");
         })
         .catch(function (e) {
-          console.warn("Crema feedback:", e);
-          toast("Couldn't send it. Try again.");
+          err("hcFbErr", e.message);
         })
         .then(function () {
           btn.disabled = false;
@@ -391,12 +406,11 @@ var suggest = (function () {
       err("hcErr", "");
     };
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
-  else bind();
   // A little after the app opens (once the city list from the database is in), check others' waiting suggestions.
   setTimeout(function tryOthers() {
     if (live.cityNames && live.cityNames().length && sb() && me()) reviewOthers();
     else if (!othersDone) setTimeout(tryOthers, 15000);
   }, 12000);
-  return { welcome: welcome, render: render, reviewOthers: reviewOthers };
+  var api = { welcome: welcome, render: render, bind: bind, point: point, send: send, reviewOthers: reviewOthers };
+  return api;
 })();

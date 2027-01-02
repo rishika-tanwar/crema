@@ -9,7 +9,7 @@ function currentPage() {
   if (p.indexOf("/cafe/") === 0) return "explore";
   if (p.indexOf("/pass/") === 0) return "pass";
   return (
-    { "/": "home", "/explore": "explore", "/swipe": "swipe", "/favourites": "favourites", "/pass": "pass" }[p] ||
+    { "/": "home", "/explore": "explore", "/swipe": "swipe", "/favourites": "favourites", "/pass": "pass", "/feedback": "feedback", "/suggest": "feedback", "/owners": "owners" }[p] ||
     (p === "/inbox" && typeof inbox !== "undefined" && inbox.isAdmin() ? "inbox" : "home")
   );
 }
@@ -26,7 +26,7 @@ function route() {
   var page = currentPage();
   // Not logged in yet: the home page stays behind the login page, and the address
   // keeps what they asked for, so logging in carries on from there.
-  var locked = page !== "home" && !currentUser();
+  var locked = page !== "home" && page !== "owners" && !currentUser();
   if (locked) {
     page = "home";
     gateNext = null;
@@ -47,6 +47,7 @@ function route() {
   observeReveals();
   if (page === "pass") coffeePass.render();
   window.scrollTo(0, 0);
+  if (page === "feedback") suggest.point(location.hash === "#/suggest" ? "hcSuggest" : "hcFeedback");
   // Back from Crema for Cafes, where the cafe tapped Confirm
   var done = page === "pass" && /^#\/pass\/confirmed\/(\d{6})$/.exec(location.hash);
   if (done) {
@@ -63,6 +64,10 @@ function route() {
         ? "My cafe journal · Crema"
         : page === "pass"
           ? "Brew Pass (demo) · Crema"
+          : page === "feedback"
+            ? "Feedback · Crema"
+          : page === "owners"
+            ? "For cafe owners · Crema"
           : page === "inbox"
             ? "Inbox · Crema"
             : "Crema · a cafe guide";
@@ -130,7 +135,7 @@ function bind() {
   // Coffee runs down the screen, with a quote, on the way from one page to another
   window.addEventListener("hashchange", function () {
     var to = currentPage();
-    if (!currentUser() || !lastPage || to === lastPage) route();
+    if (!lastPage || to === lastPage || (!currentUser() && to !== "owners")) route();
     else coffee.through(route, to);
   });
   $("#menuBtn").onclick = function () {

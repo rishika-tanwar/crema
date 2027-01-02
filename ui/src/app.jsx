@@ -7,6 +7,8 @@ import { Explore } from "./explore.jsx";
 import { Swipe } from "./swipe.jsx";
 import { Journal } from "./journal.jsx";
 import { Pass } from "./pass.jsx";
+import { Feedback } from "./help.jsx";
+import { Owners } from "./owners.jsx";
 import { Gate } from "./login.jsx";
 import { SignIn, MapKey, ShareCard, PhotoBox } from "./boxes.jsx";
 import { CafePage } from "./cafe.jsx";
@@ -40,8 +42,10 @@ export function App({ v }) {
         <Page name="home" page={page}><Home ready={ready} on={page === "home"} tick={v.tick} /></Page>
         <Page name="swipe" page={page}><Swipe ready={ready} /></Page>
         <Page name="explore" page={page}><Explore ready={ready} on={page === "explore"} list={v.list} here={v.here} tick={v.tick} /></Page>
-        <Page name="favourites" page={page} wide=" narrow"><Journal ready={ready} /></Page>
+        <Page name="favourites" page={page} wide=" narrow"><Journal ready={ready} help={ready && page === "favourites"} /></Page>
         <Page name="pass" page={page}><Pass ready={ready} /></Page>
+        <Page name="feedback" page={page} wide=" narrow">{ready && v.said && <Feedback on={page === "feedback"} />}</Page>
+        <Page name="owners" page={page}>{v.owned && <Owners ready={ready} />}</Page>
       </main>
       <Gate />
       <Splash />

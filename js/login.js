@@ -53,11 +53,21 @@ function goToCafeSide() {
   location.replace(CAFE_SIDE);
   return true;
 }
+// "Open the demo cafe" on the page for owners
+function openCafeSide() {
+  if (!cloud.configured()) return toast("The demo cafe opens on the live site, not in this preview.");
+  if (!currentUser()) return openGate("signup", "cafe");
+  if (goToCafeSide()) return;
+  cloud.moveTo("cafe").then(goToCafeSide).catch(function (e) {
+    console.warn("Crema:", e);
+    toast("Couldn't switch. Check your internet and try again.");
+  });
+}
 var gateMode = "signup",
   gateNext = null; // { go: what to do once they're in, says: "Tapri Central opens" }
-function loginFirst(says, go) {
+function loginFirst(says, go, stay) {
   if (currentUser()) return false;
-  gateNext = { go: go, says: says };
+  gateNext = { go: go, says: says, stay: stay }; // stay: finish here, even if they own a cafe
   openGate("signup");
   return true;
 }
@@ -147,7 +157,7 @@ function gateGreeting() {
     cafe = !gateNext && currentPage() === "explore" && cafeById(readExploreParams().cafe),
     says = cafe ? cafe.name + " opens" : gateNext && gateNext.says;
   $("#gateSub").textContent = says
-    ? (up ? "It takes ten seconds. Then " : "Sign in and ") + says + " right up."
+    ? (up ? "It takes ten seconds. Then " : "Sign in and ") + says + (gateNext && gateNext.stay ? "." : " right up.")
     : up
       ? "It takes ten seconds. Then the cafes are all yours."
       : "Sign in to pick up where you left off.";
@@ -163,7 +173,7 @@ function gateMessage(text) {
   msg.textContent = text;
 }
 function gateWelcome(name, isNew) {
-  if (goToCafeSide()) return;
+  if (!(gateNext && gateNext.stay) && goToCafeSide()) return;
   closeGate();
   renderProfile();
   var next = gateNext;

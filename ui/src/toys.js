@@ -1,11 +1,14 @@
-// Three small 3D toys, each with its own way of moving:
-//   pass   Brew Pass: ten gold coins fly in and fill the card, one for every coffee
+// Small 3D toys, each with its own way of moving:
+//   pass   Brew Pass: ten little coffees hop from a pile onto the card, one by one
 //   lamps  Sip & Swipe: cafe lamps that swing as you swipe, and light up when you keep a cafe
 //   cube   Home: a sugar cube with a mood on every side. Roll it.
+//   post   Feedback: a paper plane loops round and drops your note in the letter box
+//   bell   For cafe owners: a counter bell. Ring it and a guest arrives
 import {
-  AmbientLight, CanvasTexture, CircleGeometry, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, HemisphereLight, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  OrthographicCamera, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, ShadowMaterial, Shape, SphereGeometry, SRGBColorSpace, Vector2, Vector3, WebGLRenderer
+  AmbientLight, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, CylinderGeometry, Float32BufferAttribute, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, HemisphereLight, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  OrthographicCamera, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Scene, ShadowMaterial, Shape, SphereGeometry, SRGBColorSpace, Vector2, Vector3, WebGLRenderer
 } from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -19,7 +22,6 @@ function print(w, h, draw) {
   return t;
 }
 const specks = (g, w, h, n, a = .1) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${i % 2 ? "60,38,26" : "255,250,240"},${Math.random() * a})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } };
-const HEART = "M30 41C20 34 16 29 16 24.5a7.2 7.2 0 0 1 14-2 7.2 7.2 0 0 1 14 2c0 4.500-4 9.500-14 16.500Z";
 
 export function toy(el, { kind, calm, night, ...more }) {
   const gl = new WebGLRenderer({ canvas: el, antialias: true, alpha: true, powerPreference: "low-power" });
@@ -33,8 +35,14 @@ export function toy(el, { kind, calm, night, ...more }) {
   const on = (who, type, f) => { who.addEventListener(type, f); undo.push(() => who.removeEventListener(type, f)); };
   const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
   const mat = (color, o) => new MeshStandardMaterial({ color, roughness: .6, ...o });
-  const made = { pass, lamps, cube }[kind]();
+  const made = { pass, lamps, cube, post, bell }[kind]();
 
+  // Brushed brass, with a room around it to reflect
+  function brass(roughness) {
+    const pm = new PMREMGenerator(gl), room = pm.fromScene(new RoomEnvironment(), .04).texture;
+    pm.dispose(); undo.push(() => room.dispose());
+    return mat("#c2975a", { roughness, metalness: .8, envMap: room, envMapIntensity: .8 });
+  }
   let seen = false, busy = false, off = false, last = 0, time = 0;
   const draw = () => gl.render(scene, made.cam);
   function size() { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; gl.setSize(w, h, false); made.size(w, h); if (calm) made.step(0, 0, true); draw(); }
@@ -51,51 +59,82 @@ export function toy(el, { kind, calm, night, ...more }) {
   fit.observe(el); eye.observe(el); size();
   return { ...made.can, close() { off = true; fit.disconnect(); eye.disconnect(); undo.forEach(f => f()); gl.dispose(); } };
 
-  /* ---------- Brew Pass: ten coins, ten coffees ---------- */
+  /* ---------- Brew Pass: a gilt-edged card, and ten little coffees that hop onto it ---------- */
   function pass() {
-    const cam = new PerspectiveCamera(26, 1, .1, 50), all = new Group(), card = new Group(), W = 3.5, H = 2.15, milk = "#f3e4cb";
-    scene.add(all); all.add(card);
+    const cam = new PerspectiveCamera(17, 1, .1, 60), card = new Group(), pile = new Group(), W = 3.5, H = 2.15, LEFT = -.6;
+    const gilt = brass(.38);
+    scene.children.filter(o => o.isLight && o !== sun).forEach(o => (o.intensity = o.isAmbientLight ? .62 : 1.05));
+    sun.color.set("#fff8ee"); sun.intensity = 2.05; sun.position.set(-3, 5, 7); sun.shadow.radius = 5;
+    scene.add(card, pile);
     const s = new Shape(), r = .2, x = -W / 2, y = -H / 2;
     s.moveTo(x + r, y); s.lineTo(x + W - r, y); s.quadraticCurveTo(x + W, y, x + W, y + r); s.lineTo(x + W, y + H - r); s.quadraticCurveTo(x + W, y + H, x + W - r, y + H); s.lineTo(x + r, y + H); s.quadraticCurveTo(x, y + H, x, y + H - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-    const slab = new ExtrudeGeometry(s, { depth: .07, bevelSize: .02, bevelThickness: .02, bevelSegments: 3, curveSegments: 12 }); slab.translate(0, 0, -.035);
-    card.add(mesh(slab, mat(milk)));
-    const slot = i => [-1.2 + (i % 5) * .6, i < 5 ? -.12 : -.68];
-    const face = print(1400, 860, (g, w, h) => {
+    const slab = new ExtrudeGeometry(s, { depth: .05, bevelSize: .012, bevelThickness: .012, bevelSegments: 3, curveSegments: 16 }); slab.translate(0, 0, -.025);
+    card.add(mesh(slab, [mat("#fbf3e7"), gilt]));
+    const slot = i => [-1.2 + (i % 5) * .6, i < 5 ? -.08 : -.67];
+    const side = front => print(1400, 860, (g, w, h) => {
       const k = w / W, X = v => (v + W / 2) * k, Y = v => (H / 2 - v) * k;
-      g.clearRect(0, 0, w, h);
-      g.strokeStyle = "rgba(51,70,58,.55)"; g.lineWidth = 4; g.beginPath(); g.roundRect(40, 40, w - 80, h - 80, 50); g.stroke();
-      g.textBaseline = "alphabetic"; g.fillStyle = "#fffaf3";
-      let at = 120; for (const [t, c, f] of [["Br", "#33463a", ""], ["e", "#a2525a", "italic "], ["w Pass", "#33463a", ""]]) { g.font = `${f}400 150px "DM Serif Display", serif`; g.fillStyle = c; g.fillText(t, at, 250); at += g.measureText(t).width; }
-      for (let i = 0; i < 10; i++) { const [a, b] = slot(i); g.fillStyle = "#33463a"; g.beginPath(); g.arc(X(a), Y(b), .23 * k, 0, 7); g.fill(); }
+      const name = (px, at, base) => { const bits = [["Br", "#33463a", ""], ["e", "#b98a3c", "italic "], ["w Pass", "#33463a", ""]].map(([t, c, f]) => { const font = `${f}400 ${px}px "DM Serif Display", serif`; g.font = font; return [t, c, font, g.measureText(t).width]; }); if (at === null) at = (w - bits.reduce((n, q) => n + q[3], 0)) / 2; for (const [t, c, font, wide] of bits) { g.font = font; g.fillStyle = c; g.fillText(t, at, base); at += wide; } };
+      g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 76); g.clip();
+      g.fillStyle = "#fbf3e7"; g.fillRect(0, 0, w, h); specks(g, w, h, 9000, .05);
+      g.strokeStyle = "#c79a4b"; g.lineWidth = 5; g.beginPath(); g.roundRect(36, 36, w - 72, h - 72, 52); g.stroke();
+      if (!front) return name(210, null, h / 2 + 66);
+      name(158, 108, 226);
+      g.font = '500 50px Inter, sans-serif'; g.fillStyle = "#6b4a3a"; g.textAlign = "right"; g.fillText("Ten coffees", w - 112, 222);
+      for (let i = 0; i < 10; i++) { // a shallow round pressed into the paper for each coffee
+        const [a, b] = slot(i), R = .228 * k;
+        g.fillStyle = "#e9dac3"; g.beginPath(); g.arc(X(a), Y(b), R, 0, 7); g.fill();
+        g.save(); g.clip(); g.shadowColor = "rgba(75,47,37,.5)"; g.shadowBlur = 16; g.shadowOffsetX = 4; g.shadowOffsetY = 7; g.strokeStyle = "#cdb695"; g.lineWidth = 8; g.beginPath(); g.arc(X(a), Y(b), R + 3, 0, 7); g.stroke(); g.restore();
+      }
     });
-    for (const back of [0, 1]) { const f = mesh(new PlaneGeometry(W, H), new MeshStandardMaterial({ map: face, transparent: true, roughness: .7 }), 0, 0, back ? -.058 : .058); f.castShadow = false; if (back) f.rotation.y = Math.PI; card.add(f); }
-    const top = print(256, 256, (g, w) => { g.fillStyle = "#e0b667"; g.fillRect(0, 0, w, w); g.strokeStyle = "#b78a3e"; g.lineWidth = 9; g.beginPath(); g.arc(w / 2, w / 2, 100, 0, 7); g.stroke(); g.scale(w / 60, w / 60); g.fillStyle = "#a87a33"; g.fill(new Path2D(HEART)); });
-    const gold = mat("#dcb161", { roughness: .34, metalness: .25 }), coinTop = mat("#fff", { map: top, roughness: .38, metalness: .2 });
-    const geo = new CylinderGeometry(.21, .21, .065, 40), coins = Array.from({ length: 10 }, () => { const c = mesh(geo, [gold, coinTop, coinTop]); all.add(c); return c; });
-    const q = new Quaternion(), flat = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2), tip = new Quaternion(), ax = new Vector3(0, 1, 0), home = new Vector3();
-    let spin = 0, drag = null, extra = 0;
+    for (const front of [true, false]) { const f = mesh(new PlaneGeometry(W, H), new MeshStandardMaterial({ map: side(front), transparent: true, roughness: .82 }), 0, 0, front ? .039 : -.039); f.castShadow = false; if (!front) f.rotation.y = Math.PI; card.add(f); }
+
+    // A coffee from above: gold rim, dark coffee, a leaf poured in milk
+    const top = print(320, 320, (g, w) => {
+      g.fillStyle = "#6a3f2c"; g.fillRect(0, 0, w, w); g.strokeStyle = "#8d5b3f"; g.lineWidth = 14; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 9, 0, 7); g.stroke();
+      g.strokeStyle = "#fbf1e1"; g.lineCap = "round"; g.lineWidth = 21;
+      for (let i = 0; i < 4; i++) { const a = 88 - i * 20, yy = 224 - i * 46; g.beginPath(); g.moveTo(160 - a, yy - 30); g.quadraticCurveTo(160, yy + 36, 160 + a, yy - 30); g.stroke(); }
+      g.lineWidth = 11; g.beginPath(); g.moveTo(160, 276); g.lineTo(160, 62); g.stroke();
+    });
+    const rim = new LatheGeometry([[0, -.035], [.2, -.035], [.216, -.022], [.216, .022], [.207, .035], [.194, .035], [.186, .02]].map(q => new Vector2(...q)), 56), drink = new CircleGeometry(.19, 48); drink.rotateX(-Math.PI / 2);
+    const coffee = mat("#fff", { map: top, roughness: .42 });
+    const cups = Array.from({ length: 10 }, () => { const c = new Group(), d = mesh(drink, coffee, 0, .021, 0); d.castShadow = false; c.add(mesh(rim, gilt), d); scene.add(c); return c; });
+
+    // Soft shade on the plate behind, so nothing looks pasted on
+    const blur = print(256, 256, (g, w) => { g.filter = "blur(22px)"; g.fillStyle = "#0d1611"; g.fillRect(56, 56, w - 112, w - 112); });
+    const shade = (w, h, o) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: blur, transparent: true, opacity: o, depthWrite: false })); m.renderOrder = -1; scene.add(m); return m; };
+    const under = shade(W * 1.62, H * 1.62, .5), foot = shade(.95, .62, .6);
+
+    const q = new Quaternion(), face = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2), flip = new Quaternion(), ax = new Vector3(1, 0, .35).normalize(), home = new Vector3(), from = new Vector3();
+    let drag = null, extra = 0;
     on(el, "pointerdown", e => { drag = { x: e.clientX, from: extra }; el.setPointerCapture(e.pointerId); });
     on(el, "pointermove", e => { const b = box.getBoundingClientRect(); mouse.x = (e.clientX - b.left) / b.width * 2 - 1; mouse.y = (e.clientY - b.top) / b.height * 2 - 1; if (drag) extra = drag.from + (e.clientX - drag.x) / 110; });
     on(el, "pointerup", () => (drag = null)); on(el, "pointercancel", () => (drag = null)); on(el, "pointerleave", () => (mouse.x = mouse.y = 0));
-    const LONG = 15;
+    const LONG = 17, look = { x: 0, y: 0 };
     return {
       cam, can: {},
-      size(w, h) { cam.aspect = w / h; const d = Math.max(2.75, 5.9 / cam.aspect) / (2 * Math.tan(13 * Math.PI / 180)) + 1; cam.position.set(0, .25, d); cam.lookAt(0, .02, 0); cam.updateProjectionMatrix(); },
+      size(w, h) { cam.aspect = w / h; const d = Math.max(2.75, 5.1 / cam.aspect) / (2 * Math.tan(8.5 * Math.PI / 180)) + .4; cam.position.set(0, 0, d); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); },
       step(dt, time, still) {
-        const t = still ? 10 : time % LONG;
+        const t = still ? 11 : time % LONG, ease = Math.min(1, dt * 5);
+        look.x += (mouse.x - look.x) * ease; look.y += (mouse.y - look.y) * ease;
         if (!drag) extra += (Math.round(extra / (Math.PI * 2)) * Math.PI * 2 - extra) * Math.min(1, dt * 2.5);
-        spin = smooth((t - 11) / 1.5) * Math.PI * 2; // full: it turns round once, and the coins fly off
-        card.rotation.set(-.2 + mouse.y * .18 + Math.sin(time * .8) * .04, -.3 + mouse.x * .35 + Math.sin(time * .55) * .12 + spin + extra, .05);
-        card.position.y = Math.sin(time * 1.1) * .05;
+        const spin = still ? 0 : smooth((t - 11.5) / 1.8) * Math.PI * 2, turn = -.15 + look.x * .16 + Math.sin(time * .5) * .05 + spin + extra; // full: it turns round once, and the coffees hop back
+        card.rotation.set(-.13 + look.y * .1 + Math.sin(time * .7) * .025, turn, .035);
+        card.position.set(LEFT, Math.sin(time * .9) * .03, 0);
         card.updateMatrix();
-        coins.forEach((c, i) => {
-          const a = time * .75 + i * Math.PI / 5, out = new Vector3(Math.cos(a) * 2.75, Math.sin(a) * .62 + .1, Math.sin(a) * -1.5), land = still ? 1 : t < 12 ? smooth((t - 1 - i * .85) / .8) : 1 - smooth((t - 12.6 - i * .09) / .9);
-          const [u, v] = slot(i); home.set(u, v, .1).applyMatrix4(card.matrix);
-          c.position.lerpVectors(out, home, land); c.position.z += Math.sin(land * Math.PI) * .9;
-          q.copy(card.quaternion).multiply(flat);
-          tip.setFromAxisAngle(ax, time * 2 + i).multiply(flat);
-          c.quaternion.slerpQuaternions(tip, q, land);
+        under.position.set(LEFT + .1, -.16, -1); under.scale.x = Math.max(.12, Math.abs(Math.cos(turn)));
+        pile.position.set(1.95, -.62, .1); pile.rotation.set(.5, 0, -.03); pile.updateMatrix();
+        foot.position.set(2.04, -.74, -.5); let waiting = 0;
+        cups.forEach((c, i) => {
+          const land = still ? 1 : t < 12 ? smooth((t - 1.2 - i * .85) / .95) : 1 - smooth((t - 13.6 - (9 - i) * .16) / .8);
+          waiting += 1 - land;
+          const [u, v] = slot(i); home.set(u, v, .05).applyMatrix4(card.matrix);
+          from.set(Math.sin(i * 2.3) * .018, (9 - i) * .074, 0).applyMatrix4(pile.matrix);
+          c.position.lerpVectors(from, home, land); const arc = Math.sin(land * Math.PI); c.position.z += arc * .8; c.position.y += arc * .3;
+          q.copy(card.quaternion).multiply(face);
+          c.quaternion.slerpQuaternions(pile.quaternion, q, land);
+          if (land > 0 && land < 1) c.quaternion.premultiply(flip.setFromAxisAngle(ax, land * Math.PI * 2));
         });
+        foot.material.opacity = .6 * Math.min(1, waiting / 2);
       }
     };
   }
@@ -183,6 +222,83 @@ export function toy(el, { kind, calm, night, ...more }) {
         tilt.position.set(p < 1 ? side * Math.sin(p * Math.PI) * .3 : 0, hop + (p < 1 ? .1 * Math.sin(p * Math.PI) : 0), 0);
         tilt.rotation.set(.1, -.42 + Math.sin(time * .7) * .09, 0);
         if (p >= 1 && done) { const f = done; done = null; f(); }
+      }
+    };
+  }
+
+  /* ---------- Feedback: a paper plane and a letter box ---------- */
+  function post() {
+    const cam = new PerspectiveCamera(20, 1, .1, 60), red = mat("#a2525a", { roughness: .5 }), dark = mat("#7f3d45", { roughness: .55 }), pillar = new Group();
+    sun.position.set(-4, 6, 7); scene.add(pillar);
+    const turned = (pts, m, y = 0) => { const a = mesh(new LatheGeometry(pts.map(q => new Vector2(...q)), 64), m, 0, y); pillar.add(a); return a; };
+    turned([[0, 0], [.74, 0], [.74, .16], [.66, .24], [.6, .24]], dark);
+    turned([[.6, .2], [.6, 1.95], [.64, 1.98], [.64, 2.06], [.6, 2.08]], red);
+    turned([[.78, 2.06], [.8, 2.1], [.8, 2.18], [.72, 2.26], [.5, 2.38], [.2, 2.45], [0, 2.46]], dark);
+    turned([[0, 2.44], [.09, 2.44], [.11, 2.52], [.07, 2.6], [0, 2.62]], brass(.35));
+    // The slot, its lip, and a card that says what it's for
+    const mouth = mesh(new RoundedBoxGeometry(.66, .15, .12, 3, .05), dark, 0, 1.68, .58), gap = mesh(new BoxGeometry(.54, .055, .05), mat("#1f1210"), 0, 1.67, .63);
+    const sign = mesh(new PlaneGeometry(.62, .56), mat("#fff", { roughness: .85, map: print(372, 336, (g, w, h) => { g.fillStyle = "#fbf3e7"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c79a4b"; g.lineWidth = 5; g.strokeRect(16, 16, w - 32, h - 32); g.textAlign = "center"; g.fillStyle = "#4b2f25"; g.font = '400 74px "DM Serif Display", serif'; g.fillText("Ideas", w / 2, 148); g.font = '500 33px Inter, sans-serif'; g.fillText("and cafes", w / 2, 222); }) }), 0, 1.06, .622);
+    pillar.add(mouth, gap, sign);
+    const floor = mesh(new PlaneGeometry(14, 8), new ShadowMaterial({ opacity: .18 })); floor.rotation.x = -Math.PI / 2; floor.castShadow = false; scene.add(floor);
+    // The plane: one sheet, folded
+    const P = { n: [0, 0, .62], l: [-.44, .1, -.46], a: [-.07, .08, -.46], k: [0, -.17, -.42], b: [.07, .08, -.46], r: [.44, .1, -.46] };
+    const sheet = new BufferGeometry(); sheet.setAttribute("position", new Float32BufferAttribute(["n", "l", "a", "n", "a", "k", "n", "k", "b", "n", "b", "r"].flatMap(i => P[i]), 3)); sheet.computeVertexNormals();
+    const plane = mesh(sheet, mat("#fffaf0", { side: DoubleSide, roughness: .8 })); scene.add(plane);
+    const dot = new SphereGeometry(.022, 8, 6), ink = new MeshBasicMaterial({ color: "#6b4637" }), trail = Array.from({ length: 30 }, () => { const d = new Mesh(dot, ink); scene.add(d); return d; });
+    let path, side = 1, t = 2, quick = false;
+    const at = new Vector3(), ahead = new Vector3(), LONG = 5.2, WAIT = 1.6;
+    on(el, "pointerdown", () => { if (t > LONG) { t = 0; wake(); } });
+    return {
+      cam, can: { send() { t = 0; quick = true; wake(); } },
+      size(w, h) {
+        cam.aspect = w / h;
+        const tall = 3.35, d = tall / (2 * Math.tan(10 * Math.PI / 180)); cam.position.set(0, 2.1, d); cam.lookAt(0, 1.33, 0); cam.updateProjectionMatrix();
+        side = tall * cam.aspect / 2; const x = side - 1.15; pillar.position.x = x; pillar.rotation.y = -.3;
+        const loop = Math.min(.62, side * .28), cx = Math.max(-side * .35, x - 2.5);
+        const ring = [0, 1, 2, 3, 4].map(i => { const a = -Math.PI / 2 + i * Math.PI / 2; return new Vector3(cx + Math.cos(a) * loop + i * .1, 1.55 + Math.sin(a) * loop, .5 - i * .06); });
+        path = new CatmullRomCurve3([new Vector3(cx - loop * 1.9, -.7, 1), new Vector3(cx - loop * 1.15, .35, .8), ...ring, new Vector3((cx + x) / 2 + .1, 1.75, 1.2), new Vector3(x - .55, 1.98, 1.35), new Vector3(x - .19, 1.67, .62)], false, "centripetal");
+      },
+      step(dt, time, still) {
+        t += dt * (quick ? 1.25 : 1);
+        if (t > LONG + WAIT) { t = 0; quick = false; }
+        const p = still ? .44 : clamp(t / LONG), e = p * (1.25 - .25 * p), end = smooth((p - .93) / .07);
+        path.getPointAt(clamp(e), at); path.getPointAt(clamp(e + .012), ahead); if (e > .985) path.getPointAt(1, ahead).add(new Vector3(.02, -.03, -.1));
+        plane.position.copy(at); plane.lookAt(ahead); plane.rotateZ(Math.sin(p * 11) * .35);
+        plane.scale.setScalar(Math.max(.001, .95 - end * .95)); plane.visible = p < 1;
+        trail.forEach((d, i) => { const b = e - .03 - i * .016; d.visible = b > 0 && p < 1; if (d.visible) { path.getPointAt(b, d.position); d.scale.setScalar((1 - i / 30) * (1 - end)); } });
+        // The box gives a little hop when a note lands
+        const hop = still ? 0 : Math.max(0, 1 - Math.abs(t - LONG - .16) / .22);
+        pillar.scale.set(1 + hop * .035, 1 - hop * .045, 1 + hop * .035);
+      }
+    };
+  }
+
+  /* ---------- For cafe owners: the bell on the counter ---------- */
+  function bell() {
+    const cam = new PerspectiveCamera(22, 1, .1, 60), all = new Group(), top = new Group(), gold = brass(.24);
+    gold.side = DoubleSide; sun.position.set(-3, 6, 5); scene.add(all); all.add(top);
+    const turned = (pts, m, to) => to.add(mesh(new LatheGeometry(pts.map(q => new Vector2(...q)), 72), m));
+    turned([[0, 0], [1.16, 0], [1.2, .05], [1.2, .17], [1.12, .24], [0, .24]], mat("#8a5b43", { roughness: .55 }), all);
+    turned([[.2, .24], [.2, .44], [0, .44]], gold, all);
+    turned([[1.06, .4], [1.09, .42], [1.07, .5], [.99, .68], [.83, .9], [.6, 1.07], [.34, 1.16], [.14, 1.19], [0, 1.19]], gold, top);
+    turned([[.11, 1.16], [.11, 1.27], [0, 1.27]], gold, top);
+    const knob = new Group(); turned([[0, 1.25], [.06, 1.25], [.06, 1.36], [.2, 1.39], [.22, 1.43], [.16, 1.49], [0, 1.51]], gold, knob); all.add(knob);
+    const floor = mesh(new PlaneGeometry(12, 12), new ShadowMaterial({ opacity: .32 })); floor.rotation.x = -Math.PI / 2; floor.castShadow = false; scene.add(floor);
+    // Two thin rings of sound
+    const waves = [0, 1].map(() => { const m = new Mesh(new LatheGeometry([new Vector2(1, 0), new Vector2(1.014, 0)], 90), new MeshBasicMaterial({ color: "#f0d9ae", transparent: true, opacity: 0, side: DoubleSide, depthWrite: false })); scene.add(m); return m; });
+    let since = 9;
+    const ring = () => { since = 0; if (more.onRing) more.onRing(); wake(); };
+    on(el, "click", ring);
+    return {
+      cam, can: { ring },
+      size(w, h) { cam.aspect = w / h; const d = Math.max(2.5, 3.1 / cam.aspect) / (2 * Math.tan(11 * Math.PI / 180)); cam.position.set(0, .7 + d * .36, d * .93); cam.lookAt(0, .68, 0); cam.updateProjectionMatrix(); },
+      step(dt, time, still) {
+        since = still ? 9 : since + dt;
+        const fade = Math.exp(-since * 2.2);
+        knob.position.y = since < .22 ? -.085 * Math.sin(since / .22 * Math.PI) : 0;
+        top.rotation.set(Math.sin(since * 34) * .035 * fade, 0, Math.cos(since * 31) * .04 * fade - (since > 8 ? 0 : .04 * fade));
+        all.rotation.y = Math.sin(time * .4) * .2;
+        waves.forEach((m, i) => { const q = clamp((since - i * .2) / 1.1); m.scale.setScalar(1.05 + q * .75); m.position.y = .85; m.material.opacity = q > 0 && q < 1 ? (1 - q) * .55 : 0; });
       }
     };
   }

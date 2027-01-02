@@ -64,9 +64,10 @@ var nearMe = (function () {
         busy = false;
         cremaUI.redraw();
         if (quiet) return;
+        if (currentPage() === "home" && $("#cities")) focusFinder();
         toast(
           e.code === 1
-            ? "Location is switched off for Crema. Pick your city instead."
+            ? "Location is switched off for Crema here. Pick your city instead."
             : "Couldn't find you just now. Pick your city instead."
         );
       },
@@ -83,9 +84,9 @@ var nearMe = (function () {
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-label", "Use your location");
     el.innerHTML =
-      '<div class="near-ask-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>' +
-      '<div class="near-ask-txt"><b>Find cafes near you?</b><span>Allow your location and Crema opens your city first. It stays on your device.</span></div>' +
-      '<div class="near-ask-btns"><button type="button" class="btn btn-ghost" data-a="no">Not now</button><button type="button" class="btn btn-primary" data-a="yes">Use my location</button></div>';
+      '<div class="na-map" aria-hidden="true"><svg viewBox="0 0 150 130" preserveAspectRatio="xMidYMid slice"><path class="na-park" d="M-20-40h72v80h-72z"/><path class="na-road" d="M-40 52h230M60-60v300M112-60c0 100-20 108-20 300M-40 100h230M-40 150h230"/><circle class="na-ring" cx="76" cy="76" r="12"/><g class="na-pin"><path d="M76 78s19-17 19-32a19 19 0 0 0-38 0c0 15 19 32 19 32Z"/><circle cx="76" cy="46" r="7"/></g></svg></div>' +
+      '<div class="near-ask-txt"><b>Find cafes near you?</b><span>Allow your location and Crema opens your city first. It stays on your device.</span>' +
+      '<div class="near-ask-btns"><button type="button" class="btn btn-primary" data-a="yes">Use my location</button><button type="button" class="btn btn-ghost" data-a="no">Not now</button></div></div>';
     document.body.appendChild(el);
     requestAnimationFrame(function () {
       el.classList.add("in");
@@ -114,7 +115,8 @@ var nearMe = (function () {
     check.done = true;
     permission().then(function (answer) {
       if (answer === "granted") return locate(true);
-      if (answer === "denied" || Date.now() - store.get(NO, 0) < WEEK) return;
+      // Said no to the browser before: still ask, kindly, once a week
+      if (Date.now() - store.get(NO, 0) < WEEK) return;
       setTimeout(function () {
         if (!gateOpen()) ask();
       }, 1200);

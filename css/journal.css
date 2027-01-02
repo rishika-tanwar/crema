@@ -641,8 +641,8 @@ html[data-theme="dark"] .stamps .muted {
   .hc-card { padding: 20px 18px; }
   .hc-card .btn { justify-self: stretch; justify-content: center; }
 }
-.hc-card .cdrop-btn { height: 46px; min-height: 46px; font-size: 13px; padding: 0 14px; background: var(--paper); }
-.hc-card textarea { padding: 12px 14px; font-size: 13px; border-radius: 10px; }
+.hc-card .cdrop-btn { height: 46px; min-height: 46px; font-size: 15px; padding: 0 14px; background: var(--paper); }
+.hc-card textarea { padding: 12px 14px; font-size: 15px; border-radius: 10px; }
 
 /* "Help us brew a better Crema": a small card at the bottom when you open the journal */
 .hc-nudge {
@@ -682,7 +682,7 @@ html[data-theme="dark"] .stamps .muted {
 .hc-card .field > span { font-size: 14px; font-weight: 600; color: var(--ink); }
 .hc-card .field > span small { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 12px; }
 .hc-card input::placeholder, .hc-card textarea::placeholder { font-style: normal; color: var(--ink-3); }
-.hc-sub { font-size: 13px; line-height: 1.55; }
+.hc-sub { font-size: 14.5px; line-height: 1.55; }
 
 /* ---------- Crema inbox (owner only) ---------- */
 #page-inbox h1 { font-family: var(--display); font-weight: 600; font-size: clamp(36px, 5vw, 52px); letter-spacing: -.4px; line-height: 1.05; }

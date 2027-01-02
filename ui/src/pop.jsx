@@ -52,7 +52,7 @@ export const Paper = memo(({ kind, city }) => {
   return <div className={"paper is-" + kind + (on ? " on" : "")} ref={box} aria-hidden="true"><canvas /></div>;
 });
 
-// One 3D toy (src/toys.js): "pass" on Brew Pass, "lamps" on Sip & Swipe, "cube" under the moods
+// One 3D toy (src/toys.js): "pass" on Brew Pass, "lamps" on Sip & Swipe, "cube" under the moods, "post" on Feedback, "bell" for cafe owners
 export const Toy = memo(({ kind, handle, ...more }) => {
   const box = useRef(), toy = useRef(), [on, setOn] = useState(false);
   useEffect(() => {

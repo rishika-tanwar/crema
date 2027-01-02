@@ -286,6 +286,11 @@ const Last = memo(() => (
       </div>
       <div className="cups" id="cups" data-hairline="cups" />
     </div>
+    <div className="doors">
+      <a href="#/suggest"><b>Know a cafe we’ve missed?</b><span>Suggest it, and everyone gets to find it.</span></a>
+      <a href="#/feedback"><b>Something to tell us?</b><span>An idea, a bug, a city to add next.</span></a>
+      <a href="#/owners"><b>Own a cafe?</b><span>See what Crema would send your way.</span></a>
+    </div>
   </section>
 ));
 

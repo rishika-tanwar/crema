@@ -90,7 +90,12 @@ export const Footer = memo(() => (
           <a href="#/favourites">Journal & passport</a>
           <a href="#/" data-foot="moods">Mood finder</a>
           <a href="#/" data-foot="cities">Choose your city</a>
-          <button type="button" className="linklike" data-feedback="">Send feedback</button>
+        </nav>
+        <nav aria-label="Talk to us">
+          <h5>Talk to us</h5>
+          <a href="#/feedback">Send feedback</a>
+          <a href="#/suggest">Suggest a cafe</a>
+          <a href="#/owners">Own a cafe?</a>
         </nav>
         <div className="sf-note">
           <h5>Good to know</h5>

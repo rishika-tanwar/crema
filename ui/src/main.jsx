@@ -29,7 +29,7 @@ function glide(change) {
 
 window.cremaUI = {
   ready() { view.ready = true; draw(); },
-  go(page) { view.page = page; draw(); },
+  go(page) { view.page = page; if (page === "feedback") view.said = true; if (page === "owners") view.owned = true; draw(); },
   explore(list, here) { glide(() => { Object.assign(view, { list, here }); draw(); }); },
   cafe(cafe) { view.cafePage = { cafe }; view.n++; draw(); },
   page(title, html) { view.cafePage = { title, html }; view.n++; draw(); },

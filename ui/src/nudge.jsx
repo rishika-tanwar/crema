@@ -8,9 +8,10 @@ const seen = { has: k => { try { return !!sessionStorage.getItem("nudge-" + k); 
 const TIPS = {
   home: { wait: 3000 }, // a reel, a different one each visit
   explore: { wait: 8000, title: "Too many good ones?", text: "Sip & Swipe deals you ten. Keep the ones you like.", go: "Deal me in", to: "#/swipe", pic: "pick-two" },
-  swipe: { wait: 9000, title: "Found a favourite?", text: "Your journal keeps the photos, the notes and the stamps.", go: "Open my journal", to: "#/favourites", pic: "window-green" }
+  swipe: { wait: 9000, title: "Found a favourite?", text: "Your journal keeps the photos, the notes and the stamps.", go: "Open my journal", to: "#/favourites", pic: "window-green" },
+  pass: { wait: 9000, title: "Would you use it?", text: "Brew Pass is still an idea. Tell us what would make you say yes.", go: "Share feedback", to: "#/feedback", pic: "window-green" }
 };
-const busy = () => !!document.querySelector("dialog[open], .sound-bubble.show, .install-card:not([hidden]), .splash:not([hidden]), .gate:not([hidden]), [popover]:popover-open") || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
+const busy = () => !!document.querySelector("dialog[open], .near-ask, .hc-nudge, .sound-bubble.show, .install-card:not([hidden]), .splash:not([hidden]), .gate:not([hidden]), [popover]:popover-open") || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
 
 // On Home it waits until the brew map, so it never covers the search or Brew Pass
 const early = page => page === "home" ? ((document.querySelector("#skyScene") || document.body).getBoundingClientRect().top > innerHeight * .3 || scrollY < 900) : scrollY < 320;

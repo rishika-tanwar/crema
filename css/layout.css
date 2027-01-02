@@ -547,28 +547,38 @@ html[data-theme="dark"] .sound-bubble::after {
   grid-column: 1/-1;
 }
 
-/* "Find cafes near you?" card, shown once after signing in. */
+/* "Find cafes near you?": a small card with a pin dropping onto a street map */
 .near-ask {
   position: fixed; z-index: 950; left: 50%; bottom: 20px;
-  width: min(520px, calc(100% - 24px));
-  display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center;
-  padding: 16px 16px 14px; border-radius: 12px;
-  background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow-lg);
-  transform: translate(-50%, 20px); opacity: 0; transition: transform .3s var(--ease), opacity .3s;
+  width: min(540px, calc(100% - 24px));
+  display: grid; grid-template-columns: 138px 1fr; align-items: stretch; overflow: hidden;
+  border-radius: 20px; background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow-lg);
+  transform: translate(-50%, 24px); opacity: 0; transition: transform .4s var(--ease), opacity .3s;
 }
 .near-ask.in { transform: translate(-50%, 0); opacity: 1; }
-.near-ask-ic { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--foam); }
-.near-ask-ic svg { width: 22px; height: 22px; fill: none; stroke: var(--caramel); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.near-ask-txt b { display: block; font-family: var(--display); font-size: 18px; color: var(--espresso); }
-.near-ask-txt span { display: block; font-size: 14px; color: var(--ink-2); margin-top: 2px; }
-.near-ask-btns { grid-column: 1 / -1; display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
-@media (min-width: 761px) and (max-width: 900px) {
-  .near-ask-txt b { font-family: var(--display); font-weight: 600; font-size: 24px; }
-  .near-ask-txt span { font-family: var(--sans); }
-}
+.na-map { background: #ddc7a6; }
+.na-map { overflow: hidden; }
+.na-map svg { display: block; width: 100%; height: 100%; }
+.na-park { fill: #a9b58a; stroke: none; }
+.na-road { fill: none; stroke: #f6ead6; stroke-width: 9; }
+.na-pin path { fill: #a2525a; stroke: none; }
+.na-pin circle { fill: #fff6ea; stroke: none; }
+.near-ask.in .na-pin { animation: naPin .7s .35s cubic-bezier(.3, 1.5, .5, 1) both; }
+.na-ring { fill: none; stroke: #6b4637; stroke-width: 2; opacity: 0; transform-origin: 76px 76px; }
+.near-ask.in .na-ring { animation: naRing 2.4s 1s ease-out infinite; }
+@keyframes naPin { from { transform: translateY(-90px); } }
+@keyframes naRing { from { transform: scale(.3); opacity: .7; } to { transform: scale(2.2); opacity: 0; } }
+.near-ask-txt { padding: 18px 20px; }
+.near-ask-txt b { display: block; font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.2; color: var(--espresso); }
+.near-ask-txt span { display: block; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); margin-top: 5px; }
+.near-ask-btns { display: flex; gap: 8px; margin-top: 14px; }
 @media (max-width: 600px) {
-  .near-ask { bottom: 12px; }
-  .near-ask-btns .btn { flex: 1; justify-content: center; }
+  .near-ask { bottom: 12px; grid-template-columns: 96px 1fr; }
+  .na-map svg { width: 150px; height: 130px; margin: 24px 0 0 -28px; overflow: visible; }
+  .near-ask-txt { padding: 16px; }
+  .near-ask-btns { flex-wrap: wrap; }
+  .near-ask-btns .btn { flex: 1 1 auto; justify-content: center; }
 }
+@media (prefers-reduced-motion: reduce) { .near-ask.in .na-pin, .near-ask.in .na-ring { animation: none; } }
 
 .sf-bottom a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
