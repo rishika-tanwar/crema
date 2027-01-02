@@ -42,45 +42,24 @@ const Offers = memo(() => (
 
 /* ---------- 2. What Crema is, in the live site's own words ---------- */
 const NOTE = '<svg viewBox="5 3 38 43"><path d="M9 21h25v7a11 11 0 0 1-11 11h-3A11 11 0 0 1 9 28ZM34 23h3a5 5 0 0 1 0 10h-4M6 44h32"/><path d="M17 14c-3-4 3-5 0-9M26 14c-3-4 3-5 0-9"/></svg>';
-// The town behind the window: blocks of houses, a river and a park, kept quiet so the window stands out
-const BLOCKS = Array.from({ length: 60 }, (_, n) => {
-  const c = n % 12, r = Math.floor(n / 12), x = 440 + c * 104 + r * 34 - 90, y = 18 + r * 124 - c * 7, w = 88 - (n * 7 % 3) * 9, h = 102 - (n * 5 % 4) * 8;
+// The brick wall around the window, kept quiet so the words and the window stand out
+const BRICKS = Array.from({ length: 120 }, (_, n) => {
+  const c = n % 20 - 8, r = Math.floor(n / 20) - 1, x = 350 + c * 104 + r * 34, y = 18 + r * 124 - c * 7, k = Math.abs(r * 12 + c), w = 88 - (k * 7 % 3) * 9, h = 102 - (k * 5 % 4) * 8;
   return `M${x} ${y}l${w} -6l${Math.round(h * .27)} ${h}l${-w} 6z`;
 }).join("");
-const Streets = memo(() => (
-  <svg className="hero-map" viewBox="0 0 1440 580" preserveAspectRatio="xMaxYMid slice">
-    <g className="hm-town">
-      <path className="hm-block" d={BLOCKS} />
-      <path className="hm-park" d="M470 30q90-34 150 8l26 84q-80 40-160 10ZM1180 430l150-22 44 96-164 30Z" />
-      <path className="hm-river" d="M380 430C520 400 620 520 800 470S1180 300 1460 330" />
-    </g>
-  </svg>
-));
-// Beside the window: the best-rated cafe in the city outside
-const Loved = memo(({ city }) => {
-  const c = fits(city, "all")[0];
-  return c && (
-    <button type="button" className="loved" key={c.id} onClick={() => openCafe(c.id)}>
-      <Html as="span" className="loved-photo" html={photoHtml(c, 300, 260)} />
-      <span className="loved-text"><small>Loved in {city}</small><b>{c.name}</b><span>{ratingOf(c).toFixed(1)}★{c.dishes && c.dishes[0] ? <> · Try the {c.dishes[0]}</> : c.area ? " · " + c.area : ""}</span></span>
-      <Arrow />
-    </button>
-  );
-});
+const Wall = memo(() => <svg className="hero-map" viewBox="0 0 1440 580" preserveAspectRatio="xMaxYMid slice"><path className="hm-brick" d={BRICKS} /></svg>);
 const Banner = memo(({ ready, city, cafes, cities }) => {
-  const [open, setOpen] = useState("");
   return (
   <div className="hero">
-    <div className="hero-photo" aria-hidden="true"><Streets /></div>
+    <div className="hero-photo" aria-hidden="true"><Wall /></div>
     <div className="hero-text">
       <p className="hero-note"><Html as="span" style={{ display: "contents" }} html={NOTE} aria-hidden="true" />Hand-picked cafes, just for you</p>
       <h1>Find the cafes<br />worth <em>the&nbsp;trip.</em></h1>
       <p className="lead">New in town or tired of the usual? The best‑loved cafes in every city are just a click away.</p>
       <div className="row"><a href="#cities" className="btn btn-cream" onClick={goTo("cities")}>Choose your city</a><a href="#/explore" className="btn btn-outline">See the map</a>
       <p className="hero-count">{ready ? `${cafes} cafes in ${cities} cities. Only 4★+ cafes.` : "\u00a0"}</p></div>
-      {ready && <Loved city={open || city} />}
     </div>
-    {ready && <Safe><Seat city={city} onShow={setOpen} /></Safe>}
+    {ready && <Safe><Seat city={city} /></Safe>}
   </div>
   );
 });

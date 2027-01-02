@@ -40,13 +40,13 @@ const Lamp = ({ x, y, tone, i }) => (
 );
 const Arrow = ({ back }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={back ? "M14.5 5.5 8 12l6.5 6.500" : "M9.500 5.500 16 12l-6.500 6.500"} /></svg>;
 
-export const Seat = memo(({ city, onShow }) => {
+export const Seat = memo(({ city }) => {
   const box = useRef(), wait = useRef(), held = useRef(false), first = useRef(true), at = useRef(city);
   const [named, setNamed] = useState(city), [seen, setSeen] = useState(city), [shut, setShut] = useState(false);
   const tour = () => [...new Set([lastCity(), ...TOP_CITIES])];
   const show = c => {
     if (c === at.current) return;
-    at.current = c; setNamed(c); onShow(c);
+    at.current = c; setNamed(c);
     if (calm()) return setSeen(c);
     setShut(true);
     clearTimeout(wait.current);

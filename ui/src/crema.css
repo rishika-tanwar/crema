@@ -151,15 +151,9 @@
 .hero-photo { background: #563a2c; }
 .hero-photo::after { content: none; }
 [data-theme="dark"] .hero-photo { background: #422b20; }
-/* The streets it stands on */
+/* The brick wall around the window */
 .hero-map { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: none; }
-/* The town fades out before it reaches the words */
-.hm-town { mask: linear-gradient(90deg, transparent 34%, #000 62%); -webkit-mask: linear-gradient(90deg, transparent 34%, #000 62%); }
-.hero-map { --b: 1; }
-.hm-block { fill: rgb(255 240 220 / .05); stroke: rgb(255 240 220 / .05); stroke-width: 7; stroke-linejoin: round; }
-.hm-river { stroke: #654736; stroke-width: 40; }
-.hm-park { fill: #57503a; }
-@keyframes hmTrip { to { stroke-dashoffset: -26; } }
+.hm-brick { fill: rgb(255 240 220 / .05); stroke: rgb(255 240 220 / .05); stroke-width: 7; stroke-linejoin: round; }
 .toy { position: relative; opacity: 0; transition: opacity .5s; }
 .toy.on { opacity: 1; }
 .toy canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
@@ -232,19 +226,6 @@
 [data-theme="dark"] .seat-art .a { fill: #b08467; } [data-theme="dark"] .seat-art .b { fill: #93694f; } [data-theme="dark"] .seat-art .c { fill: #75503c; } [data-theme="dark"] .seat-art .d { fill: #3a231a; } [data-theme="dark"] .seat-art .w { fill: #ffd68c; }
 [data-theme="dark"] .seat-art .l { stroke: #b08467; } [data-theme="dark"] .seat-beam { opacity: .13; } [data-theme="dark"] .seat-art .leaf { fill: #55543c; } [data-theme="dark"] .seat-art .leaf.lit { fill: #66644a; }
 @media (prefers-reduced-motion: reduce) { .seat * { animation: none !important; transition: none !important; } .seat-steam path { opacity: .7; } .seat-ride { transform: translateX(420px); } }
-/* The cafe beside the window */
-.loved { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 430px; min-height: 84px; margin-top: 16px; padding: 7px 16px 7px 7px; border: 0; border-radius: 14px; background: #fff6ea; color: #3b241a; text-align: left; cursor: pointer; animation: lovedIn .5s cubic-bezier(.2,.9,.3,1.15); transition: translate .2s, box-shadow .2s; }
-.loved:hover { translate: 0 -3px; box-shadow: 0 10px 22px rgb(20 10 5 / .35); }
-.loved-photo { position: relative; flex: none; width: 92px; height: 70px; border-radius: 9px; overflow: hidden; }
-.loved-photo img { width: 100%; height: 100%; object-fit: cover; }
-.loved-photo .photo-src { left: 5px; right: auto; bottom: 5px; padding: 2px 6px; font-size: 10.5px; }
-.loved-text { flex: 1; min-width: 0; display: grid; gap: 1px; font-size: 13.5px; }
-.loved-text small { font-size: 13px; color: #7a5440; }
-.loved-text b { font: 400 19px/1.2 "DM Serif Display", serif; }
-.loved-text :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.loved > svg { flex: none; width: 18px; height: 18px; }
-@keyframes lovedIn { from { opacity: 0; translate: 0 14px; } }
-@media (prefers-reduced-motion: reduce) { .loved { animation: none; } }
 
 @media (min-width: 761px) and (max-width: 1160px) {
   .hero-text { width: 48%; padding-right: 0; }
@@ -354,7 +335,6 @@
   .ticket { scroll-snap-align: start; }
   .seat { left: 0; right: 0; width: auto; bottom: 22px; }
   .seat-art { clip-path: inset(-44px -300px -300px); }
-  .hm-park { display: none; }
   .seat-turn { left: 50%; right: auto; bottom: -10px; translate: -50%; }
   .seat-go { min-width: 138px; }
   .plate { justify-content: flex-start; min-height: 310px; padding: 20px; border-radius: 22px; }
@@ -537,4 +517,4 @@
 }
 @media (min-width: 1161px) and (max-height: 720px) { .hero .lead { max-width: 420px; } } /* two lines, so the banner fits a short window */
 @media (min-width: 1161px) { .hero .row { flex-wrap: nowrap; } .hero .row .btn { flex: none; } .hero .row .hero-count { max-width: 165px; margin-left: 6px; } }
-@media (min-width: 761px) and (max-width: 1160px) and (max-height: 720px) { .hero .lead { margin: 14px 0; } .loved { margin-top: 10px; } .hero .row { row-gap: 8px; } }
+@media (min-width: 761px) and (max-width: 1160px) and (max-height: 720px) { .hero .lead { margin: 14px 0; } .hero .row { row-gap: 8px; } }
