@@ -240,13 +240,13 @@
   display: flex;
   flex-direction: column;
   padding: 9px 9px 0;
-  border-radius: 22px;
+  border-radius: 20px;
 }
 
 /* The photo sits inside the card like a print in an album */
 .cafe-card .photo {
   aspect-ratio: 4 / 3;
-  border-radius: 15px;
+  border-radius: 14px;
 }
 
 .cafe-card .photo-src {
@@ -275,7 +275,7 @@
   place-items: center;
   color: rgba(255,255,255,.92);
   font-family: var(--display);
-  font-size: 38px;
+  font-size: 40px;
   font-weight: 600;
   overflow: hidden;
 }
@@ -358,11 +358,11 @@
   border-radius: 50%;
   background: var(--paper);
   color: var(--ink);
-  font: 400 21px/1 var(--logo);
+  font: 400 20px/1 var(--logo);
 }
 
 .cc-stamp small {
-  font: 500 11.5px/1.2 var(--sans);
+  font: 500 12px/1.2 var(--sans);
   color: var(--ink-2);
 }
 
@@ -428,7 +428,7 @@
   background: var(--sand);
   box-shadow: 0 1px 0 rgb(255 250 243 / .55) inset, 0 6px 14px rgb(43 29 22 / .16);
   color: var(--ink);
-  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
 }
 .cafe-info .cafe-area { margin-bottom: 14px; }
 .dish-tag small { display: block; font-size: 13px; color: var(--ink-2); }
@@ -497,7 +497,7 @@ html[data-theme="dark"] .dish-tag:not(.via-google) { background: #4a372b; box-sh
 
 .map-popup-name {
   display: block;
-  font: 600 17px/1.3 var(--display);
+  font: 600 18px/1.3 var(--display);
   color: var(--ink);
 }
 
@@ -526,7 +526,7 @@ html[data-theme="dark"] .dish-tag:not(.via-google) { background: #4a372b; box-sh
 }
 
 .cafe-card .photo img {
-  transition: transform .7s var(--ease);
+  transition: transform .6s var(--ease);
 }
 
 .cafe-card:hover .photo img {
@@ -740,7 +740,7 @@ html[data-theme="dark"] .wish {
   opacity: 1;
   padding: 12px 14px;
   border-radius: 12px;
-  transition: transform .25s,border-color .25s,background .25s,box-shadow .25s;
+  transition: transform .2s,border-color .2s,background .2s,box-shadow .2s;
 }
 
 .badge-card:hover,
@@ -766,7 +766,7 @@ html[data-theme="dark"] .wish {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 21px;
+  font-size: 20px;
   position: relative;
   background: rgb(var(--shade) / .45);
   box-shadow: none;
@@ -824,7 +824,7 @@ html[data-theme="dark"] .wish {
   box-shadow: 0 18px 40px rgba(0,0,0,.35);
   opacity: 0;
   visibility: hidden;
-  transition: background-color .22s;
+  transition: background-color .2s;
   pointer-events: none;
   z-index: 20;
   text-align: left;
@@ -844,7 +844,7 @@ html[data-theme="dark"] .wish {
   display: block;
   font-family: var(--display);
   font-weight: 600;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.25;
   color: var(--bean);
   margin-bottom: 6px;
@@ -922,7 +922,7 @@ html[data-theme="dark"] .wish {
   display: block;
   font-family: var(--display);
   font-weight: 600;
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.1;
 }
 
@@ -1573,7 +1573,7 @@ html[data-theme="dark"] .cdrop--sort .cdrop-btn { background: rgba(255,255,255,.
 @keyframes cdropIn { from { opacity: 0; transform: translateY(-4px); } }
 .cdrop-list { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--latte) transparent; }
 .cdrop-item {
-  display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px;
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px;
   font-family: var(--sans); font-size: 14px; font-weight: 500; color: var(--ink-2); cursor: pointer; user-select: none;
 }
 .cdrop-item > span:not(.cdrop-ic) { flex: 1; }

@@ -2,22 +2,24 @@
    Crema · book.css
    The journal as a book with pages that curl (js/book.js)
    ========================================================================== */
+/* The book lies on a dark green desk mat */
 .book-home {
-  margin-top: 22px;
+  position: relative; margin: 22px 0 40px; padding: 0 16px 24px; border-radius: 24px; background: #35493a; box-shadow: var(--shadow); overflow: hidden;
   --page: #fbf5ea; --rule: #e3d5bf; --write: #35231b; --soft: #6d4c3c; --cover: #4b2f25; --spine: #38221a; --foil: #d9b46f;
-  --head: 600 38px/1.02 "Cormorant Garamond", Georgia, serif; --body: 500 23px/1.5 "Cormorant Garamond", Georgia, serif; --small: 600 18px/1.35 "Cormorant Garamond", Georgia, serif;
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .5' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .5 -.17'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+  --head: 600 33px/1.05 "Cormorant Garamond", Georgia, serif; --body: 500 21px/1.45 "Cormorant Garamond", Georgia, serif; --small: 600 17px/1.3 "Cormorant Garamond", Georgia, serif;
 }
-.bk-stage { overflow-x: clip; padding: 26px 0 40px; margin: 0 -16px; perspective: 1900px; perspective-origin: 50% 24%; }
+.bk-stage { overflow-x: clip; padding: 34px 0 44px; margin: 0 -16px; perspective: 2600px; perspective-origin: 50% 40%; }
 .bk {
-  position: relative; width: min(880px, 100% - 60px); height: 460px; margin: 0 auto; color: var(--write);
-  transform-style: preserve-3d; transform: rotateX(9deg); cursor: grab; touch-action: pan-y;
+  position: relative; width: min(790px, 100% - 76px); height: 376px; margin: 0 auto; color: var(--write);
+  transform-style: preserve-3d; transform: rotateX(4deg); cursor: grab; touch-action: pan-y;
   user-select: none; -webkit-user-select: none; transition: transform 1s cubic-bezier(.35, .1, .2, 1);
 }
 .bk:active { cursor: grabbing; }
-.bk[data-at="shut"] { transform: rotateX(9deg) translateX(-25%); }
+.bk[data-at="shut"] { transform: rotateX(4deg) translateX(-25%); }
 .bk-board, .bk-leaf, .bk-curl { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; }
 /* The last page and the back cover, with the edges of the pages showing */
-.bk-board { background: var(--page); border-radius: 3px 10px 10px 3px; box-shadow: 1.5px 1px 0 var(--rule), 3px 2px 0 var(--page), 4.5px 3px 0 var(--rule), 6px 4px 0 var(--page), 7px 5px 0 var(--rule), 0 0 0 11px var(--cover), 0 34px 46px rgb(43 29 22 / .34); }
+.bk-board { background: var(--page); border-radius: 3px 10px 10px 3px; box-shadow: 1.5px 1px 0 var(--rule), 3px 2px 0 var(--page), 4.5px 3px 0 var(--rule), 6px 4px 0 var(--page), 7px 5px 0 var(--rule), 0 0 0 11px var(--cover), 0 26px 34px rgb(15 22 17 / .5); }
 .bk-leaf { pointer-events: none; transform-style: preserve-3d; transform-origin: 0 50%; }
 .bk-curl { pointer-events: none; transform-style: preserve-3d; }
 .bk-strip { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; }
@@ -26,36 +28,37 @@
 .bk-slice .bk-page.front, .bk-slice .bk-page.back { transform: none; backface-visibility: visible; -webkit-backface-visibility: visible; }
 .bk-slice::after { content: ""; position: absolute; inset: 0; background: #4a3222; opacity: var(--dim, 0); }
 .bk-page {
-  pointer-events: auto; position: absolute; inset: 0; overflow: hidden; padding: 38px 38px 34px 48px; background: var(--page);
+  pointer-events: auto; position: absolute; inset: 0; overflow: hidden; padding: 34px 36px 30px 46px; background: var(--page) var(--fibre);
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
 .bk-page.front { border-radius: 3px 10px 10px 3px; box-shadow: inset 20px 0 18px -16px rgb(43 29 22 / .3), inset -1px 0 0 var(--rule); }
-.bk-page.back { padding: 38px 48px 34px 38px; transform: rotateY(180deg); border-radius: 10px 3px 3px 10px; box-shadow: inset -20px 0 18px -16px rgb(43 29 22 / .3), inset 1px 0 0 var(--rule); }
+.bk-page.back { padding: 34px 46px 30px 36px; transform: rotateY(180deg); border-radius: 10px 3px 3px 10px; box-shadow: inset -20px 0 18px -16px rgb(43 29 22 / .3), inset 1px 0 0 var(--rule); }
 
+.bk-page.bk-cover { background: var(--cover) var(--fibre); }
 .bk-cover { display: grid; align-content: center; justify-items: center; gap: 16px; background: var(--cover); color: #fbeee2; text-align: center; box-shadow: 0 0 0 11px var(--cover), inset 24px 0 0 var(--spine) !important; }
 .bk-cover::before { content: ""; position: absolute; inset: 18px 18px 18px 42px; border: 1.5px solid var(--foil); border-radius: 4px; box-shadow: inset 0 0 0 4px var(--cover), inset 0 0 0 5px var(--foil); }
-.bk-cover b { max-width: 8em; font: var(--head); font-size: 43px; color: var(--foil); }
+.bk-cover b { max-width: 8em; font: var(--head); font-size: 40px; color: var(--foil); }
 .bk-cover small { font: var(--small); color: var(--foil); }
 .bk-mark svg { width: 56px; height: 56px; fill: none; stroke: var(--foil); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 /* A fine double line round every page, a little further in at the spine */
 .bk-page:not(.bk-cover)::before { content: ""; position: absolute; inset: 15px 15px 15px 24px; border: 1.5px solid var(--soft); outline: 1px solid var(--soft); outline-offset: -6.5px; border-radius: 5px; opacity: .5; pointer-events: none; }
 .bk-page.back:not(.bk-cover)::before { left: 15px; right: 24px; }
 .bk-page.back:empty::before { display: none; }
-.bk-plate { background: var(--rule); box-shadow: 0 0 0 11px var(--cover) !important; clip-path: inset(-11px 0 -11px -11px); }
+.bk-plate { background: var(--rule) var(--fibre); box-shadow: 0 0 0 11px var(--cover) !important; clip-path: inset(-11px 0 -11px -11px); }
 .bk-page h3 { margin: 0; font: var(--head); color: var(--write); text-wrap: balance; }
 .bk-mid { display: grid; height: 100%; align-content: center; justify-items: center; gap: 12px; text-align: center; }
 .bk-had { margin: 12px 0 0; font: var(--small); color: var(--soft); }
 .bk-name svg { width: 54px; height: 54px; fill: none; stroke: var(--soft); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
-.bk-next { display: grid; gap: 14px; margin-top: 22px; }
+.bk-next { display: grid; gap: 10px; margin-top: 16px; }
 .bk-next button { display: flex; align-items: center; gap: 16px; padding: 0; border: 0; background: none; color: var(--soft); font: var(--small); text-align: left; }
-.bk-next button > span:first-child { position: relative; flex: none; width: 84px; height: 84px; overflow: hidden; border: 5px solid #fff; box-shadow: 0 4px 10px rgb(43 29 22 / .2); rotate: -2deg; }
+.bk-next button > span:first-child { position: relative; flex: none; width: 74px; height: 74px; overflow: hidden; border: 4px solid #fff; box-shadow: 0 4px 10px rgb(43 29 22 / .2); rotate: -2deg; }
 .bk-next button:nth-child(2) > span:first-child { rotate: 2deg; }
 .bk-next img { width: 100%; height: 100%; object-fit: cover; }
 .bk-next .photo-src { display: none; }
 .bk-next b { display: block; font: 600 23px/1.15 "Cormorant Garamond", Georgia, serif; color: var(--write); }
 .bk-next button:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 /* Ruled paper, waiting */
-.bk-lines { position: relative; height: 190px; margin: 22px 0 24px; font: var(--body); line-height: 38px; color: var(--soft); }
+.bk-lines { position: relative; height: 152px; margin: 16px 0 18px; font: var(--body); line-height: 38px; color: var(--soft); }
 .bk-lines::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 36.5px, var(--rule) 36.5px 38px); }
 .bk-where { margin: 8px 0 0; font: var(--small); color: var(--soft); }
 .bk-note { position: relative; margin: 18px 0 0; font: var(--body); color: var(--write); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
@@ -70,14 +73,27 @@
 .bk-mark-ring { position: absolute; right: -34px; top: -38px; width: 170px; fill: none; stroke: #a5764f; stroke-width: 2.4; stroke-linecap: round; opacity: .2; pointer-events: none; }
 .bk-sample { display: inline-block; margin-bottom: 12px; padding: 4px 10px; border-radius: 6px; background: var(--rule); color: var(--write); font: 600 13px/1.4 var(--sans); }
 .bk-link { position: relative; margin-top: 12px; padding: 6px 0; border: 0; background: none; color: var(--write); font: 600 15px var(--sans); text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: 4px; }
+/* The landmark along the foot of the page */
+.bk-town { position: absolute; left: 24px; right: 24px; bottom: 21px; overflow: hidden; opacity: .5; pointer-events: none; }
+.bk-page.back .bk-town { left: 21px; right: 30px; }
+.bk-town svg { display: block; width: 100%; height: auto; }
+.bk-plate .bk-mid { align-content: start; padding-top: 18px; gap: 6px; }
+.bk-plate .bk-name svg { width: 40px; height: 40px; }
+.bk-plate .bk-town { opacity: .8; }
+/* A ribbon to keep your place */
+.bk::before { content: ""; position: absolute; z-index: 1; left: calc(50% + 34px); bottom: -34px; width: 15px; height: 44px; background: #a2525a; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); transform: translateZ(-1px); }
+.bk-thumb { position: relative; flex: none; width: 46px; height: 46px; overflow: hidden; border: 3px solid #fffdf8; border-radius: 3px; box-shadow: 0 2px 6px rgb(43 29 22 / .24); align-self: center; }
+.bk-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.bk-thumb .photo-src { display: none; }
+.bk-list small { display: block; font: 500 14.5px/1.2 "Cormorant Garamond", Georgia, serif; color: var(--soft); }
 .bk-list { margin: 14px 0 0; padding: 0; list-style: none; }
-.bk-list button { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 2px 0; border: 0; background: none; color: inherit; font: var(--small); text-align: left; }
+.bk-list button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 4px 0; border: 0; background: none; color: inherit; font: var(--small); text-align: left; }
 .bk-list button:hover { color: #8a5a3c; }
-.bk-list button span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-list button span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bk-list i { flex: 1; min-width: 14px; border-bottom: 1.5px dotted var(--soft); opacity: .6; }
 /* A Polaroid, laid on the page a little crooked */
 .bk-pic { display: grid; place-items: center; }
-.bk-photo { position: relative; display: block; width: 262px; padding: 14px 14px 0; border: 1px solid #e6dccb; border-radius: 3px; background: #fffdf8; box-shadow: 0 2px 3px rgb(43 29 22 / .12), 0 14px 26px rgb(43 29 22 / .2); rotate: -3deg; transition: rotate .4s var(--ease); }
+.bk-photo { position: relative; display: block; width: 228px; padding: 12px 12px 0; border: 1px solid #e6dccb; border-radius: 3px; background: #fffdf8; box-shadow: 0 2px 3px rgb(43 29 22 / .12), 0 14px 26px rgb(43 29 22 / .2); rotate: -3deg; transition: rotate .4s var(--ease); }
 .bk-photo:hover { rotate: -1deg; }
 .bk-photo > span { position: relative; display: block; aspect-ratio: 1; overflow: hidden; }
 .bk-photo > span::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgb(43 29 22 / .14); }
@@ -86,16 +102,19 @@
 .bk-photo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
 
-.bk-turns { display: flex; align-items: center; justify-content: center; gap: 14px; font: 400 16px var(--sans); color: var(--ink-2); }
-.bk-turns .sky-turn { border-color: rgb(var(--shade) / .3); color: var(--ink); }
+.bk-turns { display: flex; align-items: center; justify-content: center; gap: 14px; font: 400 15px var(--sans); color: #f0e6d6; }
+.bk-turns .sky-turn { border-color: rgb(255 246 234 / .4); color: #fff6ea; }
 .bk .btn, .bk .btn:hover, .bk .btn:active { transform: none; } /* moved, it slips behind the page and the press is lost */
-.bk-write { display: flex; width: max-content; margin: 20px auto 0; }
+.bk-write { position: absolute; right: 24px; bottom: 24px; background: #fff6ea; color: #2b1d16; }
+.bk-write:hover { background: #f1e0c9; }
 .bk-turns .sky-turn:disabled { opacity: .4; cursor: default; }
 [data-theme="dark"] .bk-turns .sky-turn { border-color: rgb(var(--milk-rgb) / .34); }
 
 /* Phones: one page at a time, bound on the left */
 @media (max-width: 760px) {
-  .bk-stage { margin: 0 -16px; padding: 18px 0 34px; perspective: 1200px; }
+  .bk-write { position: static; display: flex; width: max-content; margin: 16px auto 0; }
+  .bk-town { left: 17px !important; right: 11px !important; bottom: 11px; }
+  .bk-stage { margin: 0 -16px; padding: 24px 0 40px; perspective: 1200px; }
   .bk, .bk[data-at="shut"] { width: min(320px, 100% - 60px); height: 550px; transform: rotateX(5deg); }
   .bk-board, .bk-leaf, .bk-curl { left: 0; width: 100%; }
   .bk-page { padding: 32px 28px 28px 36px; }

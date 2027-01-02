@@ -39,7 +39,7 @@
 
 .stat b {
   display: block;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 600;
   color: var(--espresso);
   line-height: 1.1;
@@ -127,7 +127,7 @@
 }
 
 .memory-top .cafe-name {
-  font-size: 21px;
+  font-size: 20px;
 }
 
 .memory-visit {
@@ -262,7 +262,7 @@
 
 .passport {
   margin-top: 22px;
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 22px 24px;
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
@@ -290,7 +290,7 @@
 .passport-head h2 {
   font-family: var(--display);
   font-weight: 600;
-  font-size: 26px;
+  font-size: 24px;
 }
 
 .passport-crest {
@@ -324,7 +324,7 @@
   gap: 1px;
   transform: rotate(var(--rot));
   opacity: .88;
-  transition: transform .25s,opacity .25s;
+  transition: transform .2s,opacity .2s;
   padding: 6px;
   position: relative;
 }
@@ -357,7 +357,7 @@
 }
 
 .stamp-name {
-  font-size: 9.5px;
+  font-size: 12px;
   max-width: 86px;
   white-space: nowrap;
   overflow: hidden;
@@ -400,7 +400,7 @@ html[data-theme="dark"] .stamps .muted {
   border: 0;
   background: none;
   padding: 8px 18px;
-  border-radius: 11px;
+  border-radius: 10px;
   font-weight: 600;
   color: var(--ink-2);
   transition: background-color .2s;
@@ -562,7 +562,7 @@ html[data-theme="dark"] .stamps .muted {
   border-bottom: 2px solid currentColor;
   transform: rotate(45deg);
   opacity: .6;
-  transition: transform .25s;
+  transition: transform .2s;
 }
 
 .city-badges[open] .cb-caret {
@@ -596,7 +596,7 @@ html[data-theme="dark"] .stamps .muted {
 
 .cb-row i {
   height: 5px;
-  border-radius: 9px;
+  border-radius: 10px;
   background: linear-gradient(90deg, var(--honey) var(--p), rgba(255, 255, 255, .14) var(--p));
 }
 
@@ -641,15 +641,15 @@ html[data-theme="dark"] .stamps .muted {
   .hc-card { padding: 20px 18px; }
   .hc-card .btn { justify-self: stretch; justify-content: center; }
 }
-.hc-card .cdrop-btn { height: 46px; min-height: 46px; font-size: 13px; padding: 0 14px; background: var(--paper); }
-.hc-card textarea { padding: 12px 14px; font-size: 13px; border-radius: 10px; }
+.hc-card .cdrop-btn { height: 46px; min-height: 46px; font-size: 15px; padding: 0 14px; background: var(--paper); }
+.hc-card textarea { padding: 12px 14px; font-size: 15px; border-radius: 10px; }
 
 /* "Help us brew a better Crema": a small card at the bottom when you open the journal */
 .hc-nudge {
   position: fixed; z-index: 940; left: 50%; bottom: 18px; width: min(460px, calc(100% - 24px));
   display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px;
   background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg);
-  transform: translate(-50%, 24px); opacity: 0; transition: transform .35s var(--ease), opacity .35s;
+  transform: translate(-50%, 24px); opacity: 0; transition: transform .3s var(--ease), opacity .3s;
 }
 .hc-nudge.in { transform: translate(-50%, 0); opacity: 1; }
 .hc-nudge-ic { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--foam); font-size: 18px; }
@@ -674,15 +674,15 @@ html[data-theme="dark"] .stamps .muted {
 
 /* Card titles and the pop-up title: same family as the section heading */
 .hc-card h3, .hc-nudge-txt b { font-family: var(--display); font-weight: 600; letter-spacing: -.2px; }
-.hc-card h3 { font-size: 26px; line-height: 1.1; }
+.hc-card h3 { font-size: 24px; line-height: 1.1; }
 .hc-card h3 em, .hc-nudge-txt b em { font-style: normal; color: var(--caramel); }
-.hc-nudge-txt b { font-size: 17px; line-height: 1.2; }
+.hc-nudge-txt b { font-size: 18px; line-height: 1.2; }
 .hc-nudge-txt span { font-size: 13px; margin-top: 2px; }
 .hc-sub { margin: -4px 0 4px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
 .hc-card .field > span { font-size: 14px; font-weight: 600; color: var(--ink); }
 .hc-card .field > span small { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 12px; }
 .hc-card input::placeholder, .hc-card textarea::placeholder { font-style: normal; color: var(--ink-3); }
-.hc-sub { font-size: 13px; line-height: 1.55; }
+.hc-sub { font-size: 14.5px; line-height: 1.55; }
 
 /* ---------- Crema inbox (owner only) ---------- */
 #page-inbox h1 { font-family: var(--display); font-weight: 600; font-size: clamp(36px, 5vw, 52px); letter-spacing: -.4px; line-height: 1.05; }

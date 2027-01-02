@@ -21,7 +21,7 @@
 .soc-list.tone-1 { --tint: color-mix(in srgb, var(--sage) 14%, var(--paper)); }
 .soc-list.tone-2 { --tint: color-mix(in srgb, var(--rose) 12%, var(--paper)); }
 .soc-list.tone-3 { --tint: color-mix(in srgb, var(--gold) 16%, var(--paper)); }
-.soc-list-head h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 23px; line-height: 1.15; color: var(--espresso); }
+.soc-list-head h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.15; color: var(--espresso); }
 .soc-list-head p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
 .soc-count-pill { flex: none; font: 600 12px/1 var(--sans); padding: 8px 12px; border-radius: 8px; background: var(--paper); color: var(--crema); border: 1px solid var(--line); }
 .soc-rows { padding: 6px 10px 0; }
@@ -34,14 +34,14 @@
 }
 .soc-row:first-child { border-top: 0; }
 .soc-row:hover { background: var(--foam); border-radius: 10px; }
-.soc-av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--crema-fill); color: #fff; font: 400 17px/1 "DM Serif Display", Georgia, serif; }
+.soc-av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--crema-fill); color: #fff; font: 400 18px/1 "DM Serif Display", Georgia, serif; }
 .soc-name { flex: 1; min-width: 0; font-family: var(--display); font-weight: 600; font-size: 16px; }
 .soc-name small { display: block; font-family: var(--sans); font-weight: 400; color: var(--ink-2); font-size: 13px; margin-top: 2px; }
 .soc-pill { font: 600 12px/1 var(--sans); padding: 6px 8px; border-radius: 8px; background: var(--foam); color: var(--crema); white-space: nowrap; }
 
 /* Actions */
 .soc-acts { display: flex; align-items: center; gap: 8px; margin: 12px 18px 0; flex-wrap: wrap; }
-.soc-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--cream); color: var(--espresso); font: 500 13.5px/1 var(--sans); text-decoration: none; cursor: pointer; }
+.soc-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--cream); color: var(--espresso); font: 500 14px/1 var(--sans); text-decoration: none; cursor: pointer; }
 .soc-btn:hover { background: var(--foam); }
 .soc-btn svg { width: 16px; height: 16px; color: var(--caramel); }
 .soc-link { background: none; border: 0; color: var(--caramel); font: inherit; font-size: 13px; cursor: pointer; padding: 4px; }

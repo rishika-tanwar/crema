@@ -10,10 +10,10 @@
 .of-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .of-tile { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; min-height: 128px; padding: 0; overflow: hidden; background: color-mix(in srgb, var(--tone) var(--wash, 24%), var(--paper)); border-color: color-mix(in srgb, var(--tone) 34%, var(--paper)); }
 .of-art { position: relative; align-self: stretch; overflow: hidden; }
-.of-art svg { position: absolute; left: -34px; top: 50%; width: 156px; height: 156px; margin-top: -78px; stroke: none; transition: transform .7s var(--ease); }
+.of-art svg { position: absolute; left: -34px; top: 50%; width: 156px; height: 156px; margin-top: -78px; stroke: none; transition: transform .6s var(--ease); }
 .of-tile:is(:hover, :focus-visible) .of-art svg { transform: rotate(-10deg) scale(1.04); }
 .of-tag { position: absolute; left: 10px; top: 10px; padding: 4px 9px; border-radius: 8px; background: #40291f; color: #fffbf5; font-size: 13px; font-weight: 600; }
-.of-text { display: grid; gap: 3px; padding: 14px 16px 14px 8px; font-size: 14.5px; line-height: 1.4; }
+.of-text { display: grid; gap: 3px; padding: 14px 16px 14px 8px; font-size: 14px; line-height: 1.4; }
 .of-text b { font-family: var(--display); font-weight: 600; font-size: 18px; line-height: 1.2; }
 .of-text small { font-size: 13px; color: var(--ink-2); }
 
@@ -23,7 +23,7 @@
 .of-hero > svg { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -118px 0 0 -150px; stroke: none; }
 
 /* A ticket: the offer on one side, the code on the other, torn along the dots */
-.of-coupon { display: grid; grid-template-columns: 1.15fr 1fr; border-radius: 16px; background: color-mix(in srgb, var(--tone) var(--wash, 24%), var(--paper)); }
+.of-coupon { display: grid; grid-template-columns: 1.15fr 1fr; border-radius: 14px; background: color-mix(in srgb, var(--tone) var(--wash, 24%), var(--paper)); }
 .of-coupon-main { padding: 20px; }
 .of-coupon-main b { font-family: var(--logo); font-weight: 400; font-size: 36px; line-height: 1.05; }
 .of-coupon-main p { margin: 8px 0 2px; font-weight: 500; }

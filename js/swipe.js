@@ -3,8 +3,8 @@
    Sip & Swipe: a room in the mood's own colours where you find a cafe by swiping.
      swipe.open()   draws the page and deals the cafes
    Turn the little table to a mood (after Scrolltide's Detent Dial) and its colour spreads over the room. That mood's cafes curve round you
-   in 3D and turn (after Vengeance UI's Cylinder Carousel). Swipe the front one right to keep
-   it (after Skiper UI's Card swipe carousel), left for the next, or drag the others to spin.
+   in 3D and turn (after Vengeance UI's Cylinder Carousel). Drag anywhere, or scroll sideways, and
+   they follow the cursor. Pull the front one up to keep it (after Skiper UI's Card swipe carousel).
    Kept cafes drop into the glass (js/tumbler.js). From two up, "Help me choose" puts them
    head to head, and the list can be sent to a friend.
    Styles are in css/swipe.css. People who ask for less motion get the result without the show.
@@ -13,6 +13,8 @@ const swipe = (() => {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const STEP = 360 / MOODS.length, SLOTS = 8, FEW = 10;
   let built = false, mood = MOODS.findIndex(m => m.kind === "coffee"), turn = mood * STEP, city = "", deck = [], own = new Set(), glass;
+  // Moving the cafes shakes what's in the glass, and swings the lamps (ui/src/toys.js)
+  const push = by => { glass.push(by); if (window.cremaLamps) cremaLamps.push(by); };
   const wish = () => (((currentUser() || {}).wish || []).map(cafeById).filter(Boolean));
 
   function build() {
@@ -63,7 +65,7 @@ const swipe = (() => {
       if (b) openCafe(b.dataset.id);
     };
     document.addEventListener("keydown", e => {
-      if (currentPage() !== "swipe" || $("#drawer").classList.contains("open") || $("dialog[open]") || e.target.closest("input, select, textarea, [role=radio], .cdrop")) return;
+      if (currentPage() !== "swipe" || cafePageOpen() || $("dialog[open]") || e.target.closest("input, select, textarea, [role=radio], .cdrop")) return;
       if (e.key === "ArrowRight") keep();
       if (e.key === "ArrowLeft") go(Math.round(goal) + 1);
     });
@@ -128,7 +130,7 @@ const swipe = (() => {
   }
 
   /* ---------- The ring ---------- */
-  let slots = [], pos = 0, goal = 0, speed = 0, held = false, whirl = null, running = false, last = 0, shown = null;
+  let slots = [], drawn = 0, pos = 0, goal = 0, speed = 0, held = false, whirl = null, running = false, last = 0, shown = null;
   const front = () => Math.round(pos);
   const cafeAt = k => deck.length ? deck[((k % deck.length) + deck.length) % deck.length] : null;
 
@@ -166,6 +168,7 @@ const swipe = (() => {
   }
   // Each place on the ring shows the cafe nearest to it, changed while it's round the back
   function paintRing() {
+    drawn = pos;
     const mid = front(), n = deck.length, w = $("#swWheel").offsetWidth;
     slots.forEach((s, i) => {
       const k = i + SLOTS * Math.round((mid - i) / SLOTS), c = cafeAt(k), card = s.firstChild;
@@ -287,7 +290,7 @@ const swipe = (() => {
   }
   function frame(now) {
     if (currentPage() !== "swipe") return void (running = false);
-    const dt = Math.min((now - last) / 1000, 0.04), was = pos;
+    const dt = Math.min((now - last) / 1000, 0.04), was = drawn;
     last = now;
     if (whirl) {
       const p = Math.min(1, (now - whirl.t) / whirl.long);
@@ -303,7 +306,7 @@ const swipe = (() => {
       pos += speed * dt;
       if (Math.abs(goal - pos) < 0.002 && Math.abs(speed) < 0.02) (pos = goal), (speed = 0);
     }
-    if (pos !== was) paintRing(), glass.push((pos - was) * 0.9);
+    if (pos !== was) paintRing(), push((pos - was) * 0.9);
     if (whirl || held || pos !== goal) requestAnimationFrame(frame);
     else running = false;
   }
@@ -347,24 +350,27 @@ const swipe = (() => {
       hold.dx = e.clientX - hold.x;
       hold.dy = e.clientY - hold.y;
       if (!hold.moved) {
-        if (Math.abs(hold.dx) < 6) return;
+        if (Math.hypot(hold.dx, hold.dy) < 5) return;
         hold.moved = true;
-        hold.lift = !!hold.card && hold.dx > 0; // right, on the front card: it comes out of the ring
+        // Straight up, on the front card: it comes out of the ring. Any other way, the ring follows you.
+        hold.lift = !!hold.card && hold.dy < 0 && Math.abs(hold.dy) > Math.abs(hold.dx) * 1.6;
         box.setPointerCapture(hold.id);
         box.classList.add("held");
         if (!hold.lift) (held = true), wake();
       }
       if (hold.lift) {
-        const x = Math.max(0, hold.dx);
+        const y = Math.min(0, hold.dy);
         hold.card.style.transition = "none";
-        hold.card.style.transform = `translate3d(${x}px, ${hold.dy * 0.35}px, 50px) rotateY(${x / 16}deg) rotateZ(${x / 26}deg)`;
-        hold.card.style.setProperty("--yes", Math.min(1, x / 90));
+        hold.card.style.transform = `translate3d(${hold.dx * 0.35}px, ${y}px, 50px) rotateZ(${hold.dx / 40}deg)`;
+        hold.card.style.setProperty("--yes", Math.min(1, -y / 80));
       } else {
         hold.seen = hold.seen.concat([[performance.now(), e.clientX]]).slice(-5);
-        pos = hold.at - hold.dx / $("#swWheel").offsetWidth;
-        paintRing();
+        pos = hold.at - hold.dx / reach();
+        if (calm()) paintRing();
       }
     });
+    // One tile's width of dragging brings the next cafe round
+    const reach = () => $("#swWheel").offsetWidth * 0.86;
     const drop = e => {
       if (!hold) return;
       const h = hold;
@@ -374,7 +380,7 @@ const swipe = (() => {
       box.dataset.moved = 1; // the click that follows a drag isn't a tap
       setTimeout(() => delete box.dataset.moved, 60);
       if (h.lift) {
-        const yes = e.type === "pointerup" && h.dx > 85;
+        const yes = e.type === "pointerup" && h.dy < -80;
         if (yes) return keep(h.card);
         h.card.style.transition = h.card.style.transform = "";
         h.card.style.setProperty("--yes", 0);
@@ -382,12 +388,24 @@ const swipe = (() => {
       }
       held = false;
       const [t0, x0] = h.seen[0], v = (e.clientX - x0) / Math.max(16, performance.now() - t0); // px per ms
-      goal = Math.round(pos - v * (h.card ? 0.4 : 1.6));
+      goal = Math.round(pos - v * 1.5); // let go while moving and they roll on
       if (goal === Math.round(h.at) && Math.abs(h.dx) > 40) goal -= Math.sign(h.dx);
       wake();
     };
     box.addEventListener("pointerup", drop);
     box.addEventListener("pointercancel", drop);
+    // Two fingers sideways on a trackpad turn it too
+    let rolled = 0;
+    box.addEventListener("wheel", e => {
+      if (!deck.length || whirl || held || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      goal = pos + e.deltaX / reach() * 1.4;
+      push((goal - pos) * 0.9);
+      pos = goal;
+      paintRing();
+      clearTimeout(rolled);
+      rolled = setTimeout(() => go(Math.round(pos)), 130);
+    }, { passive: false });
     box.addEventListener("dragstart", e => e.preventDefault());
     box.addEventListener("click", e => {
       if (box.dataset.moved || whirl) return;
@@ -439,6 +457,8 @@ const swipe = (() => {
     ], { duration: 820, easing: "cubic-bezier(.4,.1,.5,1)" }).finished.then(land, land);
   }
   function paintKept() {
+    window.cremaKept = wish().length;
+    if (window.cremaLamps) cremaLamps.lit(cremaKept);
     paintStops();
     const list = wish(), n = list.length, box = $("#swShelf");
     glass.fill(n && Math.min(1, 0.2 + n * 0.08));

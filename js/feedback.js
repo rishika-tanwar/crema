@@ -25,23 +25,17 @@ var feedback = (() => {
     const form = e.target;
     const note = form.note.value.trim();
     const error = form.querySelector(".field-error");
-    const db = cloud.client && cloud.client();
     error.textContent = note.length < 3 ? "Write a few words first" : "";
     if (note.length < 3) return form.note.focus();
-    if (!db || !currentUser().uid) return void (error.textContent = "Couldn't reach Crema. Check your internet and try again.");
     const button = form.querySelector("[type=submit]");
     button.disabled = true;
-    db.from("feedback").insert({ message: note, page: "app-" + currentPage() })
-      .then(r => {
-        if (r.error) throw r.error;
+    suggest.send(note, "app-" + currentPage())
+      .then(() => {
         form.reset();
         dialog.close();
         toast("Thank you. Your note reached the Crema team.");
       })
-      .catch(err => {
-        console.warn("Crema feedback:", err);
-        error.textContent = "Couldn't send it. Try again.";
-      })
+      .catch(err => (error.textContent = err.message))
       .then(() => (button.disabled = false));
   }
   function open() {

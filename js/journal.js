@@ -241,6 +241,35 @@ function memoryHtml(c, m) {
   );
 }
 
+// Nothing saved yet: three good cafes in your city hang on a string, one tap away from being the first
+function pegs(title, text, button, kind) {
+  var city = lastCity(),
+    list = cafesIn(city)
+      .slice()
+      .sort(function (a, b) {
+        return rankOf(b) - rankOf(a);
+      })
+      .slice(0, 3);
+  return (
+    '<section class="pegs"><h3>' + title + "</h3><p>" + text + "</p>" +
+    '<div class="peg-line"><svg viewBox="0 0 900 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q450 60 900 4"/></svg>' +
+    list
+      .map(function (c, i) {
+        return (
+          '<article class="peg" style="--i:' + i + '"><button type="button" class="peg-photo" data-open="' + c.id + '" aria-label="Open ' + esc(c.name) + '" style="background:' + grad(c.name) + '">' +
+          photoHtml(c, 420, 420, true) +
+          '</button><div class="peg-name"><span><b>' + esc(c.name) + "</b><small>" + esc(c.area) + "</small></span>" +
+          (kind
+            ? '<button type="button" class="heart inline" data-' + kind + '="' + c.id + '" aria-label="Save ' + esc(c.name) + '" title="Save ' + esc(c.name) + '">' + (kind === "wish" ? ICON.bookmark : ICON.heart) + "</button>"
+            : "") +
+          "</div></article>"
+        );
+      })
+      .join("") +
+    "</div>" + button + "</section>"
+  );
+}
+var FIND = '<a class="btn btn-primary" href="#/explore">See more cafes</a>';
 var journalTab = "fav";
 function renderWishlist(u) {
   var grid = $("#favGrid"),
@@ -257,9 +286,7 @@ function renderWishlist(u) {
         })
         .join("") +
       "</div>"
-    : '<div class="empty">' +
-      ICON.bookmark +
-      '<h3>Nothing on your list yet</h3><p>Tap the bookmark on any cafe you want to try. When you go, tap the heart to move it to Favourites.</p><a class="btn btn-primary btn-sm" href="#/explore">Find a cafe</a></div>';
+    : pegs("Nothing on your list yet", "Three good ones in " + esc(lastCity()) + " to start with. Tap the bookmark, and try it when you can.", FIND, "wish");
   if ($("#compareOpen")) $("#compareOpen").onclick = compare.open;
   observeReveals();
 }
@@ -281,9 +308,7 @@ function renderFavourites() {
   if (!u) {
     $("#favTitle").textContent = "Your cafe journal";
     grid.innerHTML =
-      '<div class="empty">' +
-      ICON.heart +
-      '<h3>Sign in to open your journal</h3><p>Save cafes, add your own photos and remember how each visit felt.</p><button class="btn btn-primary btn-sm" id="favSignin" type="button">Sign in</button></div>';
+      pegs("Your first page is waiting", "Sign in to save cafes, add your own photos and remember how each visit felt.", '<button class="btn btn-primary" id="favSignin" type="button">Sign in</button>');
     $("#favSignin").onclick = function () {
       openAuth("Sign in to open your own cafe journal.", renderFavourites);
     };
@@ -294,9 +319,8 @@ function renderFavourites() {
   var list = u.favs.map(cafeById).filter(Boolean);
   if (!list.length) {
     grid.innerHTML =
-      '<div class="empty">' +
-      ICON.heart +
-      '<h3>No favourites yet</h3><p>Tap the heart on a cafe you love and it lands here, with a page in your notebook.</p><a class="btn btn-primary btn-sm" href="#/explore">Find a cafe</a></div>';
+      pegs("Your first page is waiting", "Been to one of these in " + esc(lastCity()) + "? Tap the heart, and it gets a page in your notebook.", FIND, "heart");
+    realPhotos.hydrate(grid);
     return;
   }
   var visited = list.filter(function (c) {

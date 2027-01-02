@@ -113,7 +113,7 @@
   border-left: 2px solid var(--gilt);
   margin: 18px 0 26px;
   max-width: 500px;
-  font-size: 16.5px;
+  font-size: 16px;
   line-height: 1.6;
   color: rgb(var(--milk-rgb) / .92);
 }
@@ -312,7 +312,7 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--paper);
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--ink);
 }
 
@@ -354,7 +354,7 @@
   margin-bottom: 3px;
   font-family: var(--display);
   font-weight: 600;
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.25;
 }
 
@@ -376,7 +376,7 @@
   margin-top: auto;
   padding-top: 8px;
   font-style: normal;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--sage);
 }
@@ -394,7 +394,7 @@
 .find-card {
   padding: clamp(24px, 3.4vw, 42px);
   border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: 24px;
   background: var(--paper);
   box-shadow: var(--shadow);
 }
@@ -416,7 +416,7 @@
 .find-or > label b {
   display: block;
   margin-bottom: 6px;
-  font: 600 23px/1.22 var(--display);
+  font: 600 24px/1.22 var(--display);
   color: var(--ink);
 }
 
@@ -450,7 +450,7 @@
   font-size: 15px;
   font-weight: 500;
   color: var(--ink);
-  transition: background-color .25s, border-color .25s;
+  transition: background-color .2s, border-color .2s;
 }
 
 .top-cities button:hover {
@@ -579,7 +579,7 @@
 .cup-steps li:nth-child(3) .step { background: var(--step-3); }
 
 .step small {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--step-text);
 }
 
@@ -616,19 +616,19 @@
 .mood b {
   font-family: var(--display);
   font-weight: 600;
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.25;
 }
 
 .mood-line {
   margin-top: 3px;
-  font-size: 14.5px;
+  font-size: 14px;
   color: inherit;
 }
 
 .mood-count {
   margin-top: 2px;
-  font-size: 13.5px;
+  font-size: 14px;
   color: inherit;
 }
 
@@ -660,7 +660,7 @@
   border-radius: 50%;
   background: var(--ground) var(--rug);
   opacity: .5;
-  transition: transform .7s var(--ease);
+  transition: transform .6s var(--ease);
 }
 
 .mood:is(:hover, :focus-visible, [aria-expanded="true"])::before {
@@ -691,7 +691,7 @@
   width: 224px;
   height: 224px;
   stroke: none;
-  transition: transform .7s var(--ease);
+  transition: transform .6s var(--ease);
 }
 
 .mood:hover .mood-table,
@@ -859,20 +859,20 @@
 }
 
 .ct-text small {
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 .ct-text b {
   margin: 1px 0 3px;
   font-family: var(--display);
   font-weight: 600;
-  font-size: 34px;
+  font-size: 36px;
   letter-spacing: -.5px;
   line-height: 1.15;
 }
 
 .ct-count {
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 /* A small white card with a cafe to start with */
@@ -884,7 +884,7 @@
   align-items: center;
   column-gap: 14px;
   padding: 12px 16px 12px 12px;
-  border-radius: 16px;
+  border-radius: 14px;
   background: #fffdfa;
   box-shadow: 0 10px 24px rgb(var(--shade) / .22);
   color: var(--bean);
@@ -962,7 +962,7 @@
 .city-more b {
   font-family: var(--display);
   font-weight: 600;
-  font-size: 26px;
+  font-size: 24px;
   line-height: 1.2;
 }
 
@@ -979,7 +979,7 @@
   gap: 24px 48px;
   margin-bottom: clamp(48px, 6vw, 80px);
   padding: 28px clamp(24px, 4.5vw, 60px);
-  border-radius: 28px;
+  border-radius: 24px;
   background: var(--mark-deep);
   color: var(--milk);
 }
@@ -1067,7 +1067,7 @@
 
   .lead {
     margin: 14px 0 20px;
-    font-size: 15.5px;
+    font-size: 16px;
   }
 
   .hero .btn {
@@ -1077,7 +1077,7 @@
 
   .find-card {
     padding: 24px 18px;
-    border-radius: 22px;
+    border-radius: 20px;
   }
 
   .find-form {
@@ -1143,7 +1143,7 @@
   }
 
   .mood-line {
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.4;
   }
 
@@ -1221,7 +1221,7 @@
   }
 
   .ct-text b {
-    font-size: 23px;
+    font-size: 24px;
   }
 
   .skyline {
@@ -1241,7 +1241,7 @@
   }
 
   .city-more span {
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   .now-tools {
@@ -1255,7 +1255,7 @@
   .final-cta {
     grid-template-columns: minmax(0, 1fr);
     padding: 34px 22px 20px;
-    border-radius: 22px;
+    border-radius: 20px;
   }
 
   .final-cta .btn {

@@ -9,7 +9,7 @@ function currentPage() {
   if (p.indexOf("/cafe/") === 0) return "explore";
   if (p.indexOf("/pass/") === 0) return "pass";
   return (
-    { "/": "home", "/explore": "explore", "/swipe": "swipe", "/favourites": "favourites", "/pass": "pass" }[p] ||
+    { "/": "home", "/explore": "explore", "/swipe": "swipe", "/favourites": "favourites", "/pass": "pass", "/feedback": "feedback", "/suggest": "feedback", "/owners": "owners" }[p] ||
     (p === "/inbox" && typeof inbox !== "undefined" && inbox.isAdmin() ? "inbox" : "home")
   );
 }
@@ -26,7 +26,7 @@ function route() {
   var page = currentPage();
   // Not logged in yet: the home page stays behind the login page, and the address
   // keeps what they asked for, so logging in carries on from there.
-  var locked = page !== "home" && !currentUser();
+  var locked = page !== "home" && page !== "owners" && !currentUser();
   if (locked) {
     page = "home";
     gateNext = null;
@@ -35,24 +35,11 @@ function route() {
   else if (!currentUser() && !gateNext && !$("#gate").hidden) closeGate(); // the Back button
   if (page === "favourites" && lastPage !== "favourites" && typeof suggest !== "undefined") suggest.welcome();
   lastPage = page;
-  $$("main > .page").forEach(function (s) {
-    var on = s.id === "page-" + page;
-    s.hidden = !on;
-    if (on) {
-      s.classList.remove("enter");
-      void s.offsetWidth;
-      s.classList.add("enter");
-    }
-  });
-  $$("[data-route]").forEach(function (a) {
-    a.classList.toggle("active", a.dataset.route === page);
-    if (a.dataset.route === page) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
+  cremaUI.go(page);
+  if ($("#page-inbox")) $("#page-inbox").hidden = page !== "inbox"; // js/inbox.js adds this one itself
   $(".topbar").classList.remove("open");
   $("#profileMenu").hidden = true;
   closeDrawer(true);
-  if (page === "home") openNow.render();
   if (page === "explore") renderExplore();
   if (page === "swipe") swipe.open();
   if (page === "favourites") renderFavourites();
@@ -60,6 +47,7 @@ function route() {
   observeReveals();
   if (page === "pass") coffeePass.render();
   window.scrollTo(0, 0);
+  if (page === "feedback") suggest.point(location.hash === "#/suggest" ? "hcSuggest" : "hcFeedback");
   // Back from Crema for Cafes, where the cafe tapped Confirm
   var done = page === "pass" && /^#\/pass\/confirmed\/(\d{6})$/.exec(location.hash);
   if (done) {
@@ -76,6 +64,10 @@ function route() {
         ? "My cafe journal · Crema"
         : page === "pass"
           ? "Brew Pass (demo) · Crema"
+          : page === "feedback"
+            ? "Feedback · Crema"
+          : page === "owners"
+            ? "For cafe owners · Crema"
           : page === "inbox"
             ? "Inbox · Crema"
             : "Crema · a cafe guide";
@@ -102,11 +94,48 @@ function openLinkedCafe() {
 }
 
 /* ---------------- Events ---------------- */
+function surpriseCafe() {
+  var list = filtered();
+  if (!list.length) {
+    toast("No cafes match these filters yet");
+    return;
+  }
+  var c = list[Math.floor(Math.random() * list.length)];
+  openCafe(c.id);
+  focusMarker(c.id);
+  toast("How about " + c.name + "?");
+}
+// "Nearest to me" asks the browser first; undo() runs if it says no
+function setSort(v, undo) {
+  if (v === "near" && !state.userLoc) {
+    if (!navigator.geolocation) {
+      toast("Your browser can't share location");
+      undo();
+      return;
+    }
+    toast("Finding your location…");
+    navigator.geolocation.getCurrentPosition(
+      function (p) {
+        state.userLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
+        state.sort = "near";
+        renderResults();
+      },
+      function () {
+        toast("Allow location access in your browser to sort by distance");
+        undo();
+      },
+      { timeout: 10000 }
+    );
+    return;
+  }
+  state.sort = v;
+  renderResults();
+}
 function bind() {
   // Coffee runs down the screen, with a quote, on the way from one page to another
   window.addEventListener("hashchange", function () {
     var to = currentPage();
-    if (!currentUser() || !lastPage || to === lastPage) route();
+    if (!lastPage || to === lastPage || (!currentUser() && to !== "owners")) route();
     else coffee.through(route, to);
   });
   $("#menuBtn").onclick = function () {
@@ -139,35 +168,6 @@ function bind() {
     });
   });
 
-  $("#cityPick").onchange = function (e) {
-    goExplore(e.target.value, state.kind);
-  };
-  $("#surpriseBtn").onclick = function () {
-    var list = filtered();
-    if (!list.length) {
-      toast("No cafes match these filters yet");
-      return;
-    }
-    var c = list[Math.floor(Math.random() * list.length)];
-    openCafe(c.id);
-    focusMarker(c.id);
-    toast("How about " + c.name + "?");
-  };
-  $("#kindTabs").onclick = function (e) {
-    var b = e.target.closest("[data-kind]");
-    if (b) goExplore(state.city, b.dataset.kind);
-  };
-  $("#moodSelect").onchange = function (e) {
-    goExplore(state.city, e.target.value || "all");
-  };
-  $("#bestOnly").onchange = function (e) {
-    state.best = e.target.checked;
-    renderResults();
-  };
-  $("#openNow").onchange = function (e) {
-    state.open = e.target.checked;
-    renderResults();
-  };
   $("#soundBtn").onclick = toggleSound;
   bindSound();
   $("#finalPick").onclick = $("#cups").onclick = coffee.surprise();
@@ -175,18 +175,17 @@ function bind() {
     e.preventDefault(); // "#main" would look like a page address to the router
     $("#main").focus();
   };
+  $$(".site-footer [data-foot]").forEach(function (a) {
+    a.onclick = function () {
+      setTimeout(function () {
+        var el = $(a.dataset.foot === "moods" ? "#moods" : "#cities");
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }, currentPage() === "home" ? 150 : 2200);
+    };
+  });
   $("#finalCta").onclick = function () {
     goExplore(lastCity(), "all");
   };
-  $$(".site-footer [data-foot]").forEach(function (a) {
-    a.onclick = function () {
-      var id = a.dataset.foot === "moods" ? "#moods" : "#cities";
-      setTimeout(function () {
-        var el = $(id);
-        if (el) el.scrollIntoView({ behavior: "smooth" });
-      }, 150);
-    };
-  });
   $("#themeBtn").onclick = toggleTheme;
   $("#passport").addEventListener("click", function (e) {
     var b = e.target.closest("[data-open]");
@@ -214,42 +213,8 @@ function bind() {
     e.target.value = "";
   };
   $("#sharePhotoRemove").onclick = shareRemovePhoto;
-  var t;
-  $("#filterInput").oninput = function (e) {
-    clearTimeout(t);
-    t = setTimeout(function () {
-      state.q = e.target.value.trim();
-      renderResults();
-    }, 120);
-  };
-  $("#sortSelect").onchange = function (e) {
-    var v = e.target.value;
-    if (v === "near" && !state.userLoc) {
-      if (!navigator.geolocation) {
-        toast("Your browser can't share location");
-        e.target.value = state.sort;
-        return;
-      }
-      toast("Finding your location…");
-      navigator.geolocation.getCurrentPosition(
-        function (p) {
-          state.userLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
-          state.sort = "near";
-          renderResults();
-        },
-        function () {
-          toast("Allow location access in your browser to sort by distance");
-          e.target.value = state.sort;
-        },
-        { timeout: 10000 }
-      );
-      return;
-    }
-    state.sort = v;
-    renderResults();
-  };
-
   function onCards(e) {
+    if (e.target.closest(".ui")) return; // React pieces answer for themselves
     var h = e.target.closest("[data-heart]");
     if (h) {
       e.stopPropagation();
@@ -269,6 +234,7 @@ function bind() {
     }
   }
   function onKey(e) {
+    if (e.target.closest(".ui")) return;
     var card = e.target.closest(".cafe-card");
     if (card && (e.key === "Enter" || e.key === " ") && !e.target.closest("button")) {
       e.preventDefault();
@@ -287,7 +253,6 @@ function bind() {
     highlightPin(null);
   });
 
-  $("#scrim").onclick = closeDrawer;
   bindJournal();
   $("#journalSwitch").onclick = function (e) {
     var b = e.target.closest("[data-js]");

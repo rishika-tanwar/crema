@@ -1,6 +1,6 @@
 /* ==========================================================================
    Crema · reels.js
-   Four little reels on the home page. They look like reels, but you play them:
+   Four little reels on Sip & Swipe. One pops up on Home (ui/src/nudge.jsx). They look like reels, but you play them:
      window  wipe the steam off a window and find a cafe behind it
      pick    this or that, four times, and your picks make a mood board
      pour    hold to pour coffee and milk, and see which drink you made
@@ -904,22 +904,20 @@ const reels = (() => {
 
   /* ---------- On the home page ---------- */
   function start() {
-    const section = node(`
-      <section class="reels reveal" id="reels" aria-labelledby="reelsTitle">
+    const section = $("#reels");
+    section.innerHTML = `
         <div class="section-head"><h2 id="reelsTitle">Reels you can touch</h2><p>Wipe, pick, pour and send. Each one ends at a cafe.</p></div>
         <div class="rl-pins">${LIST.map(r => `
           <button type="button" class="rl-pin" data-reel-open="${r.id}">
             <span class="rc rc-${r.id}" aria-hidden="true">${r.cover}</span>
             <b>${r.title}</b><small>${r.line}</small>
-          </button>`).join("")}</div>
-      </section>`);
+          </button>`).join("")}</div>`;
     section.addEventListener("click", e => {
       const pin = e.target.closest("[data-reel-open]");
       if (pin) open(pin.dataset.reelOpen);
     });
     // The covers only move while they can be seen
     if ("IntersectionObserver" in window) new IntersectionObserver(seen => section.classList.toggle("moving", seen[0].isIntersecting)).observe(section);
-    $("#search").after(section);
     addEventListener("popstate", shut);
     addEventListener("hashchange", fromLink);
     fromLink();
@@ -933,6 +931,6 @@ const reels = (() => {
     go();
   }
 
-  return { start, open };
+  return { start, open, list: LIST };
 })();
 reels.start();

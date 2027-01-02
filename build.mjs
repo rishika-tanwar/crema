@@ -54,6 +54,8 @@ cpSync("sw.js", OUT + "/sw.js");
 cpSync(".well-known", OUT + "/.well-known", { recursive: true });
 // Photos for the four reels on the home page
 cpSync("reels", OUT + "/reels", { recursive: true });
+// The takeaway cup beside Brew Pass
+cpSync("stage", OUT + "/stage", { recursive: true });
 cpSync("privacy.html", OUT + "/privacy.html");
 // Crema for Cafes: what cafe owners see after logging in, at /cafes/. It needs no build step,
 // but it shares the Supabase project and the form messages with the main site.

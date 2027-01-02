@@ -36,506 +36,46 @@
 
   <!-- Styles: map library first, then Crema, one file per part of the app -->
   <link rel="stylesheet" href="css/vendor/leaflet.css">
-  <link rel="stylesheet" href="css/base.css?v=20261225r">
-  <link rel="stylesheet" href="css/layout.css?v=20261231e">
-  <link rel="stylesheet" href="css/home.css?v=20261231e">
-  <link rel="stylesheet" href="css/explore.css?v=20261231zb">
-  <link rel="stylesheet" href="css/map.css?v=20261225r">
-  <link rel="stylesheet" href="css/drawer.css?v=20261231zb">
-  <link rel="stylesheet" href="css/journal.css?v=20261225r">
-  <link rel="stylesheet" href="css/share.css?v=20261225r">
+  <link rel="stylesheet" href="css/base.css?v=20270101a">
+  <link rel="stylesheet" href="css/layout.css?v=20270101a">
+  <link rel="stylesheet" href="css/home.css?v=20270101a">
+  <link rel="stylesheet" href="css/explore.css?v=20270101a">
+  <link rel="stylesheet" href="css/map.css?v=20270101a">
+  <link rel="stylesheet" href="css/drawer.css?v=20270101a">
+  <link rel="stylesheet" href="css/journal.css?v=20270101a">
+  <link rel="stylesheet" href="css/share.css?v=20270101a">
   <link rel="stylesheet" href="css/splash.css?v=20261225r">
-  <link rel="stylesheet" href="css/login.css?v=20261225r">
-  <link rel="stylesheet" href="css/social.css?v=20261225r">
-  <link rel="stylesheet" href="css/plan.css?v=20261225r">
-  <link rel="stylesheet" href="css/mobile.css?v=20261225r">
-  <link rel="stylesheet" href="css/install.css?v=20261225r">
-  <link rel="stylesheet" href="css/offers.css?v=20261225r">
-  <link rel="stylesheet" href="css/pass.css?v=20261231z">
+  <link rel="stylesheet" href="css/login.css?v=20270101a">
+  <link rel="stylesheet" href="css/social.css?v=20270101a">
+  <link rel="stylesheet" href="css/plan.css?v=20270101a">
+  <link rel="stylesheet" href="css/mobile.css?v=20270101a">
+  <link rel="stylesheet" href="css/install.css?v=20270101a">
+  <link rel="stylesheet" href="css/offers.css?v=20270101a">
+  <link rel="stylesheet" href="css/pass.css?v=20270101a">
   <!-- Ideas to try. Each is one idea-….js file below, and one part of ideas.css -->
-  <link rel="stylesheet" href="css/ideas.css?v=20261225r">
+  <link rel="stylesheet" href="css/ideas.css?v=20270101a">
   <link rel="stylesheet" href="css/reels.css?v=20261231f">
   <link rel="stylesheet" href="css/coffee.css?v=20261231zc">
   <link rel="stylesheet" href="css/monuments.css?v=20261231z">
   <link rel="stylesheet" href="css/sky.css?v=20261231zd">
   <link rel="stylesheet" href="css/brew.css?v=20261231z">
-  <link rel="stylesheet" href="css/play.css?v=20261231z">
+  <link rel="stylesheet" href="css/play.css?v=20270101a">
   <link rel="stylesheet" href="css/swipe.css?v=20261231za">
   <link rel="stylesheet" href="css/book.css?v=20261231z">
-  <link rel="stylesheet" href="css/desk.css?v=20261231z">
+  <link rel="stylesheet" href="css/desk.css?v=20270101a">
+  <link rel="stylesheet" href="css/parts.css?v=20270101a">
+  <link rel="stylesheet" href="css/vendor/crema-ui.css">
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to the cafes</a>
-<header class="topbar">
-  <a class="brand" href="#/" aria-label="Crema home">
-    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" style="stroke:none">
-      <circle cx="24" cy="24" r="23" fill="#efe5d6"/>
-      <circle cx="24" cy="24" r="23" fill="none" stroke="#d9bf9f" stroke-width="1.5"/>
-      <circle cx="24" cy="24" r="17" fill="#fcfaf6" stroke="#e8ddcf" stroke-width="1"/>
-      <circle cx="24" cy="24" r="13.5" fill="#6f4e37"/>
-      <circle cx="24" cy="24" r="12" fill="#b07d52"/>
-      <path d="M24 31.5c-4.6-3-7.2-5.7-7.2-8.7a3.7 3.7 0 0 1 7.2-1.2 3.7 3.7 0 0 1 7.2 1.2c0 3-2.6 5.7-7.2 8.7Z" fill="#f7f1e8"/>
-      <path d="M41 24h4.2a2.6 2.6 0 0 1 0 5.2H40" fill="none" stroke="#d9bf9f" stroke-width="2.4" stroke-linecap="round"/>
-    </svg>
-    <span class="brand-text"><span class="brand-name">Cr<i>e</i>ma</span><span class="brand-sub">Cafes Worth the Sip</span></span>
-  </a>
-  <nav class="nav" aria-label="Main">
-    <a href="#/" data-route="home">Home</a>
-    <a class="a-own" href="#/explore" data-route="explore">Explore</a>
-    <a href="#/swipe" data-route="swipe">Sip &amp; Swipe</a>
-    <a href="#/pass" data-route="pass">Brew Pass</a>
-    <a href="#/favourites" data-route="favourites">My journal <span class="pill" id="favCount" hidden>0</span></a>
-  </nav>
-  <div class="topbar-right">
-    <div class="sound-wrap">
-    <button class="icon-btn sound-btn" id="soundBtn" type="button" aria-pressed="false" title="Cafe sounds" aria-label="Cafe sounds" aria-haspopup="true">
-      <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
-    </button>
-    <div class="sound-bubble" id="soundInvite" role="dialog" aria-label="Café sounds" hidden>
-      <button type="button" class="sb-text" id="soundInviteGo"><b>Dive into the café world</b><small>Soft jazz and a busy espresso machine</small></button>
-      <button type="button" class="sb-x" id="soundInviteClose" aria-label="No thanks">×</button>
-    </div>
-    </div>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="Light or dark mode"></button>
-    <button class="profile-btn" id="profileBtn" aria-haspopup="true"></button>
-  </div>
-  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-</header>
-<div class="profile-menu" id="profileMenu" hidden></div>
-
-<main id="main" tabindex="-1">
-  <!-- ======================= HOME ======================= -->
-  <section class="page" id="page-home">
-    <!-- 1. What Crema is -->
-    <div class="hero">
-      <div class="hero-photo" aria-hidden="true"><div class="hero-img"></div><div class="steam"><i></i><i></i><i></i></div></div>
-      <div class="hero-text">
-        <p class="hero-note"><svg viewBox="5 3 38 43" aria-hidden="true"><path d="M9 21h25v7a11 11 0 0 1-11 11h-3A11 11 0 0 1 9 28ZM34 23h3a5 5 0 0 1 0 10h-4M6 44h32"/><path d="M17 14c-3-4 3-5 0-9M26 14c-3-4 3-5 0-9"/></svg>Hand-picked cafes, just for you</p>
-        <h1>Find the cafes<br>worth <em>the&nbsp;trip.</em></h1>
-        <p class="lead">New in town or tired of the usual? We round up the best-loved cafes in every city, so the right one is just a click away.</p>
-        <div class="row"><a href="#cities" class="btn btn-cream" id="heroCta">Choose your city</a><a href="#/explore" class="btn btn-outline" id="heroMap">See the map</a></div>
-        <p class="hero-count" id="heroCount"></p>
-      </div>
-    </div>
-
-    <!-- 2. Tell us where, and how it works -->
-    <section class="find reveal" id="search" aria-labelledby="findTitle">
-      <div class="find-card">
-        <div class="find-head"><h2 id="findTitle">Where are you looking?</h2><p>Pick a place and a vibe. We'll do the hunting.</p></div>
-        <form id="searchForm" class="find-form" novalidate>
-          <label class="field"><span>State</span>
-            <select id="stateSelect" required><option value="">Choose a state</option></select>
-            <small class="field-error" role="alert" id="stateSelectError"></small>
-          </label>
-          <label class="field"><span>City</span>
-            <select id="citySelect" required disabled><option value="">Pick a state first</option></select>
-            <small class="field-error" role="alert" id="citySelectError"></small>
-          </label>
-          <label class="field"><span>Kind of cafe</span>
-            <select id="kindSelect"><option value="all">What's the plan?</option></select>
-          </label>
-          <button class="btn btn-primary find-btn" type="submit">Explore cafes</button>
-        </form>
-        <div class="find-or">
-          <label for="finderInput"><b>Already have something in mind?</b><span>Search for it, or start with a city people love.</span></label>
-          <div class="find-search">
-          <div class="finder" id="finder">
-            <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-            <input id="finderInput" type="text" role="combobox" autocomplete="off" spellcheck="false"
-              aria-controls="finderList" aria-expanded="false" aria-autocomplete="list"
-              placeholder="Search a cafe, a city or a dish">
-            <div class="finder-list" id="finderList" role="listbox" aria-label="Search results" hidden></div>
-          </div>
-          <!-- Top cities, one tap away; filled in by home.js -->
-          <div class="top-cities" id="topCities" role="group" aria-label="Top cities"></div>
-          </div>
-        </div>
-      </div>
-      <ol class="cup-steps">
-        <li><a class="tile step" href="#moods"><svg class="cup-art" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cupClip1"><path d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17Z"/></clipPath></defs><rect class="cup-coffee" clip-path="url(#cupClip1)" x="10" y="40" width="40" height="40"/><path class="cup-line" d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17ZM46 26h3.5a6.5 6.5 0 0 1 0 13H45M6 57h46"/></svg><small>Step one</small><b>Pick a city and a mood</b>
-          <span>From a Jaipur rooftop at sunset to a quiet Bengaluru work nook.</span></a></li>
-        <li><a class="tile step" href="#/explore"><svg class="cup-art" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cupClip2"><path d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17Z"/></clipPath></defs><rect class="cup-coffee" clip-path="url(#cupClip2)" x="10" y="31" width="40" height="40"/><path class="cup-line" d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17ZM46 26h3.5a6.5 6.5 0 0 1 0 13H45M6 57h46"/></svg><small>Step two</small><b>Explore on the map</b>
-          <span>Filter by vibe, open now or top rated, and get directions in a tap.</span></a></li>
-        <li><a class="tile step" href="#/favourites"><svg class="cup-art" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cupClip3"><path d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17Z"/></clipPath></defs><rect class="cup-coffee" clip-path="url(#cupClip3)" x="10" y="22" width="40" height="40"/><path class="cup-line" d="M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17ZM46 26h3.5a6.5 6.5 0 0 1 0 13H45M6 57h46"/><path class="cup-steam" d="M22 16c-2-3 2-5 0-8M29 16c-2-3 2-5 0-8M36 16c-2-3 2-5 0-8"/></svg><small>Step three</small><b>Sip and collect stamps</b>
-          <span>Log visits, keep private photos and fill your Cafe Passport.</span></a></li>
-      </ol>
-    </section>
-
-    <!-- 3. Browse by mood: tap a tile and its cafes open underneath -->
-    <section class="moods reveal" id="moods" aria-labelledby="moodsTitle">
-      <div class="section-head"><p class="eyebrow">Mood finder</p><h2 id="moodsTitle">What are you in the mood for?</h2><p id="moodsSub"></p>
-      </div>
-      <div class="mood-grid" id="moodGrid"></div>
-      <p class="mood-swipe">Can’t decide? <a href="#/swipe">Sip &amp; Swipe through them</a></p>
-    </section>
-
-    <!-- 4. Open right now, in the visitor's city -->
-    <section class="now reveal" id="now" aria-labelledby="nowTitle">
-      <div class="section-head"><h2 id="nowTitle"></h2><p id="nowSub"></p>
-        <div class="now-tools">
-          <button type="button" class="btn btn-ghost" id="nowHere">Use my location</button>
-          <select id="nowCity" aria-label="Choose a city"></select>
-        </div>
-      </div>
-      <div class="cafe-tiles" id="nowGrid"></div>
-    </section>
-
-    <!-- 5. Browse by city -->
-    <section class="cities reveal" id="cities" aria-labelledby="citiesTitle">
-      <div class="section-head"><h2 id="citiesTitle">One brew map, just for you</h2><p>Tap a city to see every cafe on the map.</p></div>
-      <!-- Grains that gather into a landmark, under the sun or the moon (js/sky.js) -->
-      <div class="sky-scene" id="skyScene">
-        <canvas aria-hidden="true"></canvas>
-        <p class="sky-hint" aria-hidden="true">Drag the sky to change the time</p>
-        <div class="sky-text"><p id="skyHello"></p><h3 id="skyCity"></h3><p id="skyLine"></p>
-          <div class="row"><button type="button" class="btn btn-cream" id="skyGo">See the cafes</button>
-            <button type="button" class="sky-turn" id="skyBack" aria-label="Previous city"><svg viewBox="0 0 24 24"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button>
-            <button type="button" class="sky-turn" id="skyNext" aria-label="Next city"><svg viewBox="0 0 24 24"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div></div>
-      </div>
-      <div class="city-tiles" id="cityCards"></div>
-    </section>
-
-    <!-- Brew Pass (demo) -->
-    <section class="cp-home reveal" aria-labelledby="cpHomeTitle">
-      <div><h2 id="cpHomeTitle"><span class="cp-name">Br<i>e</i>w Pass</span></h2><p class="cp-tag">One pass. Coffee at cafes across your city.</p><p>Pay for ten coffees at once, then have them at any cafe on the pass by showing one code. It isn’t on sale yet. This is a demo to play with, so tell us what you think.</p>
-        <a class="btn btn-primary" href="#/pass">Try the demo</a></div>
-      <div id="cpHomeCard"></div>
-    </section>
-
-    <!-- Last call -->
-    <section class="final reveal" aria-labelledby="finalTitle">
-      <div class="final-cta">
-        <div><h2 id="finalTitle">Your next favourite cafe is waiting.</h2><p>Browse every cafe on the map, filter by vibe and save the ones you love.</p>
-          <div class="row">
-            <button type="button" class="btn btn-cream" id="finalCta">Take me to Explore</button>
-            <button type="button" class="btn btn-outline" id="finalPick">Surprise me</button>
-          </div>
-        </div>
-        <div class="cups" id="cups" data-hairline="cups"></div>
-      </div>
-    </section>
-  </section>
-
-  <!-- ======================= SWIPE (js/swipe.js) ======================= -->
-  <section class="page" id="page-swipe" hidden>
-    <div class="sw-room" id="swRoom">
-      <div class="sw-backdrop" id="swBack" aria-hidden="true"></div>
-      <div class="sw-in">
-        <header class="sw-head">
-          <div><h1>Sip &amp; Swipe</h1><p>Swipe right to keep a cafe, left for the next. Drag the others to spin.</p></div>
-          <label class="toggle">Open now<input type="checkbox" id="swOpen"><span></span></label>
-          <label class="city-pick"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
-            <select id="swCity" aria-label="Change city"></select></label>
-        </header>
-        <div class="sw-ring" id="swRing"><div class="sw-wheel" id="swWheel"></div><p class="sw-none" id="swNone"></p></div>
-        <div class="sw-low frost"><svg class="sw-point" viewBox="0 0 24 20" aria-hidden="true"><path d="M12 3 21 17H3Z"/></svg>
-          <section class="sw-mood" aria-label="Mood">
-            <div class="dial">
-              <div class="dial-cup" id="dialCup"></div><svg class="dial-point" viewBox="0 0 24 20" aria-hidden="true"><path d="M12 3 21 17H3Z"/></svg>
-              <div id="dialMoods" role="radiogroup" aria-label="Mood"></div>
-            </div>
-            <div class="dial-says" aria-live="polite"><b id="dialName"></b><span id="dialLine"></span></div>
-          </section>
-          <div class="sw-acts">
-            <span class="sw-count" id="swCount"></span>
-            <div class="sw-btns">
-              <button type="button" class="btn sw-btn" id="swNext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5.5 4.5 12l6.5 6.5"/></svg>Next</button>
-              <button type="button" class="btn sw-btn" id="swSpin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.5v4h-4"/></svg>Spin</button>
-              <button type="button" class="btn btn-primary" id="swKeep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21V3Z"/></svg><span>Keep</span></button>
-            </div>
-          </div>
-          <section class="sw-shelf" id="swShelf" aria-label="Cafes you kept">
-            <canvas id="swGlass" width="132" height="168" aria-hidden="true"></canvas>
-            <div class="sw-list">
-              <a class="sw-kept" id="swKept"></a>
-              <div class="sw-tray" id="swTray"></div>
-              <div class="sw-more" id="swActs" hidden><button type="button" id="swDuel">Help me choose</button><button type="button" id="swSend">Send the list</button></div>
-            </div>
-          </section>
-        </div>
-      </div>
-      <dialog class="duel" id="duel" aria-label="Help me choose"></dialog>
-    </div>
-  </section>
-
-  <!-- ======================= EXPLORE ======================= -->
-  <section class="page" id="page-explore" hidden>
-    <div class="explore-head">
-      <div>
-        <h1 id="exploreTitle">Cafes</h1>
-        <p class="muted" id="exploreSub"></p>
-        <p class="mood-note" id="moodNote" hidden></p>
-      </div>
-      <label class="city-pick"><span>City</span>
-        <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
-        <select id="cityPick" aria-label="Change city"></select>
-      </label>
-    </div>
-    <div class="toolbar">
-      <div class="kind-row">
-        <div class="kind-tabs" id="kindTabs" role="tablist" aria-label="Popular picks"></div>
-        <label class="mood-select"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.3L12 15.4 7.1 18.1l1.1-5.3-4-3.7 5.4-.6Z"/></svg>
-          <select id="moodSelect" aria-label="Your mood"><option value="">Your mood?</option></select></label>
-      </div>
-      <div class="toolbar-right">
-        <label class="toggle">Best only (4.5★+)<input type="checkbox" id="bestOnly"><span></span></label>
-        <label class="toggle">Open now<input type="checkbox" id="openNow"><span></span></label>
-        <select id="sortSelect" aria-label="Sort cafes by">
-          <option value="best">Best rated</option>
-          <option value="loved">Most loved</option>
-          <option value="price">Lowest price first</option>
-          <option value="name">A to Z</option>
-          <option value="near">Nearest to me</option>
-        </select>
-        <input type="search" id="filterInput" placeholder="Search name, area or dish" aria-label="Search cafes">
-        <button type="button" class="surprise" id="surpriseBtn" title="Open a random cafe from this list"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>Surprise me</button>
-        <a class="surprise sw-go" href="#/swipe"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="4" width="11" height="15" rx="2"/><path d="M5.5 7.5 4 8l3.5 12 7-1"/></svg>Sip &amp; Swipe</a>
-      </div>
-    </div>
-    <!-- Offers from cafes (demo), filled in by offers.js -->
-    <section class="of-strip" id="offerStrip" aria-labelledby="offerTitle"></section>
-    <div class="explore-body">
-      <div class="results" id="results"></div>
-      <div class="map-wrap">
-        <div class="finds-bar">
-          <span class="finds-title"><span class="finds-cup"><svg class="li" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/></svg></span><span><b>Crema finds</b><small id="findsWhere">Cafes</small></span></span>
-          <a class="finds-open" id="findsOpen" href="https://www.google.com/maps" target="_blank" rel="noopener">Open in Google Maps</a>
-          <button type="button" class="gear" id="mapSettingsBtn" title="Map settings" aria-label="Map settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
-        </div>
-        <div class="map-stack" id="map">
-          <iframe id="gEmbed" title="Google map of cafes" referrerpolicy="no-referrer-when-downgrade" allowfullscreen hidden></iframe>
-          <div id="mapGoogle" hidden></div>
-          <div id="mapLeaflet" hidden></div>
-          <div class="map-tools" id="mapTools" role="group" aria-label="Map buttons">
-            <button type="button" data-map="full" title="Make the map bigger" aria-label="Make the map bigger" aria-pressed="false"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path class="go-big" d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/><path class="go-small" d="M18 11h-5V6M13 11l6-6M6 13h5v5M11 13l-6 6"/></svg></button>
-            <button type="button" data-map="near" title="Cafes near me" aria-label="Cafes near me"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button>
-            <button type="button" class="mt-zoom" data-map="in" title="Zoom in" aria-label="Zoom in"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
-            <button type="button" class="mt-zoom" data-map="out" title="Zoom out" aria-label="Zoom out"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
-          </div>
-        </div>
-        <div class="map-plate" id="mapPlate" aria-live="polite" hidden></div>
-        <div class="finds-strip" id="findsStrip" aria-label="Cafes on the map"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================= FAVOURITES ======================= -->
-  <section class="page narrow" id="page-favourites" hidden>
-    <div class="journal-head">
-      <div>
-        <h1 id="favTitle">Your cafe journal</h1>
-        <p class="muted">Your saved cafes, your photos, your little notes. Only you can see this.</p>
-      </div>
-      <div class="fav-stats" id="favStats"></div>
-    </div>
-    <div class="journal-switch" id="journalSwitch">
-      <button type="button" data-js="fav" class="active"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10Z"/></svg> Favourites</button>
-      <button type="button" data-js="wish"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16l-5.5-4-5.5 4Z"/></svg> Want to try <span id="wishCount"></span></button>
-      <button type="button" data-js="book"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.8C10 5.3 7 5 4 5.4v12.8c3-.4 6-.1 8 1.4 2-1.5 5-1.8 8-1.4V5.4c-3-.4-6-.1-8 1.4ZM12 6.8v12.8"/></svg> Notebook</button>
-    </div>
-    <section class="book-home" id="book" hidden aria-label="Your journal as a book"></section>
-    <section class="desk" id="desk" hidden aria-label="Write a page"></section>
-    <section class="passport reveal" id="passport" hidden></section>
-    <div class="kind-tabs" id="favFilters" hidden style="margin-top:18px">
-      <button type="button" data-ff="all" class="active">All saved</button>
-      <button type="button" data-ff="visited">Visited</button>
-      <button type="button" data-ff="want">Want to go</button>
-    </div>
-    <div class="journal" id="favGrid"></div>
-
-    <!-- Help shape Crema: suggest a cafe we've missed, or send an idea -->
-    <section class="help-crema" id="helpCrema" hidden>
-      <h2>Know a cafe <em>we've missed?</em></h2>
-      <p class="hc-lede">That little corner cafe nobody talks about yet? Tell us its name, and if it's as good as you say, everyone on Crema gets to find it too.</p>
-      <div class="hc-grid">
-        <form class="hc-card" id="hcSuggest" novalidate>
-          <h3>Suggest a <em>cafe</em></h3>
-          <p class="hc-sub">We'll look it up on Google straight away. If it's open and loved, rated 4★ or more by at least 30 people, it goes live for everyone.</p>
-          <label class="field"><span>Cafe name</span><input id="hcName" maxlength="120" placeholder="e.g. The Hidden Brew" autocomplete="off"></label>
-          <label class="field"><span>City</span><select id="hcCity" aria-label="City"></select></label>
-          <label class="field"><span>Area <small>(optional)</small></span><input id="hcArea" maxlength="120" placeholder="e.g. C-Scheme" autocomplete="off"></label>
-          <label class="field"><span>Why you love it <small>(optional)</small></span><textarea id="hcNote" maxlength="500" rows="2" placeholder="Best cold coffee in town, quiet corner seats…"></textarea></label>
-          <p class="soc-err" role="alert" id="hcErr" hidden></p>
-          <button class="btn btn-primary" type="submit">Suggest this cafe</button>
-          <div class="hc-mine" id="hcMine"></div>
-        </form>
-        <form class="hc-card" id="hcFeedback" novalidate tabindex="-1">
-          <h3>Ideas &amp; <em>feedback</em></h3>
-          <p class="hc-sub">A bug to fix, a feature you'd love, a city we should add next? Tell us. We read every single note.</p>
-          <label class="field"><span>Your note</span><textarea id="hcMsg" maxlength="2000" rows="6" placeholder="I'd love it if Crema…"></textarea></label>
-          <p class="soc-err" role="alert" id="hcFbErr" hidden></p>
-          <button class="btn btn-primary" type="submit">Send feedback</button>
-        </form>
-      </div>
-    </section>
-  </section>
-
-  <!-- ======================= BREW PASS (demo) ======================= -->
-  <section class="page" id="page-pass" hidden>
-    <div class="cp-bar">
-      <p><b>This is a demo.</b> No cafes have joined, and nothing is charged.</p>
-      <button type="button" class="linklike" data-feedback>Tell us what you think</button>
-    </div>
-    <div id="passBody"></div>
-  </section>
-</main>
-<!-- Login page: shown when someone goes further than the home page -->
-<div class="gate" id="gate" hidden>
-  <div class="gate-bg" aria-hidden="true"></div>
-  <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-    <div class="gate-art">
-      <span class="gate-brand"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" style="stroke:none"><circle cx="24" cy="24" r="23" fill="#efe5d6"/><circle cx="24" cy="24" r="17" fill="#fcfaf6"/><circle cx="24" cy="24" r="13.5" fill="#6f4e37"/><circle cx="24" cy="24" r="12" fill="#b07d52"/><path d="M24 31.5c-4.6-3-7.2-5.7-7.2-8.7a3.7 3.7 0 0 1 7.2-1.2 3.7 3.7 0 0 1 7.2 1.2c0 3-2.6 5.7-7.2 8.7Z" fill="#f7f1e8"/></svg><span>Cr<i>e</i>ma</span></span>
-      <div class="gate-pitch" id="gatePitch">
-        <h2>New in town? <em>Skip the guesswork.</em></h2>
-        <p>Any city, any town. We hand-pick the cafes worth the trip, all 4★+ and matched to your vibe, so the right one is just a click away.</p>
-      </div>
-      <p class="gate-foot" id="gateFoot">Free to use, with your own private journal.</p>
-    </div>
-    <form class="gate-form" id="gateForm" novalidate>
-      <button type="button" class="gate-back" id="gateBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to home</button>
-      <h1 id="gateTitle" tabindex="-1">Create your account</h1>
-      <fieldset class="gate-side" id="gateSide"><legend>Which one are you?</legend>
-        <label><input type="radio" name="gateSide" value="coffee"><span class="mood-coffee"><i class="gs-art" data-art="coffee"></i><b>I’m here for coffee</b></span></label>
-        <label><input type="radio" name="gateSide" value="cafe"><span class="mood-aesthetic"><i class="gs-art" data-art="aesthetic"></i><b>I own a cafe</b></span></label>
-      </fieldset>
-      <div class="gate-fields" id="gateFields">
-      <p class="muted gate-sub" id="gateSub">It takes ten seconds. Then the cafes are all yours.</p>
-      <label class="field" id="gateNameField"><span>Name</span>
-        <input id="gateName" maxlength="40" placeholder="Your name" autocomplete="name">
-        <small class="field-error" role="alert" id="gateNameError"></small>
-      </label>
-      <label class="field"><span>Email</span>
-        <input id="gateEmail" type="email" maxlength="80" placeholder="you@gmail.com" autocomplete="email">
-        <small class="field-error" role="alert" id="gateEmailError"></small>
-      </label>
-      <label class="field"><span>Password</span>
-        <span class="pw-wrap"><input id="gatePassword" type="password" maxlength="64" placeholder="6+ characters, with a number" autocomplete="new-password"><button type="button" class="pw-eye" id="gateEye" aria-label="Show password">Show</button></span>
-        <small class="field-error" role="alert" id="gatePasswordError"></small>
-      </label>
-      <button class="btn gate-btn" type="submit" id="gateSubmit">Create account</button>
-      <p class="gate-switch"><span id="gateSwitchText">Already have an account?</span> <button type="button" class="link-btn" id="gateSwitch">Sign in</button></p>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Page-change quote: a soft blur on the way from Home to Explore -->
-
-<div class="splash" id="splash" role="presentation">
-  <div class="splash-inner">
-    <span class="splash-cup" aria-hidden="true"><svg class="li" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path class="si-steam" d="M9 3.5c-.7.9-.7 1.6 0 2.5M12.5 3.5c-.7.9-.7 1.6 0 2.5"/></svg></span>
-    <p class="splash-eyebrow">Cr<i>e</i>ma</p>
-    <blockquote class="splash-quote" id="splashQuote"></blockquote>
-  </div>
-</div>
-
-<footer class="site-footer">
-  <div class="sf-inner">
-    <div class="sf-brand"><b>Cr<i>e</i>ma</b><p>Hand-picked cafes worth the trip, city by city across India.</p></div>
-    <nav aria-label="Cities" class="sf-cities"><h5>Cities</h5><a href="#/explore?city=Jaipur&amp;kind=all">Jaipur</a><a href="#/explore?city=Delhi&amp;kind=all">Delhi</a><a href="#/explore?city=Mumbai&amp;kind=all">Mumbai</a><a href="#/explore?city=Pune&amp;kind=all">Pune</a><a href="#/explore?city=Goa&amp;kind=all">Goa</a><a href="#/explore?city=Bengaluru&amp;kind=all">Bengaluru</a><a href="#/explore?city=Hyderabad&amp;kind=all">Hyderabad</a><a href="#/explore?city=Chennai&amp;kind=all">Chennai</a><a href="#/explore?city=Kolkata&amp;kind=all">Kolkata</a><a href="#/explore?city=Chandigarh&amp;kind=all">Chandigarh</a><a href="#/explore?city=Ahmedabad&amp;kind=all">Ahmedabad</a></nav>
-    <nav aria-label="Your Crema"><h5>Your Crema</h5><a href="#/favourites">Journal &amp; passport</a><a href="#/" data-foot="moods">Mood finder</a><a href="#/" data-foot="cities">Choose your city</a><button type="button" class="linklike" data-feedback>Send feedback</button></nav>
-    <div class="sf-note"><h5>Good to know</h5><p>Ratings, hours and prices are a guide, so check before you go. Photos marked “Vibe photo” show the feel; real cafe photos load from Google or Wikipedia where available. Your journal photos are private to your account.</p></div>
-  </div>
-  <div class="sf-bottom"><span>© 2026 Crema</span><span>Made for cafe lovers in India. <a href="privacy.html">Privacy</a></span></div>
-</footer>
-
-<!-- Phone tab bar: the main places, always one tap away (hidden on computers) -->
-<nav class="tabbar" id="tabbar" aria-label="Main">
-  <a href="#/" data-route="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"/></svg><span>Home</span></a>
-  <a href="#/explore" data-route="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Explore</span></a>
-  <a href="#/swipe" data-route="swipe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="4" width="11" height="15" rx="2"/><path d="M5.5 7.5 4 8l3.5 12 7-1"/></svg><span>Swipe</span></a>
-  <a href="#/pass" data-route="pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Zm13 2h1.5a2.5 2.5 0 0 1 0 5H17"/></svg><span>Pass</span></a>
-  <a href="#/favourites" data-route="favourites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10.5A1.5 1.5 0 0 1 18 5.5V20l-6-3.5L6 20Z"/></svg><span>Journal</span></a>
-  <button type="button" id="tabMe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>You</span></button>
-</nav>
-
-<!-- cafe details -->
-<div class="scrim" id="scrim" hidden></div>
-<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Cafe details"><div id="drawerContent"></div></aside>
-
-<!-- sign in / create account -->
-<dialog class="modal" id="authModal">
-  <form class="modal-card" id="authForm" novalidate>
-    <div class="modal-head">
-      <h2 id="authTitle">Welcome to Crema</h2>
-      <button type="button" class="icon-btn" id="authClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    </div>
-    <div class="tabs2" role="tablist">
-      <button type="button" data-mode="signin" class="active">Sign in</button>
-      <button type="button" data-mode="signup">Create account</button>
-    </div>
-    <p class="muted" id="authReason">Sign in to keep your favourites and tell others what to order.</p>
-    <label class="field" id="nameField" hidden><span>Your name</span>
-      <input id="authName" maxlength="40" placeholder="e.g. Rishika" autocomplete="name">
-      <small class="field-error" role="alert" id="authNameError"></small>
-    </label>
-    <label class="field"><span>Email</span>
-      <input id="authEmail" type="email" maxlength="80" placeholder="you@example.com" autocomplete="email">
-      <small class="field-error" role="alert" id="authEmailError"></small>
-    </label>
-    <label class="field"><span>Password</span>
-      <input id="authPassword" type="password" maxlength="64" placeholder="At least 6 characters" autocomplete="current-password">
-      <small class="field-error" role="alert" id="authPasswordError"></small>
-    </label>
-    <button class="btn btn-primary" type="submit" id="authSubmit">Sign in</button>
-    <p class="note">We only use your email to sign you in.</p>
-  </form>
-</dialog>
-
-<dialog class="modal wide" id="keyModal">
-  <form class="modal-card" id="keyForm" novalidate>
-    <div class="modal-head"><h2>Map settings</h2>
-      <button type="button" class="icon-btn" id="keyClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <p class="muted">The Google map already works without a key. Add your own key only if you want Crema's rating pins drawn on Google Maps.</p>
-    <label class="field"><span>Google Maps API key</span>
-      <input id="keyInput" placeholder="Paste your key (starts with AIza…)" autocomplete="off" spellcheck="false" maxlength="60">
-      <small class="field-error" role="alert" id="keyInputError"></small>
-    </label>
-    <p class="key-msg" id="keyMsg"></p>
-    <div class="row"><button class="btn btn-primary" type="submit">Save key</button><button class="btn btn-ghost" type="button" id="keyRemove">Remove key</button></div>
-    <details><summary style="cursor:pointer;font-weight:600">How to get a key (about 10 minutes)</summary>
-      <ol class="steps" style="margin-top:10px">
-        <li>Open <a href="https://console.cloud.google.com/google/maps-apis/start" target="_blank" rel="noopener">Google Maps Platform</a> and sign in with your Google account.</li>
-        <li>Create a project (call it “Crema”) and add a billing account when asked. Google asks for a card, but a personal app like this normally stays inside the free monthly allowance.</li>
-        <li>Open <a href="https://console.cloud.google.com/apis/library/maps-backend.googleapis.com" target="_blank" rel="noopener">Maps JavaScript API</a> and click <b>Enable</b>.</li>
-        <li>Open <a href="https://console.cloud.google.com/google/maps-apis/credentials" target="_blank" rel="noopener">Keys &amp; Credentials</a> → <b>Create credentials</b> → <b>API key</b>. Copy it.</li>
-        <li>Click the new key. Under <b>API restrictions</b> pick “Restrict key” and tick only <b>Maps JavaScript API</b>. Leave “Application restrictions” as <b>None</b> (this file runs from your computer, not a website). Save.</li>
-        <li>Paste the key above and click <b>Save key</b>. The Google Maps tab will now show Crema's pins.</li>
-      </ol>
-    </details>
-  </form>
-</dialog>
-
-<dialog class="modal wide" id="shareModal">
-  <div class="modal-card">
-    <div class="modal-head"><h2>Your cafe card</h2>
-      <button type="button" class="icon-btn" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <p class="muted">Pick a design for your Instagram story. Add your own photo, and it uses your rating and favourite dish if you've added them.</p>
-    <div class="share-tpls" id="shareTpls" role="tablist" aria-label="Card design"></div>
-    <div class="share-stage"><img id="shareImg" class="share-img" alt="Shareable cafe card"></div>
-    <div class="share-acts">
-      <div class="share-photo">
-        <label class="btn btn-ghost share-photo-btn" id="sharePhotoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Add photo</span>
-          <input type="file" id="sharePhotoInput" accept="image/*" hidden></label>
-        <button type="button" class="share-photo-remove" id="sharePhotoRemove" hidden>Remove photo</button>
-      </div>
-      <button type="button" class="btn btn-ghost" id="shareNative">Share to story</button>
-      <a class="btn btn-primary" id="shareDownload" download="crema.png">Download image</a>
-    </div>
-
-  </div>
-</dialog>
-
-<div class="lightbox" id="lightbox" hidden><button type="button" class="icon-btn" id="lightboxClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img id="lightboxImg" alt="Your photo"></div>
-
-<div class="install-card" id="installCard" role="dialog" aria-label="Install Crema" hidden></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- The page, drawn by React. `npm run build` in ui/ writes what is between these two marks; edit ui/src/ instead. -->
+<div id="root"><!--ui--><a class="skip-link" href="#main">Skip to the cafes</a><header class="topbar"><a class="brand" href="#/" aria-label="Crema home"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" style="stroke:none"><circle cx="24" cy="24" r="23" fill="#efe5d6"></circle><circle cx="24" cy="24" r="23" fill="none" stroke="#d9bf9f" stroke-width="1.5"></circle><circle cx="24" cy="24" r="17" fill="#fcfaf6" stroke="#e8ddcf" stroke-width="1"></circle><circle cx="24" cy="24" r="13.5" fill="#6f4e37"></circle><circle cx="24" cy="24" r="12" fill="#b07d52"></circle><path d="M24 31.5c-4.6-3-7.2-5.7-7.2-8.7a3.7 3.7 0 0 1 7.2-1.2 3.7 3.7 0 0 1 7.2 1.2c0 3-2.6 5.7-7.2 8.7Z" fill="#f7f1e8"></path><path d="M41 24h4.2a2.6 2.6 0 0 1 0 5.2H40" fill="none" stroke="#d9bf9f" stroke-width="2.4" stroke-linecap="round"></path></svg><span class="brand-text"><span class="brand-name">Cr<i>e</i>ma</span><span class="brand-sub">Cafes Worth the Sip</span></span></a><nav class="nav" aria-label="Main"><a href="#/" data-route="home" class=" active" aria-current="page">Home</a><a href="#/explore" data-route="explore" class="a-own">Explore</a><a href="#/pass" data-route="pass">Brew Pass</a><a href="#/swipe" data-route="swipe">Sip &amp; Swipe</a><a href="#/favourites" data-route="favourites">My journal <span class="pill" id="favCount" hidden="">0</span></a></nav><button class="icon-btn quick-btn" id="quickBtn" type="button" aria-label="Search cafes, cities and dishes" aria-keyshortcuts="/ Control+K" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button><div class="topbar-right"><div class="sound-wrap"><button class="icon-btn sound-btn" id="soundBtn" type="button" aria-pressed="false" title="Cafe sounds" aria-label="Cafe sounds" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"></path><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></button><div class="sound-bubble" id="soundInvite" role="dialog" aria-label="Café sounds" hidden=""><button type="button" class="sb-text" id="soundInviteGo"><b>Dive into the café world</b><small>Soft jazz and a busy espresso machine</small></button><button type="button" class="sb-x" id="soundInviteClose" aria-label="No thanks">×</button></div></div><button class="icon-btn" id="themeBtn" type="button" aria-label="Light or dark mode"></button><button class="profile-btn" id="profileBtn" aria-haspopup="true"></button></div><button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></header><div class="profile-menu" id="profileMenu" hidden=""></div><main id="main" tabindex="-1"><section class="page" id="page-home"><div class="hero"><div class="hero-photo" aria-hidden="true"><svg class="hero-map" viewBox="0 0 1440 580" preserveAspectRatio="xMaxYMid slice"><g class="hm-town"><path class="hm-block" d="M350 18l88 -6l28 102l-88 6zM454 11l79 -6l25 94l-79 6zM558 4l70 -6l23 86l-70 6zM662 -3l88 -6l21 78l-88 6zM766 -10l79 -6l28 102l-79 6zM870 -17l70 -6l25 94l-70 6zM974 -24l88 -6l23 86l-88 6zM1078 -31l79 -6l21 78l-79 6zM1182 -38l70 -6l28 102l-70 6zM1286 -45l88 -6l25 94l-88 6zM1390 -52l79 -6l23 86l-79 6zM1494 -59l70 -6l21 78l-70 6zM384 142l88 -6l28 102l-88 6zM488 135l79 -6l25 94l-79 6zM592 128l70 -6l23 86l-70 6zM696 121l88 -6l21 78l-88 6zM800 114l79 -6l28 102l-79 6zM904 107l70 -6l25 94l-70 6zM1008 100l88 -6l23 86l-88 6zM1112 93l79 -6l21 78l-79 6zM1216 86l70 -6l28 102l-70 6zM1320 79l88 -6l25 94l-88 6zM1424 72l79 -6l23 86l-79 6zM1528 65l70 -6l21 78l-70 6zM418 266l88 -6l28 102l-88 6zM522 259l79 -6l25 94l-79 6zM626 252l70 -6l23 86l-70 6zM730 245l88 -6l21 78l-88 6zM834 238l79 -6l28 102l-79 6zM938 231l70 -6l25 94l-70 6zM1042 224l88 -6l23 86l-88 6zM1146 217l79 -6l21 78l-79 6zM1250 210l70 -6l28 102l-70 6zM1354 203l88 -6l25 94l-88 6zM1458 196l79 -6l23 86l-79 6zM1562 189l70 -6l21 78l-70 6zM452 390l88 -6l28 102l-88 6zM556 383l79 -6l25 94l-79 6zM660 376l70 -6l23 86l-70 6zM764 369l88 -6l21 78l-88 6zM868 362l79 -6l28 102l-79 6zM972 355l70 -6l25 94l-70 6zM1076 348l88 -6l23 86l-88 6zM1180 341l79 -6l21 78l-79 6zM1284 334l70 -6l28 102l-70 6zM1388 327l88 -6l25 94l-88 6zM1492 320l79 -6l23 86l-79 6zM1596 313l70 -6l21 78l-70 6zM486 514l88 -6l28 102l-88 6zM590 507l79 -6l25 94l-79 6zM694 500l70 -6l23 86l-70 6zM798 493l88 -6l21 78l-88 6zM902 486l79 -6l28 102l-79 6zM1006 479l70 -6l25 94l-70 6zM1110 472l88 -6l23 86l-88 6zM1214 465l79 -6l21 78l-79 6zM1318 458l70 -6l28 102l-70 6zM1422 451l88 -6l25 94l-88 6zM1526 444l79 -6l23 86l-79 6zM1630 437l70 -6l21 78l-70 6z"></path><path class="hm-park" d="M470 30q90-34 150 8l26 84q-80 40-160 10ZM1180 430l150-22 44 96-164 30Z"></path><path class="hm-river" d="M380 430C520 400 620 520 800 470S1180 300 1460 330"></path></g><path class="hm-trip" d="M704 120C800 190 900 40 1012 96S1330 190 1396 430"></path><g transform="translate(704 120)"><g class="hm-pin" style="--i:0"><path d="M0 0C-3-9-13-15-13-27a13 13 0 0 1 26 0C13-15 3-9 0 0Z"></path><circle cy="-27" r="5"></circle></g></g><g transform="translate(1012 96)"><g class="hm-pin" style="--i:1"><path d="M0 0C-3-9-13-15-13-27a13 13 0 0 1 26 0C13-15 3-9 0 0Z"></path><circle cy="-27" r="5"></circle></g></g><g transform="translate(1396 430)"><g class="hm-pin" style="--i:2"><path d="M0 0C-3-9-13-15-13-27a13 13 0 0 1 26 0C13-15 3-9 0 0Z"></path><circle cy="-27" r="5"></circle></g></g></svg></div><div class="hero-text"><p class="hero-note"><span style="display:contents" aria-hidden="true"><svg viewBox="5 3 38 43"><path d="M9 21h25v7a11 11 0 0 1-11 11h-3A11 11 0 0 1 9 28ZM34 23h3a5 5 0 0 1 0 10h-4M6 44h32"/><path d="M17 14c-3-4 3-5 0-9M26 14c-3-4 3-5 0-9"/></svg></span>Hand-picked cafes, just for you</p><h1>Find the cafes<br/>worth <em>the trip.</em></h1><p class="lead">New in town or tired of the usual? The best‑loved cafes in every city are just a click away.</p><div class="row"><a href="#cities" class="btn btn-cream">Choose your city</a><a href="#/explore" class="btn btn-outline">See the map</a></div><p class="hero-count"> </p></div></div><section class="find reveal" id="search" aria-labelledby="findTitle"><div class="purpose"><h2>Land anywhere. <span>Sip somewhere good.</span></h2><div class="purpose-line"><p>Pick your city, match your mood. We’ll tell you what to order.</p><button type="button" class="astryx-button x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x16bblx1 x1wfwxd8 x13aywxo x1n2onr6 x3nfvp2 x6s0dn4 xl56j7k x1txdalj xce4md1 xrrkdod x1jxw6zd xjb2p0i xcr08ib x1kq96og x1e4wzip xuxw1ft xeuugli x193iq5w x1ypdohk x16khyan xrafxwg xrkqygm xuedmi6 x12w9bfk xlr8y92 xbswrv2 x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr xif6eam x1ocadqd x1ukh9kf xrkptjy xjscm90 x1kec4ew x13r5q6d x1dn949c xw7rim2 xr9xsjc x1bxn267 x1osot8d xbkwwzw x10t12yn x1dn5vsf x1inm0ov x393ysl x11b6s13 x1f78atu x3f84ok x7ngsy6 x10ogxw0 xubczrd x18xnkjv xmvprkv x10lwrn7 x185jm4b x175xbte xdlniz3 x3hmg27 x3oybdh xbiifmh xych14d xs6o4ra x15gsocy x158we7d x1gnnqk1 x5lc8pv x29za5g x17c51d2 xj9ilry xc342km x13rsnn2 xng3xce xx61lck x1ylmb6m x1ewilqj x17wrial x1kbggj7 xysjls1" data-variant="primary" data-size="lg" data-elevation="none" data-astryx-pressable=""><span class="x78zum5 x1iyjqo2 xs83m0k xdl72j9 xkh2ocl x1beo9mf x18qz0cn x1h91t0o xarpa2k x14kbac9 xeuugli xsmms64 x1fjtqre x7b72wb xo0cnzw x1fbdyvt xyna70s x61ux7j xlqkc9d"><span dir="ltr" class="xb3r6kr xlyipyv xeuugli x16pb8o4">Show me cafes</span><span class="x3nfvp2 x6s0dn4 x1heor9g"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></span><span role="status" aria-live="polite" class="x10l6tqk x1i1rx1s xjm9jq1 xkdpibf x1717udv xb3r6kr xzpqnlu xuxw1ft xng3xce x13vifvy x1o0tod x47corl x87ps6o"></span></button></div><div class="fan" role="group" aria-label="Cafes from different cities"></div></div><div class="find-card"></div></section><section class="cp-home reveal" aria-labelledby="cpHomeTitle"><div><h2 id="cpHomeTitle"><span class="cp-name">Br<i>e</i>w Pass</span></h2><p class="cp-tag">One pass. Coffee at cafes across your city.</p><p>A coffee every day, and no time to spare? Pay for ten at once, then show one code at any cafe on the pass and go.</p><p class="cp-note">It isn’t on sale yet. This is a demo to play with, so tell us what you think.</p><a class="btn btn-primary" href="#/pass">Try the demo</a></div><div class="cp-side"><div id="cpHomeCard"></div><div class="cup3d is-togo" aria-hidden="true"><canvas class="c3-floor"></canvas><div class="c3-float"><canvas width="300" height="372"></canvas></div></div></div></section><section class="cities reveal" id="cities" aria-labelledby="citiesTitle"><div class="section-head"><h2 id="citiesTitle">One brew map, just for you</h2><p>Tap a city to see every cafe on the map.</p></div><div class="sky-scene" id="skyScene"><canvas aria-hidden="true"></canvas><p class="sky-hint" aria-hidden="true">Drag the sky to change the time</p><div class="sky-text"><p id="skyHello"></p><h3 id="skyCity"></h3><p id="skyLine"></p><div class="row"><button type="button" class="btn btn-cream" id="skyGo">See the cafes</button><button type="button" class="sky-turn" id="skyBack" aria-label="Previous city"><svg viewBox="0 0 24 24"><path d="M14.500 5.500 8 12l6.500 6.500"></path></svg></button><button type="button" class="sky-turn" id="skyNext" aria-label="Next city"><svg viewBox="0 0 24 24"><path d="M9.500 5.500 16 12l-6.500 6.500"></path></svg></button></div></div></div><div class="city-tiles" id="cityCards"></div></section><section class="final reveal" aria-labelledby="finalTitle"><div class="final-cta"><div><h2 id="finalTitle">Your next favourite cafe is waiting.</h2><p>Browse every cafe on the map, filter by vibe and save the ones you love.</p><div class="row"><button type="button" class="btn btn-cream" id="finalCta">Take me to Explore</button><button type="button" class="btn btn-outline" id="finalPick">Surprise me</button></div></div><div class="cups" id="cups" data-hairline="cups"></div></div><div class="doors"><a href="#/suggest"><b>Know a cafe we’ve missed?</b><span>Suggest it, and everyone gets to find it.</span></a><a href="#/feedback"><b>Something to tell us?</b><span>An idea, a bug, a city to add next.</span></a><a href="#/owners"><b>Own a cafe?</b><span>See what Crema would send your way.</span></a></div></section></section><section class="page" id="page-swipe" hidden=""><div class="sw-room" id="swRoom"><div class="sw-backdrop" id="swBack" aria-hidden="true"></div><div class="sw-lamps"></div><div class="sw-in"><header class="sw-head"><div><h1>Sip &amp; Swipe</h1><p>Drag the cafes left or right. Every one you keep lights a lamp.</p></div><label class="toggle">Open now<input type="checkbox" id="swOpen"/><span></span></label><label class="city-pick"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"></path><circle cx="12" cy="10" r="2.4"></circle></svg><select id="swCity" aria-label="Change city"></select></label></header><div class="sw-ring" id="swRing"><div class="sw-wheel" id="swWheel"></div><p class="sw-none" id="swNone"></p></div><div class="sw-low frost"><svg class="sw-point" viewBox="0 0 24 20" aria-hidden="true"><path d="M12 3 21 17H3Z"></path></svg><section class="sw-mood" aria-label="Mood"><div class="dial"><div class="dial-cup" id="dialCup"></div><svg class="dial-point" viewBox="0 0 24 20" aria-hidden="true"><path d="M12 3 21 17H3Z"></path></svg><div id="dialMoods" role="radiogroup" aria-label="Mood"></div></div><div class="dial-says" aria-live="polite"><b id="dialName"></b><span id="dialLine"></span></div></section><div class="sw-acts"><span class="sw-count" id="swCount"></span><div class="sw-btns"><button type="button" class="btn sw-btn" id="swNext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5.5 4.5 12l6.5 6.5"></path></svg>Next</button><button type="button" class="btn sw-btn" id="swSpin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.5v4h-4"></path></svg>Spin</button><button type="button" class="btn btn-primary" id="swKeep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21V3Z"></path></svg><span>Keep</span></button></div></div><section class="sw-shelf" id="swShelf" aria-label="Cafes you kept"><canvas id="swGlass" width="132" height="168" aria-hidden="true"></canvas><div class="sw-list"><a class="sw-kept" id="swKept"></a><div class="sw-tray" id="swTray"></div><div class="sw-more" id="swActs" hidden=""><button type="button" id="swDuel">Help me choose</button><button type="button" id="swSend">Send the list</button></div></div></section></div></div><dialog class="duel" id="duel" aria-label="Help me choose"></dialog></div><section class="reels reveal" id="reels" aria-labelledby="reelsTitle"></section></section><section class="page" id="page-explore" hidden=""><div class="explore-head"><div><h1 id="exploreTitle">Cafes</h1><p class="muted" id="exploreSub" aria-live="polite"></p><p class="mood-note" id="moodNote" hidden=""></p></div><div class="city-pick ui"></div></div><div class="toolbar ui"></div><section class="of-strip" id="offerStrip" aria-labelledby="offerTitle"></section><div class="explore-body" data-show="cafes"><div class="results ui" id="results"></div><div class="map-wrap"><div class="finds-bar"><span class="finds-title"><span class="finds-cup"><svg class="li" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9Z"></path><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"></path></svg></span><span><b>Crema finds</b><small id="findsWhere">Cafes</small></span></span><a class="finds-open" id="findsOpen" href="https://www.google.com/maps" target="_blank" rel="noopener">Open in Google Maps</a><button type="button" class="gear" id="mapSettingsBtn" title="Map settings" aria-label="Map settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div><div class="map-stack" id="map"><iframe id="gEmbed" title="Google map of cafes" referrerPolicy="no-referrer-when-downgrade" allowFullScreen="" hidden=""></iframe><div id="mapGoogle" hidden=""></div><div id="mapLeaflet" hidden=""></div><div class="map-tools" id="mapTools" role="group" aria-label="Map buttons"><button type="button" data-map="full" title="Make the map bigger" aria-label="Make the map bigger" aria-pressed="false"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path class="go-big" d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"></path><path class="go-small" d="M18 11h-5V6M13 11l6-6M6 13h5v5M11 13l-6 6"></path></svg></button><button type="button" data-map="near" title="Cafes near me" aria-label="Cafes near me"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="1.5"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3"></path></svg></button><button type="button" class="mt-zoom" data-map="in" title="Zoom in" aria-label="Zoom in"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg></button><button type="button" class="mt-zoom" data-map="out" title="Zoom out" aria-label="Zoom out"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"></path></svg></button></div></div><div class="map-plate" id="mapPlate" aria-live="polite" hidden=""></div><div class="finds-strip" id="findsStrip" aria-label="Cafes on the map"></div></div></div></section><section class="page narrow" id="page-favourites" hidden=""><div class="journal-head plate"><div><h1 id="favTitle">Your cafe journal</h1><p class="muted">Your saved cafes, your photos, your little notes. Only you can see this.</p></div><div class="fav-stats" id="favStats"></div></div><div class="journal-switch" id="journalSwitch"><button type="button" data-js="fav" class="active"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10Z"></path></svg> Favourites</button><button type="button" data-js="wish"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16l-5.5-4-5.5 4Z"></path></svg> Want to try <span id="wishCount"></span></button><button type="button" data-js="book"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.8C10 5.3 7 5 4 5.4v12.8c3-.4 6-.1 8 1.4 2-1.5 5-1.8 8-1.4V5.4c-3-.4-6-.1-8 1.4ZM12 6.8v12.8"></path></svg> Notebook</button></div><section class="book-home" id="book" hidden="" aria-label="Your journal as a book"></section><section class="desk" id="desk" hidden="" aria-label="Write a page"></section><section class="passport reveal" id="passport" hidden=""></section><div class="kind-tabs" id="favFilters" hidden="" style="margin-top:18px"><button type="button" data-ff="all" class="active">All saved</button><button type="button" data-ff="visited">Visited</button><button type="button" data-ff="want">Want to go</button></div><div class="journal" id="favGrid"></div></section><section class="page" id="page-pass" hidden=""><div class="cp-bar"><p><b>This is a demo.</b> No cafes have joined, and nothing is charged.</p><button type="button" class="linklike" data-feedback="">Tell us what you think</button></div><header class="pass-head plate"><div><h1><span class="cp-name">Br<i>e</i>w Pass</span></h1><p>One pass. Coffee at cafes across your city.</p></div></header><div id="passBody"></div></section><section class="page narrow" id="page-feedback" hidden=""></section><section class="page" id="page-owners" hidden=""></section></main><div class="gate" id="gate" hidden=""><div class="gate-bg" aria-hidden="true"></div><div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gateTitle"><div class="gate-art"><span class="gate-brand"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" style="stroke:none"><circle cx="24" cy="24" r="23" fill="#efe5d6"></circle><circle cx="24" cy="24" r="17" fill="#fcfaf6"></circle><circle cx="24" cy="24" r="13.5" fill="#6f4e37"></circle><circle cx="24" cy="24" r="12" fill="#b07d52"></circle><path d="M24 31.5c-4.6-3-7.2-5.7-7.2-8.7a3.7 3.7 0 0 1 7.2-1.2 3.7 3.7 0 0 1 7.2 1.2c0 3-2.6 5.7-7.2 8.7Z" fill="#f7f1e8"></path></svg><span>Cr<i>e</i>ma</span></span><div class="gate-pitch" id="gatePitch"><h2>New in town? <em>Skip the guesswork.</em></h2><p>Any city, any town. We hand-pick the cafes worth the trip, all 4★+ and matched to your vibe, so the right one is just a click away.</p></div><p class="gate-foot" id="gateFoot">Free to use, with your own private journal.</p></div><form class="gate-form" id="gateForm" noValidate=""><button type="button" class="gate-back" id="gateBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Back to home</button><h1 id="gateTitle" tabindex="-1">Create your account</h1><fieldset class="gate-side" id="gateSide"><legend>Which one are you?</legend><label><input type="radio" name="gateSide" value="coffee"/><span class="mood-coffee"><i class="gs-art" data-art="coffee"></i><b>I’m here for coffee</b></span></label><label><input type="radio" name="gateSide" value="cafe"/><span class="mood-aesthetic"><i class="gs-art" data-art="aesthetic"></i><b>I own a cafe</b></span></label></fieldset><div class="gate-fields" id="gateFields"><p class="muted gate-sub" id="gateSub">It takes ten seconds. Then the cafes are all yours.</p><label class="field" id="gateNameField"><span>Name</span><input id="gateName" maxLength="40" placeholder="Your name" autoComplete="name"/><small class="field-error" role="alert" id="gateNameError"></small></label><label class="field"><span>Email</span><input id="gateEmail" type="email" maxLength="80" placeholder="you@gmail.com" autoComplete="email"/><small class="field-error" role="alert" id="gateEmailError"></small></label><label class="field"><span>Password</span><span class="pw-wrap"><input id="gatePassword" type="password" maxLength="64" placeholder="6+ characters, with a number" autoComplete="new-password"/><button type="button" class="pw-eye" id="gateEye" aria-label="Show password">Show</button></span><small class="field-error" role="alert" id="gatePasswordError"></small></label><button class="btn gate-btn" type="submit" id="gateSubmit">Create account</button><p class="gate-switch"><span id="gateSwitchText">Already have an account?</span> <button type="button" class="link-btn" id="gateSwitch">Sign in</button></p></div></form></div></div><div class="splash" id="splash" role="presentation"><div class="splash-inner"><span class="splash-cup" aria-hidden="true"><svg class="li" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9Z"></path><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"></path><path class="si-steam" d="M9 3.5c-.7.9-.7 1.6 0 2.5M12.5 3.5c-.7.9-.7 1.6 0 2.5"></path></svg></span><p class="splash-eyebrow">Cr<i>e</i>ma</p><blockquote class="splash-quote" id="splashQuote"></blockquote></div></div><footer class="site-footer"><div class="sf-inner"><div class="sf-brand"><b>Cr<i>e</i>ma</b><p>Hand-picked cafes worth the trip, city by city across India.</p></div><nav aria-label="Cities" class="sf-cities"><h5>Cities</h5><a href="#/explore?city=Jaipur&amp;kind=all">Jaipur</a><a href="#/explore?city=Delhi&amp;kind=all">Delhi</a><a href="#/explore?city=Mumbai&amp;kind=all">Mumbai</a><a href="#/explore?city=Pune&amp;kind=all">Pune</a><a href="#/explore?city=Goa&amp;kind=all">Goa</a><a href="#/explore?city=Bengaluru&amp;kind=all">Bengaluru</a><a href="#/explore?city=Hyderabad&amp;kind=all">Hyderabad</a><a href="#/explore?city=Chennai&amp;kind=all">Chennai</a><a href="#/explore?city=Kolkata&amp;kind=all">Kolkata</a><a href="#/explore?city=Chandigarh&amp;kind=all">Chandigarh</a><a href="#/explore?city=Ahmedabad&amp;kind=all">Ahmedabad</a></nav><nav aria-label="Your Crema"><h5>Your Crema</h5><a href="#/favourites">Journal &amp; passport</a><a href="#/" data-foot="moods">Mood finder</a><a href="#/" data-foot="cities">Choose your city</a></nav><nav aria-label="Talk to us"><h5>Talk to us</h5><a href="#/feedback">Send feedback</a><a href="#/suggest">Suggest a cafe</a><a href="#/owners">Own a cafe?</a></nav><div class="sf-note"><h5>Good to know</h5><p>Ratings, hours and prices are a guide, so check before you go. Photos marked “Vibe photo” show the feel; real cafe photos load from Google or Wikipedia where available. Your journal photos are private to your account.</p></div></div><div class="sf-bottom"><span>© 2027 Crema</span><span>Made for cafe lovers in India. <a href="privacy.html">Privacy</a></span></div></footer><nav class="tabbar" id="tabbar" aria-label="Main"><a href="#/" data-route="home" class=" active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"></path></svg><span>Home</span></a><a href="#/explore" data-route="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m15.5 8.5-2 5-5 2 2-5Z"></path></svg><span>Explore</span></a><a href="#/pass" data-route="pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Zm13 2h1.5a2.5 2.5 0 0 1 0 5H17"></path></svg><span>Pass</span></a><a href="#/swipe" data-route="swipe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="4" width="11" height="15" rx="2"></rect><path d="M5.5 7.5 4 8l3.5 12 7-1"></path></svg><span>Swipe</span></a><a href="#/favourites" data-route="favourites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10.5A1.5 1.5 0 0 1 18 5.5V20l-6-3.5L6 20Z"></path></svg><span>Journal</span></a><button type="button" id="tabMe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg><span>You</span></button></nav><dialog class="modal" id="authModal"><form class="modal-card" id="authForm" noValidate=""><div class="modal-head"><h2 id="authTitle">Welcome to Crema</h2><button type="button" class="icon-btn" id="authClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div><div class="tabs2" role="tablist"><button type="button" data-mode="signin" class="active">Sign in</button><button type="button" data-mode="signup">Create account</button></div><p class="muted" id="authReason">Sign in to keep your favourites and tell others what to order.</p><label class="field" id="nameField" hidden=""><span>Your name</span><input id="authName" maxLength="40" placeholder="e.g. Rishika" autoComplete="name"/><small class="field-error" role="alert" id="authNameError"></small></label><label class="field"><span>Email</span><input id="authEmail" type="email" maxLength="80" placeholder="you@example.com" autoComplete="email"/><small class="field-error" role="alert" id="authEmailError"></small></label><label class="field"><span>Password</span><input id="authPassword" type="password" maxLength="64" placeholder="At least 6 characters" autoComplete="current-password"/><small class="field-error" role="alert" id="authPasswordError"></small></label><button class="btn btn-primary" type="submit" id="authSubmit">Sign in</button><p class="note">We only use your email to sign you in.</p></form></dialog><dialog class="modal wide" id="keyModal"><form class="modal-card" id="keyForm" noValidate=""><div class="modal-head"><h2>Map settings</h2><button type="button" class="icon-btn" id="keyClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div><p class="muted">The Google map already works without a key. Add your own key only if you want Crema&#x27;s rating pins drawn on Google Maps.</p><label class="field"><span>Google Maps API key</span><input id="keyInput" placeholder="Paste your key (starts with AIza…)" autoComplete="off" spellCheck="false" maxLength="60"/><small class="field-error" role="alert" id="keyInputError"></small></label><p class="key-msg" id="keyMsg"></p><div class="row"><button class="btn btn-primary" type="submit">Save key</button><button class="btn btn-ghost" type="button" id="keyRemove">Remove key</button></div><details><summary style="cursor:pointer;font-weight:600">How to get a key (about 10 minutes)</summary><ol class="steps" style="margin-top:10px"><li>Open <a href="https://console.cloud.google.com/google/maps-apis/start" target="_blank" rel="noopener">Google Maps Platform</a> and sign in with your Google account.</li><li>Create a project (call it “Crema”) and add a billing account when asked. Google asks for a card, but a personal app like this normally stays inside the free monthly allowance.</li><li>Open <a href="https://console.cloud.google.com/apis/library/maps-backend.googleapis.com" target="_blank" rel="noopener">Maps JavaScript API</a> and click <b>Enable</b>.</li><li>Open <a href="https://console.cloud.google.com/google/maps-apis/credentials" target="_blank" rel="noopener">Keys &amp; Credentials</a> → <b>Create credentials</b> → <b>API key</b>. Copy it.</li><li>Click the new key. Under <b>API restrictions</b> pick “Restrict key” and tick only <b>Maps JavaScript API</b>. Leave “Application restrictions” as <b>None</b> (this file runs from your computer, not a website). Save.</li><li>Paste the key above and click <b>Save key</b>. The Google Maps tab will now show Crema&#x27;s pins.</li></ol></details></form></dialog><dialog class="modal wide" id="shareModal"><div class="modal-card"><div class="modal-head"><h2>Your cafe card</h2><button type="button" class="icon-btn" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div><p class="muted">Pick a design for your Instagram story. Add your own photo, and it uses your rating and favourite dish if you&#x27;ve added them.</p><div class="share-tpls" id="shareTpls" role="tablist" aria-label="Card design"></div><div class="share-stage"><img id="shareImg" class="share-img" alt="Shareable cafe card"/></div><div class="share-acts"><div class="share-photo"><label class="btn btn-ghost share-photo-btn" id="sharePhotoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"></path><circle cx="12" cy="13" r="3.5"></circle></svg><span>Add photo</span><input type="file" id="sharePhotoInput" accept="image/*" hidden=""/></label><button type="button" class="share-photo-remove" id="sharePhotoRemove" hidden="">Remove photo</button></div><button type="button" class="btn btn-ghost" id="shareNative">Share to story</button><a class="btn btn-primary" id="shareDownload" download="crema.png">Download image</a></div></div></dialog><div class="lightbox" id="lightbox" hidden=""><button type="button" class="icon-btn" id="lightboxClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button><img id="lightboxImg" alt="Your photo"/></div><div class="install-card" id="installCard" role="dialog" aria-label="Install Crema" hidden=""></div><div class="toast" id="toast" role="status" aria-live="polite"></div><!--/ui--></div>
 
 <!-- Libraries: Leaflet (maps), Supabase (database) and Hairline (line drawings) -->
 <script src="js/vendor/leaflet.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/vendor/hairline.js"></script>
 <script src="js/vendor/qrcode.js"></script>
+<script src="js/vendor/crema-ui.js"></script>
 
 <!-- Crema: these load in order, each file builds on the ones above it -->
 <script src="js/supabase-config.js?v=20261225r"></script>
@@ -549,7 +89,9 @@
 <script src="js/skylines.js?v=20261231e"></script>
 <script src="js/tables.js?v=20261225r"></script>
 <script src="js/home.js?v=20261231e"></script>
-<script src="js/finder.js?v=20261225r"></script>
+<script src="js/finder.js?v=20270101a"></script>
+<script src="js/quick.js?v=20270101a"></script>
+<script src="js/tray.js?v=20270101a"></script>
 <script src="js/cups.js?v=20261225r"></script>
 <script src="js/locate.js?v=20261225r"></script>
 <script src="js/now.js?v=20261225r"></script>
@@ -558,14 +100,14 @@
 <script src="js/map.js?v=20261231c"></script>
 <script src="js/mappins.js?v=20261225r"></script>
 <script src="js/dropdown.js?v=20261225r"></script>
-<script src="js/explore.js?v=20261231zb"></script>
+<script src="js/explore.js?v=20270101a"></script>
 <script src="js/journal.js?v=20261231z"></script>
 <script src="js/features.js?v=20261225r"></script>
 <script src="js/passport.js?v=20261225r"></script>
 <script src="js/sound.js?v=20261225r"></script>
 <script src="js/share.js?v=20261227a"></script>
 <script src="js/menu.js?v=20261231zb"></script>
-<script src="js/drawer.js?v=20261231z"></script>
+<script src="js/drawer.js?v=20270101a"></script>
 <script src="js/qr.js?v=20261225r"></script>
 <script src="js/counter.js?v=20261225r"></script>
 <script src="js/idea-stamps.js?v=20261225r"></script>
@@ -576,11 +118,10 @@
 <script src="js/pass.js?v=20261225r"></script>
 <script src="js/idea-order.js?v=20261225r"></script>
 <script src="js/idea-talk.js?v=20261225r"></script>
-<script src="js/idea-around.js?v=20261231z"></script>
 <script src="js/reels.js?v=20261231f"></script>
 <script src="js/sky.js?v=20261231ze"></script>
 <script src="js/brew.js?v=20261231z"></script>
-<script src="js/play.js?v=20261231z"></script>
+<script src="js/play.js?v=20270101a"></script>
 <script src="js/tumbler.js?v=20261231z"></script>
 <script src="js/swipe.js?v=20261231za"></script>
 <script src="js/book.js?v=20261231z"></script>
@@ -588,10 +129,10 @@
 <script src="js/monuments.js?v=20261231zb"></script>
 <script src="js/places.js?v=20261231zb"></script>
 <script src="js/coffee.js?v=20261231zc"></script>
-<script src="js/router.js?v=20261231z"></script>
+<script src="js/router.js?v=20270101a"></script>
 <script src="js/photos.js?v=20261225r"></script>
 <script src="js/login.js?v=20261225r"></script>
-<script src="js/main.js?v=20261231z"></script>
+<script src="js/main.js?v=20270101a"></script>
 <script src="js/social.js?v=20261225r"></script>
 <script src="js/feedback.js?v=20261225r"></script>
 <script src="js/suggest.js?v=20261225r"></script>
