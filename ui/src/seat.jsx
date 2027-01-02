@@ -38,27 +38,21 @@ const Lamp = ({ x, y, tone, i }) => (
     <path d={`M${x - 30} ${y + 28}q3-29 30-30 27 1 30 30Z`} fill={tone} /><ellipse className="seat-bulb" cx={x} cy={y + 28} rx="30" ry="5" />
   </g>
 );
-// Two shelves on the wall beside the window
-const Board = ({ y }) => <><path d={`M-52 ${y + 9}v13q0 5 5 5h5v-18ZM46 ${y + 9}v13q0 5-5 5h-5v-18Z`} fill="#5f3c2c" /><rect x="-72" y={y} width="138" height="10" rx="3" fill="#a9764f" /><rect x="-72" y={y + 7} width="138" height="3" rx="1.500" fill="#7d5238" /></>;
+// A string of warm bulbs over one shelf, on the wall beside the window
+const BULBS = Array.from({ length: 8 }, (_, i) => { const t = (i + .5) / 8, u = 1 - t; return [u * u * -168 - 90 * t * u + t * t * 78, u * u * 14 + 286 * t * u + t * t * 36]; });
 const Mug = ({ x, y, fill }) => <g transform={`translate(${x} ${y})`}><path d="M14-19q12-1 10 7-2 7-13 6" fill="none" stroke={fill} strokeWidth="4" /><path d="M-15-24h30q0 19-8 24h-14q-8-5-8-24Z" fill={fill} /></g>;
-const Shelves = () => (
+const Shelf = () => (
   <g className="seat-shelf">
-    <Board y={96} /><Board y={206} />
-    <g transform="translate(-38 96)">
+    <path d="M-168 14Q-45 143 78 36" fill="none" stroke="#1e0f08" strokeWidth="2.200" />
+    {BULBS.map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><circle className="seat-glow" style={{ "--i": i * 3 % 8 }} cy="14" r="13.500" /><rect x="-3" y="-1" width="6" height="7" rx="1.500" fill="#2b1a13" /><path d="M-3 6h6q5 5 5 10a8 8 0 0 1-16 0q0-5 5-10Z" fill="#ffe0a0" /></g>)}
+    <path d="M-52 215v13q0 5 5 5h5v-18ZM46 215v13q0 5-5 5h-5v-18Z" fill="#5f3c2c" /><rect x="-72" y="206" width="138" height="10" rx="3" fill="#a9764f" /><rect x="-72" y="213" width="138" height="3" rx="1.500" fill="#7d5238" />
+    <g transform="translate(-38 206)">
       <path d="M-19 0h38l-6-27h-26Z" fill="#d8c3a5" /><path d="M0 0h19l-6-27H0Z" fill="#b99f7f" /><rect x="-15" y="-32" width="30" height="6" rx="2" fill="#5a3526" />
       <path d="M-13-32h26l5-25-9 3h-26Z" fill="#e6d4b8" /><path d="M0-32h13l5-25-9 3H0Z" fill="#c6ad8c" /><path d="M-15-54 0-63l11 9Z" fill="#d8c3a5" /><circle cy="-65" r="3.500" fill="#a9764f" />
       <path d="M-14-51h-11v25" fill="none" stroke="#a9764f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
     </g>
-    <g transform="translate(-22 36) scale(.5)"><Steam x={0} y={0} /></g>
-    <Mug x={22} y={96} fill="#fffaf0" /><Mug x={22} y={73} fill="#c9a070" />
-    <rect x="-62" y="158" width="13" height="48" rx="2" fill="#8d5a42" /><rect x="-48" y="164" width="11" height="42" rx="2" fill="#f1e2ca" /><rect x="-36" y="154" width="14" height="52" rx="2" fill="#b98363" /><path d="M-62 168h13M-36 166h14M-36 194h14" stroke="#f1e2ca" strokeWidth="2" />
-    {[-142, -90, -38].map((r, i) => <path key={r} className={i % 2 ? "leaf-a" : "leaf-b"} d="M0 0C4-11 16-13 25-4 19 7 6 9 0 0Z" transform={`translate(${24 + i * 4} 190) rotate(${r})`} />)}
-    <path d="M14 188h28l-4 14q-1 4-5 4H23q-4 0-5-4Z" fill="#c9a070" /><rect x="12" y="185" width="32" height="6" rx="2.500" fill="#dcb98c" />
-    {/* Mugs on hooks: each hangs by its handle and swings from it */}
-    {[[-26, "#fffaf0"], [4, "#c9a070"], [34, "#e6d4b8"]].map(([x, fill], i) => <g key={x} className="seat-mug" style={{ "--i": i, transformOrigin: `${x}px 222px` }}>
-      <path d={`M${x} 216v5q0 5 4 5`} fill="none" stroke="#dcb98c" strokeWidth="2" strokeLinecap="round" />
-      <g transform={`translate(${x + 13} 245) rotate(-72) scale(.92)`}><path d="M14-19q12-1 10 7-2 7-13 6" fill="none" stroke={fill} strokeWidth="4" /><path d="M-15-24h30q0 19-8 24h-14q-8-5-8-24Z" fill={fill} /><path d="M-15-24h30l-1 6h-28Z" fill="#5a3526" opacity=".28" /></g>
-    </g>)}
+    <g transform="translate(-20 150) scale(.42)"><Steam x={0} y={0} /></g>
+    <Mug x={24} y={206} fill="#fffaf0" /><Mug x={24} y={183} fill="#c9a070" />
   </g>
 );
 const Arrow = ({ back }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={back ? "M14.5 5.5 8 12l6.5 6.500" : "M9.500 5.500 16 12l-6.500 6.500"} /></svg>;
@@ -113,7 +107,7 @@ export const Seat = memo(({ city }) => {
         </g>
         <path d="M262 52V320M430 52V320" stroke="#2f1c14" strokeWidth="7" />
         <Lamp x={178} y={62} tone="#8d5a42" i={0} /><Lamp x={514} y={46} tone="#c9a070" i={1} />
-        <Shelves />
+        <Shelf />
         <rect x="52" y="346" width="900" height="300" fill="#6b4535" /><rect x="52" y="346" width="900" height="8" fill="#4d2f23" /><rect x="40" y="330" width="920" height="20" rx="5" fill="#9a6a4b" />
         <Steam x={188} y={272} /><Cup x={188} y={328} s={1.12} body="#fffaf0" /><Cup x={292} y={330} s={.8} body="#c9a070" />
         <g transform="translate(428 330)">
