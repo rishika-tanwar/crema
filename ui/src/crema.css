@@ -574,3 +574,21 @@
 .jazz .jazz-x { width: 36px; height: 36px; margin-top: -4px; font-size: 18px; line-height: 1; color: var(--ink-3); } .jazz .jazz-x:hover { color: var(--ink); }
 [data-theme="dark"] .jazz { background: #33231b; border-color: #553c2f; }
 @media (prefers-reduced-motion: reduce) { .jazz { transition: opacity .2s; transform: none; } }
+
+/* ---------- Phones: fewer things at once ---------- */
+@media (max-width: 760px) {
+  /* One slim line above the tabs, so it never sits on the ads or a heading */
+  .jazz { top: auto; bottom: calc(var(--tabbar) + 10px); right: 50%; translate: 50% 0; align-items: center; gap: 0; padding: 0 0 0 16px; transform: translateY(8px); transform-origin: 50% 100%; }
+  .jazz-go { min-height: 44px; } .jazz .jazz-x { width: 44px; height: 44px; margin: 0; }
+  .jazz-go b { font-size: 15.5px; } .jazz-go small { margin: 0; font-size: 14px; }
+  .jazz.waiting .jazz-go small, .jazz:not(.waiting) .jazz-go b { display: none; }
+  /* The banner: headline, one line, buttons, window */
+  .hero .hero-note, .seat-spare, .seat-birds { display: none; }
+  .hero .hero-text > .row { flex-wrap: nowrap; gap: 10px; } .hero .hero-text > .row .btn { flex: 1; width: auto; padding-inline: 10px; white-space: nowrap; }
+  .ticket { gap: 10px; } .ticket-stub { min-width: 0; padding: 0 12px; } .ticket-text { overflow: hidden; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+  /* Only the front card of the fan carries words */
+  .fan-card:not([data-front]) > :not(.fan-photo), .fan-card:not([data-front]) .fan-photo > :not(img) { opacity: 0; }
+  .fan-card > *, .fan-photo > * { transition: opacity .25s; }
+  /* Mood tiles: the name and the drawing */
+  .mood-grid .mood > .mood-line { display: none; }
+}
