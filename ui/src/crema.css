@@ -277,42 +277,32 @@
 .mood-tray { background: color-mix(in srgb, var(--tone) 20%, var(--cream)); }
 
 /* One line on what Crema is for, and the app itself on a phone */
-.purpose { display: grid; grid-template: "say say say" auto "a phone b" auto / 1fr 312px 1fr; align-items: center; gap: 22px 40px; margin-bottom: 28px; padding: 32px 48px 0; border: 1px solid var(--line); border-radius: 28px; overflow: hidden; background: var(--paper); }
-.purpose h2 { grid-area: say; margin: 0; font-size: clamp(31px, 4.1vw, 56px); line-height: 1.1; text-align: center; }
-.purpose h2 span { display: block; }
-.purpose p { margin: 0; font: 600 clamp(20px, 1.9vw, 25px)/1.35 "Playfair Display", serif; color: var(--ink); text-wrap: balance; }
-.purpose-a { grid-area: a; justify-self: end; text-align: right; }
-.purpose-b { grid-area: b; }
-.purpose-b button { margin-top: 18px; font-size: 16px; font-weight: 600; }
-.ps-phone { --edge: #6b4637; grid-area: phone; height: 350px; margin-bottom: -26px; padding: 0 13px; border: 9px solid #2b1d16; border-bottom: 0; border-radius: 40px 40px 0 0; background: #eee2d1; color: #2b1d16; transform-style: preserve-3d; transform: perspective(1100px) rotateX(9deg) rotateY(-17deg); will-change: transform; box-shadow: 4px 1px 0 var(--edge), 7px 3px 0 var(--edge); }
-.ps-top { display: flex; align-items: center; gap: 8px; height: 46px; font: 400 19px "DM Serif Display", serif; }
-.ps-top .brand-name { font-size: 20px; color: #2b1d16; }
-.ps-top .brand-name i { color: #a06a45; }
-[data-theme=dark] .ps-phone { --edge: #b08d74; border-color: #8a6a55; }
-.ps-logo { width: 27px; height: 27px; }
-.ps-screen { display: grid; gap: 7px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: 400 13.5px/1.35 Inter, sans-serif; text-align: left; cursor: pointer; transform-style: preserve-3d; }
-.ps-city { display: flex; align-items: center; gap: 6px; font: 600 17px "Playfair Display", serif; white-space: nowrap; }
-.ps-city svg { width: 17px; height: 17px; color: #6b4637; }
-.ps-photo { position: relative; display: block; height: 104px; border-radius: 13px; overflow: hidden; background: #cdb999; }
-.ps-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ps-name, .ps-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.ps-name b { font: 400 19px/1.2 "DM Serif Display", serif; }
-.ps-name i { font-style: normal; font-weight: 600; }
-.ps-meta { margin-top: -4px; color: #5c483c; }
-/* The dish stands off the screen on its own plate */
-.ps-try { display: flex; align-items: baseline; gap: 10px; margin: 6px -34px 0 -6px; padding: 12px 16px; border-radius: 13px; background: #6b4637; color: #fff8ee; box-shadow: 0 3px 0 #4a2f24, 0 16px 22px rgba(43, 29, 22, .3); transform: translateZ(54px); }
-.ps-try b { font: 600 20px/1.2 "Playfair Display", serif; }
-.ps-photo { margin-top: 4px; transform: translateZ(10px); box-shadow: 0 8px 14px rgba(43, 29, 22, .22); }
-@media (prefers-reduced-motion: no-preference) {
-  .ps-try { animation: plateOut .35s var(--ease); }
-}
-@keyframes plateOut { from { transform: translateZ(8px); } }
+.purpose { position: relative; height: 496px; margin-bottom: 28px; padding: 32px 24px 0; border: 1px solid transparent; border-radius: 28px; overflow: hidden; background: #4b3025; color: #fff6e8; text-align: center; }
+[data-theme=dark] .purpose { border-color: var(--line); }
+.purpose h2 { margin: 0; font-size: clamp(33px, 4.1vw, 56px); line-height: 1.1; color: inherit; }
+.purpose-line { display: flex; justify-content: center; align-items: center; gap: 22px; margin-top: 14px; }
+.purpose-line p { margin: 0; font: 400 17px/1.45 Inter, sans-serif; color: #ecd9c0; }
+.purpose-line button { flex: none; font-size: 15px; font-weight: 600; }
+.fan { position: absolute; inset: 176px 0 0; touch-action: pan-y; cursor: grab; user-select: none; }
+.fan.held, .fan.held .fan-card { cursor: grabbing; }
+.fan-card { position: absolute; left: 50%; top: 44px; width: 220px; height: 290px; margin: 0 0 0 -110px; padding: 10px; border: 0; border-radius: 16px; background: #fffaf0; box-shadow: 0 10px 24px rgba(20, 10, 5, .34); color: #2b1d16; font: 400 13.5px/1.4 Inter, sans-serif; text-align: left; display: flex; flex-direction: column; cursor: pointer; transform-origin: 50% 1000px; will-change: transform; }
+.fan-card:focus-visible { outline: 3px solid #fff6e8; outline-offset: 3px; }
+.fan-photo { position: relative; display: block; flex: none; height: 160px; margin-bottom: 10px; border-radius: 9px; overflow: hidden; background: #cdb999; }
+.fan-photo img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; pointer-events: none; }
+.fan-card > b { font: 400 21px/1.15 "DM Serif Display", serif; }
+.fan-card > span:not(.fan-photo) { margin-top: 3px; color: #5c483c; }
+.fan-card > em { align-self: flex-start; max-width: 100%; margin-top: 8px; padding: 6px 11px 7px; border-radius: 9px; background: #efe0c8; font: 400 13px/1.25 Inter, sans-serif; white-space: nowrap; }
+.fan-card > em i { margin-left: 3px; font: 600 15px/1.2 "Playfair Display", serif; }
+.fan-card[data-front] > em { background: #6b4637; color: #fff8ee; }
+/* The dish pops up once its card is in front */
+@media (prefers-reduced-motion: no-preference) { .fan-card[data-front] > em { animation: dishPop .55s .12s cubic-bezier(.3, 1.9, .5, 1) backwards; } }
+@keyframes dishPop { from { transform: scale(.7) translateY(14px); } }
 @media (max-width: 860px) {
-  .purpose { grid-template: "say" auto "b" auto "a" auto "phone" auto / minmax(0, 1fr); justify-items: center; gap: 10px; padding: 28px 20px 0; text-align: center; }
-  .purpose-a { justify-self: center; text-align: center; }
-  .purpose p { font: 400 17px/1.45 Inter, sans-serif; }
-  .purpose-b button { margin: 14px 0 16px; }
-  .ps-phone { width: 290px; margin-top: 14px; }
+  .purpose { height: auto; padding: 28px 18px 0; }
+  .purpose h2 span { display: block; }
+  .purpose-line { flex-direction: column; gap: 14px; }
+  .purpose-line p { font-size: 16px; text-wrap: balance; }
+  .fan { position: relative; inset: auto; height: 338px; margin: 0 -18px; }
 }
 #page-home .cp-home .cp-note { margin-top: -14px; font-size: 14.5px; text-wrap: balance; }
 #page-home .cp-home p:not(.cp-tag, .cp-note) { font-size: 17px; }

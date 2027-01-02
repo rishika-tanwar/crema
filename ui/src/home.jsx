@@ -2,7 +2,7 @@ import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef, useState,
 import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
-import { Ico, Html, Li, Mark } from "./bits.jsx";
+import { Ico, Html, Li } from "./bits.jsx";
 import { Cup3D } from "./cup.jsx";
 import { PopUp, Toy } from "./pop.jsx";
 import { Row, source } from "./search.jsx";
@@ -119,74 +119,98 @@ function Find() {
   );
 }
 // What Crema is for: one line, and a phone that goes through real cafes, city by city
-// One cafe for every city and mood, each with a dish that suits the mood
-const SHOWN = {
-  Jaipur: { romantic: "jp-palladio", work: "jp-anokhi", dessert: "jp-nibs" },
-  Delhi: { romantic: "dl-bigchill", work: "dl-triveni", dessert: "dl-ama" },
-  Mumbai: { romantic: "mb-suzette", work: "mb-pantry", dessert: "mb-kgc" },
-  Goa: { romantic: "go-thalassa", work: "go-artjuna", dessert: "go-baba" }
-};
-const CITIES = Object.keys(SHOWN), FEELS = ["romantic", "work", "dessert"];
-const Screen = memo(({ id, mood }) => {
-  const c = cafeById(id), open = openStatus(c);
+// A hand of cafe cards, one from each city. It opens like a fan, turns by itself, and follows your finger
+const HAND = ["jp-palladio", "go-baba", "dl-bigchill", "mb-kgc", "kl-magpie", "bl-dyu", "hy-concu", "pn-kayani", "ch-writers"];
+const HandCard = memo(({ id }) => {
+  const c = cafeById(id);
   return (
-    <button type="button" className="ps-screen" onClick={() => openCafe(id)}>
-      <span className="ps-city"><Li name="map" />{c.city}, for {SAY[mood]}</span>
-      <Html as="span" className="ps-photo" html={photoHtml(c, 520, 260)} />
-      <span className="ps-name"><b>{c.name}</b><i>{ratingOf(c)}★</i></span>
-      <span className="ps-meta"><span>{c.area}</span><span>{open ? "Open now" : c.hours}</span></span>
-      <span className="ps-try" key={id}>Try<b>{c.dishes[0]}</b></span>
-    </button>
+    <>
+      <Html as="span" className="fan-photo" html={photoHtml(c, 440, 400)} />
+      <b>{c.name}</b>
+      <span>{c.city} · {ratingOf(c)}★</span>
+      <em>Try <i>{c.dishes[0]}</i></em>
+    </>
   );
 });
 function Purpose({ ready }) {
-  const ref = useRef(), phone = useRef(), [seen, setSeen] = useState(false), [pick, setPick] = useState({ city: "Jaipur", mood: "romantic" }), [hold, setHold] = useState(false);
+  const ref = useRef(), hand = useRef(), fan = useRef(null), [seen, setSeen] = useState(false), [front, setFront] = useState(0), [hold, setHold] = useState(false), many = HAND.length;
   useEffect(() => {
     if (!ready) return;
-    const eye = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: .4 });
-    eye.observe(ref.current);
+    const eye = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: .35 });
+    eye.observe(hand.current);
     return () => eye.disconnect();
   }, [ready]);
-  // Fetch every photo once, so the next cafe never waits for one
+  // at: which card is in front (any number, it goes round). Only transforms change, and nothing runs while it stands still
   useEffect(() => {
-    if (seen) for (const city of CITIES) for (const m of FEELS) { const src = /src="([^"]+)"/.exec(photoHtml(cafeById(SHOWN[city][m]), 520, 260)); if (src) new Image().src = src[1].replace(/&amp;/g, "&"); }
-  }, [seen]);
-  // The next city comes up by itself, and waits while you point at the phone
+    if (!ready) return;
+    const el = hand.current, cards = [...el.children];
+    let at = 0, to = 0, over = -1, shown = calm(), born = 0, raf = 0, last = 0, grab = null;
+    // Every card has two springs: up (it jumps out from below) and lift (it comes forward when it is in front or under the pointer)
+    const S = cards.map(() => ({ up: shown ? 1 : 0, vu: 0, lift: 0, vl: 0 }));
+    const away = (i, p) => { const d = (((i - p) % many) + many) % many; return d > many / 2 ? d - many : d; };
+    const aim = i => { const far = Math.abs(away(i, to)); return far < .5 ? 1 : i === over && !grab ? .5 : 0; };
+    const lay = () => cards.forEach((card, i) => {
+      const d = away(i, at), far = Math.abs(d), { up, lift } = S[i];
+      card.style.transform = `rotate(${(d * 13 * Math.min(1, Math.max(0, up))).toFixed(3)}deg) translateY(${((1 - up) * 340 + lift * 26).toFixed(2)}px) scale(${(1 + .06 * lift).toFixed(4)})`;
+      card.style.zIndex = 20 - Math.round(far * 2);
+      card.style.visibility = far > 3.4 || up < .004 ? "hidden" : "visible";
+    });
+    const step = now => {
+      const dt = Math.min(.033, (now - last) / 1000); last = now;
+      at += (to - at) * (1 - Math.exp(-dt * (grab ? 30 : 8)));
+      let busy = grab || Math.abs(to - at) > .002;
+      S.forEach((c, i) => {
+        // from the middle outwards, one after another
+        const up = shown && now - born > Math.abs(away(i, 0)) * 110 ? 1 : 0, lift = up ? aim(i) : 0;
+        for (let k = 0; k < 2; k++) { c.vu += ((up - c.up) * 150 - c.vu * 15) * dt / 2; c.up += c.vu * dt / 2; c.vl += ((lift - c.lift) * 210 - c.vl * 14) * dt / 2; c.lift += c.vl * dt / 2; }
+        if (shown && !up || Math.abs(up - c.up) + Math.abs(lift - c.lift) + (Math.abs(c.vu) + Math.abs(c.vl)) * .05 > .004) busy = true;
+      });
+      if (!busy) { at = to; S.forEach((c, i) => { c.up = shown ? 1 : 0; c.lift = shown ? aim(i) : 0; c.vu = c.vl = 0; }); }
+      lay();
+      raf = busy ? requestAnimationFrame(step) : 0;
+    };
+    const go = () => {
+      if (calm()) { at = to; S.forEach((c, i) => { c.up = 1; c.lift = aim(i); }); return lay(); }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    };
+    const turn = p => { to = p; setFront(((Math.round(p) % many) + many) % many); go(); };
+    const down = e => { if (e.button) return; grab = { x: e.clientX, from: to, moved: false, v: 0, px: e.clientX, t: e.timeStamp }; };
+    const move = e => {
+      if (!grab) return;
+      const dx = e.clientX - grab.x;
+      if (!grab.moved && Math.abs(dx) < 7) return;
+      if (!grab.moved) { grab.moved = true; el.setPointerCapture(e.pointerId); el.classList.add("held"); }
+      grab.v = (e.clientX - grab.px) / Math.max(1, e.timeStamp - grab.t); grab.px = e.clientX; grab.t = e.timeStamp;
+      to = grab.from - dx / 210; go();
+    };
+    const up = () => {
+      if (!grab) return;
+      const g = grab; grab = null; el.classList.remove("held");
+      if (g.moved) { fan.current.dragged = performance.now(); turn(Math.round(to - Math.max(-1, Math.min(1, g.v * .7)))); }
+    };
+    el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    fan.current = { dragged: 0, open() { if (!shown) { shown = true; born = performance.now(); } go(); }, over(i) { over = i; go(); }, next: by => turn(Math.round(to) + by), bring: i => turn(Math.round(to) + Math.round(away(i, Math.round(to)))) };
+    lay();
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
+  }, [ready]);
+  useEffect(() => { if (seen) fan.current.open(); }, [seen]);
   useEffect(() => {
     if (!seen || hold || calm()) return;
-    const t = setTimeout(() => setPick(({ city, mood }) => ({ city: CITIES[(CITIES.indexOf(city) + 1) % CITIES.length], mood: FEELS[(FEELS.indexOf(mood) + 1) % FEELS.length] })), 3600);
+    const t = setTimeout(() => fan.current.next(1), 2800);
     return () => clearTimeout(t);
-  }, [seen, hold, pick]);
-  // The phone leans towards the pointer: one small move per frame, on the phone alone
-  useEffect(() => {
-    const box = ref.current, el = phone.current;
-    if (!seen || calm() || !matchMedia("(hover: hover)").matches) return;
-    let x = 0, y = 0, tx = 0, ty = 0, raf = 0, b;
-    const step = () => {
-      x += (tx - x) * .16; y += (ty - y) * .16;
-      const done = Math.abs(tx - x) + Math.abs(ty - y) < .004;
-      el.style.transform = `perspective(1100px) rotateX(${(9 - y * 9).toFixed(2)}deg) rotateY(${(-17 + x * 26).toFixed(2)}deg)`;
-      raf = done ? 0 : requestAnimationFrame(step);
-    };
-    const go = () => { raf = raf || requestAnimationFrame(step); };
-    const measure = () => { b = box.getBoundingClientRect(); };
-    const move = e => { if (!b) measure(); tx = (e.clientX - b.left) / b.width - .5; ty = (e.clientY - b.top) / b.height - .5; go(); };
-    const rest = () => { tx = ty = 0; b = null; go(); };
-    const scroll = () => { b = null; };
-    box.addEventListener("pointermove", move, { passive: true }); box.addEventListener("pointerleave", rest); addEventListener("scroll", scroll, { passive: true });
-    return () => { cancelAnimationFrame(raf); box.removeEventListener("pointermove", move); box.removeEventListener("pointerleave", rest); removeEventListener("scroll", scroll); };
-  }, [seen]);
+  }, [seen, hold, front]);
+  const tap = i => { if (performance.now() - fan.current.dragged < 250) return; i === front ? openCafe(HAND[i]) : fan.current.bring(i); };
+  const keys = e => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); fan.current.next(by); } };
+  useEffect(() => { if (hand.current && hand.current.contains(document.activeElement)) hand.current.children[front].focus({ preventScroll: true }); }, [front]);
   return (
     <div className="purpose" ref={ref}>
-      <h2>Whichever city you’re in, <span>Crema finds you a good cafe.</span></h2>
-      <p className="purpose-a">Pick your city, match your mood.</p>
-      <div className="ps-phone" ref={phone} onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
-        <span className="ps-top" aria-hidden="true"><Mark className="ps-logo" /><span className="brand-name">Cr<i>e</i>ma</span></span>
-        {ready && <Screen id={SHOWN[pick.city][pick.mood]} mood={pick.mood} />}
-      </div>
-      <div className="purpose-b">
-        <p>Crema shows you where to go and what to order.</p>
+      <h2>Land anywhere. <span>Sip somewhere good.</span></h2>
+      <div className="purpose-line">
+        <p>Pick your city, match your mood. We’ll tell you what to order.</p>
         <Button size="lg" variant="primary" label="Show me cafes" endContent={<Arrow />} onClick={() => goExplore(lastCity(), "all")} />
+      </div>
+      <div className="fan" role="group" aria-label="Cafes from different cities" ref={hand} onKeyDown={keys} onPointerEnter={e => e.pointerType === "mouse" && setHold(true)} onPointerLeave={() => setHold(false)} onFocus={e => e.target.matches(":focus-visible") && setHold(true)} onBlur={() => setHold(false)}>
+        {ready && HAND.map((id, i) => <button type="button" className="fan-card" key={id} data-front={i === front || undefined} tabIndex={i === front ? 0 : -1} onPointerEnter={e => e.pointerType === "mouse" && fan.current.over(i)} onPointerLeave={() => fan.current.over(-1)} onClick={() => tap(i)}><HandCard id={id} /></button>)}
       </div>
     </div>
   );
