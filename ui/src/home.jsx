@@ -2,7 +2,7 @@ import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef, useState,
 import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
-import { Ico, Html, Li, Mark } from "./bits.jsx";
+import { Ico, Html, Li } from "./bits.jsx";
 import { Cup3D } from "./cup.jsx";
 import { PopUp, Toy } from "./pop.jsx";
 import { Row, source } from "./search.jsx";
@@ -118,54 +118,52 @@ function Find() {
     </div>
   );
 }
-// The questions people really ask: what everyone says (crossed out), and what Crema says
-const ASKS = [
-  { q: "First day in Jaipur. Where’s the good coffee?", they: "Depends what you like.", id: "jp-curious", why: "Single-origin coffee in a room full of plants.", get: "Order the cold brew tonic." },
-  { q: "First date in Delhi. Where won’t feel awkward?", they: "Somewhere nice?", id: "dl-diggin", why: "Fairy lights and garden tables.", get: "Share a wood-fired pizza." },
-  { q: "Four hours of work in Mumbai. Who won’t mind?", they: "Any cafe, no?", id: "mb-bluetokai", why: "Made for long work sessions.", get: "Get a pour over and banana bread." },
-  { q: "Sunset in Goa. Which table?", they: "There was one, I forgot the name.", id: "go-thalassa", why: "A Greek place on a cliff. Book a sunset table.", get: "Order the moussaka." }
-];
-const KNOWS = ["Only 4★ and up", "What to order", "Who’s open now"];
-const Tick = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" /></svg>;
-function Friend({ ready }) {
-  const ref = useRef(), [n, setN] = useState(0), [seen, setSeen] = useState(false), [mine, setMine] = useState(false);
+// What Crema is for: one line, and a dot for every city it knows, each where it really is
+const PINNED = { Delhi: 1, Jaipur: -1, Mumbai: -1, Goa: -1, Bengaluru: 1, Kolkata: -1 }; // named on the map; which side the name goes
+const mapX = lng => 24 + (lng - 69) * 13.2, mapY = lat => 26 + (34.6 - lat) * 13.6;
+const place = c => [mapX(c.center[1]), mapY(c.center[0])];
+const Name = ({ c, count }) => {
+  const [x, y] = place(c), side = PINNED[c.city], left = side ? side < 0 : x > 250, at = { x: left ? -15 : 15, textAnchor: left ? "end" : "start" };
+  return <text className={count ? "spot-name big" : "spot-name"} transform={`translate(${x} ${y})`} {...at} y={side ? -14 : 5}>{c.city}{count && <tspan x={at.x} dy="16">{plural(cafesIn(c.city).length, "cafe")}</tspan>}</text>;
+};
+const Spot = ({ c, i, on, show }) => {
+  const [x, y] = place(c), go = () => goExplore(c.city, "all"), pin = !!PINNED[c.city];
+  const key = pin && { role: "button", tabIndex: 0, "aria-label": `${c.city}, ${plural(cafesIn(c.city).length, "cafe")}`, onKeyDown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } } };
+  return (
+    <g className={"spot" + (pin ? " pinned" : "") + (on ? " on" : "")} style={{ "--i": i }} transform={`translate(${x} ${y})`} onClick={go} onPointerEnter={() => show(c.city)} onFocus={() => show(c.city)} {...key}>
+      <circle className="spot-hit" r="11" cy={pin ? -10 : 0} />
+      {pin ? <><circle className="spot-ring" r="5" /><g className="spot-pin"><path d="M0 0C-2.2-6.5-9.4-10.8-9.4-19.4a9.4 9.4 0 0 1 18.8 0C9.4-10.8 2.2-6.5 0 0Z" /><circle cy="-19.4" r="3.6" /></g></> : <circle className="spot-dot" r="4.4" />}
+    </g>
+  );
+};
+function Purpose({ ready }) {
+  const ref = useRef(), [seen, setSeen] = useState(false), [on, setOn] = useState(""), [mine, setMine] = useState(false);
   useEffect(() => {
     if (!ready) return;
     const eye = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: .4 });
     eye.observe(ref.current);
     return () => eye.disconnect();
   }, [ready]);
-  // It asks the next question by itself, until you point at it or pick one
+  // The pins take turns, until you point at one
   useEffect(() => {
     if (!seen || mine || calm()) return;
-    const t = setTimeout(() => setN((n + 1) % ASKS.length), 5200);
+    const names = Object.keys(PINNED), t = setTimeout(() => setOn(names[(names.indexOf(on) + 1) % names.length]), on ? 2400 : 2600);
     return () => clearTimeout(t);
-  }, [seen, mine, n]);
-  const c = ready && cafeById(ASKS[n].id), open = c && openStatus(c);
+  }, [seen, mine, on]);
+  const show = city => { setMine(true); setOn(city); };
+  const [been, setBeen] = useState(false);
+  useEffect(() => { if (seen) setBeen(true); }, [seen]);
+  // Pins go over the dots, and names over both
+  const spots = ready ? CITY_LIST.filter(c => c.center).sort((a, b) => !!PINNED[a.city] - !!PINNED[b.city]) : [], now = spots.find(c => c.city === on);
   return (
-    <div className="friend" ref={ref} onPointerEnter={() => setMine(true)} onFocus={() => setMine(true)}>
-      <div className="friend-old">
-        <h3>Ask a hundred people</h3>
-        {ASKS.map((a, i) => (
-          <button type="button" key={a.id} className="ask-q" aria-pressed={i === n} onClick={() => { setMine(true); setN(i); }}>
-            <b>{a.q}</b><s>“{a.they}”</s>
-          </button>
-        ))}
-      </div>
-      <div className="friend-new">
-        <h2><Mark className="friend-cup" key={n} />Ask Crema</h2>
-        <p className="friend-usp">Good cafes in {ready ? CITY_LIST.length : 58} cities, all in one place.</p>
-        <div className="friend-answer">
-          {c && (
-            <button type="button" className="answer" key={n} onClick={() => openCafe(c.id)}>
-              <b>{c.name}</b>
-              <span>{ASKS[n].why} {ASKS[n].get}</span>
-              <small><span>{c.area}, {c.city}</span><span>{ratingOf(c)}★</span><span>{open ? "Open now" : c.hours.replace("–", "to")}</span></small>
-            </button>
-          )}
-        </div>
-        <ul>{KNOWS.map(k => <li key={k}><Tick />{k}</li>)}</ul>
-      </div>
+    <div className={"purpose" + (been ? " in" : "")} ref={ref}>
+      <h2>Whichever city you’re in, <span>Crema finds you a good cafe.</span></h2>
+      <p className="purpose-fact"><b>{ready ? CITY_LIST.length : "\u00a0"}</b>cities</p>
+      <svg className="purpose-map" viewBox="0 8 390 385" role="group" aria-label="Map of the cities on Crema" onPointerLeave={() => setMine(false)}>
+        {spots.map((c, i) => <Spot key={c.city} c={c} i={i} on={c === now} show={show} />)}
+        <g className="spot-names" aria-hidden="true">{spots.filter(c => PINNED[c.city] && c !== now).map(c => <Name key={c.city} c={c} />)}{now && <Name key="now" c={now} count />}</g>
+      </svg>
+      <p className="purpose-fact"><b>{ready ? CAFES.length : "\u00a0"}</b>good cafes</p>
     </div>
   );
 }
@@ -364,7 +362,7 @@ export const Home = memo(({ ready }) => {
       {ready && <Offers />}
       <Banner ready={ready} city={ready ? lastCity() : ""} />
       <section className="find reveal" id="search" aria-labelledby="findTitle">
-        <Friend ready={ready} />
+        <Purpose ready={ready} />
         {ready ? <Find /> : <div className="find-card" />}
       </section>
       {ready && <Moods />}
