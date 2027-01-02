@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 // The 3D pop-up book is a file of its own, fetched only when it's needed
-await build({ entryPoints: ["src/pop.js"], outfile: "../js/vendor/crema-pop.js", bundle: true, minify: true, format: "esm", target: "es2022", legalComments: "none" });
+await build({ entryPoints: ["src/three.js"], outfile: "../js/vendor/crema-pop.js", bundle: true, minify: true, format: "esm", target: "es2022", legalComments: "none" });
 const POP_V = JSON.stringify(createHash("sha256").update(readFileSync("../js/vendor/crema-pop.js")).digest("hex").slice(0, 8));
 
 await build({

@@ -4,7 +4,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
 import { Ico, Html, Li } from "./bits.jsx";
 import { Cup3D } from "./cup.jsx";
-import { PopUp } from "./pop.jsx";
+import { PopUp, Toy } from "./pop.jsx";
 import { Row, source } from "./search.jsx";
 
 // How each mood sounds in the sentence; the list keeps its usual names
@@ -41,16 +41,20 @@ const Offers = memo(() => (
 
 /* ---------- 2. What Crema is, in the live site's own words ---------- */
 const NOTE = '<svg viewBox="5 3 38 43"><path d="M9 21h25v7a11 11 0 0 1-11 11h-3A11 11 0 0 1 9 28ZM34 23h3a5 5 0 0 1 0 10h-4M6 44h32"/><path d="M17 14c-3-4 3-5 0-9M26 14c-3-4 3-5 0-9"/></svg>';
-// The streets behind the book: every cafe in the book is somewhere on a map
-const PIN = "M0 0C-3-9-13-15-13-27a13 13 0 0 1 26 0C13-15 3-9 0 0Z", PINS = [[655, 96, 0], [606, 372, 1], [1010, 112, 2], [1392, 452, 3]];
-const ways = [...Array.from({ length: 13 }, (_, i) => `M${i * 132 - 180}-20L${i * 132 + 40} 600`), ...Array.from({ length: 6 }, (_, i) => `M-20 ${i * 112 + 20}C380 ${i * 112 + 96} 900 ${i * 112 - 60} 1460 ${i * 112 + 30}`)].join("");
+// The town behind the book: blocks of houses, a river and a park, kept quiet so the book stands out
+const PIN = "M0 0C-3-9-13-15-13-27a13 13 0 0 1 26 0C13-15 3-9 0 0Z", PINS = [[704, 120, 0], [1012, 96, 1], [1396, 430, 2]];
+const BLOCKS = Array.from({ length: 60 }, (_, n) => {
+  const c = n % 12, r = Math.floor(n / 12), x = 440 + c * 104 + r * 34 - 90, y = 18 + r * 124 - c * 7, w = 88 - (n * 7 % 3) * 9, h = 102 - (n * 5 % 4) * 8;
+  return `M${x} ${y}l${w} -6l${Math.round(h * .27)} ${h}l${-w} 6z`;
+}).join("");
 const Streets = memo(() => (
-  <svg className="hero-map" viewBox="0 0 1440 580" preserveAspectRatio="xMidYMid slice">
-    <path className="hm-park" d="M470 30q90-34 150 8l26 84q-80 40-160 10ZM1180 430l150-22 44 96-164 30Z" />
-    <path className="hm-river" d="M-20 470C240 380 420 560 700 470S1180 300 1460 360" />
-    <path className="hm-way" d={ways} />
-    <path className="hm-main" d="M-20 250C320 330 520 120 820 210S1240 190 1460 90" />
-    <path className="hm-trip" d="M606 372C520 260 560 130 655 96S900 150 1010 112s330 60 382 340" />
+  <svg className="hero-map" viewBox="0 0 1440 580" preserveAspectRatio="xMaxYMid slice">
+    <g className="hm-town">
+      <path className="hm-block" d={BLOCKS} />
+      <path className="hm-park" d="M470 30q90-34 150 8l26 84q-80 40-160 10ZM1180 430l150-22 44 96-164 30Z" />
+      <path className="hm-river" d="M380 430C520 400 620 520 800 470S1180 300 1460 330" />
+    </g>
+    <path className="hm-trip" d="M704 120C800 190 900 40 1012 96S1330 190 1396 430" />
     {PINS.map(([x, y, i]) => <g key={i} transform={`translate(${x} ${y})`}><g className="hm-pin" style={{ "--i": i }}><path d={PIN} /><circle cy="-27" r="5" /></g></g>)}
   </svg>
 ));
@@ -180,6 +184,34 @@ function Tray({ mood: m }) {
     </div>
   );
 }
+// Can't decide? A sugar cube with a mood on every side picks the mood, and we pick the cafe
+function Roll() {
+  const cube = useRef(), [got, setGot] = useState(null), [busy, setBusy] = useState(false), city = lastCity(), sides = MOODS.slice(0, 6);
+  const faces = useMemo(() => sides.map(m => ({ art: m.emoji, name: m.title })), []);
+  const roll = () => {
+    if (busy) return;
+    const open = sides.map((m, i) => i).filter(i => fits(city, sides[i].kind).length), i = open[Math.floor(Math.random() * open.length)];
+    if (i == null) return;
+    const list = fits(city, sides[i].kind).slice(0, 8).filter(c => !got || c.id !== got.cafe.id), cafe = list[Math.floor(Math.random() * list.length)] || fits(city, sides[i].kind)[0];
+    setBusy(true);
+    const done = () => { setBusy(false); setGot({ mood: sides[i], cafe }); };
+    if (cube.current) cube.current.roll(i, done); else done();
+  };
+  const see = () => { const go = () => openCafe(got.cafe.id); if (!loginFirst(got.cafe.name, go)) go(); };
+  return (
+    <div className="roll">
+      <div className="roll-cube" onClick={roll}><Toy kind="cube" handle={cube} faces={faces} /></div>
+      <div className="roll-text">
+        <h3>Can’t decide? Roll the sugar cube.</h3>
+        <p aria-live="polite">{busy ? "Rolling…" : got ? <>It says <b>{got.mood.title.toLowerCase()}</b>. Try <b>{got.cafe.name}</b> in {got.cafe.area}.</> : `There’s a mood on every side. It picks the mood, we pick the cafe in ${city}.`}</p>
+        <div className="row">
+          <button type="button" className="btn btn-primary" onClick={roll} disabled={busy}>{got ? "Roll again" : "Roll it"}</button>
+          {got && !busy ? <button type="button" className="btn btn-ghost" onClick={see}>See this cafe</button> : <a className="btn btn-ghost" href="#/swipe">Or swipe through them</a>}
+        </div>
+      </div>
+    </div>
+  );
+}
 function Moods() {
   const [open, setOpen] = useState(""), city = lastCity(), cols = useNarrow() ? 2 : 4;
   const at = MOODS.findIndex(m => m.kind === open), rowEnd = at < 0 ? -1 : Math.min(Math.floor(at / cols) * cols + cols - 1, MOODS.length - 1);
@@ -194,7 +226,7 @@ function Moods() {
           i === rowEnd && <Tray key={"tray-" + open + city} mood={MOODS[at]} />
         ])}
       </div>
-      <p className="mood-swipe">Can’t decide? <a href="#/swipe">Sip & Swipe through them</a></p>
+      <Safe><Roll key={city} /></Safe>
     </section>
   );
 }

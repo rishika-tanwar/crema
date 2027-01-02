@@ -13,6 +13,8 @@ const swipe = (() => {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const STEP = 360 / MOODS.length, SLOTS = 8, FEW = 10;
   let built = false, mood = MOODS.findIndex(m => m.kind === "coffee"), turn = mood * STEP, city = "", deck = [], own = new Set(), glass;
+  // Moving the cafes shakes what's in the glass, and swings the lamps (ui/src/toys.js)
+  const push = by => { glass.push(by); if (window.cremaLamps) cremaLamps.push(by); };
   const wish = () => (((currentUser() || {}).wish || []).map(cafeById).filter(Boolean));
 
   function build() {
@@ -304,7 +306,7 @@ const swipe = (() => {
       pos += speed * dt;
       if (Math.abs(goal - pos) < 0.002 && Math.abs(speed) < 0.02) (pos = goal), (speed = 0);
     }
-    if (pos !== was) paintRing(), glass.push((pos - was) * 0.9);
+    if (pos !== was) paintRing(), push((pos - was) * 0.9);
     if (whirl || held || pos !== goal) requestAnimationFrame(frame);
     else running = false;
   }
@@ -398,7 +400,7 @@ const swipe = (() => {
       if (!deck.length || whirl || held || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
       goal = pos + e.deltaX / reach() * 1.4;
-      glass.push((goal - pos) * 0.9);
+      push((goal - pos) * 0.9);
       pos = goal;
       paintRing();
       clearTimeout(rolled);
@@ -455,6 +457,8 @@ const swipe = (() => {
     ], { duration: 820, easing: "cubic-bezier(.4,.1,.5,1)" }).finished.then(land, land);
   }
   function paintKept() {
+    window.cremaKept = wish().length;
+    if (window.cremaLamps) cremaLamps.lit(cremaKept);
     paintStops();
     const list = wish(), n = list.length, box = $("#swShelf");
     glass.fill(n && Math.min(1, 0.2 + n * 0.08));

@@ -9,7 +9,6 @@ import { TabList, Tab } from "@astryxdesign/core/TabList";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { Html, Ico, Li, Save } from "./bits.jsx";
-import { Paper } from "./pop.jsx";
 
 const TICK = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const GRID = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg>';
@@ -239,7 +238,6 @@ const MapSide = memo(() => (
 export const Explore = memo(({ ready, list, here }) => (
     <>
       <div className="explore-head">
-        {ready && state.city && <Paper kind="map" city={state.city} />}
         <div>
           <h1 id="exploreTitle">Cafes</h1>
           <p className="muted" id="exploreSub" aria-live="polite" />

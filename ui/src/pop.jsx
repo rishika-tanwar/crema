@@ -16,7 +16,7 @@ const isNight = () => document.documentElement.dataset.theme === "dark";
 
 // The 3D comes as a file of its own, once the page has settled. No WebGL: nothing opens, and what's behind it stays.
 let works;
-async function load() {
+async function load(what = "open") {
   if (works === undefined) {
     const probe = document.createElement("canvas").getContext("webgl2"), lose = probe && probe.getExtension("WEBGL_lose_context");
     works = !!probe;
@@ -24,12 +24,12 @@ async function load() {
   }
   if (!works) throw new Error("No 3D here");
   await new Promise(f => (window.requestIdleCallback || setTimeout)(f, { timeout: 900 }));
-  const [{ open }] = await Promise.all([import(new URL("js/vendor/crema-pop.js?v=" + POP_V, document.baseURI).href), document.fonts.load('40px "DM Serif Display"').catch(() => 0)]);
-  return open;
+  const [all] = await Promise.all([import(new URL("js/vendor/crema-pop.js?v=" + POP_V, document.baseURI).href), document.fonts.load('40px "DM Serif Display"').catch(() => 0)]);
+  return all[what];
 }
 const art = () => ({ monument: c => monument(c), far, roast, count: c => plural(cafesIn(c).length, "cafe"), night: isNight(), calm: calm() });
 
-// One scene for one tab: "map", "street", "room" or "journal". It opens the first time you see it.
+// The notebook on My journal. It opens the first time you see it.
 export const Paper = memo(({ kind, city }) => {
   const box = useRef(), pop = useRef(), at = useRef(city), [on, setOn] = useState(false);
   useEffect(() => {
@@ -50,6 +50,28 @@ export const Paper = memo(({ kind, city }) => {
   }, []);
   useEffect(() => { at.current = city; if (pop.current && city) pop.current.show(city); }, [city]);
   return <div className={"paper is-" + kind + (on ? " on" : "")} ref={box} aria-hidden="true"><canvas /></div>;
+});
+
+// One 3D toy (src/toys.js): "pass" on Brew Pass, "lamps" on Sip & Swipe, "cube" under the moods
+export const Toy = memo(({ kind, handle, ...more }) => {
+  const box = useRef(), toy = useRef(), [on, setOn] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    const eye = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      eye.disconnect();
+      load("toy").then(toyOf => {
+        if (gone) return;
+        toy.current = toyOf(box.current.querySelector("canvas"), { kind, calm: calm(), night: isNight, ...more });
+        if (handle) handle.current = toy.current;
+        if (kind === "lamps") { window.cremaLamps = toy.current; if (window.cremaKept != null) toy.current.lit(window.cremaKept); }
+        setOn(true);
+      }).catch(() => {});
+    }, { rootMargin: "160px" });
+    eye.observe(box.current);
+    return () => { gone = true; eye.disconnect(); if (toy.current) toy.current.close(); };
+  }, []);
+  return <div className={"toy is-" + kind + (on ? " on" : "")} ref={box} aria-hidden="true"><canvas /></div>;
 });
 
 // The book in the banner. It turns from city to city by itself; once you choose one, here or

@@ -1,6 +1,6 @@
 // Sip & Swipe. js/swipe.js deals the cafes and spins the ring.
 import { memo } from "react";
-import { Paper } from "./pop.jsx";
+import { Toy } from "./pop.jsx";
 
 const Reels = memo(() => <section className="reels reveal" id="reels" aria-labelledby="reelsTitle" />); // js/reels.js
 
@@ -8,11 +8,12 @@ export const Swipe = memo(({ ready }) => (
     <>
       <div className="sw-room" id="swRoom">
         <div className="sw-backdrop" id="swBack" aria-hidden="true" />
+        <div className="sw-lamps">{ready && <Toy kind="lamps" />}</div>
         <div className="sw-in">
           <header className="sw-head">
             <div>
               <h1>Sip & Swipe</h1>
-              <p>Drag the cafes left or right, and keep the ones you like.</p>
+              <p>Drag the cafes left or right. Every one you keep lights a lamp.</p>
             </div>
             <label className="toggle">Open now<input type="checkbox" id="swOpen" /><span /></label>
             <label className="city-pick">
@@ -23,7 +24,6 @@ export const Swipe = memo(({ ready }) => (
               <select id="swCity" aria-label="Change city" />
             </label>
           </header>
-          <div className="sw-street">{ready && <Paper kind="room" city={lastCity()} />}</div>
           <div className="sw-ring" id="swRing">
             <div className="sw-wheel" id="swWheel" />
             <p className="sw-none" id="swNone" />

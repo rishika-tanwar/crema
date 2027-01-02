@@ -1,10 +1,5 @@
-// Crema's paper pop-ups, in 3D. One file, five scenes:
-//   book    the banner on Home: every page is a city, with its landmark and its cafes
-//   map     Explore: a folded map of the city that opens, with pins on it
-//   street  Brew Pass: one pin that goes from cafe to cafe, and the lights come on
-//   room    Sip & Swipe: a paper street behind the cafes
-//   journal My journal: a notebook with pictures standing up in it
-// Built as its own file (js/vendor/crema-pop.js) and fetched only when one is close to the screen.
+// The two paper pop-up books: the one on Home, where every page is a city, and the notebook on
+// My journal. Built with src/toys.js into js/vendor/crema-pop.js, fetched only when one is close.
 import {
   ACESFilmicToneMapping, AmbientLight, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry,
   DirectionalLight, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera,
@@ -37,11 +32,11 @@ function grains(g, w, h, n, dark = "60,38,26", light = "255,250,240") {
   }
 }
 
-// How wide and how high each scene is, and how far we look down on it
-const VIEW = { map: { w: 8.2, h: 3.0, y: 1.12, down: .27 }, street: { w: 7.3, h: 2.35, y: .98, down: .16 }, room: { w: 15.4, h: 3.35, y: 1.42, down: .1 }, journal: { w: 7.6, h: 4.3, y: .95, down: .46 } };
+// How wide and how high the notebook is, and how far we look down on it
+const VIEW = { journal: { w: 7.6, h: 4.3, y: .95, down: .46 } };
 
 export function open(el, { kind = "book", monument, far, roast, count, night = false, calm = false, onCity }) {
-  const paged = kind === "book", bound = paged || kind === "journal"; // it has pages; it is a book
+  const paged = kind === "book"; // its pages turn
   const gl = new WebGLRenderer({ canvas: el, antialias: true, alpha: true, powerPreference: "low-power" });
   let ratio = Math.min(2, devicePixelRatio || 1), slow = .016, frames = 0;
   gl.setPixelRatio(ratio);
@@ -71,8 +66,8 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
   const mesh = (geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; return m; };
 
   /* ---------- The book ---------- */
-  const cover = bound && mesh(new BoxGeometry(W * 2 + .34, .07, D + .3), paper(paged ? "#55352a" : "#8d4a4f"), 0, .0, 0);
-  if (bound) book.add(cover);
+  const cover = mesh(new BoxGeometry(W * 2 + .34, .07, D + .3), paper(paged ? "#55352a" : "#8d4a4f"), 0, .0, 0);
+  book.add(cover);
   function leaf(side, tone) {
     const s = new Shape(), n = 26;
     s.moveTo(0, .03);
@@ -84,13 +79,12 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     return mesh(g, paper(tone, { side: DoubleSide }));
   }
   const PAGE = "#f4e6cf";
-  if (bound) book.add(leaf(-1, PAGE), leaf(1, PAGE));
+  book.add(leaf(-1, PAGE), leaf(1, PAGE));
   // The edges of the pages underneath
-  if (bound) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) book.add(mesh(new BoxGeometry(.012, .014, D - .02), paper("#cdb594"), s * (W + .004), .065 + i * .045, 0, false));
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) book.add(mesh(new BoxGeometry(.012, .014, D - .02), paper("#cdb594"), s * (W + .004), .065 + i * .045, 0, false));
   const ribbon = mesh(new BoxGeometry(.16, .012, .8), paper(paged ? "#8d4a4f" : "#d9b46f"), .5, .045, D / 2 + .36);
   ribbon.rotation.y = .1;
-  if (bound) book.add(ribbon);
-  const ground = x => (bound ? lie(x) : 0);
+  book.add(ribbon);
 
   // The page that turns between two cities
   const turnGeo = new PlaneGeometry(W, D - .04, 28, 1); turnGeo.rotateX(FLAT); turnGeo.translate(W / 2, 0, 0);
@@ -180,26 +174,6 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     g.add(mesh(e, paper(tone)), mesh(new CylinderGeometry(r * .46, r * .46, .084, 24).rotateX(Math.PI / 2), paper("#fff6e6"), 0, r * 2.1, 0, false));
     return g;
   }
-  // A folded sheet with the streets of a town on it
-  function sheet(tone) {
-    const w = 8, d = 3.5, folds = 6, base = mix(tone, "#f6e6cd", .8), road = "#fffaf0", edge = mix(tone, "#e2c9a8", .55);
-    const print = canvas(1600, 700, (g, cw, ch) => {
-      g.fillStyle = base; g.fillRect(0, 0, cw, ch);
-      g.fillStyle = mix("#7d8f63", "#f6e6cd", .45); g.beginPath(); g.roundRect(1130, 90, 250, 190, 30); g.fill(); g.beginPath(); g.roundRect(180, 430, 210, 150, 26); g.fill();
-      const ways = (lw, color) => { g.strokeStyle = color; g.lineWidth = lw; g.lineCap = "round"; g.beginPath();
-        for (let i = -3; i < 15; i++) { g.moveTo(i * 130, -20); g.lineTo(i * 130 + 150, ch + 20); }
-        for (let i = 0; i < 7; i++) { g.moveTo(-20, 30 + i * 118); g.bezierCurveTo(500, 90 + i * 118, 1000, i * 118 - 40, cw + 20, 50 + i * 112); } g.stroke(); };
-      ways(21, edge); ways(15, road);
-      const main = (lw, c) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(-20, 560); g.bezierCurveTo(420, 430, 760, 620, 1120, 430); g.bezierCurveTo(1320, 330, 1500, 380, cw + 20, 300); g.stroke(); };
-      main(46, edge); main(36, "#f3d6a4");
-      grains(g, cw, ch, 50000);
-    });
-    const geo = new PlaneGeometry(w, d, folds, 1); geo.rotateX(FLAT);
-    const pos = geo.attributes.position; for (let i = 0; i < pos.count; i++) pos.setY(i, Math.round((pos.getX(i) + w / 2) / (w / folds)) % 2 ? .17 : .02);
-    const flat = geo.toNonIndexed(); flat.computeVertexNormals();
-    const g = new Group(); g.add(mesh(flat, new MeshStandardMaterial({ map: print, roughness: .95, side: DoubleSide })));
-    return g;
-  }
   // An instant photo of a landmark
   const photo = (city, css) => cut("photo" + city, 150, 170, css + `.bg{fill:${mix(roast(city), "#fbe6d2", .12)}}`, `<rect width="150" height="170" rx="4" fill="#fffaf0"/><rect class="bg" x="10" y="10" width="130" height="122"/><svg x="10" y="62" width="130" height="70" viewBox="40 0 220 140" preserveAspectRatio="xMidYMax slice">${monument(city)}</svg><path d="M36 150h78" stroke="#b3967a" stroke-width="3" stroke-linecap="round"/>`);
   function table(tone) {
@@ -248,9 +222,9 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     const dark = css.replace(/#[0-9a-f]{6}/g, "#000000").replace(".w{fill:#000000}", ".w{fill:#ffffff}");
     const ride = RIDE[city] || "auto", art = monument(city), palm = PALMS.includes(city), glass = [], pins = [];
     // when: how long after the page lands it starts to rise
-    const add = (o, when, x, z, hinge = 1) => { const f = new Group(); f.position.set(x, ground(x), z); o.position.set(0, 0, 0); f.add(o); g.add(f); parts.push({ f, when, hinge }); return o; };
+    const add = (o, when, x, z, hinge = 1) => { const f = new Group(); f.position.set(x, lie(x), z); o.position.set(0, 0, 0); f.add(o); g.add(f); parts.push({ f, when, hinge }); return o; };
     const shop = (x, z, when, size, ...look) => { const c = cafe(...look); c.scale.setScalar(size); glass.push(c.userData.glass); return add(c, when, x, z); };
-    const drop = (x, y, z, when, color, r) => { const p = pin(color, r), f = new Group(); f.position.set(x, ground(x) + y, z); f.add(p); g.add(f); pins.push({ f, p, when, x }); return f; };
+    const drop = (x, y, z, when, color, r) => { const p = pin(color, r), f = new Group(); f.position.set(x, lie(x) + y, z); f.add(p); g.add(f); pins.push({ f, p, when, x }); return f; };
     const bulb = new MeshStandardMaterial({ color: "#ffe2b0", emissive: "#ffb765", emissiveIntensity: .8 });
     const lights = (A, B, sag, n, posts) => { const wire = new Group(), pts = Array.from({ length: n }, (_, i) => { const t = i / (n - 1); return new Vector3().lerpVectors(A, B, t).setY(A.y + (B.y - A.y) * t - Math.sin(Math.PI * t) * sag); });
       wire.add(mesh(new TubeGeometry(new CatmullRomCurve3(pts), n * 2, .007, 5), paper("#4b2f25")));
@@ -259,25 +233,6 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     const end = more => { g.userData = { parts, pins, glass, bulb, ...more }; return g; };
     const green = "#5d7350", mocha = "#7a5240", rose = "#a2525a", sand = "#b98a5c";
 
-    if (kind === "street") {
-      // Five different cafes, and one pin that visits them all
-      const row = [[-2.75, "Cafe", "flat", rose], [-1.38, "Bakery", "gable", sand], [0, "Roastery", "terrace", green], [1.38, "Chai", "gable", mocha], [2.75, "Coffee", "flat", "#8a6a86"]];
-      row.forEach(([x, sign, top, color], i) => shop(x, 0, .1 + i * .13, .98, color, sign, top));
-      [-2.08, -.69, .69, 2.08].forEach((x, i) => add(tree(.62 + (i % 2) * .16, i % 2 ? "#7d8f63" : "#a9b48a"), .5 + i * .1, x, .2));
-      const visit = drop(0, 1.6, .1, .9, "#d9b46f", .2);
-      return end({ visit, stops: row.map(x => x[0]) });
-    }
-    if (kind === "room") {
-      const back = await cut("far" + city, 300, 130, `path{fill:${mix(tone, "#f3dcc4", .5)}}`, far(city));
-      for (const x of [-5.3, 5.3]) add(stand(back, 5.4, 2.3, 0, { sheets: 2 }), .05, x, -1.1);
-      shop(-6.2, 0, .3, 1.3, rose, "Cafe", "flat"); shop(6.15, 0, .4, 1.3, green, "Roastery", "gable");
-      shop(-4.5, -.35, .45, 1.1, sand, "Bakery", "gable"); shop(4.45, -.35, .5, 1.1, mocha, "Chai", "terrace");
-      for (const [x, h] of [[-7.25, 1.3], [-5.25, .95], [5.2, 1], [7.2, 1.35], [-3.5, 1.1], [3.5, 1.1]]) add(tree(h, leafy, palm), .6 + h * .1, x, .25);
-      add(table(tone), .9, -5.35, .7); add(table(green), .95, 5.3, .7);
-      add(lights(new Vector3(-7.4, 2.62, .3), new Vector3(7.4, 2.62, .3), .42, 41, [new Vector3(-7.4, 2.62, .3), new Vector3(7.4, 2.62, .3)]), .7, 0, 0);
-      drop(-6.2, 1.75, .2, 1, "#d9b46f", .2); drop(4.45, 1.9, 0, 1.2, rose, .2);
-      return end({});
-    }
     if (kind === "journal") {
       const near = [city, "Mumbai", "Delhi", "Jaipur", "Kolkata"].filter((c, i, a) => a.indexOf(c) === i).slice(0, 3), shots = await Promise.all(near.map(c => { const t = roast(c), m = n => mix(t, "#fbe6d2", n); return photo(c, `.a{fill:${m(.8)}}.b{fill:${m(.62)}}.c{fill:${m(.4)}}.d{fill:${mix(t, "#1c1310", .4)}}.w{fill:#ffdca6}.l,.k{fill:none;stroke:${m(.8)};stroke-width:.7}.beam{fill:none;stroke:${m(.62)}}.leaf{fill:#8b9a7c}.trunk{fill:${m(.4)}}.water{fill:${m(.2)}}`); }));
       const at = [[-2.15, -1.0, .2, .22], [-.05, -1.35, .05, 0], [2.1, -1.0, .3, -.22]];
@@ -299,14 +254,6 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     ]);
     const rider = new Group(); rider.add(stand(car, 1.06, .56, 0, { sheets: 5 }));
     rider.children[0].position.y = .02;
-    if (kind === "map") {
-      const s = add(sheet(tone), 0, 0, 0); parts[0].sheet = true;
-      const land = add(stand(main, 4.9, 2.29, 0, { lit }), .3, .1, -.75);
-      shop(-2.75, .2, .55, .8, green, "Cafe", "flat"); shop(2.85, .1, .65, .8, sand, "Bakery", "gable"); shop(-1.25, .75, .75, .66, mocha, "Chai", "gable"); shop(1.45, .75, .8, .66, rose, "Coffee", "terrace");
-      for (const [x, z, h] of [[-3.55, -.3, 1], [3.6, -.35, 1.05], [-2, -.1, .7], [2.1, -.2, .72]]) add(tree(h, leafy, palm), .6, x, z);
-      drop(-2.75, 1.2, .2, .95, "#d9b46f", .19); drop(2.85, 1.3, .1, 1.1, "#d9b46f", .19); drop(-1.25, 1.1, .75, 1.2, "#d9b46f", .16); drop(1.45, 1.05, .75, 1.3, "#d9b46f", .16);
-      return end({ land, road: add(rider, 1.0, 0, 1.35) });
-    }
     const disc = new Group(); disc.add(mesh(new CylinderGeometry(1.12, 1.12, .03, 64).rotateX(Math.PI / 2), paper("#fbf1df"), 0, 1.5, 0), mesh(new CylinderGeometry(.98, .98, .035, 64).rotateX(Math.PI / 2), paper(mix(tone, "#f2cfa4", .72)), 0, 1.5, .012));
     add(disc, .0, 1.15, -1.85);
     add(stand(back, 6.3, 2.5, 0, { sheets: 2 }), .1, 0, -1.5);
@@ -336,10 +283,9 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
   const UP = 2.3, DOWN = .55, TURN = .95;
   // p goes from 0 (folded flat) to UP (everything standing)
   function rise(g, s, down) {
-    for (const { f, when, sheet } of g.userData.parts) {
+    for (const { f, when } of g.userData.parts) {
       const x = down ? 1 - smooth(s / DOWN - when * .25) : spring((s - when) / 1.15);
       f.visible = x > .02;
-      if (sheet) { f.scale.set(Math.max(.02, Math.min(1, .15 + x * .85)), 1, 1); continue; } // a map unfolds sideways
       f.rotation.x = FLAT * (1 - x);
       f.scale.set(1, Math.max(.02, x > 1 ? 1 : .35 + .65 * x), 1);
     }
@@ -351,7 +297,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     sky.intensity = 1.5 - k * .95; all.intensity = .3 - k * .1; sun.intensity = 3.4 - k * 2.5;
     sun.color.set("#ffe2bd").lerp(new Color("#a9a4c9"), k);
     glow.intensity = (.8 + k * 7) * (stage === "turn" ? 0 : stage === "down" ? clamp(1 - t / .3) : stage === "up" ? clamp(t - .6) : 1);
-    if (now) { const u = now.userData; u.glass.forEach((m, i) => { m.emissiveIntensity = .35 + k * 1.5 + (u.at === i ? 1.5 : 0); }); u.bulb.emissiveIntensity = .9 + k * 2.4; if (u.land) u.land.userData.lit.emissiveIntensity = k * 1.5; }
+    if (now) { const u = now.userData; u.glass.forEach(m => { m.emissiveIntensity = .35 + k * 1.5; }); u.bulb.emissiveIntensity = .9 + k * 2.4; if (u.land) u.land.userData.lit.emissiveIntensity = k * 1.5; }
   }
   function view() {
     const w = el.clientWidth, h = el.clientHeight;
@@ -372,7 +318,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     const g = await city(c).catch(() => null);
     if (off || want !== c || !g) return;
     book.add(g);
-    if (still) { if (now && now !== g) now.visible = false; now = g; g.visible = true; rise(g, 9); if (g.userData.road) g.userData.road.position.set(1.7, ground(1.7) - ground(0), 0); if (g.userData.visit) { g.userData.visit.position.x = 0; g.userData.at = 2; } light(); draw(); return onCity && onCity(c); }
+    if (still) { if (now && now !== g) now.visible = false; now = g; g.visible = true; rise(g, 9); if (g.userData.road) g.userData.road.position.set(1.7, lie(1.7) - lie(0), 0); light(); draw(); return onCity && onCity(c); }
     next = g; g.visible = now === g;
     if (!now) { now = g; next = null; g.visible = true; stage = "up"; t = 0; onCity && onCity(c); }
     else if (stage !== "down" && stage !== "turn") { stage = "down"; t = 0; }
@@ -397,26 +343,19 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     if (now) {
       const u = now.userData;
       if (u.road) {
-        const x = ((time * .42) % 8.4) - 4.2, edge = clamp(((bound ? 3.15 : 3.7) - Math.abs(x)) * 3);
-        u.road.position.x = x; u.road.position.y = ground(x) - ground(0) + Math.abs(Math.sin(time * 9)) * .012;
+        const x = ((time * .42) % 8.4) - 4.2, edge = clamp((3.15 - Math.abs(x)) * 3);
+        u.road.position.x = x; u.road.position.y = lie(x) - lie(0) + Math.abs(Math.sin(time * 9)) * .012;
         u.road.scale.setScalar(Math.max(.001, edge)); u.road.visible = edge > .01;
       }
-      if (stage !== "down") u.pins.forEach(({ p, f }, i) => { if (f !== u.visit) { p.rotation.y = Math.sin(time * 1.1 + i * 1.7) * .5; if (!stage) p.position.y = Math.max(0, Math.sin(time * 1.6 + i * 1.3)) * .07; } });
-      // From door to door, there and back again
-      if (u.visit && t > 1.4) {
-        const n = u.stops.length - 1, k = (time * .62) % (n * 2), i = Math.floor(k), f = smooth(clamp((k - i - .45) / .55)), stop = j => u.stops[j <= n ? j : n * 2 - j];
-        u.visit.position.x = stop(i) + (stop(i + 1) - stop(i)) * f; u.visit.position.y = 1.6 + Math.sin(f * Math.PI) * .42; u.visit.rotation.y = f * Math.PI * 2;
-        u.at = f < .25 ? (i <= n ? i : n * 2 - i) : f > .8 ? (i + 1 <= n ? i + 1 : n * 2 - i - 1) : -1;
-      }
+      if (stage !== "down") u.pins.forEach(({ p, f }, i) => { { p.rotation.y = Math.sin(time * 1.1 + i * 1.7) * .5; if (!stage) p.position.y = Math.max(0, Math.sin(time * 1.6 + i * 1.3)) * .07; } });
     }
     dark += (toDark - dark) * Math.min(1, dt * 2.2);
     light();
     lean.x += (aim.x - lean.x) * Math.min(1, dt * 3.4); lean.y += (aim.y - lean.y) * Math.min(1, dt * 3.4);
     if (!drag) twist += -twist * Math.min(1, dt * 2.6);
-    const calmly = bound ? 1 : kind === "room" ? .25 : .7;
-    book.rotation.y = (bound ? -.1 : 0) + Math.sin(time * .5) * .05 * calmly + lean.x * .3 * calmly + twist;
+    book.rotation.y = -.1 + Math.sin(time * .5) * .05 + lean.x * .3 + twist;
     book.rotation.x = lean.y * .08;
-    book.position.y = bound ? Math.sin(time * .9) * .025 : 0;
+    book.position.y = Math.sin(time * .9) * .025;
   }
   const draw = () => { gl.render(scene, cam); };
   function run(ms) {
@@ -429,7 +368,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     draw();
     requestAnimationFrame(run);
   }
-  function wake() { if (still) { book.rotation.y = bound ? -.12 : 0; light(); return draw(); } if (!busy && seen && !off) { busy = true; last = performance.now(); requestAnimationFrame(run); } }
+  function wake() { if (still) { book.rotation.y = -.12; light(); return draw(); } if (!busy && seen && !off) { busy = true; last = performance.now(); requestAnimationFrame(run); } }
   const box = el.parentElement;
   const on = (who, type, f, o) => { who.addEventListener(type, f, o); undo.push(() => who.removeEventListener(type, f, o)); }, undo = [];
   on(box, "pointermove", e => { const r = box.getBoundingClientRect(); if (drag) { twist = clamp(drag.twist + (e.clientX - drag.x) / 190, -1.1, 1.1); drag.moved ||= Math.abs(e.clientX - drag.x) > 6; } else if (e.pointerType === "mouse") aim = { x: (e.clientX - r.left) / r.width * 2 - 1, y: (e.clientY - r.top) / r.height * 2 - 1 }; });
