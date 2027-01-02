@@ -273,6 +273,9 @@
 .see-ring .in { display: contents; }
 .mood-tray { background: color-mix(in srgb, var(--tone) 20%, var(--cream)); }
 
+/* Crema is the friend, so its name is the biggest word */
+.friend .meet { display: block; line-height: 1.05; margin-bottom: 4px; }
+.friend .meet b { font-size: 1.7em; font-weight: inherit; }
 .friend p { max-width: 62ch; margin-inline: auto; text-wrap: balance; }
 .wavy { position: relative; white-space: nowrap; }
 .wavy::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 9px; background: var(--mark); -webkit-mask: var(--zigzag) center / 100% 100% no-repeat; mask: var(--zigzag) center / 100% 100% no-repeat; }
@@ -381,7 +384,7 @@
 
 /* ---------- Feedback, suggest a cafe ---------- */
 .say-head.plate { background: #dcc5a2; color: #33231b; }
-.say-head .toy { position: absolute; z-index: 0; inset: 0; cursor: pointer; }
+.say-head .toy { position: absolute; z-index: 0; inset: 0; }
 .say-head.plate > div:not(.toy) { max-width: 46%; }
 .say-head.plate h1 { font-size: clamp(34px, 4vw, 52px); line-height: 1.08; text-wrap: balance; }
 .say-head.plate p { font: 500 clamp(17px, 1.5vw, 20px)/1.4 var(--display); }

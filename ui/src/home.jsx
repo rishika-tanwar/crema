@@ -119,8 +119,8 @@ function Find() {
   );
 }
 const Friend = memo(() => (
-  <div className="section-head friend"><h2>You have a <span className="wavy">friend in every city</span></h2>
-    <p>The kind who knows which cafe is worth the walk, what to order once you’re there, and who’s still open.</p></div>
+  <div className="section-head friend"><h2><span className="meet">Meet <b>Crema</b>,</span> your <span className="wavy">friend in every city</span></h2>
+    <p>Crema knows which cafe is worth the walk, what to order once you’re there, and who’s still open.</p></div>
 ));
 
 /* ---------- 4. Brew Pass (demo) ---------- */
