@@ -400,7 +400,7 @@ function toggleSound(e) {
   hideJazz();
   var on = !ambience.isOn();
   setCafeSound(on);
-  store.set("soundOn", on);
+  store.set("jazzOn", on);
   toast(on ? "Jazz on. Tap the speaker any time to stop it." : "Jazz off");
 }
 
@@ -424,7 +424,7 @@ function tryJazz() {
   if (ambience.isOn()) return stopWaiting();
   ambience.allowed();
   setTimeout(function () {
-    if (quiet || ambience.isOn() || store.get("soundOn", true) === false || document.hidden || !ambience.allowed()) return;
+    if (quiet || ambience.isOn() || store.get("jazzOn", true) === false || document.hidden || !ambience.allowed()) return;
     stopWaiting();
     setCafeSound(true, 0.5);
     showJazz();
@@ -443,7 +443,7 @@ function showJazz() {
   p.hidden = false;
   void p.offsetWidth;
   p.classList.add("show");
-  jazzTimer = setTimeout(hideJazz, 12000);
+  jazzTimer = setTimeout(hideJazz, 20000);
 }
 function hideJazz() {
   var p = $("#jazz");
@@ -454,12 +454,15 @@ function hideJazz() {
   }, 400);
 }
 function startJazz() {
-  if (store.get("soundOn", true) === false || ambience.isOn()) return;
+  if (ambience.isOn()) return;
   stopWaiting();
-  STARTS.forEach(function (n) {
-    document.addEventListener(n, firstTouch, true);
-  });
-  tryJazz();
+  // Someone who stopped it before still sees the small line, but only a tap on it brings the music back
+  if (store.get("jazzOn", true) !== false) {
+    STARTS.forEach(function (n) {
+      document.addEventListener(n, firstTouch, true);
+    });
+    tryJazz();
+  }
   setTimeout(function () {
     if (!ambience.isOn()) showJazz();
   }, 400);
@@ -471,9 +474,16 @@ function bindSound() {
   };
   $("#jazzStop").onclick = function () {
     // The tap that starts it must not stop it again, even if the words changed under the finger
-    if (play || $("#jazz").classList.contains("waiting")) return (play = false);
+    if (play || $("#jazz").classList.contains("waiting")) {
+      play = false;
+      if (ambience.isOn()) return;
+      stopWaiting();
+      setCafeSound(true, 0.5);
+      store.set("jazzOn", true);
+      return showJazz();
+    }
     setCafeSound(false);
-    store.set("soundOn", false);
+    store.set("jazzOn", false);
     hideJazz();
     toast("Jazz off. Tap the speaker to bring it back.");
   };
