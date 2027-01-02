@@ -97,7 +97,7 @@ function Find() {
   const city = lastCity(), found = fits(city, mood).slice(0, 4);
   return (
     <div className="find-card">
-      <div className="find-head"><h2 id="findTitle">Where are you looking?</h2><p>Pick a place and a vibe. We’ll do the hunting.</p></div>
+      <div className="find-head"><h2 id="findTitle">Where are you looking?</h2><p>Pick a place that matches your vibe. We’ll do the hunting.</p></div>
       <Sentence mood={mood} setMood={setMood} />
       {found.length ? <CafeTiles key={city + mood} list={found} deal more={found.length < 4 && <button type="button" className="tile deal-more" style={{ gridColumn: "span " + (4 - found.length) }} onClick={() => goExplore(city, "all")}><b>That’s all for {SAY[mood]} in {city}.</b><span>See every cafe in {city} <Arrow /></span></button>} /> : <p className="find-none">Nothing like that in {city} yet. Try another mood.</p>}
       <div className="find-or">
