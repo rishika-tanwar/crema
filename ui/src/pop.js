@@ -174,12 +174,49 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     g.userData.glass = glass;
     return g;
   }
+  // A little coffee bar shaped like a takeaway cup
+  function cupBar(tone, sign) {
+    const g = new Group(), ink = mix(tone, "#2b1d16", .45), frame = paper(ink), H = 1.16, at = y => .4 + .15 * y / H;
+    const glass = new MeshStandardMaterial({ color: "#ffd9a0", emissive: "#ffa64d", emissiveIntensity: .35, roughness: .5 });
+    const ring = (y, h, out, mat) => mesh(new CylinderGeometry(at(y + h) + out, at(y) + out, h, 48), mat, 0, y + h / 2, 0);
+    const band = canvas(2048, 200, (c, w, h) => { c.fillStyle = ink; c.fillRect(0, 0, w, h); c.fillStyle = "#fbf1df"; c.font = '400 138px "DM Serif Display", serif'; c.textAlign = "center"; c.fillText(sign, w / 2, 146); grains(c, w, h, 9000); });
+    band.wrapS = RepeatWrapping; band.offset.x = .5; // the word faces us
+    g.add(ring(0, H, 0, paper("#f8ead4")), ring(.67, .3, .016, new MeshStandardMaterial({ map: band, roughness: .95 })));
+    g.add(mesh(new CylinderGeometry(.605, .605, .07, 48), paper("#6b4333"), 0, H + .035, 0), mesh(new CylinderGeometry(.5, .56, .12, 48), paper("#6b4333"), 0, H + .13, 0), mesh(new CylinderGeometry(.05, .05, .02, 16), frame, 0, H + .195, .33, false));
+    g.add(mesh(new BoxGeometry(.25, .5, .1), frame, .17, .25, .36), mesh(new BoxGeometry(.17, .3, .1), glass, .17, .31, .367, false), mesh(new BoxGeometry(.31, .3, .1), frame, -.15, .33, .368), mesh(new BoxGeometry(.25, .24, .1), glass, -.15, .33, .376, false));
+    const shade = mesh(new PlaneGeometry(.84, .24), new MeshStandardMaterial({ map: stripes("#fbf1df", tone), alphaTest: .5, side: DoubleSide, roughness: .95 }), 0, .585, .5);
+    shade.rotation.x = -.95; g.add(shade);
+    g.userData.glass = glass;
+    return g;
+  }
+  // Steam, cut out of thin paper
+  function steam(size = 1) {
+    const g = new Group();
+    [[-.15, .5, 0], [.03, .68, .5], [.2, .46, 1]].forEach(([x, h, k]) => {
+      const pts = Array.from({ length: 13 }, (_, i) => new Vector3(Math.sin(i / 12 * 6.3 + k) * .05, i / 12 * h, 0));
+      g.add(mesh(new TubeGeometry(new CatmullRomCurve3(pts), 24, .021, 6).scale(1, 1, .5), new MeshStandardMaterial({ color: "#fff6e6", roughness: 1, transparent: true, opacity: .8 }), x, 0, 0, false));
+    });
+    g.scale.setScalar(size);
+    return g;
+  }
+  // A latte seen from above: what rises behind the landmark
+  const latte = canvas(700, 700, (c, w) => {
+    const q = w / 2, blob = (r, col) => { c.fillStyle = col; c.beginPath(); c.arc(q, q, r, 0, 7); c.fill(); };
+    blob(q, "#5e4032"); blob(q * .93, "#7d5a47"); blob(q * .86, "#6d4c3b");
+    c.translate(q * 1.16, q * .84); c.rotate(.2);
+    const heart = (k, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, 190 * k); c.bezierCurveTo(-250 * k, 20 * k, -190 * k, -190 * k, -70 * k, -170 * k); c.bezierCurveTo(-25 * k, -160 * k, 0, -125 * k, 0, -100 * k); c.bezierCurveTo(0, -125 * k, 25 * k, -160 * k, 70 * k, -170 * k); c.bezierCurveTo(190 * k, -190 * k, 250 * k, 20 * k, 0, 190 * k); c.fill(); };
+    heart(1.16, "#f6e6cb"); heart(.86, "#8a6450"); heart(.66, "#f6e6cb"); heart(.36, "#8a6450"); heart(.2, "#f6e6cb");
+    c.resetTransform(); grains(c, w, w, 30000);
+  });
   // A map pin cut out of thick paper
   function pin(tone, r = .2) {
     const g = new Group(), s = new Shape(), a = .62;
     s.moveTo(0, 0); s.quadraticCurveTo(r * .35, r * 1.1, r * Math.cos(a * .2), r * 1.75); s.absarc(0, r * 2.1, r, -.36, Math.PI + .36, false); s.quadraticCurveTo(-r * .35, r * 1.1, 0, 0);
     const e = new ExtrudeGeometry(s, { depth: .07, bevelEnabled: false, curveSegments: 20 }); e.translate(0, 0, -.035);
-    g.add(mesh(e, paper(tone)), mesh(new CylinderGeometry(r * .46, r * .46, .084, 24).rotateX(Math.PI / 2), paper("#fff6e6"), 0, r * 2.1, 0, false));
+    g.add(mesh(e, paper(tone)), mesh(new CylinderGeometry(r * .62, r * .62, .084, 24).rotateX(Math.PI / 2), paper("#fff6e6"), 0, r * 2.1, 0, false));
+    // ...with a coffee bean in the middle
+    const bean = mesh(new SphereGeometry(r * .44, 20, 14).scale(.72, 1, .5), paper("#5a3424"), 0, r * 2.1, .045, false), slit = [0, 1, 2, 3, 4].map(i => new Vector3(Math.sin(i / 4 * Math.PI * 2) * r * .07, (i / 4 - .5) * r * .8, r * .225 - Math.abs(i / 4 - .5) * r * .2));
+    bean.rotation.z = -.5; bean.add(mesh(new TubeGeometry(new CatmullRomCurve3(slit), 12, r * .045, 6), paper("#f0d9b8"), 0, 0, 0, false)); g.add(bean);
     return g;
   }
   // An instant photo of a landmark
@@ -262,17 +299,23 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     ]);
     const rider = new Group(); rider.add(stand(car, 1.06, .56, 0, { sheets: 5 }));
     rider.children[0].position.y = .02;
-    const disc = new Group(); disc.add(mesh(new CylinderGeometry(1.12, 1.12, .03, 64).rotateX(Math.PI / 2), paper("#fbf1df"), 0, 1.5, 0), mesh(new CylinderGeometry(.98, .98, .035, 64).rotateX(Math.PI / 2), paper(mix(tone, "#f2cfa4", .72)), 0, 1.5, .012));
+    const disc = new Group(); disc.add(mesh(new CylinderGeometry(1.12, 1.12, .03, 64).rotateX(Math.PI / 2), paper("#fbf1df"), 0, 1.5, 0), mesh(new CircleGeometry(.96, 64), new MeshStandardMaterial({ map: latte, roughness: .95 }), 0, 1.5, .03, false));
+    const ear = new Shape(); ear.absarc(0, 0, .36, 0, Math.PI * 2, false); const gap = new Shape(); gap.absarc(0, 0, .21, 0, Math.PI * 2, true); ear.holes.push(gap);
+    disc.add(mesh(new ExtrudeGeometry(ear, { depth: .03, bevelEnabled: false, curveSegments: 32 }), paper("#fbf1df"), 1.3, 1.24, -.02));
     add(disc, .0, 1.15, -1.85);
     add(stand(back, 6.3, 2.5, 0, { sheets: 2 }), .1, 0, -1.5);
     const land = add(stand(main, 5.5, 2.57, 0, { lit }), .24, 0, -.78);
     add(tree(1.15, leafy, palm), .46, -3.05, -.25); add(tree(1.25, leafy, palm), .5, 3.05, -.25); add(tree(.72, leafy, palm), .6, -1.5, .1); add(tree(.72, leafy, palm), .6, 1.55, .1);
     // Crema isn't a cafe: it's the many small ones, each with its own pin
-    shop(-2.3, .42, .6, .98, green, "Cafe", "flat"); shop(-.72, .62, .72, .86, sand, "Bakery", "gable"); shop(.78, .62, .82, .86, mocha, "Roastery", "terrace"); shop(2.32, .42, .92, .98, tone, "Chai", "gable");
-    drop(-2.3, 1.38, .42, 1.05, "#d9b46f", .19); drop(-.72, 1.28, .62, 1.18, rose, .17); drop(.78, 1.3, .62, 1.3, "#d9b46f", .17); drop(2.32, 1.5, .42, 1.42, rose, .19);
+    const bar = cupBar(green, "Coffee"); glass.push(bar.userData.glass); add(bar, .6, -2.3, .42);
+    const puffs = new Group(); puffs.add(steam(.92)); puffs.position.set(-2.3, lie(2.3) + 1.4, .42); g.add(puffs); pins.push({ f: puffs, p: puffs.children[0], when: 1.3, x: -2.3, steam: true });
+    shop(-.72, .62, .72, .86, sand, "Bakery", "gable"); shop(.78, .62, .82, .86, mocha, "Roastery", "terrace"); shop(2.32, .42, .92, .98, tone, "Chai", "gable");
+    drop(-.72, 1.28, .62, 1.18, rose, .17); drop(.78, 1.3, .62, 1.3, "#d9b46f", .17); drop(2.32, 1.5, .42, 1.42, rose, .19);
     const road = add(rider, 1.0, 0, 1.3);
     // The name, printed on the page
     const words = canvas(1400, 260, (x, w, h) => {
+      // Someone put their cup down here
+      for (const [r, wide, a, from, to] of [[92, 8, .26, .2, 6.1], [84, 3, .2, 2.4, 8.3], [98, 2.5, .24, 3.6, 9.2]]) { x.strokeStyle = `rgba(122,74,44,${a})`; x.lineWidth = wide; x.beginPath(); x.arc(930, 122, r, from, to); x.stroke(); }
       x.fillStyle = mix(tone, "#2b1d16", .45); x.textBaseline = "alphabetic";
       x.font = '400 168px "DM Serif Display", "Playfair Display", serif'; x.fillText(city, 20, 176);
       const n = count(city), wide = x.measureText(city).width;
@@ -355,7 +398,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
         u.road.position.x = x; u.road.position.y = lie(x) - lie(0) + Math.abs(Math.sin(time * 9)) * .012;
         u.road.scale.setScalar(Math.max(.001, edge)); u.road.visible = edge > .01;
       }
-      if (stage !== "down") u.pins.forEach(({ p, f }, i) => { { p.rotation.y = Math.sin(time * 1.1 + i * 1.7) * .5; if (!stage) p.position.y = Math.max(0, Math.sin(time * 1.6 + i * 1.3)) * .07; } });
+      if (stage !== "down") u.pins.forEach(({ p, f, steam }, i) => { if (steam) p.children.forEach((c, k) => { c.rotation.z = Math.sin(time * 1.3 + k * 1.9) * .09; c.scale.y = 1 + Math.sin(time * 1.1 + k * 2.3) * .1; c.material.opacity = .62 + Math.sin(time * 1.5 + k * 2) * .22; }); else { p.rotation.y = Math.sin(time * 1.1 + i * 1.7) * .5; if (!stage) p.position.y = Math.max(0, Math.sin(time * 1.6 + i * 1.3)) * .07; } });
     }
     dark += (toDark - dark) * Math.min(1, dt * 2.2);
     light();
