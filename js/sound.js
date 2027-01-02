@@ -404,9 +404,9 @@ function toggleSound(e) {
   toast(on ? "Jazz on. Tap the speaker any time to stop it." : "Jazz off");
 }
 
-/* The jazz ("Slow Pour", played by the code above) starts by itself when the site opens, unless this
+/* The jazz starts by itself when the site opens, unless this
    person stopped it before. Some browsers stay silent until the first click, tap or key. Then the
-   pop-up asks for that tap, and wherever it lands the music starts. */
+   pop-up invites that tap, and wherever it lands the music starts. */
 var STARTS = ["pointerdown", "pointerup", "click", "touchend", "keydown"],
   quiet = false,
   jazzTimer;
@@ -437,9 +437,9 @@ function showJazz() {
     on = ambience.isOn(),
     b = $("#soundBtn").getBoundingClientRect();
   p.classList.toggle("waiting", !on);
-  $("#jazzLine").textContent = on ? "Soft cafe jazz, now playing" : "Soft cafe jazz. Tap anywhere to hear it";
-  $("#jazzStop").textContent = on ? "Stop" : "Play";
-  p.style.right = b.width ? Math.max(12, innerWidth - b.right - 60) + "px" : "";
+  $("#jazzLine").textContent = on ? "Soft jazz is playing. Tap here to stop" : "Soft jazz and a busy espresso machine";
+  p.classList.toggle("points", !!b.width); // on a phone the speaker is inside the menu
+  p.style.right = b.width ? innerWidth - b.right - 10 + "px" : "";
   p.hidden = false;
   void p.offsetWidth;
   p.classList.add("show");
@@ -470,7 +470,7 @@ function bindSound() {
     play = $("#jazz").classList.contains("waiting");
   };
   $("#jazzStop").onclick = function () {
-    // "Play": the tap itself has started it, even if the word changed under the finger
+    // The tap that starts it must not stop it again, even if the words changed under the finger
     if (play || $("#jazz").classList.contains("waiting")) return (play = false);
     setCafeSound(false);
     store.set("soundOn", false);

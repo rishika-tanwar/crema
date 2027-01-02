@@ -50,12 +50,8 @@ export const TopBar = memo(({ page }) => (
       </button>
     </header>
     <div className="jazz" id="jazz" role="status" hidden>
-      <span className="jazz-bars" aria-hidden="true"><i /><i /><i /><i /></span>
-      <span className="jazz-text"><b>Slow Pour</b><small id="jazzLine">Soft cafe jazz, now playing</small></span>
-      <button type="button" className="jazz-stop" id="jazzStop">Stop</button>
-      <button type="button" className="jazz-x" id="jazzKeep" aria-label="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
-      </button>
+      <button type="button" className="jazz-go" id="jazzStop"><b>Dive into the café world</b><small id="jazzLine">Soft jazz and a busy espresso machine</small></button>
+      <button type="button" className="jazz-x" id="jazzKeep" aria-label="Close">×</button>
     </div>
     </>
 ));
