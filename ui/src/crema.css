@@ -282,13 +282,6 @@
 .purpose h2 span { display: block; }
 .purpose p { margin: 0; font: 600 clamp(20px, 1.9vw, 25px)/1.35 "Playfair Display", serif; color: var(--ink); text-wrap: balance; }
 .purpose-a { grid-area: a; justify-self: end; text-align: right; }
-.ps-cities { display: grid; grid-template-columns: repeat(2, auto); justify-content: end; gap: 9px; margin-top: 16px; }
-.ps-cities button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--ink); font: 600 15px Inter, sans-serif; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
-.ps-cities button:hover { border-color: #8a6a55; }
-.ps-cities button[aria-pressed=true] { border-color: #6b4637; background: #6b4637; color: #fff8ee; }
-.ps-moods { display: flex; flex-wrap: wrap; margin-top: 9px; }
-.ps-moods button { padding: 0 13px; }
-.ps-cities svg { width: 17px; height: 17px; }
 .purpose-b { grid-area: b; }
 .purpose-b button { margin-top: 18px; font-size: 16px; font-weight: 600; }
 .ps-phone { --edge: #6b4637; grid-area: phone; height: 350px; margin-bottom: -26px; padding: 0 13px; border: 9px solid #2b1d16; border-bottom: 0; border-radius: 40px 40px 0 0; background: #eee2d1; color: #2b1d16; transform-style: preserve-3d; transform: perspective(1100px) rotateX(9deg) rotateY(-17deg); will-change: transform; box-shadow: 4px 1px 0 var(--edge), 7px 3px 0 var(--edge); }
@@ -317,8 +310,6 @@
 @media (max-width: 860px) {
   .purpose { grid-template: "say" auto "b" auto "a" auto "phone" auto / minmax(0, 1fr); justify-items: center; gap: 10px; padding: 28px 20px 0; text-align: center; }
   .purpose-a { justify-self: center; text-align: center; }
-  .ps-cities { justify-content: center; margin-top: 12px; }
-  .ps-moods { margin-top: 9px; }
   .purpose p { font: 400 17px/1.45 Inter, sans-serif; }
   .purpose-b button { margin: 14px 0 16px; }
   .ps-phone { width: 290px; margin-top: 14px; }

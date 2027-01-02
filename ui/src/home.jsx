@@ -126,7 +126,7 @@ const SHOWN = {
   Mumbai: { romantic: "mb-suzette", work: "mb-pantry", dessert: "mb-kgc" },
   Goa: { romantic: "go-thalassa", work: "go-artjuna", dessert: "go-baba" }
 };
-const CITIES = Object.keys(SHOWN), FEEL = { romantic: "Cozy date", work: "Work", dessert: "Sweet tooth" }, FEELS = Object.keys(FEEL);
+const CITIES = Object.keys(SHOWN), FEELS = ["romantic", "work", "dessert"];
 const Screen = memo(({ id, mood }) => {
   const c = cafeById(id), open = openStatus(c);
   return (
@@ -140,23 +140,23 @@ const Screen = memo(({ id, mood }) => {
   );
 });
 function Purpose({ ready }) {
-  const ref = useRef(), phone = useRef(), [seen, setSeen] = useState(false), [pick, setPick] = useState({ city: "Jaipur", mood: "romantic" }), [hold, setHold] = useState(false), [picked, setPicked] = useState(false);
+  const ref = useRef(), phone = useRef(), [seen, setSeen] = useState(false), [pick, setPick] = useState({ city: "Jaipur", mood: "romantic" }), [hold, setHold] = useState(false);
   useEffect(() => {
     if (!ready) return;
     const eye = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: .4 });
     eye.observe(ref.current);
     return () => eye.disconnect();
   }, [ready]);
-  // Fetch every photo once, so a tap never waits for one
+  // Fetch every photo once, so the next cafe never waits for one
   useEffect(() => {
     if (seen) for (const city of CITIES) for (const m of FEELS) { const src = /src="([^"]+)"/.exec(photoHtml(cafeById(SHOWN[city][m]), 520, 260)); if (src) new Image().src = src[1].replace(/&amp;/g, "&"); }
   }, [seen]);
-  // The next city comes up by itself, until you pick one
+  // The next city comes up by itself, and waits while you point at the phone
   useEffect(() => {
-    if (!seen || hold || picked || calm()) return;
+    if (!seen || hold || calm()) return;
     const t = setTimeout(() => setPick(({ city, mood }) => ({ city: CITIES[(CITIES.indexOf(city) + 1) % CITIES.length], mood: FEELS[(FEELS.indexOf(mood) + 1) % FEELS.length] })), 3600);
     return () => clearTimeout(t);
-  }, [seen, hold, picked, pick]);
+  }, [seen, hold, pick]);
   // The phone leans towards the pointer: one small move per frame, on the phone alone
   useEffect(() => {
     const box = ref.current, el = phone.current;
@@ -176,26 +176,17 @@ function Purpose({ ready }) {
     box.addEventListener("pointermove", move, { passive: true }); box.addEventListener("pointerleave", rest); addEventListener("scroll", scroll, { passive: true });
     return () => { cancelAnimationFrame(raf); box.removeEventListener("pointermove", move); box.removeEventListener("pointerleave", rest); removeEventListener("scroll", scroll); };
   }, [seen]);
-  const choose = next => { setPicked(true); setPick(p => ({ ...p, ...next })); };
   return (
     <div className="purpose" ref={ref}>
       <h2>Whichever city you’re in, <span>Crema finds you a good cafe.</span></h2>
-      <div className="purpose-a">
-        <p>Pick your city, match your mood.</p>
-        <div className="ps-cities" role="group" aria-label="City">
-          {ready && CITIES.map(c => <button type="button" key={c} aria-pressed={c === pick.city} onClick={() => choose({ city: c })}><Li name="map" />{c}</button>)}
-        </div>
-        <div className="ps-cities ps-moods" role="group" aria-label="Mood">
-          {FEELS.map(m => <button type="button" key={m} aria-pressed={m === pick.mood} onClick={() => choose({ mood: m })}>{FEEL[m]}</button>)}
-        </div>
-      </div>
+      <p className="purpose-a">Pick your city, match your mood.</p>
       <div className="ps-phone" ref={phone} onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
         <span className="ps-top" aria-hidden="true"><Mark className="ps-logo" /><span className="brand-name">Cr<i>e</i>ma</span></span>
         {ready && <Screen id={SHOWN[pick.city][pick.mood]} mood={pick.mood} />}
       </div>
       <div className="purpose-b">
         <p>Crema shows you where to go and what to order.</p>
-        <Button size="lg" variant="primary" label="Show me cafes" endContent={<Arrow />} onClick={() => picked ? goExplore(pick.city, pick.mood) : goExplore(lastCity(), "all")} />
+        <Button size="lg" variant="primary" label="Show me cafes" endContent={<Arrow />} onClick={() => goExplore(lastCity(), "all")} />
       </div>
     </div>
   );
