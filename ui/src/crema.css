@@ -155,12 +155,12 @@
 /* The wooden wall around the window. The boards fade out before they reach the words */
 .hero-wall { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; mask: linear-gradient(90deg, transparent 40%, #000 64%); -webkit-mask: linear-gradient(90deg, transparent 40%, #000 64%); }
 .hero-wall rect { fill: rgb(255 228 196 / .1); } .hero-wall .seam { stroke: rgb(30 14 6 / .45); stroke-width: 3; } .hero-wall .grain { fill: none; stroke: rgb(36 17 8 / .2); stroke-width: 1.6; }
-/* Soft light, no edge; the string sways very slowly from its two ends */
-.seat-glow { animation: seatGlow 6s calc(var(--i) * -1.3s) ease-in-out infinite alternate; }
+/* Soft light, no edge; the string sways slowly from its two ends */
+.seat-glow { animation: seatGlow 4.8s calc(var(--i) * -1.3s) ease-in-out infinite alternate; }
 @keyframes seatGlow { from { opacity: .6; } to { opacity: 1; } }
-.seat-string { transform-origin: -45px 25px; animation: seatString 9s ease-in-out infinite alternate; }
+.seat-string { transform-origin: -45px 25px; animation: seatString 6.5s ease-in-out infinite alternate; }
 @keyframes seatString { from { transform: skewX(-6deg); } to { transform: skewX(6deg) scaleY(1.03); } }
-.seat-swing { animation: seatSwing 7s calc(var(--i) * -.6s) ease-in-out infinite alternate; }
+.seat-swing { animation: seatSwing 5s calc(var(--i) * -.6s) ease-in-out infinite alternate; }
 @keyframes seatSwing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 @media (min-width: 1161px) and (min-height: 721px) { .seat-shelf { translate: 0 -104px; } } /* a taller banner: keep the bulbs above the headline */
 .toy { position: relative; opacity: 0; transition: opacity .5s; }
