@@ -29,3 +29,16 @@ export function Save({ cafe, kind, small }) {
     />
   );
 }
+
+// The logo's cup, drawn in one place
+export const Mark = ({ className = "brand-mark" }) => (
+  <svg className={className} viewBox="0 0 48 48" aria-hidden="true" style={{ stroke: "none" }}>
+    <circle cx="24" cy="24" r="23" fill="#efe5d6" />
+    <circle cx="24" cy="24" r="23" fill="none" stroke="#d9bf9f" strokeWidth="1.5" />
+    <circle cx="24" cy="24" r="17" fill="#fcfaf6" stroke="#e8ddcf" strokeWidth="1" />
+    <circle cx="24" cy="24" r="13.5" fill="#6f4e37" />
+    <circle cx="24" cy="24" r="12" fill="#b07d52" />
+    <path d="M24 31.5c-4.6-3-7.2-5.7-7.2-8.7a3.7 3.7 0 0 1 7.2-1.2 3.7 3.7 0 0 1 7.2 1.2c0 3-2.6 5.7-7.2 8.7Z" fill="#f7f1e8" />
+    <path d="M41 24h4.2a2.6 2.6 0 0 1 0 5.2H40" fill="none" stroke="#d9bf9f" strokeWidth="2.4" strokeLinecap="round" />
+  </svg>
+);

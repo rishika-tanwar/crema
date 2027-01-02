@@ -273,13 +273,38 @@
 .see-ring .in { display: contents; }
 .mood-tray { background: color-mix(in srgb, var(--tone) 20%, var(--cream)); }
 
-/* Crema is the friend, so its name is the biggest word */
-.friend .meet { display: block; line-height: 1.05; margin-bottom: 4px; }
-.friend .meet b { font-size: 1.7em; font-weight: inherit; }
-.friend p { max-width: 62ch; margin-inline: auto; text-wrap: balance; }
-.wavy { position: relative; white-space: nowrap; }
-.wavy::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 9px; background: var(--mark); -webkit-mask: var(--zigzag) center / 100% 100% no-repeat; mask: var(--zigzag) center / 100% 100% no-repeat; }
-.friend h2 + p { margin-top: 22px; }
+/* Asking around gets crossed out line by line, then Crema answers */
+.friend { display: grid; grid-template-columns: 5fr 7fr; margin-bottom: 28px; border-radius: 28px; overflow: hidden; color: #f9f0e4; }
+.friend > div { padding: 34px 48px; }
+.friend-old { display: flex; flex-direction: column; justify-content: center; }
+.friend-old { background: #e6d6c0; color: #2b1d16; }
+.friend-old h3 { margin: 0 0 20px; font: 600 clamp(25px, 2.4vw, 31px)/1.15 "Playfair Display", serif; color: inherit; }
+.friend-old ul { margin: 0; padding: 0; list-style: none; }
+.friend-old li { padding: 11px 0; border-top: 1px solid #cdb999; font-size: 18px; line-height: 1.4; color: #6f5a4b; }
+.friend-old li span { text-decoration: line-through 1.5px; text-decoration-color: #6b4637; }
+.friend-new { background: #4a3026; display: flex; flex-direction: column; justify-content: center; }
+.friend-new h2 { display: flex; align-items: center; gap: 16px; margin: 0; font-size: clamp(40px, 4.9vw, 66px); line-height: 1.05; white-space: nowrap; color: inherit; }
+.friend-cup { flex: none; width: 1em; height: 1em; }
+.friend-new p { margin: 12px 0 20px; font: 600 clamp(21px, 2.3vw, 30px)/1.3 "Playfair Display", serif; color: #f0d9b8; }
+.friend-new ul { margin: 0; padding: 0; list-style: none; }
+.friend-new li { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; border-top: 1px solid #70503f; font-size: 15.5px; line-height: 1.4; color: #ecdcc8; }
+.friend-new li b { display: block; font-size: 18px; font-weight: 600; color: #f9f0e4; }
+.friend-new li svg { flex: none; width: 24px; height: 24px; margin-top: 1px; fill: none; stroke: #b9cda6; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .friend-old li span { text-decoration: none; background: linear-gradient(#6b4637, #6b4637) 0 56% / 0 1.5px no-repeat; transition: background-size .45s calc(.35s + var(--i) * .4s) var(--ease), color .45s calc(.35s + var(--i) * .4s); color: #2b1d16; }
+  .friend.seen .friend-old li span { background-size: 100% 1.5px; color: #6f5a4b; }
+  .friend-cup { transform: scale(.4) rotate(-50deg); transition: transform .8s 1.55s cubic-bezier(.3, 1.5, .5, 1); }
+  .friend.seen .friend-cup { transform: none; }
+  .friend-new li path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .4s calc(1.9s + var(--i) * .3s) var(--ease); }
+  .friend.seen .friend-new li path { stroke-dashoffset: 0; }
+}
+@media (max-width: 760px) {
+  .friend { grid-template-columns: minmax(0, 1fr); }
+  .friend > div { padding: 26px 22px; }
+  .friend-old h3 { margin-bottom: 14px; }
+  .friend-old li { font-size: 16.5px; }
+  .friend-new p { margin-bottom: 14px; }
+}
 #page-home .cp-home .cp-note { margin-top: -14px; font-size: 14.5px; text-wrap: balance; }
 #page-home .cp-home p:not(.cp-tag, .cp-note) { font-size: 17px; }
 

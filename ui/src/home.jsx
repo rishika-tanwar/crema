@@ -2,7 +2,7 @@ import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef, useState,
 import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
-import { Ico, Html, Li } from "./bits.jsx";
+import { Ico, Html, Li, Mark } from "./bits.jsx";
 import { Cup3D } from "./cup.jsx";
 import { PopUp, Toy } from "./pop.jsx";
 import { Row, source } from "./search.jsx";
@@ -118,10 +118,33 @@ function Find() {
     </div>
   );
 }
-const Friend = memo(() => (
-  <div className="section-head friend"><h2><span className="meet">Meet <b>Crema</b>,</span> your <span className="wavy">friend in every city</span></h2>
-    <p>Crema knows which cafe is worth the walk, what to order once you’re there, and who’s still open.</p></div>
-));
+// Asking around, or asking the one friend who knows
+const VAGUE = ["Depends what you like.", "There was one, I forgot the name.", "Just search online?"];
+const KNOWS = [["Your city, your mood", "Pick both and get a short list"], ["Only cafes rated 4★ and up", "The rest don’t make it in"], ["What to order, and who’s open", "Know before you go"]];
+function Friend({ ready }) {
+  const ref = useRef(), [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    const eye = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); eye.disconnect(); } }, { threshold: .4 });
+    eye.observe(ref.current);
+    return () => eye.disconnect();
+  }, [ready]);
+  return (
+    <div className={"friend" + (seen ? " seen" : "")} ref={ref}>
+      <div className="friend-old">
+        <h3>Asking a hundred people</h3>
+        <ul>{VAGUE.map((v, i) => <li key={v} style={{ "--i": i }}><span>“{v}”</span></li>)}</ul>
+      </div>
+      <div className="friend-new">
+        <h2><Mark className="friend-cup" />Ask Crema</h2>
+        <p>Good cafes in {ready ? CITY_LIST.length : 58} cities, all in one place.</p>
+        <ul>{KNOWS.map(([a, b], i) => (
+          <li key={a} style={{ "--i": i }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" pathLength="1" /></svg><span><b>{a}</b>{b}</span></li>
+        ))}</ul>
+      </div>
+    </div>
+  );
+}
 
 /* ---------- 4. Brew Pass (demo) ---------- */
 const CardSlot = memo(() => <div id="cpHomeCard" />); // js/pass.js draws the card
@@ -317,7 +340,7 @@ export const Home = memo(({ ready }) => {
       {ready && <Offers />}
       <Banner ready={ready} city={ready ? lastCity() : ""} />
       <section className="find reveal" id="search" aria-labelledby="findTitle">
-        <Friend />
+        <Friend ready={ready} />
         {ready ? <Find /> : <div className="find-card" />}
       </section>
       {ready && <Moods />}
