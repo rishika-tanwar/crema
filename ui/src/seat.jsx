@@ -1,10 +1,10 @@
 // The picture in the banner: a seat at a cafe window, with one city after another outside.
-// The blind comes down, and goes up on the next city. It moves on by itself until you choose one.
+// One city fades into the next. It moves on by itself until you choose one.
 import { memo, useEffect, useRef, useState } from "react";
 import { far } from "./pop.jsx";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const TURN = 7200, SHUT = 620; // how long a city stays, and how long the blind takes one way
+const TURN = 7200, FADE = 420; // how long a city stays, and how long it takes to fade out
 
 // Drawn by our own files in js/, never by visitors
 const Outside = memo(({ city }) => (
@@ -54,8 +54,11 @@ const BULBS = Array.from({ length: 8 }, (_, i) => { const t = (i + .5) / 8, u = 
 const Mug = ({ x, y, fill }) => <g transform={`translate(${x} ${y})`}><path d="M14-19q12-1 10 7-2 7-13 6" fill="none" stroke={fill} strokeWidth="4" /><path d="M-15-24h30q0 19-8 24h-14q-8-5-8-24Z" fill={fill} /></g>;
 const Shelf = () => (
   <g className="seat-shelf">
-    <path d="M-168 14Q-45 143 78 36" fill="none" stroke="#1e0f08" strokeWidth="2.200" />
-    {BULBS.map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><circle className="seat-glow" style={{ "--i": i * 3 % 8 }} cy="14" r="13.500" /><rect x="-3" y="-1" width="6" height="7" rx="1.500" fill="#2b1a13" /><path d="M-3 6h6q5 5 5 10a8 8 0 0 1-16 0q0-5 5-10Z" fill="#ffe0a0" /></g>)}
+    <g className="seat-string">
+      {BULBS.map(([x, y], i) => <circle key={i} className="seat-glow" style={{ "--i": i * 3 % 8 }} cx={x} cy={y + 15} r="46" fill="url(#seatWarm)" />)}
+      <path d="M-168 14Q-45 143 78 36" fill="none" stroke="#1e0f08" strokeWidth="2.200" />
+      {BULBS.map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><g className="seat-swing" style={{ "--i": i }}><rect x="-3" y="-1" width="6" height="7" rx="1.500" fill="#2b1a13" /><path d="M-3 6h6q5 5 5 10a8 8 0 0 1-16 0q0-5 5-10Z" fill="url(#seatLit)" /></g></g>)}
+    </g>
     <path d="M-52 215v13q0 5 5 5h5v-18ZM46 215v13q0 5-5 5h-5v-18Z" fill="#5f3c2c" /><rect x="-72" y="206" width="138" height="10" rx="3" fill="#a9764f" /><rect x="-72" y="213" width="138" height="3" rx="1.500" fill="#7d5238" />
     <g transform="translate(-38 206)">
       <path d="M-19 0h38l-6-27h-26Z" fill="#d8c3a5" /><path d="M0 0h19l-6-27H0Z" fill="#b99f7f" /><rect x="-15" y="-32" width="30" height="6" rx="2" fill="#5a3526" />
@@ -70,15 +73,15 @@ const Arrow = ({ back }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 
 export const Seat = memo(({ city }) => {
   const box = useRef(), wait = useRef(), held = useRef(false), first = useRef(true), at = useRef(city);
-  const [named, setNamed] = useState(city), [seen, setSeen] = useState(city), [shut, setShut] = useState(false);
+  const [named, setNamed] = useState(city), [seen, setSeen] = useState(city), [gone, setGone] = useState(false);
   const tour = () => [...new Set([lastCity(), ...TOP_CITIES])];
   const show = c => {
     if (c === at.current) return;
     at.current = c; setNamed(c);
     if (calm()) return setSeen(c);
-    setShut(true);
+    setGone(true);
     clearTimeout(wait.current);
-    wait.current = setTimeout(() => { setSeen(at.current); wait.current = setTimeout(() => setShut(false), 120); }, SHUT);
+    wait.current = setTimeout(() => { setSeen(at.current); wait.current = setTimeout(() => setGone(false), 40); }, FADE);
   };
   const turn = by => { held.current = true; const t = tour(), i = t.indexOf(at.current); show(t[(i + by + t.length) % t.length]); };
 
@@ -98,9 +101,13 @@ export const Seat = memo(({ city }) => {
 
   const many = cafesIn(named).length;
   return (
-    <div className={"seat" + (shut ? " shut" : "")} ref={box}>
+    <div className={"seat" + (gone ? " gone" : "")} ref={box}>
       <svg className="seat-art" viewBox="0 0 660 432" aria-hidden="true" onClick={() => goExplore(at.current, "all")}>
-        <defs><clipPath id="seatGlass"><rect x="96" y="52" width="500" height="268" rx="8" /></clipPath></defs>
+        <defs>
+          <radialGradient id="seatWarm"><stop offset="0" stopColor="#ffcf86" stopOpacity=".62" /><stop offset=".22" stopColor="#ffc473" stopOpacity=".3" /><stop offset=".55" stopColor="#ffb860" stopOpacity=".09" /><stop offset="1" stopColor="#ffb860" stopOpacity="0" /></radialGradient>
+          <radialGradient id="seatLit" cy=".62"><stop offset="0" stopColor="#fffbee" /><stop offset=".55" stopColor="#ffe9b8" /><stop offset="1" stopColor="#ffcb7c" /></radialGradient>
+          <linearGradient id="seatFall" x2="0" y2="1"><stop offset="0" stopColor="#ffd3a0" /><stop offset="1" stopColor="#ffd3a0" stopOpacity="0" /></linearGradient>
+          <clipPath id="seatGlass"><rect x="96" y="52" width="500" height="268" rx="8" /></clipPath></defs>
         <rect x="82" y="38" width="528" height="296" rx="14" fill="#2f1c14" />
         <g clipPath="url(#seatGlass)">
           <rect className="seat-sky" x="96" y="52" width="500" height="268" />
@@ -111,11 +118,6 @@ export const Seat = memo(({ city }) => {
             <Sky />
           </g>
           <path d="M96 52h180L150 320H96ZM330 52h50L254 320h-50Z" fill="#fff" opacity=".08" />
-          <g className="seat-blind">
-            <rect x="96" y="52" width="500" height="268" fill="#f3e2c8" />
-            {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M96 ${80 + i * 28}h500`} stroke="#dcc5a2" strokeWidth="2" />)}
-            <rect x="96" y="308" width="500" height="12" fill="#8d5a42" /><circle cx="346" cy="330" r="6" fill="#8d5a42" />
-          </g>
           {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M${96 + i * 50} 52h50v24a25 20 0 0 1-50 0Z`} fill={i % 2 ? "#fbf1df" : "#7a4b38"} />)}
         </g>
         <path d="M262 52V320M430 52V320" stroke="#2f1c14" strokeWidth="7" />

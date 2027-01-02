@@ -155,10 +155,14 @@
 /* The wooden wall around the window. The boards fade out before they reach the words */
 .hero-wall { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; mask: linear-gradient(90deg, transparent 40%, #000 64%); -webkit-mask: linear-gradient(90deg, transparent 40%, #000 64%); }
 .hero-wall rect { fill: rgb(255 228 196 / .1); } .hero-wall .seam { stroke: rgb(30 14 6 / .45); stroke-width: 3; } .hero-wall .grain { fill: none; stroke: rgb(36 17 8 / .2); stroke-width: 1.6; }
-.seat-glow { fill: #ffc97c; opacity: .2; animation: seatGlow 3.8s calc(var(--i) * -.7s) ease-in-out infinite alternate; }
-@keyframes seatGlow { from { opacity: .12; } to { opacity: .3; } }
+/* Soft light, no edge; the string sways very slowly from its two ends */
+.seat-glow { animation: seatGlow 6s calc(var(--i) * -1.3s) ease-in-out infinite alternate; }
+@keyframes seatGlow { from { opacity: .6; } to { opacity: 1; } }
+.seat-string { transform-origin: -45px 25px; animation: seatString 9s ease-in-out infinite alternate; }
+@keyframes seatString { from { transform: skewX(-6deg); } to { transform: skewX(6deg) scaleY(1.03); } }
+.seat-swing { animation: seatSwing 7s calc(var(--i) * -.6s) ease-in-out infinite alternate; }
+@keyframes seatSwing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 @media (min-width: 1161px) and (min-height: 721px) { .seat-shelf { translate: 0 -104px; } } /* a taller banner: keep the bulbs above the headline */
-[data-theme="dark"] .seat-glow { r: 16px; fill: #ffbe6b; }
 .toy { position: relative; opacity: 0; transition: opacity .5s; }
 .toy.on { opacity: 1; }
 .toy canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
@@ -214,10 +218,10 @@
 .seat-art .beam { stroke: #dcb592; stroke-width: unset; stroke-linejoin: round; } .seat-art .beam.a { stroke: #f6e0c4; } .seat-art .beam.c { stroke: #b98363; }
 .seat-art .leaf { fill: #8b8a62; } .seat-art .leaf.lit { fill: #a3a07a; } .seat-art .trunk { fill: #8d5f45; } .seat-art .water { fill: #cfa783; }
 .seat-sky { fill: #ead2b0; transition: fill .6s; } .seat-sun { fill: #f9edd6; } .seat-far * { fill: #d9b892; } .seat-road { fill: #cba27b; }
-.seat-beam { fill: #ffc894; opacity: .08; } .seat-bulb { fill: #ffe3ae; }
+.seat-beam { fill: url(#seatFall); opacity: .2; } .seat-bulb { fill: #ffe3ae; }
 .seat-out { transform: translateX(calc(var(--lean) * -9px)); transition: transform .5s ease-out; }
-.seat-blind { transform: translateY(-272px); transition: transform .62s cubic-bezier(.3,.9,.4,1); }
-.seat.shut .seat-blind { transform: none; transition-timing-function: cubic-bezier(.5,0,.4,1); }
+.seat-far, .seat-land { transition: opacity .6s ease-out; }
+.seat.gone :is(.seat-far, .seat-land) { opacity: 0; transition: opacity .4s ease-in; }
 .seat-steam { fill: none; stroke: #fff6e6; stroke-width: 3.6; stroke-linecap: round; }
 .seat-steam path { opacity: .75; animation: seatSteam 3.4s calc(var(--i) * -1.1s) ease-in-out infinite; }
 @keyframes seatSteam { 0% { opacity: 0; transform: translateY(9px) scaleY(.7); } 45% { opacity: .85; } 100% { opacity: 0; transform: translateY(-13px) scaleY(1.1); } }
@@ -246,7 +250,7 @@
 /* Evening: the street goes quiet and the lamps do the work */
 [data-theme="dark"] .seat-sky { fill: #4d372c; } [data-theme="dark"] .seat-sun { fill: #e9d6b4; } [data-theme="dark"] .seat-far * { fill: #634638; } [data-theme="dark"] .seat-road { fill: #3d281f; }
 [data-theme="dark"] .seat-art .a { fill: #b08467; } [data-theme="dark"] .seat-art .b { fill: #93694f; } [data-theme="dark"] .seat-art .c { fill: #75503c; } [data-theme="dark"] .seat-art .d { fill: #3a231a; } [data-theme="dark"] .seat-art .w { fill: #ffd68c; }
-[data-theme="dark"] .seat-art .l { stroke: #b08467; } [data-theme="dark"] .seat-beam { opacity: .13; } [data-theme="dark"] .seat-art .leaf { fill: #55543c; } [data-theme="dark"] .seat-art .leaf.lit { fill: #66644a; }
+[data-theme="dark"] .seat-art .l { stroke: #b08467; } [data-theme="dark"] .seat-beam { opacity: .3; } [data-theme="dark"] .seat-art .leaf { fill: #55543c; } [data-theme="dark"] .seat-art .leaf.lit { fill: #66644a; }
 @media (prefers-reduced-motion: reduce) { .seat * { animation: none !important; transition: none !important; } .seat-steam path { opacity: .7; } .seat-ride { transform: translateX(420px); } }
 
 @media (min-width: 761px) and (max-width: 1160px) {
