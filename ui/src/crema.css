@@ -245,7 +245,7 @@
 .seat-turn button:hover { background: #3a2219; }
 .seat-turn .seat-go { min-width: 196px; padding: 0 16px; background: #f8ecd7; color: #5a3526; white-space: nowrap; }
 .seat-turn .seat-go:hover { background: #fffaf0; }
-.seat-go b { font: 400 23px/1 "DM Serif Display", serif; } .seat-go span { font-size: 13.5px; }
+.seat-go b { font: 400 23px/1 "DM Serif Display", serif; }
 .seat-turn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* Evening: the street goes quiet and the lamps do the work */
 /* Day and night take turns outside the window, in both themes */
