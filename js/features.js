@@ -44,7 +44,7 @@ var LI = (function () {
 /* ---------- Mood finder ---------- */
 var MOODS = [
   { kind: "romantic", emoji: LI("candle"), title: "Cozy date", line: "Soft lights, slow evenings" },
-  { kind: "work", emoji: LI("laptop"), title: "Work & wifi", line: "Good for settling in" },
+  { kind: "work", emoji: LI("laptop"), title: "Work & Wi-Fi", line: "Good for settling in" },
   { kind: "rooftop", emoji: LI("sunset"), title: "Sunset rooftop", line: "Golden hour with a view" },
   { kind: "dessert", emoji: LI("cake"), title: "Sweet tooth", line: "Cakes, bakes and waffles" },
   { kind: "heritage", emoji: LI("columns"), title: "Old-world charm", line: "Cafes with a story" },
@@ -52,94 +52,12 @@ var MOODS = [
   { kind: "aesthetic", emoji: LI("leaf"), title: "Pretty interiors", line: "Made for your camera roll" },
   { kind: "budget", emoji: LI("coin"), title: "Easy on the wallet", line: "Big flavour, small bill" }
 ];
-function buildMoods() {
-  $("#moodGrid").innerHTML = MOODS.map(
-    m => `
-      <button type="button" class="tile mood mood-${m.kind}" data-mood="${m.kind}" aria-expanded="false">
-        <b>${esc(m.title)}</b>
-        <span class="mood-line">${esc(m.line)}</span>
-        <small class="mood-count"></small>
-        ${TABLES[m.kind]}
-      </button>`
-  ).join("");
-  renderMoodCounts();
-
-  $("#moodGrid").addEventListener("click", e => {
-    const mood = e.target.closest("[data-mood]");
-    const cafe = e.target.closest("[data-cafe]");
-    const all = e.target.closest("[data-all]");
-    if (mood) toggleMood(mood);
-    else if (cafe) openCafe(cafe.dataset.cafe);
-    else if (all) goExplore(all.dataset.city, all.dataset.all);
-  });
-  // The tray hangs under the tile's row, and rows change with the window
-  addEventListener("resize", () => {
-    const open = $("#moodGrid [aria-expanded=true]");
-    if (open) hangTray(open, $(".mood-tray"));
-  });
-}
-
 const moodCafes = (kind, city) =>
   CAFES.filter(c => c.kinds.includes(kind) && (!city || c.city === city)).sort((a, b) => rankOf(b) - rankOf(a));
-
-function renderMoodCounts() {
-  $("#moodsSub").textContent = `Tap a table to see our picks in ${lastCity()}.`;
-  $$("#moodGrid [data-mood]").forEach(tile => {
-    tile.querySelector(".mood-count").textContent = plural(moodCafes(tile.dataset.mood).length, "cafe");
-  });
-}
-
-/* ---------- The tray: a mood's best cafes, under the tile you tapped ---------- */
-function toggleMood(tile) {
-  const mood = MOODS.find(m => m.kind === tile.dataset.mood);
-  if (loginFirst(`the ${mood.title} picks open`, () => toggleMood(tile))) return;
-  const wasOpen = tile.getAttribute("aria-expanded") === "true";
-  closeMoods();
-  if (wasOpen) return;
-
-  tile.setAttribute("aria-expanded", "true");
-  const tray = document.createElement("div");
-  tray.className = `mood-tray mood-${tile.dataset.mood}`;
-  tray.innerHTML = trayHtml(mood, lastCity());
-  hangTray(tile, tray);
-  realPhotos.hydrate(tray);
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  tray.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
-}
-
-function closeMoods() {
-  $$("#moodGrid [data-mood]").forEach(tile => tile.setAttribute("aria-expanded", "false"));
-  $$("#moodGrid .mood-tray").forEach(tray => tray.remove());
-}
 
 // The mark a cup leaves on the table: two rings that don't quite close
 const COFFEE_RING =
   '<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M31 5.2A23 23 0 1 1 20.5 6.4"/><path class="thin" d="M36 10.8A19 19 0 1 1 14.5 14.8"/></svg>';
-
-function trayHtml(mood, home) {
-  // Nothing for this mood at home? Show the city that has the most.
-  const count = city => moodCafes(mood.kind, city).length;
-  const city = count(home) ? home : CITY_LIST.map(c => c.city).sort((a, b) => count(b) - count(a))[0];
-  const cafes = moodCafes(mood.kind, city);
-  return `
-    <div class="tray-head">
-      <h3>${esc(mood.title)} in ${esc(city)}</h3>
-      ${city === home ? "" : `<p>Nothing like this in ${esc(home)} yet, so here's ${esc(city)}.</p>`}
-      <button type="button" class="see-all" data-all="${mood.kind}" data-city="${esc(city)}">
-        <span class="see-ring">${COFFEE_RING}${cafes.length}</span>
-        ${cafes.length > 4 ? "See them all" : "On the map"}
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-      </button>
-    </div>
-    <div class="cafe-tiles">${cafes.slice(0, 4).map(cafeTile).join("")}</div>`;
-}
-
-function hangTray(tile, tray) {
-  const tiles = $$("#moodGrid [data-mood]");
-  const columns = getComputedStyle($("#moodGrid")).gridTemplateColumns.split(" ").length;
-  const rowEnd = Math.floor(tiles.indexOf(tile) / columns) * columns + columns - 1;
-  tiles[Math.min(rowEnd, tiles.length - 1)].after(tray);
-}
 
 /* ---------- Open now ---------- */
 function parseClock(t, fallbackMer) {

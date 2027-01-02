@@ -409,17 +409,13 @@ function hideSoundInvite() {
   }
 }
 function bindSound() {
-  // Browsers only allow sound after a tap, so Crema invites you with a small pop-up.
+  // Browsers only allow sound after a tap, so the speaker button just glows for a moment.
   var p = $("#soundInvite");
   window.showSoundInvite = function () {
-    inviteTimer = setTimeout(hideSoundInvite, 15000);
+    inviteTimer = setTimeout(hideSoundInvite, 14000);
     setTimeout(function () {
-      p.hidden = false;
       $("#soundBtn").classList.add("calling");
-      requestAnimationFrame(function () {
-        p.classList.add("show");
-      });
-    }, 500);
+    }, 5000);
   };
   $("#soundInviteGo").onclick = function () {
     hideSoundInvite();
@@ -439,9 +435,31 @@ function applyTheme(t) {
     b.innerHTML = t === "dark" ? ICON.sun : ICON.moon;
   }
 }
+// The new light spreads out from the button that was pressed
+function spread(from, change) {
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+  var r = from.getBoundingClientRect(),
+    x = r.left + r.width / 2,
+    y = r.top + r.height / 2,
+    far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  var root = document.documentElement;
+  root.classList.add("spreading");
+  var go = document.startViewTransition(change);
+  go.ready.then(function () {
+    root.animate(
+      { clipPath: ["circle(0 at " + x + "px " + y + "px)", "circle(" + far + "px at " + x + "px " + y + "px)"] },
+      { duration: 650, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
+    );
+  }, function () {});
+  go.finished.finally(function () {
+    root.classList.remove("spreading");
+  });
+}
 function toggleTheme() {
   var t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
   store.set("theme", t);
-  applyTheme(t);
+  spread($("#themeBtn"), function () {
+    applyTheme(t);
+  });
   toast(t === "dark" ? "Candlelit mode" : "Cream mode");
 }

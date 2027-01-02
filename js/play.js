@@ -21,7 +21,7 @@ const play = (() => {
     const from = tapped, hero = $("#drawer .d-hero"), to = hero && $("img", hero);
     tapped = null;
     if (!from || !to || calm() || performance.now() - from.t > 500 || !from.img.isConnected) return;
-    const a = from.img.getBoundingClientRect(), wide = $("#drawer").offsetWidth, top = $("#drawer").offsetTop;
+    const a = from.img.getBoundingClientRect(), wide = $("#drawer").offsetWidth, top = innerHeight - $("#drawer").offsetHeight;
     if (a.bottom < 0 || a.top > innerHeight || !a.width) return;
     const ghost = from.img.cloneNode();
     ghost.className = "fly";
@@ -30,6 +30,10 @@ const play = (() => {
     ghost.removeAttribute("loading");
     ghost.alt = "";
     document.body.append(ghost);
+    if (ghost.showPopover) {
+      ghost.popover = "manual"; // above the cafe's page, which covers everything else
+      ghost.showPopover();
+    }
     to.style.opacity = 0;
     const box = (l, t, w, h, r) => ({ left: l + "px", top: t + "px", width: w + "px", height: h + "px", borderRadius: r + "px" });
     const go = ghost.animate(

@@ -143,42 +143,14 @@ function renderExplore() {
   state.kind = p.kind;
   $("#exploreTitle").textContent = "Cafes in " + state.city;
   coffee.cityBand();
-  // Just the cities, A to Z (no state headings).
-  $("#cityPick").innerHTML = CITY_LIST.map(function (c) {
-    return c.city;
-  })
-    .sort(function (a, b) {
-      return a.localeCompare(b);
-    })
-    .map(function (c) {
-      return "<option>" + esc(c) + "</option>";
-    })
-    .join("");
-  $("#cityPick").value = state.city;
-  renderKindPicker();
   renderResults();
   initMap();
 }
 // The most-picked kinds sit as chips; every kind is in the "Your mood?" dropdown.
 var TOP_KINDS = ["all", "rooftop", "cozy", "romantic", "work"];
 var TAB_NAME = {};
-function renderKindPicker() {
-  var KIND_ICON = { all: "cup", rooftop: "sunset", cozy: "heart", romantic: "candle", work: "laptop" };
-  $("#kindTabs").innerHTML = TOP_KINDS.map(function (k) {
-    return (
-      '<button type="button" role="tab" aria-selected="' +
-      (k === state.kind) +
-      '" class="' +
-      (k === state.kind ? "active" : "") +
-      '" data-kind="' +
-      k +
-      '">' +
-      LI(KIND_ICON[k]) +
-      esc(TAB_NAME[k] || KINDS[k]) +
-      "</button>"
-    );
-  }).join("");
-  var sel = $("#moodSelect");
+var KIND_ICON = { all: "cup", rooftop: "sunset", cozy: "heart", romantic: "candle", work: "laptop" };
+function moodList() {
   // One entry per mood name: "romantic" is also called "Cozy date" on the home page, so the
   // list keeps only the kind whose own name matches (cozy) and Romantic stays a tab above.
   var moods = Object.keys(KINDS)
@@ -191,21 +163,11 @@ function renderKindPicker() {
       })[0];
       return { kind: k, title: m ? m.title : KINDS[k] };
     });
-  moods = moods.filter(function (x) {
+  return moods.filter(function (x) {
     return !moods.some(function (y) {
       return y !== x && y.title === x.title && KINDS[y.kind] === y.title && KINDS[x.kind] !== x.title;
     });
   });
-  sel.innerHTML =
-    '<option value="">Your mood?</option>' +
-    moods
-      .map(function (x) {
-        return '<option value="' + x.kind + '">' + esc(x.title) + "</option>";
-      })
-      .join("");
-  sel.value = state.kind !== "all" ? state.kind : "";
-  if (sel.selectedIndex < 0) sel.value = ""; // a tab-only mood (e.g. Romantic) isn't in this menu
-  sel.parentNode.classList.toggle("on", state.kind !== "all" && TOP_KINDS.indexOf(state.kind) < 0);
 }
 // One line for each mood, shown under "Cafes in <city>" when that mood is chosen.
 var MOOD_LINES = {
@@ -249,69 +211,23 @@ function renderMoodNote() {
 function clearFilters() {
   state.best = state.open = false;
   state.q = "";
-  $("#bestOnly").checked = $("#openNow").checked = false;
-  $("#filterInput").value = "";
   if (state.kind !== "all") goExplore(state.city, "all");
   else renderResults();
 }
-function noCafes(title, text, button) {
-  return '<div class="empty">' + emptyTray.html() + "<h3>" + esc(title) + "</h3><p>" + esc(text) + "</p>" + button + "</div>";
-}
 function renderResults() {
   renderMoodNote();
-  $("#clearFilters").hidden = !(state.best || state.open || state.q || state.kind !== "all");
   var list = filtered(),
     here = CAFES.filter(function (c) {
       return c.city === state.city;
     }),
     total = here.length;
-  // Fade the mood tabs that have no cafes in this city yet.
-  Array.prototype.forEach.call(document.querySelectorAll("#kindTabs button"), function (b) {
-    var k = b.dataset.kind,
-      none =
-        k !== "all" &&
-        total > 0 &&
-        !here.some(function (c) {
-          return c.kinds.indexOf(k) > -1;
-        });
-    b.classList.toggle("none", none);
-    b.title = none
-      ? "No " + (TAB_NAME[k] || KINDS[k]).toLowerCase() + " cafes in " + state.city + " yet"
-      : "";
-  });
+  cremaUI.explore(list, here);
   $("#exploreSub").textContent =
     (list.length === total ? plural(total, "cafe") : list.length + " of " + plural(total, "cafe")) +
     (state.kind !== "all" ? " for “" + moodName(state.kind).toLowerCase() + "”" : "") +
     (state.best ? ", best only" : "") +
     (state.open ? ", open now" : "") +
     (live.busyCity() === state.city ? ". Checking Google for more…" : "");
-  $("#results").innerHTML = list.length
-    ? list
-        .map(function (c) {
-          return cardHtml(c).replace("cafe-card", "cafe-card reveal");
-        })
-        .join("")
-    : total === 0
-      ? // A city whose cafes haven't been gathered yet (the daily Google sync fills it in).
-        noCafes(
-          "We're gathering the best cafes in " + state.city,
-          "They'll appear here soon, all rated 4★ and above. Meanwhile, see what's nearby on the map.",
-          '<a class="btn btn-ghost" target="_blank" rel="noopener" href="' +
-            mapsSearchLink("cafes in " + state.city + ", " + stateOf(state.city)) +
-            '">Open cafes in Google Maps</a>'
-        )
-      : state.kind !== "all" && !state.best && !state.open && !(state.q || "").trim()
-        ? noCafes(
-            "No " + moodName(state.kind).toLowerCase() + " cafes in " + state.city + " yet",
-            "We haven't found one we'd recommend here. Try another kind of cafe, or see them all.",
-            '<button type="button" class="btn btn-ghost" data-clear>See all ' + plural(total, "cafe") + "</button>"
-          )
-        : noCafes(
-            "No cafes match",
-            state.q ? "Nothing here matches “" + state.q + "” with these filters." : "Nothing in " + state.city + " fits all of these filters at once.",
-            '<button type="button" class="btn btn-ghost" data-clear>Clear filters</button>'
-          );
-  if (!list.length) emptyTray.wake($("#results"));
   drawMarkers(list);
   observeReveals();
   realPhotos.hydrate($("#results"));

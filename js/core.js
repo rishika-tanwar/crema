@@ -98,6 +98,13 @@ var toastTimer;
 function toast(msg) {
   var t = $("#toast");
   t.textContent = msg;
+  if (t.showPopover) {
+    // Shown last, so it sits above an open cafe or box
+    t.popover = "manual";
+    if (t.matches(":popover-open")) t.hidePopover();
+    t.showPopover();
+    void t.offsetWidth;
+  }
   t.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function () {

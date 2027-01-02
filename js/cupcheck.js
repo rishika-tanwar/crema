@@ -73,16 +73,8 @@ var cupCheck = (() => {
     if (step === ASK.length) toast(saved()[id] ? "Cup checked. Saved on this device." : "No answers saved.");
   });
 
-  /* ---------- On the home page ---------- */
-  const home = document.createElement("section");
-  home.className = "cc-home reveal";
-  home.setAttribute("aria-labelledby", "ccHomeTitle");
-  home.innerHTML = `<div><h2 id="ccHomeTitle">Will there be a plug?</h2><p class="cp-tag">Do a Cup Check, and you’ll know next time.</p>
-      <p>Note the Wi-Fi, plugs, laptops and noise on any cafe’s page, and its cup fills up. It’s brand new, so for now your answers stay on your device and only you see them.</p>
-      <button type="button" class="btn btn-cream" id="ccHomeGo">Check a cafe</button></div>
-    <div class="cc cc-sample" aria-label="An example Cup Check"><div class="cc-head">${cup(4)}<div><h3>Cup Check</h3><p>An example</p></div></div>${rows({ wifi: 0, plugs: 1, laptops: 0, noise: 1 })}</div>`;
-  $("#cities").after(home);
-  $("#ccHomeGo").addEventListener("click", () => goExplore(lastCity(), "all"));
+  // An example, for the home page (ui/src/home.jsx)
+  const sample = () => `<div class="cc cc-sample" aria-label="An example Cup Check"><div class="cc-head">${cup(4)}<div><h3>Cup Check</h3><p>An example</p></div></div>${rows({ wifi: 0, plugs: 1, laptops: 0, noise: 1 })}</div>`;
 
-  return { html };
+  return { html, sample };
 })();

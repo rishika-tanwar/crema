@@ -1,0 +1,15 @@
+{
+  "name": "crema-ui",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Crema's React pieces, built on Astryx. `npm run build` writes js/vendor/crema-ui.js and css/vendor/crema-ui.css.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@astryxdesign/core": "0.7.36",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

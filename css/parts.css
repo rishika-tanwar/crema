@@ -162,3 +162,9 @@ html[data-theme="dark"] .chip-check:not(:has(:checked)), html[data-theme="dark"]
   .cdrop--mood .cdrop-btn { border-left: 0; padding-left: 28px; }
   .mood-select .li { left: 2px; }
 }
+
+/* ---------- Cream to candlelight, out from the button (js/sound.js) ---------- */
+.spreading::view-transition-old(root), .spreading::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.spreading::view-transition-new(root) { z-index: 1; }
+.toast[popover] { top: auto; right: auto; margin: 0; border: 0; height: auto; }
+.fly[popover] { inset: auto; max-width: none; max-height: none; padding: 0; border: 0; }

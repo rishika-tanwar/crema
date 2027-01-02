@@ -535,5 +535,5 @@ var social = (function () {
     }, 2000);
   }
   boot();
-  return { openLists: openMyLists, refresh: start };
+  return { openLists: openMyLists, saveTo: openPicker, inAnyList: inAnyList, refresh: start };
 })();

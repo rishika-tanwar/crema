@@ -36,63 +36,34 @@ const openNow = (() => {
       : { cafes: known.sort(byFit).slice(0, HOW_MANY), open: false };
   }
 
-  function render() {
+  // What the section says right now. ui/src/home.jsx draws it.
+  function look() {
     const here = nearMe.status();
-    renderTools(here);
-
     // Never guess a city: until we know, ask
-    if (here.how === "unknown") {
-      $("#nowTitle").textContent = "What's open right now?";
-      $("#nowSub").textContent = "Share your location to see cafes near you, or pick your city.";
-      $("#nowGrid").innerHTML = "";
-      return;
-    }
+    if (here.how === "unknown")
+      return { here, title: "What’s open right now?", line: "Share your location to see cafes near you, or pick your city.", cafes: [] };
 
     const city = lastCity();
     const part = DAY_PARTS.find(p => new Date().getHours() < p.until);
     const pick = choose(city, part);
-    const title = pick.open ? "Open right now" : pick.noHours ? "Worth a visit" : "First cups";
-    $("#nowTitle").textContent = `${title} in ${city}`;
-    $("#nowSub").textContent = [
-      pick.noHours
-        ? "Check the hours before you go."
-        : pick.open
-          ? `Good places ${part.when}.`
-          : "Nothing is open at this hour. These are worth waking up for.",
-      here.how === "near" && here.far
-        ? `It's the closest Crema city to you, about ${here.far} km away.`
-        : here.how === "near" && here.rough
-          ? "Your device gave us a rough location, so change the city if it's off."
-          : ""
-    ].join(" ").trim();
-    $("#nowGrid").innerHTML = pick.cafes.map(cafeTile).join("");
-    realPhotos.hydrate($("#nowGrid"));
+    return {
+      here,
+      cafes: pick.cafes,
+      title: `${pick.open ? "Open right now" : pick.noHours ? "Worth a visit" : "First cups"} in ${city}`,
+      line: [
+        pick.noHours
+          ? "Check the hours before you go."
+          : pick.open
+            ? `Good places ${part.when}.`
+            : "Nothing is open at this hour. These are worth waking up for.",
+        here.how === "near" && here.far
+          ? `It’s the closest Crema city to you, about ${here.far} km away.`
+          : here.how === "near" && here.rough
+            ? "Your device gave us a rough location, so change the city if it’s off."
+            : ""
+      ].join(" ").trim()
+    };
   }
 
-  function renderTools(here) {
-    const button = $("#nowHere");
-    button.hidden = !navigator.geolocation || here.how === "near";
-    button.disabled = here.looking;
-    button.textContent = here.looking ? "Finding you…" : "Use my location";
-
-    const select = $("#nowCity");
-    const known = here.how !== "unknown";
-    select.innerHTML =
-      (known ? "" : '<option value="">Pick your city</option>') +
-      CITY_LIST.map(c => c.city).sort().map(c => `<option>${esc(c)}</option>`).join("");
-    select.value = known ? lastCity() : "";
-  }
-
-  function start() {
-    fancySelect($("#nowCity"), { className: "cdrop--now", search: "Search cities", hideEmpty: true });
-    render();
-    $("#nowGrid").addEventListener("click", e => {
-      const card = e.target.closest("[data-cafe]");
-      if (card) openCafe(card.dataset.cafe);
-    });
-    $("#nowHere").addEventListener("click", () => nearMe.locate());
-    $("#nowCity").addEventListener("change", e => setHomeCity(e.target.value));
-  }
-
-  return { start, render };
+  return { look };
 })();

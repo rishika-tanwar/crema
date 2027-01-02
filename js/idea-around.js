@@ -63,5 +63,5 @@
       new IntersectionObserver(seen => section.classList.toggle("ar-hot", seen[0].isIntersecting)).observe(section);
     return section;
   }
-  $("#swRoom").after(make("swAroundTitle"));
+  $("#page-swipe").append(make("swAroundTitle"));
 })();

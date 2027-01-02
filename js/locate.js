@@ -38,11 +38,6 @@ var nearMe = (function () {
     var before = lastCity();
     store.set(NEAR, { city: n.city, d: n.d, rough: n.rough, at: Date.now() });
     setHomeCity(n.city);
-    var s = $("#stateSelect"),
-      cs = $("#citySelect");
-    s.value = n.state;
-    fillCities();
-    cs.value = n.city;
     // On Explore, a city or cafe opened from a link stays put unless they pressed the button
     if (currentPage() === "explore" && !quiet && !readExploreParams().cafe && state.city !== n.city)
       goExplore(n.city, state.kind);
@@ -56,7 +51,7 @@ var nearMe = (function () {
   function locate(quiet) {
     if (busy || !navigator.geolocation) return;
     busy = true;
-    openNow.render();
+    cremaUI.redraw();
     navigator.geolocation.getCurrentPosition(
       function (p) {
         busy = false;
@@ -67,7 +62,7 @@ var nearMe = (function () {
       },
       function (e) {
         busy = false;
-        openNow.render();
+        cremaUI.redraw();
         if (quiet) return;
         toast(
           e.code === 1

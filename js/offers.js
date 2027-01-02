@@ -31,9 +31,10 @@
   function open(id){
     var o = find(id); if (!o) return;
     state.activeId = null;
-    $("#drawerContent").innerHTML = '<div class="d-hero of-hero mood-' + o.art + '">' + TABLES[o.art] + '<div class="of-close"><button type="button" class="icon-btn" data-of="close" aria-label="Close">' + ICON.close + "</button></div></div>" +
+    var html = '<div class="d-hero of-hero mood-' + o.art + '">' + TABLES[o.art] + '<div class="of-close"><button type="button" class="icon-btn" data-of="close" aria-label="Close">' + ICON.close + "</button></div></div>" +
       '<div class="drawer-body" data-offer-page="' + o.id + '"><div><h2>' + esc(o.cafe) + '</h2><p class="d-place">Made-up cafe, for this demo</p><p class="d-about">' + esc(o.about) + '</p></div><div class="of-slot" aria-live="polite">' + coupon(o) + "</div>" + (typeof cupCheck !== "undefined" ? cupCheck.html(o.id) : "") +
       '<p class="note">' + (o.paid ? "Sponsored, so this cafe would pay to be shown here. " : "") + "Offers never change a cafe’s rating.</p></div>";
+    cremaUI.page(o.cafe, html);
     showDrawer();
   }
   function act(what){
