@@ -281,16 +281,21 @@
 .purpose h2 { grid-area: say; margin: 0; font-size: clamp(31px, 4.1vw, 56px); line-height: 1.1; text-align: center; }
 .purpose h2 span { display: block; }
 .purpose p { margin: 0; font: 600 clamp(20px, 1.9vw, 25px)/1.35 "Playfair Display", serif; color: var(--ink); text-wrap: balance; }
-.purpose-a { grid-area: a; text-align: right; }
+.purpose-a { grid-area: a; justify-self: end; text-align: right; }
+.ps-cities { display: grid; grid-template-columns: repeat(2, auto); justify-content: end; gap: 9px; margin-top: 16px; }
+.ps-cities button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--ink); font: 600 15px Inter, sans-serif; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+.ps-cities button:hover { border-color: #8a6a55; }
+.ps-cities button[aria-pressed=true] { border-color: #6b4637; background: #6b4637; color: #fff8ee; }
+.ps-cities svg { width: 17px; height: 17px; }
 .purpose-b { grid-area: b; }
 .purpose-b button { margin-top: 18px; font-size: 16px; font-weight: 600; }
-.ps-phone { grid-area: phone; height: 322px; padding: 0 13px; border: 9px solid #2b1d16; border-bottom: 0; border-radius: 40px 40px 0 0; overflow: hidden; background: #eee2d1; color: #2b1d16; }
+.ps-phone { --edge: #6b4637; grid-area: phone; height: 350px; margin-bottom: -26px; padding: 0 13px; border: 9px solid #2b1d16; border-bottom: 0; border-radius: 40px 40px 0 0; background: #eee2d1; color: #2b1d16; transform-style: preserve-3d; transform: perspective(1100px) rotateX(calc(9deg - var(--py, 0) * 9deg)) rotateY(calc(-17deg + var(--px, 0) * 26deg)); transition: transform .5s var(--ease); box-shadow: 1px 0 var(--edge), 2px 0 var(--edge), 3px 1px var(--edge), 4px 1px var(--edge), 5px 2px var(--edge), 6px 2px var(--edge), 7px 3px var(--edge); }
 .ps-top { display: flex; align-items: center; gap: 8px; height: 46px; font: 400 19px "DM Serif Display", serif; }
 .ps-top .brand-name { font-size: 20px; color: #2b1d16; }
 .ps-top .brand-name i { color: #a06a45; }
-[data-theme=dark] .ps-phone { border-color: #8a6a55; }
+[data-theme=dark] .ps-phone { --edge: #b08d74; border-color: #8a6a55; }
 .ps-logo { width: 27px; height: 27px; }
-.ps-screen { display: grid; gap: 7px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: 400 13.5px/1.35 Inter, sans-serif; text-align: left; cursor: pointer; }
+.ps-screen { display: grid; gap: 7px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: 400 13.5px/1.35 Inter, sans-serif; text-align: left; cursor: pointer; transform-style: preserve-3d; }
 .ps-city { display: flex; align-items: center; gap: 6px; font: 600 18px "Playfair Display", serif; }
 .ps-city svg { width: 17px; height: 17px; color: #6b4637; }
 .ps-photo { position: relative; display: block; height: 104px; border-radius: 13px; overflow: hidden; background: #cdb999; }
@@ -299,15 +304,22 @@
 .ps-name b { font: 400 19px/1.2 "DM Serif Display", serif; }
 .ps-name i { font-style: normal; font-weight: 600; }
 .ps-meta { margin-top: -4px; color: #5c483c; }
-.ps-try { display: flex; align-items: baseline; gap: 9px; margin-top: 2px; padding: 9px 13px; border-radius: 11px; background: #ddcbb0; }
-.ps-try b { font: 600 17px "Playfair Display", serif; }
-@media (prefers-reduced-motion: no-preference) { .ps-screen { animation: screenIn .5s var(--ease); } }
-@keyframes screenIn { from { opacity: 0; transform: translateX(60px); } }
+/* The dish stands off the screen on its own plate */
+.ps-try { display: flex; align-items: baseline; gap: 10px; margin: 6px -34px 0 -6px; padding: 12px 16px; border-radius: 13px; background: #6b4637; color: #fff8ee; box-shadow: 0 3px 0 #4a2f24, 0 16px 22px rgba(43, 29, 22, .3); transform: translateZ(54px); }
+.ps-try b { font: 600 20px/1.2 "Playfair Display", serif; }
+.ps-photo { margin-top: 4px; transform: translateZ(10px); box-shadow: 0 8px 14px rgba(43, 29, 22, .22); }
+@media (prefers-reduced-motion: no-preference) {
+  .ps-photo { animation: photoOut .6s var(--ease); }
+  .ps-try { animation: plateOut .7s .12s var(--ease) backwards; }
+}
+@keyframes photoOut { from { transform: translateZ(0) translateX(26px); } }
+@keyframes plateOut { from { transform: translateZ(0) scale(.86); box-shadow: 0 0 0 #4a2f24, 0 0 0 rgba(43, 29, 22, 0); } }
 @media (max-width: 860px) {
-  .purpose { grid-template: "say" auto "a" auto "b" auto "phone" auto / minmax(0, 1fr); justify-items: center; gap: 10px; padding: 28px 20px 0; text-align: center; }
-  .purpose-a { text-align: center; }
+  .purpose { grid-template: "say" auto "b" auto "a" auto "phone" auto / minmax(0, 1fr); justify-items: center; gap: 10px; padding: 28px 20px 0; text-align: center; }
+  .purpose-a { justify-self: center; text-align: center; }
+  .ps-cities { justify-content: center; margin-top: 12px; }
   .purpose p { font: 400 17px/1.45 Inter, sans-serif; }
-  .purpose-b button { margin-top: 14px; }
+  .purpose-b button { margin: 14px 0 16px; }
   .ps-phone { width: 290px; margin-top: 14px; }
 }
 #page-home .cp-home .cp-note { margin-top: -14px; font-size: 14.5px; text-wrap: balance; }

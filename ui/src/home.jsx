@@ -133,7 +133,7 @@ const Screen = memo(({ id }) => {
   );
 });
 function Purpose({ ready }) {
-  const ref = useRef(), [seen, setSeen] = useState(false), [n, setN] = useState(0), [hold, setHold] = useState(false);
+  const ref = useRef(), [seen, setSeen] = useState(false), [n, setN] = useState(0), [hold, setHold] = useState(false), [picked, setPicked] = useState(false);
   useEffect(() => {
     if (!ready) return;
     const eye = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: .4 });
@@ -142,21 +142,34 @@ function Purpose({ ready }) {
   }, [ready]);
   // The next city slides in by itself, and waits while you point at the phone
   useEffect(() => {
-    if (!seen || hold || calm()) return;
+    if (!seen || hold || picked || calm()) return;
     const t = setTimeout(() => setN((n + 1) % SHOWN.length), 3600);
     return () => clearTimeout(t);
-  }, [seen, hold, n]);
+  }, [seen, hold, picked, n]);
+  // The phone leans towards the pointer
+  const lean = e => {
+    if (e.pointerType !== "mouse" || calm()) return;
+    const b = ref.current.getBoundingClientRect();
+    ref.current.style.setProperty("--px", ((e.clientX - b.left) / b.width - .5).toFixed(3));
+    ref.current.style.setProperty("--py", ((e.clientY - b.top) / b.height - .5).toFixed(3));
+  };
+  const rest = () => { ref.current.style.removeProperty("--px"); ref.current.style.removeProperty("--py"); };
   return (
-    <div className="purpose" ref={ref}>
+    <div className="purpose" ref={ref} onPointerMove={lean} onPointerLeave={rest}>
       <h2>Whichever city you’re in, <span>Crema finds you a good cafe.</span></h2>
-      <p className="purpose-a">Pick your city and your mood.</p>
+      <div className="purpose-a">
+        <p>Pick your city.</p>
+        <div className="ps-cities" role="group" aria-label="See a cafe in">
+          {ready && SHOWN.map((id, i) => <button type="button" key={id} aria-pressed={i === n} onClick={() => { setPicked(true); setN(i); }}><Li name="map" />{cafeById(id).city}</button>)}
+        </div>
+      </div>
       <div className="ps-phone" onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
         <span className="ps-top" aria-hidden="true"><Mark className="ps-logo" /><span className="brand-name">Cr<i>e</i>ma</span></span>
         {ready && <Screen key={n} id={SHOWN[n]} />}
       </div>
       <div className="purpose-b">
         <p>Crema shows you where to go and what to order.</p>
-        <Button size="lg" variant="primary" label="Show me cafes" endContent={<Arrow />} onClick={() => goExplore(lastCity(), "all")} />
+        <Button size="lg" variant="primary" label="Show me cafes" endContent={<Arrow />} onClick={() => goExplore(picked ? cafeById(SHOWN[n]).city : lastCity(), "all")} />
       </div>
     </div>
   );
