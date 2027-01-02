@@ -148,11 +148,14 @@
 
 /* The pop-up book in the banner */
 .hero { min-height: clamp(420px, calc(100vh - 172px), 560px); align-items: center; }
-.hero-photo { background: #563a2c; }
+/* Dark roast on the left, milky coffee on the right (asked for) */
+.hero-photo { background: linear-gradient(90deg, #26140d, #4a2f23 42%, #805a43); }
 .hero-photo::after { content: none; }
-[data-theme="dark"] .hero-photo { background: #422b20; }
+[data-theme="dark"] .hero-photo { background: linear-gradient(90deg, #1c0f0a, #38231a 42%, #5f4231); }
 /* The brick wall around the window */
 .hero-map { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: none; }
+/* Bricks only on the window's side */
+.hm-brick { mask: linear-gradient(90deg, transparent 40%, #000 62%); -webkit-mask: linear-gradient(90deg, transparent 40%, #000 62%); }
 .hm-brick { fill: rgb(255 240 220 / .05); stroke: rgb(255 240 220 / .05); stroke-width: 7; stroke-linejoin: round; }
 .toy { position: relative; opacity: 0; transition: opacity .5s; }
 .toy.on { opacity: 1; }
@@ -335,6 +338,9 @@
   .ticket { scroll-snap-align: start; }
   .seat { left: 0; right: 0; width: auto; bottom: 22px; }
   .seat-art { clip-path: inset(-44px -300px -300px); }
+  .hero-photo { background: linear-gradient(#26140d, #4a2f23 50%, #805a43); }
+  [data-theme="dark"] .hero-photo { background: linear-gradient(#1c0f0a, #38231a 50%, #5f4231); }
+  .hm-brick { mask: linear-gradient(transparent 50%, #000 72%); -webkit-mask: linear-gradient(transparent 50%, #000 72%); }
   .seat-turn { left: 50%; right: auto; bottom: -10px; translate: -50%; }
   .seat-go { min-width: 138px; }
   .plate { justify-content: flex-start; min-height: 310px; padding: 20px; border-radius: 22px; }
