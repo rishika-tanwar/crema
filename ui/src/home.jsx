@@ -4,7 +4,8 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
 import { Ico, Html, Li } from "./bits.jsx";
 import { Cup3D } from "./cup.jsx";
-import { PopUp, Toy } from "./pop.jsx";
+import { Toy } from "./pop.jsx";
+import { Seat } from "./seat.jsx";
 import { Row, source } from "./search.jsx";
 
 // How each mood sounds in the sentence; the list keeps its usual names
@@ -41,8 +42,7 @@ const Offers = memo(() => (
 
 /* ---------- 2. What Crema is, in the live site's own words ---------- */
 const NOTE = '<svg viewBox="5 3 38 43"><path d="M9 21h25v7a11 11 0 0 1-11 11h-3A11 11 0 0 1 9 28ZM34 23h3a5 5 0 0 1 0 10h-4M6 44h32"/><path d="M17 14c-3-4 3-5 0-9M26 14c-3-4 3-5 0-9"/></svg>';
-// The town behind the book: blocks of houses, a river and a park, kept quiet so the book stands out
-const PIN = "M0 0C-3-9-13-15-13-27a13 13 0 0 1 26 0C13-15 3-9 0 0Z", PINS = [[704, 120, 0], [1012, 96, 1], [1396, 430, 2]];
+// The town behind the window: blocks of houses, a river and a park, kept quiet so the window stands out
 const BLOCKS = Array.from({ length: 60 }, (_, n) => {
   const c = n % 12, r = Math.floor(n / 12), x = 440 + c * 104 + r * 34 - 90, y = 18 + r * 124 - c * 7, w = 88 - (n * 7 % 3) * 9, h = 102 - (n * 5 % 4) * 8;
   return `M${x} ${y}l${w} -6l${Math.round(h * .27)} ${h}l${-w} 6z`;
@@ -54,11 +54,9 @@ const Streets = memo(() => (
       <path className="hm-park" d="M470 30q90-34 150 8l26 84q-80 40-160 10ZM1180 430l150-22 44 96-164 30Z" />
       <path className="hm-river" d="M380 430C520 400 620 520 800 470S1180 300 1460 330" />
     </g>
-    <path className="hm-trip" d="M704 120C800 190 900 40 1012 96S1330 190 1396 430" />
-    {PINS.map(([x, y, i]) => <g key={i} transform={`translate(${x} ${y})`}><g className="hm-pin" style={{ "--i": i }}><path d={PIN} /><circle cy="-27" r="5" /></g></g>)}
   </svg>
 ));
-// Beside the book: the best-rated cafe in the city it is open at
+// Beside the window: the best-rated cafe in the city outside
 const Loved = memo(({ city }) => {
   const c = fits(city, "all")[0];
   return c && (
@@ -82,7 +80,7 @@ const Banner = memo(({ ready, city, cafes, cities }) => {
       <p className="hero-count">{ready ? `${cafes} cafes in ${cities} cities. Only 4★+ cafes.` : "\u00a0"}</p></div>
       {ready && <Loved city={open || city} />}
     </div>
-    {ready && <Safe><PopUp city={city} onShow={setOpen} /></Safe>}
+    {ready && <Safe><Seat city={city} onShow={setOpen} /></Safe>}
   </div>
   );
 });

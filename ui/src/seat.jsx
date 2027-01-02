@@ -1,0 +1,112 @@
+// The picture in the banner: a seat at a cafe window, with one city after another outside.
+// The blind comes down, and goes up on the next city. It moves on by itself until you choose one.
+import { memo, useEffect, useRef, useState } from "react";
+import { far } from "./pop.jsx";
+
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TURN = 7200, SHUT = 620; // how long a city stays, and how long the blind takes one way
+
+// Drawn by our own files in js/, never by visitors
+const Outside = memo(({ city }) => (
+  <>
+    <g className="seat-far" transform="translate(60 128) scale(1.9 1.5)" dangerouslySetInnerHTML={{ __html: far(city) }} />
+    <rect className="seat-road" x="60" y="298" width="570" height="34" />
+    <g className="seat-land" transform="translate(121 90) scale(1.5)" dangerouslySetInnerHTML={{ __html: monument(city) }} />
+    <g className="seat-ride"><g transform="translate(0 276) scale(.72)">
+      <path fill="#7a4b38" d="M14 44V27q2-15 20-16h36q10 0 15 13l7 18v10H14Z" /><path fill="#f8e7cd" d="M14 27q2-15 20-16h36q10 0 15 13H14Z" /><path fill="#fff6e6" d="M70 27h13l6 15H70Z" /><path fill="#2f1c14" opacity=".6" d="M28 28h34v17H28Z" />
+      {[26, 82].map(x => <g key={x}><circle cx={x} cy="50" r="8.5" fill="#2f1c14" /><circle cx={x} cy="50" r="3.8" fill="#dcc3a0" /></g>)}
+    </g></g>
+  </>
+));
+const Steam = ({ x, y }) => (
+  <g className="seat-steam" transform={`translate(${x} ${y})`}>
+    {["M-13 0c-8-11 8-18 0-32", "M0-3c-9-13 9-23 0-41", "M13 0c-8-11 8-18 0-32"].map((d, i) => <path key={i} d={d} style={{ "--i": i }} />)}
+  </g>
+);
+const Cup = ({ x, y, s, body }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <ellipse cy="2" rx="46" ry="7" fill="#dcc8aa" /><ellipse rx="46" ry="7" fill="#fbf3e5" />
+    <path d="M28-34q24-3 22 13-2 15-27 13" fill="none" stroke={body} strokeWidth="6.5" />
+    <path d="M-31-42h62q0 36-20 42h-22q-20-6-20-42Z" fill={body} /><path d="M8-42h23q0 36-20 42h-10q14-12 7-42Z" opacity=".07" />
+    <ellipse cy="-42" rx="31" ry="6.5" fill="#fffaf0" /><ellipse cy="-41.5" rx="27" ry="4.8" fill="#6b4030" />
+  </g>
+);
+const Lamp = ({ x, y, tone, i }) => (
+  <g className="seat-lamp" style={{ "--i": i, transformOrigin: `${x}px -60px` }}>
+    <path d={`M${x}-400V${y}`} stroke="#2b1a13" strokeWidth="2.5" />
+    <path className="seat-beam" d={`M${x - 29} ${y + 30}l-52 150h162l-52-150Z`} />
+    <path d={`M${x - 30} ${y + 28}q3-29 30-30 27 1 30 30Z`} fill={tone} /><ellipse className="seat-bulb" cx={x} cy={y + 28} rx="30" ry="5" />
+  </g>
+);
+const Arrow = ({ back }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={back ? "M14.5 5.5 8 12l6.5 6.500" : "M9.500 5.500 16 12l-6.500 6.500"} /></svg>;
+
+export const Seat = memo(({ city, onShow }) => {
+  const box = useRef(), wait = useRef(), held = useRef(false), first = useRef(true), at = useRef(city);
+  const [named, setNamed] = useState(city), [seen, setSeen] = useState(city), [shut, setShut] = useState(false);
+  const tour = () => [...new Set([lastCity(), ...TOP_CITIES])];
+  const show = c => {
+    if (c === at.current) return;
+    at.current = c; setNamed(c); onShow(c);
+    if (calm()) return setSeen(c);
+    setShut(true);
+    clearTimeout(wait.current);
+    wait.current = setTimeout(() => { setSeen(at.current); wait.current = setTimeout(() => setShut(false), 120); }, SHUT);
+  };
+  const turn = by => { held.current = true; const t = tour(), i = t.indexOf(at.current); show(t[(i + by + t.length) % t.length]); };
+
+  useEffect(() => {
+    const el = box.current, hero = el.closest(".hero");
+    let near = false;
+    const eye = new IntersectionObserver(([e]) => { near = e.intersectionRatio > .35; el.classList.toggle("still", !e.isIntersecting); }, { threshold: [0, .35, .4] });
+    eye.observe(el);
+    const timer = calm() ? 0 : setInterval(() => { if (near && !document.hidden && !held.current && !el.matches(":hover, :focus-within")) { const t = tour(); show(t[(t.indexOf(at.current) + 1) % t.length]); } }, TURN);
+    // Lean a little and you see a little more of the street
+    const lean = e => { if (e.pointerType !== "mouse" || calm()) return; const r = hero.getBoundingClientRect(); el.style.setProperty("--lean", ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); };
+    hero.addEventListener("pointermove", lean);
+    return () => { clearInterval(timer); clearTimeout(wait.current); eye.disconnect(); hero.removeEventListener("pointermove", lean); };
+  }, []);
+  // A city chosen elsewhere on the page shows here too
+  useEffect(() => { if (first.current) return void (first.current = false); held.current = true; show(city); }, [city]);
+
+  const many = cafesIn(named).length;
+  return (
+    <div className={"seat" + (shut ? " shut" : "")} ref={box}>
+      <svg className="seat-art" viewBox="0 0 660 432" aria-hidden="true" onClick={() => goExplore(at.current, "all")}>
+        <defs><clipPath id="seatGlass"><rect x="96" y="52" width="500" height="268" rx="8" /></clipPath></defs>
+        <rect x="82" y="38" width="528" height="296" rx="14" fill="#2f1c14" />
+        <g clipPath="url(#seatGlass)">
+          <rect className="seat-sky" x="96" y="52" width="500" height="268" />
+          <g className="seat-out">
+            <circle className="seat-sun" cx="482" cy="140" r="44" />
+            <Outside city={seen} />
+          </g>
+          <path d="M96 52h180L150 320H96ZM330 52h50L254 320h-50Z" fill="#fff" opacity=".08" />
+          <g className="seat-blind">
+            <rect x="96" y="52" width="500" height="268" fill="#f3e2c8" />
+            {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M96 ${80 + i * 28}h500`} stroke="#dcc5a2" strokeWidth="2" />)}
+            <rect x="96" y="308" width="500" height="12" fill="#8d5a42" /><circle cx="346" cy="330" r="6" fill="#8d5a42" />
+          </g>
+          {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M${96 + i * 50} 52h50v24a25 20 0 0 1-50 0Z`} fill={i % 2 ? "#fbf1df" : "#7a4b38"} />)}
+        </g>
+        <path d="M262 52V320M430 52V320" stroke="#2f1c14" strokeWidth="7" />
+        <Lamp x={178} y={62} tone="#8d5a42" i={0} /><Lamp x={514} y={46} tone="#c9a070" i={1} />
+        <rect x="52" y="346" width="900" height="300" fill="#6b4535" /><rect x="52" y="346" width="900" height="8" fill="#4d2f23" /><rect x="40" y="330" width="920" height="20" rx="5" fill="#9a6a4b" />
+        <Steam x={188} y={272} /><Cup x={188} y={328} s={1.12} body="#fffaf0" /><Cup x={292} y={330} s={.8} body="#c9a070" />
+        <g transform="translate(428 330)">
+          <ellipse rx="56" ry="7" fill="#fbf3e5" /><path d="M-36-5q-4-20 14-25 20-9 42 0 18 5 15 25Z" fill="#c08a5a" />
+          <path d="M-22-9q-2-14 6-19M-4-9q-3-16 2-23M14-9q3-14-2-22" stroke="#94613c" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path d="M-47-3v-32q0-42 47-42t47 42v32Z" fill="#fff" fillOpacity=".16" stroke="#fff" strokeOpacity=".55" strokeWidth="2" /><circle cy="-80" r="5" fill="#fbf3e5" />
+        </g>
+        <g transform="translate(556 331)">
+          <path d="M-24-62h48v56q0 6-6 6h-36q-6 0-6-6Z" fill="#f1e2ca" opacity=".6" /><path d="M-21-46h42v38q0 5-5 5h-32q-5 0-5-5Z" fill="#53301f" />
+          <rect x="-27" y="-74" width="54" height="14" rx="4" fill="#c9a070" /><rect x="-19" y="-35" width="38" height="20" rx="3" fill="#f8ecd7" /><text y="-20.500" textAnchor="middle" fontSize="13">Beans</text>
+        </g>
+      </svg>
+      <div className="seat-turn">
+        <button type="button" aria-label="Previous city" onClick={() => turn(-1)}><Arrow back /></button>
+        <button type="button" className="seat-go" onClick={() => goExplore(named, "all")} aria-label={`See ${named}`}><b>{named}</b>{many > 0 && <span>{plural(many, "cafe")}</span>}</button>
+        <button type="button" aria-label="Next city" onClick={() => turn(1)}><Arrow /></button>
+      </div>
+    </div>
+  );
+});
