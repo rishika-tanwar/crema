@@ -225,6 +225,16 @@
 @keyframes seatLamp { from { rotate: -1.7deg; } to { rotate: 1.7deg; } }
 .seat-ride { animation: seatRide 13s linear infinite; }
 @keyframes seatRide { 0%, 12% { transform: translateX(0); } 78%, 100% { transform: translateX(640px); } }
+.seat-cloud { fill: #fbf1df; opacity: .6; animation: seatCloud 26s calc(var(--i) * -9s) ease-in-out infinite alternate; } [data-theme="dark"] .seat-cloud { opacity: .1; }
+@keyframes seatCloud { from { transform: translateX(-46px); } to { transform: translateX(120px); } }
+.seat-birds { transform: translate(446px, 190px); animation: seatBirds 15s linear infinite; }
+@keyframes seatBirds { from { transform: translate(620px, 196px); } 50% { transform: translate(330px, 112px); } 85%, to { transform: translate(10px, 128px); } }
+.seat-wing { fill: none; stroke: #5a3526; stroke-width: 2.6; stroke-linecap: round; animation: seatWing .46s calc(var(--i) * -.17s) ease-in-out infinite alternate; } [data-theme="dark"] .seat-wing { stroke: #f0dcc0; }
+@keyframes seatWing { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
+.seat-kite { transform-origin: 588px 306px; animation: seatKite 6.4s ease-in-out infinite alternate; }
+@keyframes seatKite { from { transform: rotate(-13deg); } 45% { transform: rotate(1deg) translateY(9px); } to { transform: rotate(7deg) translateY(-7px); } }
+.seat-dip { transform-origin: 553px 150px; animation: seatDip 2.3s ease-in-out infinite alternate; }
+@keyframes seatDip { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }
 .seat.still * { animation-play-state: paused; }
 .seat-turn { position: absolute; right: 30px; bottom: 14px; display: flex; gap: 8px; }
 .seat-turn button { min-width: 44px; height: 46px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0; border: 0; border-radius: 10px; background: #4d2f23; color: #fff6ea; transition: background-color .2s; }

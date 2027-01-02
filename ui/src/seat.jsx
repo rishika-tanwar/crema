@@ -18,6 +18,17 @@ const Outside = memo(({ city }) => (
     </g></g>
   </>
 ));
+// Something is always moving outside: clouds, a few birds, and a kite over the rooftops on the right
+const Clouds = memo(() => [[150, 118, 1], [400, 102, .8]].map(([x, y, k], i) => <g key={i} className="seat-cloud" style={{ "--i": i }}><path transform={`translate(${x} ${y}) scale(${k})`} d="M-44 12a12 12 0 0 1 4-23 20 20 0 0 1 37-6 15 15 0 0 1 24 8 11 11 0 0 1 15 21Z" /></g>));
+const Sky = memo(() => (
+  <>
+    <g className="seat-birds">{[[0, 0, 1], [25, -11, .8], [30, 11, .85], [54, -3, .7]].map(([x, y, k], i) => <g key={i} transform={`translate(${x} ${y}) scale(${k})`}><path className="seat-wing" style={{ "--i": i }} d="M-12-6Q-5-7 0 0 5-7 12-6" /></g>)}</g>
+    <g className="seat-kite">
+      <path d="M553 166Q560 236 588 306" fill="none" stroke="#7a4b38" strokeWidth="1.2" opacity=".7" />
+      <g className="seat-dip"><path d="M553 126l21 23-21 25-21-25Z" fill="#a2543a" /><path d="M553 126l21 23h-42Z" fill="#fbf1df" /><path d="M553 126v48M532 149q21-15 42 0" fill="none" stroke="#5a3526" strokeWidth="1.4" /><path d="M553 172l-7 13h14Z" fill="#a2543a" /></g>
+    </g>
+  </>
+));
 const Steam = ({ x, y }) => (
   <g className="seat-steam" transform={`translate(${x} ${y})`}>
     {["M-13 0c-8-11 8-18 0-32", "M0-3c-9-13 9-23 0-41", "M13 0c-8-11 8-18 0-32"].map((d, i) => <path key={i} d={d} style={{ "--i": i }} />)}
@@ -95,7 +106,9 @@ export const Seat = memo(({ city }) => {
           <rect className="seat-sky" x="96" y="52" width="500" height="268" />
           <g className="seat-out">
             <circle className="seat-sun" cx="482" cy="140" r="44" />
+            <Clouds />
             <Outside city={seen} />
+            <Sky />
           </g>
           <path d="M96 52h180L150 320H96ZM330 52h50L254 320h-50Z" fill="#fff" opacity=".08" />
           <g className="seat-blind">
