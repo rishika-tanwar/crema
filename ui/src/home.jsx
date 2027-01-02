@@ -157,12 +157,12 @@ function Purpose({ ready }) {
     });
     const step = now => {
       const dt = Math.min(.033, (now - last) / 1000); last = now;
-      at += (to - at) * (1 - Math.exp(-dt * (grab ? 30 : 8)));
+      at += (to - at) * (1 - Math.exp(-dt * (grab ? 60 : 13)));
       let busy = grab || Math.abs(to - at) > .002;
       S.forEach((c, i) => {
         // from the middle outwards, one after another
         const up = shown && now - born > Math.abs(away(i, 0)) * 110 ? 1 : 0, lift = up ? aim(i) : 0;
-        for (let k = 0; k < 2; k++) { c.vu += ((up - c.up) * 150 - c.vu * 15) * dt / 2; c.up += c.vu * dt / 2; c.vl += ((lift - c.lift) * 210 - c.vl * 14) * dt / 2; c.lift += c.vl * dt / 2; }
+        for (let k = 0; k < 2; k++) { c.vu += ((up - c.up) * 150 - c.vu * 15) * dt / 2; c.up += c.vu * dt / 2; c.vl += ((lift - c.lift) * 340 - c.vl * 19) * dt / 2; c.lift += c.vl * dt / 2; }
         if (shown && !up || Math.abs(up - c.up) + Math.abs(lift - c.lift) + (Math.abs(c.vu) + Math.abs(c.vl)) * .05 > .004) busy = true;
       });
       if (!busy) { at = to; S.forEach((c, i) => { c.up = shown ? 1 : 0; c.lift = shown ? aim(i) : 0; c.vu = c.vl = 0; }); }
@@ -181,15 +181,15 @@ function Purpose({ ready }) {
       if (!grab.moved && Math.abs(dx) < 4) return;
       if (!grab.moved) { grab.moved = true; el.setPointerCapture(e.pointerId); el.classList.add("held"); }
       grab.v = (e.clientX - grab.px) / Math.max(1, e.timeStamp - grab.t); grab.px = e.clientX; grab.t = e.timeStamp;
-      to = grab.from - dx / 190; go();
+      to = grab.from - dx / 140; go();
     };
     const up = () => {
       if (!grab) return;
       const g = grab; grab = null; el.classList.remove("held");
       if (!g.moved) return;
       fan.current.dragged = performance.now();
-      // Even a short pull brings the next card, and a flick goes a little further
-      const gone = to - g.from, flick = Math.max(-1, Math.min(1, g.v * .7));
+      // Even a short pull brings the next card, and a flick sends a few past
+      const gone = to - g.from, flick = Math.max(-3, Math.min(3, g.v * 1.5));
       let p = Math.round(to - flick);
       if (p === g.from && Math.abs(gone) > .12) p = g.from + Math.sign(gone);
       turn(p);
@@ -204,7 +204,7 @@ function Purpose({ ready }) {
       sweptAt = e.timeStamp;
       if (e.timeStamp < rested) return;
       swept += e.deltaX;
-      if (Math.abs(swept) > 50) { turn(Math.round(to) + Math.sign(swept)); swept = 0; rested = e.timeStamp + 320; }
+      if (Math.abs(swept) > 50) { turn(Math.round(to) + Math.sign(swept)); swept = 0; rested = e.timeStamp + 200; }
     };
     el.addEventListener("wheel", wheel, { passive: false });
     fan.current = { dragged: 0, open() { if (!shown) { shown = true; born = performance.now(); } go(); }, over(i) { over = i; go(); }, next: by => { if (!grab) turn(Math.round(to) + by); }, bring: i => turn(Math.round(to) + Math.round(away(i, Math.round(to)))) };
@@ -214,7 +214,7 @@ function Purpose({ ready }) {
   useEffect(() => { if (seen) fan.current.open(); }, [seen]);
   useEffect(() => {
     if (!seen || hold || calm()) return;
-    const t = setInterval(() => fan.current.next(1), 2800);
+    const t = setInterval(() => fan.current.next(1), 1800);
     return () => clearInterval(t);
   }, [seen, hold, front]);
   const tap = i => { if (performance.now() - fan.current.dragged < 250) return; i === front ? openCafe(HAND[i]) : fan.current.bring(i); };

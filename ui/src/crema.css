@@ -295,7 +295,7 @@
 .fan-card > em i { margin-left: 3px; font: 600 15px/1.2 "Playfair Display", serif; }
 .fan-card[data-front] > em { background: #6b4637; color: #fff8ee; }
 /* The dish pops up once its card is in front */
-@media (prefers-reduced-motion: no-preference) { .fan-card[data-front] > em { animation: dishPop .55s .12s cubic-bezier(.3, 1.9, .5, 1) backwards; } }
+@media (prefers-reduced-motion: no-preference) { .fan-card[data-front] > em { animation: dishPop .4s .06s cubic-bezier(.3, 1.9, .5, 1) backwards; } }
 @keyframes dishPop { from { transform: scale(.7) translateY(14px); } }
 @media (max-width: 860px) {
   .purpose { height: auto; padding: 28px 18px 0; }
