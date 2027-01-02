@@ -152,8 +152,11 @@
 .hero-photo { background: linear-gradient(90deg, #26140d, #4a2f23 42%, #805a43); }
 .hero-photo::after { content: none; }
 [data-theme="dark"] .hero-photo { background: linear-gradient(90deg, #1c0f0a, #38231a 42%, #5f4231); }
-/* The plant beside the window */
-.pl { fill: #6f7a52; } .pl.lit { fill: #8f9a6a; } .seat-plant { transform-origin: 12px -60px; animation: seatLamp 7s ease-in-out infinite alternate; }
+/* The wooden wall around the window. The boards fade out before they reach the words */
+.hero-wall { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; mask: linear-gradient(90deg, transparent 40%, #000 64%); -webkit-mask: linear-gradient(90deg, transparent 40%, #000 64%); }
+.hero-wall rect { fill: rgb(255 228 196 / .1); } .hero-wall .seam { stroke: rgb(30 14 6 / .45); stroke-width: 3; } .hero-wall .grain { fill: none; stroke: rgb(36 17 8 / .2); stroke-width: 1.6; }
+.leaf-a { fill: #6f7a52; } .leaf-b { fill: #8f9a6a; } .seat-vine { transform-origin: 30px 190px; animation: seatLamp 6s ease-in-out infinite alternate; }
+[data-theme="dark"] .leaf-a { fill: #55603f; } [data-theme="dark"] .leaf-b { fill: #707b53; }
 .toy { position: relative; opacity: 0; transition: opacity .5s; }
 .toy.on { opacity: 1; }
 .toy canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
@@ -226,13 +229,13 @@
 /* Evening: the street goes quiet and the lamps do the work */
 [data-theme="dark"] .seat-sky { fill: #4d372c; } [data-theme="dark"] .seat-sun { fill: #e9d6b4; } [data-theme="dark"] .seat-far * { fill: #634638; } [data-theme="dark"] .seat-road { fill: #3d281f; }
 [data-theme="dark"] .seat-art .a { fill: #b08467; } [data-theme="dark"] .seat-art .b { fill: #93694f; } [data-theme="dark"] .seat-art .c { fill: #75503c; } [data-theme="dark"] .seat-art .d { fill: #3a231a; } [data-theme="dark"] .seat-art .w { fill: #ffd68c; }
-[data-theme="dark"] .seat-art .l { stroke: #b08467; } [data-theme="dark"] .pl { fill: #55603f; } [data-theme="dark"] .pl.lit { fill: #707b53; } [data-theme="dark"] .seat-beam { opacity: .13; } [data-theme="dark"] .seat-art .leaf { fill: #55543c; } [data-theme="dark"] .seat-art .leaf.lit { fill: #66644a; }
+[data-theme="dark"] .seat-art .l { stroke: #b08467; } [data-theme="dark"] .seat-beam { opacity: .13; } [data-theme="dark"] .seat-art .leaf { fill: #55543c; } [data-theme="dark"] .seat-art .leaf.lit { fill: #66644a; }
 @media (prefers-reduced-motion: reduce) { .seat * { animation: none !important; transition: none !important; } .seat-steam path { opacity: .7; } .seat-ride { transform: translateX(420px); } }
 
 @media (min-width: 761px) and (max-width: 1160px) {
   .hero-text { width: 48%; padding-right: 0; }
   .seat { width: 51%; bottom: 34px; }
-  .seat-plant { translate: 4px -72px; }
+  .seat-shelf { translate: 4px -90px; scale: .86; transform-origin: 66px 96px; }
   .seat-turn { right: 22px; bottom: -18px; }
   .ticket { grid-template-columns: minmax(0, 1fr) auto; padding-left: 16px; }
   .ticket-art { display: none; }
@@ -336,7 +339,8 @@
   .ticket { scroll-snap-align: start; }
   .seat { left: 0; right: 0; width: auto; bottom: 22px; }
   .seat-art { clip-path: inset(-44px -300px -300px); }
-  .seat-plant { display: none; }
+  .seat-shelf { display: none; }
+  .hero-wall { mask: linear-gradient(transparent 50%, #000 74%); -webkit-mask: linear-gradient(transparent 50%, #000 74%); }
   .hero-photo { background: linear-gradient(#26140d, #4a2f23 50%, #805a43); }
   [data-theme="dark"] .hero-photo { background: linear-gradient(#1c0f0a, #38231a 50%, #5f4231); }
   .seat-turn { left: 50%; right: auto; bottom: -10px; translate: -50%; }

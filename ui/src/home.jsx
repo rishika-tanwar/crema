@@ -42,10 +42,21 @@ const Offers = memo(() => (
 
 /* ---------- 2. What Crema is, in the live site's own words ---------- */
 const NOTE = '<svg viewBox="5 3 38 43"><path d="M9 21h25v7a11 11 0 0 1-11 11h-3A11 11 0 0 1 9 28ZM34 23h3a5 5 0 0 1 0 10h-4M6 44h32"/><path d="M17 14c-3-4 3-5 0-9M26 14c-3-4 3-5 0-9"/></svg>';
+// Grain runs down each board and bends around a knot
+const grain = (x, y, knot) => (knot
+  ? `M${x + 12} 0V${y - 60}Q${x + 12} ${y - 25} ${x + 8} ${y}T${x + 12} ${y + 60}V580M${x + 50} 0V${y - 60}Q${x + 50} ${y - 25} ${x + 54} ${y}T${x + 50} ${y + 60}V580M${x + 31} 0V${y - 30}M${x + 31} ${y + 30}V580M${x + 31} ${y - 30}q-17 30 0 60 17-30 0-60M${x + 31} ${y - 15}q-8 15 0 30 8-15 0-30`
+  : `M${x + 15} 0Q${x + 24} ${y} ${x + 13} 580M${x + 33} 0Q${x + 41} ${y} ${x + 30} 580M${x + 49} 0Q${x + 55} ${y} ${x + 47} 580`);
+// The wooden wall around the window; the boards fade out before the words
+const Wall = memo(() => (
+  <svg className="hero-wall" viewBox="0 0 1440 580" preserveAspectRatio="xMaxYMid slice">
+    {Array.from({ length: 14 }, (_, n) => <g key={n}><rect x={560 + n * 64} width="62" height="580" opacity={[.5, 1, .25, .75][n * 5 % 4]} /><path className="seam" d={`M${559 + n * 64} 0V580`} />
+      <path className="grain" d={grain(560 + n * 64, 40 + n * 173 % 460, n % 3 !== 1)} /></g>)}
+  </svg>
+));
 const Banner = memo(({ ready, city, cafes, cities }) => {
   return (
   <div className="hero">
-    <div className="hero-photo" aria-hidden="true" />
+    <div className="hero-photo" aria-hidden="true"><Wall /></div>
     <div className="hero-text">
       <p className="hero-note"><Html as="span" style={{ display: "contents" }} html={NOTE} aria-hidden="true" />Hand-picked cafes, just for you</p>
       <h1>Find the cafes<br />worth <em>the&nbsp;trip.</em></h1>
