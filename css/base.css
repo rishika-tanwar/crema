@@ -740,17 +740,6 @@ body,
     width: 180px;
   }
 }
-@keyframes callRing {
-  0% {
-    box-shadow: 0 0 0 0 rgb(var(--glow) / .5);
-  }
-  70% {
-    box-shadow: 0 0 0 9px rgb(var(--glow) / 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgb(var(--glow) / 0);
-  }
-}
 @keyframes gateIn {
   from {
     opacity: 0;

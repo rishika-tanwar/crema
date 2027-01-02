@@ -402,12 +402,12 @@ const Last = memo(() => (
   </section>
 ));
 
-// Tiles fold up off the page, like the book in the banner, the first time they come into view
+// Tiles fold up off the page, like the book in the banner, the first time they come into view. The moods pour up instead.
 const FOLDS = ".tickets, .deal, .mood-grid, .city-tiles";
 function useFolds(ready) {
   useEffect(() => {
     if (!ready || calm() || !("IntersectionObserver" in window)) return;
-    const eye = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); e.target.classList.add("up"); setTimeout(() => e.target.classList.remove("fold", "up"), 1700); } }), { rootMargin: "0px 0px -12% 0px" });
+    const eye = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); e.target.classList.add("up"); setTimeout(() => e.target.classList.remove("fold", "up"), 2100); } }), { rootMargin: "0px 0px -12% 0px" });
     document.querySelectorAll(FOLDS).forEach(el => {
       [...el.children].forEach((c, i) => c.style.setProperty("--n", i % 8));
       el.classList.add("fold");

@@ -30,6 +30,6 @@ live.start(function (why) {
   } else refreshLiveViews();
 });
 runSplash(function () {
-  if ($("#gate").hidden) showSoundInvite();
+  if ($("#gate").hidden) startJazz();
   else focusGate();
 });

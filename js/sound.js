@@ -365,8 +365,13 @@ var ambience = (function () {
     isOn: function () {
       return amb || music;
     },
-    wake: function () {
-      if (ctx) ctx.resume();
+    // True when the browser really lets us be heard
+    allowed: function () {
+      ready();
+      return ctx.state === "running";
+    },
+    pause: function (on) {
+      if (ctx && (amb || music)) on ? ctx.suspend() : ctx.resume();
     },
     toggle: function () {
       var on = !(amb || music);
@@ -381,48 +386,86 @@ function syncSoundBtn() {
     b = $("#soundBtn");
   b.classList.toggle("on", on);
   b.setAttribute("aria-pressed", String(on));
-  b.title = on ? "Cafe sounds are on" : "Cafe sounds";
+  b.title = on ? "Stop the jazz" : "Play jazz";
 }
-function setCafeSound(on) {
+function setCafeSound(on, volume) {
   ambience.setAmbience(on);
   ambience.setMusic(on);
-  ambience.setVolume(0.8);
-  store.set("soundOn", on);
+  ambience.setVolume(volume || 0.8);
   syncSoundBtn();
 }
 function toggleSound(e) {
   if (e) e.stopPropagation();
-  hideSoundInvite();
+  stopWaiting();
+  hideJazz();
   var on = !ambience.isOn();
   setCafeSound(on);
-  toast(on ? "Café sounds on. Tap the speaker any time to turn them off." : "Café sounds off");
+  store.set("soundOn", on);
+  toast(on ? "Jazz on. Tap the speaker any time to stop it." : "Jazz off");
 }
-var inviteTimer;
-function hideSoundInvite() {
-  var p = $("#soundInvite");
-  $("#soundBtn").classList.remove("calling");
-  if (p) {
-    p.classList.remove("show");
-    setTimeout(function () {
-      p.hidden = true;
-    }, 400);
-  }
+
+/* The jazz starts by itself, unless this person stopped it before. Browsers stay silent until the
+   first click, tap or key, so if the page may not play yet, that first one starts it. */
+var STARTS = ["click", "touchend", "keydown"],
+  jazzTimer;
+function stopWaiting() {
+  STARTS.forEach(function (n) {
+    document.removeEventListener(n, firstTouch, true);
+  });
+}
+function firstTouch(e) {
+  if (e.target.closest && e.target.closest("#soundBtn")) return; // the button does its own work
+  ambience.allowed(); // iPhones only listen during the tap itself
+  setTimeout(tryJazz, 60);
+}
+function tryJazz() {
+  if (ambience.isOn()) return stopWaiting();
+  ambience.allowed();
+  setTimeout(function () {
+    if (ambience.isOn() || store.get("soundOn", true) === false || document.hidden || !ambience.allowed()) return;
+    stopWaiting();
+    setCafeSound(true, 0.5);
+    showJazz();
+  }, 150);
+}
+function showJazz() {
+  var p = $("#jazz"),
+    b = $("#soundBtn").getBoundingClientRect();
+  p.style.right = b.width ? Math.max(12, innerWidth - b.right - 60) + "px" : "";
+  p.hidden = false;
+  void p.offsetWidth;
+  p.classList.add("show");
+  clearTimeout(jazzTimer);
+  jazzTimer = setTimeout(hideJazz, 12000);
+}
+function hideJazz() {
+  var p = $("#jazz");
+  clearTimeout(jazzTimer);
+  p.classList.remove("show");
+  jazzTimer = setTimeout(function () {
+    p.hidden = true;
+  }, 400);
 }
 function bindSound() {
-  // Browsers only allow sound after a tap, so the speaker button just glows for a moment.
-  var p = $("#soundInvite");
-  window.showSoundInvite = function () {
-    inviteTimer = setTimeout(hideSoundInvite, 14000);
-    setTimeout(function () {
-      $("#soundBtn").classList.add("calling");
-    }, 5000);
+  window.startJazz = function () {
+    if (store.get("soundOn", true) === false || ambience.isOn()) return;
+    stopWaiting();
+    STARTS.forEach(function (n) {
+      document.addEventListener(n, firstTouch, true);
+    });
+    tryJazz();
   };
-  $("#soundInviteGo").onclick = function () {
-    hideSoundInvite();
-    setCafeSound(true);
-    toast("Welcome to the café. Tap the speaker any time to pause.");
+  $("#jazzStop").onclick = function () {
+    setCafeSound(false);
+    store.set("soundOn", false);
+    hideJazz();
+    toast("Jazz off. Tap the speaker to bring it back.");
   };
-  $("#soundInviteClose").onclick = hideSoundInvite;
+  $("#jazzKeep").onclick = hideJazz;
+  // Quiet while another tab or app is in front
+  document.addEventListener("visibilitychange", function () {
+    ambience.pause(document.hidden);
+  });
 }
 
 /* ---------- Light / dark ---------- */

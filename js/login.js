@@ -185,7 +185,7 @@ function gateWelcome(name, isNew) {
     isNew ? "Welcome to Crema, " + name.split(" ")[0] + "!" : "Welcome back, " + name.split(" ")[0] + "!"
   );
   setTimeout(function () {
-    if (window.showSoundInvite) showSoundInvite();
+    if (window.startJazz) startJazz();
   }, 600);
   setTimeout(function () {
     if (window.showInstallCard) showInstallCard(false);

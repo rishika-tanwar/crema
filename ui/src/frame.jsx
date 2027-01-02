@@ -7,6 +7,7 @@ const Go = ({ to, route, page, own, children }) => (
 );
 
 export const TopBar = memo(({ page }) => (
+    <>
     <header className="topbar">
       <a className="brand" href="#/" aria-label="Crema home">
         <Mark />
@@ -32,19 +33,12 @@ export const TopBar = memo(({ page }) => (
       </button>
       <div className="topbar-right">
         <div className="sound-wrap">
-          <button className="icon-btn sound-btn" id="soundBtn" type="button" aria-pressed="false" title="Cafe sounds" aria-label="Cafe sounds" aria-haspopup="true">
+          <button className="icon-btn sound-btn" id="soundBtn" type="button" aria-pressed="false" title="Play jazz" aria-label="Jazz music">
             <svg viewBox="0 0 24 24">
               <path d="M4 9v6h4l5 4V5L8 9H4Z" />
               <path className="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
             </svg>
           </button>
-          <div className="sound-bubble" id="soundInvite" role="dialog" aria-label="Café sounds" hidden>
-            <button type="button" className="sb-text" id="soundInviteGo">
-              <b>Dive into the café world</b>
-              <small>Soft jazz and a busy espresso machine</small>
-            </button>
-            <button type="button" className="sb-x" id="soundInviteClose" aria-label="No thanks">×</button>
-          </div>
         </div>
         <button className="icon-btn" id="themeBtn" type="button" aria-label="Light or dark mode" />
         <button className="profile-btn" id="profileBtn" aria-haspopup="true" />
@@ -55,6 +49,15 @@ export const TopBar = memo(({ page }) => (
         </svg>
       </button>
     </header>
+    <div className="jazz" id="jazz" role="status" hidden>
+      <span className="jazz-bars" aria-hidden="true"><i /><i /><i /><i /></span>
+      <span className="jazz-text"><b>Jazz music is playing</b><small>Soft cafe jazz while you look around</small></span>
+      <button type="button" className="jazz-stop" id="jazzStop">Stop</button>
+      <button type="button" className="jazz-x" id="jazzKeep" aria-label="Close and keep the music on">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+      </button>
+    </div>
+    </>
 ));
 
 export const Footer = memo(() => (
