@@ -174,12 +174,53 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     g.userData.glass = glass;
     return g;
   }
+  // A street coffee cart: striped roof, a counter with an espresso machine and cups, two wheels
+  function cart(tone, sign) {
+    const g = new Group(), ink = mix(tone, "#2b1d16", .45), frame = paper(ink), wood = paper("#7a5240"), cream = paper("#fbf1df"), steel = paper("#d8c8b2"), dark = paper("#3b261d");
+    const glass = new MeshStandardMaterial({ color: "#ffd9a0", emissive: "#ffa64d", emissiveIntensity: .35, roughness: .5 });
+    // The box, its sign and the counter
+    g.add(mesh(new BoxGeometry(1.24, .4, .56), paper(tone), 0, .38, 0), mesh(new BoxGeometry(1.36, .05, .68), wood, 0, .605, 0), mesh(new BoxGeometry(1.24, .05, .58), frame, 0, .19, 0));
+    const board = canvas(880, 250, (c, w, h) => { c.fillStyle = "#fbf1df"; c.fillRect(0, 0, w, h); c.fillStyle = ink; c.font = '400 176px "DM Serif Display", serif'; c.textAlign = "center"; c.fillText(sign, w / 2, 184); grains(c, w, h, 6000); });
+    g.add(mesh(new BoxGeometry(.9, .255, .03), [frame, frame, frame, frame, new MeshStandardMaterial({ map: board, roughness: .95 }), frame], 0, .39, .285));
+    // Wheels with spokes
+    for (const x of [-.4, .4]) {
+      const w = new Group(); w.add(mesh(new CylinderGeometry(.2, .2, .05, 32).rotateX(Math.PI / 2), dark), mesh(new CylinderGeometry(.15, .15, .056, 32).rotateX(Math.PI / 2), cream, 0, 0, 0, false));
+      for (let i = 0; i < 4; i++) { const s = mesh(new BoxGeometry(.3, .024, .062), dark, 0, 0, 0, false); s.rotation.z = i * Math.PI / 4; w.add(s); }
+      w.add(mesh(new CylinderGeometry(.04, .04, .07, 16).rotateX(Math.PI / 2), wood, 0, 0, 0, false)); w.position.set(x, .2, .33); g.add(w);
+    }
+    // Espresso machine: body, a lit front, the group head, a cup under it
+    g.add(mesh(new BoxGeometry(.42, .1, .3), dark, -.3, .68, -.02), mesh(new BoxGeometry(.42, .2, .16), steel, -.3, .8, -.09), mesh(new BoxGeometry(.46, .09, .32), steel, -.3, .935, -.02), mesh(new BoxGeometry(.3, .04, .01), glass, -.3, .935, .145, false));
+    for (const x of [-.4, -.2]) g.add(mesh(new CylinderGeometry(.035, .035, .05, 14), dark, x, .87, .07), mesh(new CylinderGeometry(.038, .026, .055, 14), cream, x, .758, .07));
+    for (const [x, y] of [[-.42, 1.005], [-.32, 1.005], [-.22, 1.005]]) g.add(mesh(new CylinderGeometry(.042, .03, .055, 14), cream, x, y, -.02));
+    // A jar of beans and two takeaway cups on the counter
+    g.add(mesh(new CylinderGeometry(.075, .075, .17, 20), paper("#5a3424"), .12, .715, .04), mesh(new CylinderGeometry(.08, .08, .035, 20), cream, .12, .815, .04));
+    for (const x of [.34, .48]) g.add(mesh(new CylinderGeometry(.05, .036, .13, 18), cream, x, .695, .1), mesh(new CylinderGeometry(.0475, .0425, .05, 18), paper(tone), x, .7, .1), mesh(new CylinderGeometry(.054, .054, .022, 18), dark, x, .77, .1));
+    // Posts and the roof
+    for (const x of [-.6, .6]) for (const z of [-.24, .24]) g.add(mesh(new CylinderGeometry(.016, .016, .72, 8), wood, x, .97, z));
+    const cloth = new MeshStandardMaterial({ map: stripes("#fbf1df", tone), alphaTest: .5, side: DoubleSide, roughness: .95 });
+    for (const z of [1, -1]) { const s = mesh(new PlaneGeometry(1.44, .46), cloth, 0, 1.385, z * .2); s.rotation.x = z > 0 ? -.98 : Math.PI + .98; if (z < 0) s.rotation.x = .98; g.add(s); }
+    g.add(mesh(new CylinderGeometry(.022, .022, 1.46, 10).rotateZ(Math.PI / 2), frame, 0, 1.515, 0));
+    g.userData.glass = glass;
+    return g;
+  }
+  // A latte seen from above: what rises behind the landmark
+  const latte = canvas(700, 700, (c, w) => {
+    const q = w / 2, blob = (r, col) => { c.fillStyle = col; c.beginPath(); c.arc(q, q, r, 0, 7); c.fill(); };
+    blob(q, "#5e4032"); blob(q * .93, "#7d5a47"); blob(q * .86, "#6d4c3b");
+    c.translate(q * 1.16, q * .84); c.rotate(.2);
+    const heart = (k, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, 190 * k); c.bezierCurveTo(-250 * k, 20 * k, -190 * k, -190 * k, -70 * k, -170 * k); c.bezierCurveTo(-25 * k, -160 * k, 0, -125 * k, 0, -100 * k); c.bezierCurveTo(0, -125 * k, 25 * k, -160 * k, 70 * k, -170 * k); c.bezierCurveTo(190 * k, -190 * k, 250 * k, 20 * k, 0, 190 * k); c.fill(); };
+    heart(1.16, "#f6e6cb"); heart(.86, "#8a6450"); heart(.66, "#f6e6cb"); heart(.36, "#8a6450"); heart(.2, "#f6e6cb");
+    c.resetTransform(); grains(c, w, w, 30000);
+  });
   // A map pin cut out of thick paper
   function pin(tone, r = .2) {
     const g = new Group(), s = new Shape(), a = .62;
     s.moveTo(0, 0); s.quadraticCurveTo(r * .35, r * 1.1, r * Math.cos(a * .2), r * 1.75); s.absarc(0, r * 2.1, r, -.36, Math.PI + .36, false); s.quadraticCurveTo(-r * .35, r * 1.1, 0, 0);
     const e = new ExtrudeGeometry(s, { depth: .07, bevelEnabled: false, curveSegments: 20 }); e.translate(0, 0, -.035);
-    g.add(mesh(e, paper(tone)), mesh(new CylinderGeometry(r * .46, r * .46, .084, 24).rotateX(Math.PI / 2), paper("#fff6e6"), 0, r * 2.1, 0, false));
+    g.add(mesh(e, paper(tone)), mesh(new CylinderGeometry(r * .62, r * .62, .084, 24).rotateX(Math.PI / 2), paper("#fff6e6"), 0, r * 2.1, 0, false));
+    // ...with a coffee bean in the middle
+    const bean = mesh(new SphereGeometry(r * .44, 20, 14).scale(.72, 1, .5), paper("#5a3424"), 0, r * 2.1, .045, false), slit = [0, 1, 2, 3, 4].map(i => new Vector3(Math.sin(i / 4 * Math.PI * 2) * r * .07, (i / 4 - .5) * r * .8, r * .225 - Math.abs(i / 4 - .5) * r * .2));
+    bean.rotation.z = -.5; bean.add(mesh(new TubeGeometry(new CatmullRomCurve3(slit), 12, r * .045, 6), paper("#f0d9b8"), 0, 0, 0, false)); g.add(bean);
     return g;
   }
   // An instant photo of a landmark
@@ -262,17 +303,22 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     ]);
     const rider = new Group(); rider.add(stand(car, 1.06, .56, 0, { sheets: 5 }));
     rider.children[0].position.y = .02;
-    const disc = new Group(); disc.add(mesh(new CylinderGeometry(1.12, 1.12, .03, 64).rotateX(Math.PI / 2), paper("#fbf1df"), 0, 1.5, 0), mesh(new CylinderGeometry(.98, .98, .035, 64).rotateX(Math.PI / 2), paper(mix(tone, "#f2cfa4", .72)), 0, 1.5, .012));
+    const disc = new Group(); disc.add(mesh(new CylinderGeometry(1.12, 1.12, .03, 64).rotateX(Math.PI / 2), paper("#fbf1df"), 0, 1.5, 0), mesh(new CircleGeometry(.96, 64), new MeshStandardMaterial({ map: latte, roughness: .95 }), 0, 1.5, .03, false));
+    const ear = new Shape(); ear.absarc(0, 0, .36, 0, Math.PI * 2, false); const gap = new Shape(); gap.absarc(0, 0, .21, 0, Math.PI * 2, true); ear.holes.push(gap);
+    disc.add(mesh(new ExtrudeGeometry(ear, { depth: .03, bevelEnabled: false, curveSegments: 32 }), paper("#fbf1df"), 1.3, 1.24, -.02));
     add(disc, .0, 1.15, -1.85);
     add(stand(back, 6.3, 2.5, 0, { sheets: 2 }), .1, 0, -1.5);
     const land = add(stand(main, 5.5, 2.57, 0, { lit }), .24, 0, -.78);
     add(tree(1.15, leafy, palm), .46, -3.05, -.25); add(tree(1.25, leafy, palm), .5, 3.05, -.25); add(tree(.72, leafy, palm), .6, -1.5, .1); add(tree(.72, leafy, palm), .6, 1.55, .1);
     // Crema isn't a cafe: it's the many small ones, each with its own pin
-    shop(-2.3, .42, .6, .98, green, "Cafe", "flat"); shop(-.72, .62, .72, .86, sand, "Bakery", "gable"); shop(.78, .62, .82, .86, mocha, "Roastery", "terrace"); shop(2.32, .42, .92, .98, tone, "Chai", "gable");
-    drop(-2.3, 1.38, .42, 1.05, "#d9b46f", .19); drop(-.72, 1.28, .62, 1.18, rose, .17); drop(.78, 1.3, .62, 1.3, "#d9b46f", .17); drop(2.32, 1.5, .42, 1.42, rose, .19);
+    const stall = cart(green, "Coffee"); stall.scale.setScalar(.95); glass.push(stall.userData.glass); add(stall, .6, -2.28, .5);
+    shop(-.72, .62, .72, .86, sand, "Bakery", "gable"); shop(.78, .62, .82, .86, mocha, "Roastery", "terrace"); shop(2.32, .42, .92, .98, tone, "Chai", "gable");
+    drop(-2.28, 1.62, .5, 1.05, "#d9b46f", .18); drop(-.72, 1.28, .62, 1.18, rose, .17); drop(.78, 1.3, .62, 1.3, "#d9b46f", .17); drop(2.32, 1.5, .42, 1.42, rose, .19);
     const road = add(rider, 1.0, 0, 1.3);
     // The name, printed on the page
     const words = canvas(1400, 260, (x, w, h) => {
+      // Someone put their cup down here
+      for (const [r, wide, a, from, to] of [[92, 8, .26, .2, 6.1], [84, 3, .2, 2.4, 8.3], [98, 2.5, .24, 3.6, 9.2]]) { x.strokeStyle = `rgba(122,74,44,${a})`; x.lineWidth = wide; x.beginPath(); x.arc(930, 122, r, from, to); x.stroke(); }
       x.fillStyle = mix(tone, "#2b1d16", .45); x.textBaseline = "alphabetic";
       x.font = '400 168px "DM Serif Display", "Playfair Display", serif'; x.fillText(city, 20, 176);
       const n = count(city), wide = x.measureText(city).width;
@@ -315,7 +361,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     const v = VIEW[kind];
     if (v) { const half = 2 * Math.tan(cam.fov * Math.PI / 360), far = Math.max(v.h / half, v.w / half / cam.aspect) + 1.2; cam.position.set(0, v.y + Math.sin(v.down) * far, Math.cos(v.down) * far); cam.lookAt(0, v.y, 0); return cam.updateProjectionMatrix(); }
     // Far enough back that the whole book fits, however narrow the space is
-    const far = Math.max(11.6, 17.2 / Math.max(.5, cam.aspect));
+    const far = Math.max(12.6, 20.4 / Math.max(.5, cam.aspect));
     cam.position.set(0, far * .47, far * .9);
     cam.lookAt(0, .78, .05);
     cam.updateProjectionMatrix();
@@ -327,7 +373,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     if (off || want !== c || !g) return;
     book.add(g);
     if (still) { if (now && now !== g) now.visible = false; now = g; g.visible = true; rise(g, 9); if (g.userData.road) g.userData.road.position.set(1.7, lie(1.7) - lie(0), 0); light(); draw(); return onCity && onCity(c); }
-    next = g; g.visible = now === g;
+    next = g; g.userData.cityName = c; g.visible = now === g;
     if (!now) { now = g; next = null; g.visible = true; stage = "up"; t = 0; onCity && onCity(c); }
     else if (stage !== "down" && stage !== "turn") { stage = "down"; t = 0; }
     wake();
@@ -342,7 +388,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     } else if (stage === "turn") {
       const p = clamp(t / TURN);
       bend(p);
-      if (p > .5 && next) { now.visible = false; now = next; next = null; now.visible = true; rise(now, 0); light(); }
+      if (p > .5 && next) { now.visible = false; now = next; next = null; now.visible = true; rise(now, 0); light(); onCity && onCity(now.userData.cityName); }
       if (p >= 1) { turning.visible = false; stage = "up"; t = 0; if (next) { stage = "down"; } }
     } else if (stage === "up") {
       rise(now, t);

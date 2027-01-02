@@ -365,8 +365,13 @@ var ambience = (function () {
     isOn: function () {
       return amb || music;
     },
-    wake: function () {
-      if (ctx) ctx.resume();
+    // True when the browser really lets us be heard
+    allowed: function () {
+      ready();
+      return ctx.state === "running";
+    },
+    pause: function (on) {
+      if (ctx && (amb || music)) on ? ctx.suspend() : ctx.resume();
     },
     toggle: function () {
       var on = !(amb || music);
@@ -381,48 +386,119 @@ function syncSoundBtn() {
     b = $("#soundBtn");
   b.classList.toggle("on", on);
   b.setAttribute("aria-pressed", String(on));
-  b.title = on ? "Cafe sounds are on" : "Cafe sounds";
+  b.title = on ? "Stop the jazz" : "Play jazz";
 }
-function setCafeSound(on) {
+function setCafeSound(on, volume) {
   ambience.setAmbience(on);
   ambience.setMusic(on);
-  ambience.setVolume(0.8);
-  store.set("soundOn", on);
+  ambience.setVolume(volume || 0.8);
   syncSoundBtn();
 }
 function toggleSound(e) {
   if (e) e.stopPropagation();
-  hideSoundInvite();
+  stopWaiting();
+  hideJazz();
   var on = !ambience.isOn();
   setCafeSound(on);
-  toast(on ? "Café sounds on. Tap the speaker any time to turn them off." : "Café sounds off");
+  store.set("jazzOn", on);
+  toast(on ? "Jazz on. Tap the speaker any time to stop it." : "Jazz off");
 }
-var inviteTimer;
-function hideSoundInvite() {
-  var p = $("#soundInvite");
-  $("#soundBtn").classList.remove("calling");
-  if (p) {
-    p.classList.remove("show");
-    setTimeout(function () {
-      p.hidden = true;
-    }, 400);
+
+/* The jazz starts by itself when the site opens, unless this
+   person stopped it before. Some browsers stay silent until the first click, tap or key. Then the
+   pop-up invites that tap, and wherever it lands the music starts. */
+var STARTS = ["pointerdown", "pointerup", "click", "touchend", "keydown"],
+  quiet = false,
+  jazzTimer;
+function stopWaiting() {
+  STARTS.forEach(function (n) {
+    document.removeEventListener(n, firstTouch, true);
+  });
+}
+function firstTouch(e) {
+  if (e.target.closest && e.target.closest("#soundBtn, #jazzKeep")) return; // these do their own work
+  ambience.allowed(); // iPhones only listen during the tap itself
+  setTimeout(tryJazz, 60);
+}
+function tryJazz() {
+  if (ambience.isOn()) return stopWaiting();
+  ambience.allowed();
+  setTimeout(function () {
+    if (quiet || ambience.isOn() || store.get("jazzOn", true) === false || document.hidden || !ambience.allowed()) return;
+    stopWaiting();
+    setCafeSound(true, 0.5);
+    showJazz();
+  }, 120);
+}
+function showJazz() {
+  clearTimeout(jazzTimer);
+  if (!$("#splash").hidden) return (jazzTimer = setTimeout(showJazz, 200)); // after the opening screen
+  var p = $("#jazz"),
+    on = ambience.isOn(),
+    b = $("#soundBtn").getBoundingClientRect();
+  p.classList.toggle("waiting", !on);
+  $("#jazzLine").textContent = on ? "Soft jazz is playing. Tap here to stop" : "Soft jazz and a busy espresso machine";
+  p.classList.toggle("points", !!b.width); // on a phone the speaker is inside the menu
+  p.style.right = b.width ? innerWidth - b.right - 10 + "px" : "";
+  p.hidden = false;
+  void p.offsetWidth;
+  p.classList.add("show");
+  jazzTimer = setTimeout(hideJazz, 20000);
+}
+function hideJazz() {
+  var p = $("#jazz");
+  clearTimeout(jazzTimer);
+  p.classList.remove("show");
+  jazzTimer = setTimeout(function () {
+    p.hidden = true;
+  }, 400);
+}
+function startJazz() {
+  if (ambience.isOn()) return;
+  stopWaiting();
+  // Someone who stopped it before still sees the small line, but only a tap on it brings the music back
+  if (store.get("jazzOn", true) !== false) {
+    STARTS.forEach(function (n) {
+      document.addEventListener(n, firstTouch, true);
+    });
+    tryJazz();
   }
+  setTimeout(function () {
+    if (!ambience.isOn()) showJazz();
+  }, 400);
 }
 function bindSound() {
-  // Browsers only allow sound after a tap, so the speaker button just glows for a moment.
-  var p = $("#soundInvite");
-  window.showSoundInvite = function () {
-    inviteTimer = setTimeout(hideSoundInvite, 14000);
-    setTimeout(function () {
-      $("#soundBtn").classList.add("calling");
-    }, 5000);
+  var play = false;
+  $("#jazzStop").onpointerdown = function () {
+    play = $("#jazz").classList.contains("waiting");
   };
-  $("#soundInviteGo").onclick = function () {
-    hideSoundInvite();
-    setCafeSound(true);
-    toast("Welcome to the café. Tap the speaker any time to pause.");
+  $("#jazzStop").onclick = function () {
+    // The tap that starts it must not stop it again, even if the words changed under the finger
+    if (play || $("#jazz").classList.contains("waiting")) {
+      play = false;
+      if (ambience.isOn()) return;
+      stopWaiting();
+      setCafeSound(true, 0.5);
+      store.set("jazzOn", true);
+      return showJazz();
+    }
+    setCafeSound(false);
+    store.set("jazzOn", false);
+    hideJazz();
+    toast("Jazz off. Tap the speaker to bring it back.");
   };
-  $("#soundInviteClose").onclick = hideSoundInvite;
+  $("#jazzKeep").onclick = function () {
+    if (!ambience.isOn()) {
+      quiet = true; // closed before it began: silent for this visit
+      stopWaiting();
+    }
+    hideJazz();
+  };
+  // Quiet while another tab or app is in front
+  document.addEventListener("visibilitychange", function () {
+    ambience.pause(document.hidden);
+    if (!document.hidden && !ambience.isOn() && $("#jazz").hidden) tryJazz();
+  });
 }
 
 /* ---------- Light / dark ---------- */

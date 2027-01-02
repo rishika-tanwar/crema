@@ -4,7 +4,8 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
 import { Ico, Html, Li } from "./bits.jsx";
 import { Cup3D } from "./cup.jsx";
-import { PopUp, Toy } from "./pop.jsx";
+import { Toy } from "./pop.jsx";
+import { Seat } from "./seat.jsx";
 import { Row, source } from "./search.jsx";
 
 // How each mood sounds in the sentence; the list keeps its usual names
@@ -41,36 +42,32 @@ const Offers = memo(() => (
 
 /* ---------- 2. What Crema is, in the live site's own words ---------- */
 const NOTE = '<svg viewBox="5 3 38 43"><path d="M9 21h25v7a11 11 0 0 1-11 11h-3A11 11 0 0 1 9 28ZM34 23h3a5 5 0 0 1 0 10h-4M6 44h32"/><path d="M17 14c-3-4 3-5 0-9M26 14c-3-4 3-5 0-9"/></svg>';
-// The town behind the book: blocks of houses, a river and a park, kept quiet so the book stands out
-const PIN = "M0 0C-3-9-13-15-13-27a13 13 0 0 1 26 0C13-15 3-9 0 0Z", PINS = [[704, 120, 0], [1012, 96, 1], [1396, 430, 2]];
-const BLOCKS = Array.from({ length: 60 }, (_, n) => {
-  const c = n % 12, r = Math.floor(n / 12), x = 440 + c * 104 + r * 34 - 90, y = 18 + r * 124 - c * 7, w = 88 - (n * 7 % 3) * 9, h = 102 - (n * 5 % 4) * 8;
-  return `M${x} ${y}l${w} -6l${Math.round(h * .27)} ${h}l${-w} 6z`;
-}).join("");
-const Streets = memo(() => (
-  <svg className="hero-map" viewBox="0 0 1440 580" preserveAspectRatio="xMaxYMid slice">
-    <g className="hm-town">
-      <path className="hm-block" d={BLOCKS} />
-      <path className="hm-park" d="M470 30q90-34 150 8l26 84q-80 40-160 10ZM1180 430l150-22 44 96-164 30Z" />
-      <path className="hm-river" d="M380 430C520 400 620 520 800 470S1180 300 1460 330" />
-    </g>
-    <path className="hm-trip" d="M704 120C800 190 900 40 1012 96S1330 190 1396 430" />
-    {PINS.map(([x, y, i]) => <g key={i} transform={`translate(${x} ${y})`}><g className="hm-pin" style={{ "--i": i }}><path d={PIN} /><circle cy="-27" r="5" /></g></g>)}
+// Grain runs down each board and bends around a knot
+const grain = (x, y, knot) => (knot
+  ? `M${x + 12} 0V${y - 60}Q${x + 12} ${y - 25} ${x + 8} ${y}T${x + 12} ${y + 60}V580M${x + 50} 0V${y - 60}Q${x + 50} ${y - 25} ${x + 54} ${y}T${x + 50} ${y + 60}V580M${x + 31} 0V${y - 30}M${x + 31} ${y + 30}V580M${x + 31} ${y - 30}q-17 30 0 60 17-30 0-60M${x + 31} ${y - 15}q-8 15 0 30 8-15 0-30`
+  : `M${x + 15} 0Q${x + 24} ${y} ${x + 13} 580M${x + 33} 0Q${x + 41} ${y} ${x + 30} 580M${x + 49} 0Q${x + 55} ${y} ${x + 47} 580`);
+// The wooden wall around the window; the boards fade out before the words
+const Wall = memo(() => (
+  <svg className="hero-wall" viewBox="0 0 1440 580" preserveAspectRatio="xMaxYMid slice">
+    {Array.from({ length: 14 }, (_, n) => <g key={n}><rect x={560 + n * 64} width="62" height="580" opacity={[.5, 1, .25, .75][n * 5 % 4]} /><path className="seam" d={`M${559 + n * 64} 0V580`} />
+      <path className="grain" d={grain(560 + n * 64, 40 + n * 173 % 460, n % 3 !== 1)} /></g>)}
   </svg>
 ));
-const Banner = memo(({ ready, city, cafes, cities }) => (
+const Banner = memo(({ ready, city, cafes, cities }) => {
+  return (
   <div className="hero">
-    <div className="hero-photo" aria-hidden="true"><Streets /></div>
+    <div className="hero-photo" aria-hidden="true"><Wall /></div>
     <div className="hero-text">
       <p className="hero-note"><Html as="span" style={{ display: "contents" }} html={NOTE} aria-hidden="true" />Hand-picked cafes, just for you</p>
-      <h1>Find the cafes<br />worth <em>the&nbsp;trip.</em></h1>
+      <h1>Find the cafes<br /><span className="fade">worth <em>the&nbsp;trip.</em></span></h1>
       <p className="lead">New in town or tired of the usual? The best‑loved cafes in every city are just a click away.</p>
       <div className="row"><a href="#cities" className="btn btn-cream" onClick={goTo("cities")}>Choose your city</a><a href="#/explore" className="btn btn-outline">See the map</a></div>
-      <p className="hero-count">{ready ? `${cafes} cafes in ${cities} cities. Only 4★+ cafes.` : "\u00a0"}</p>
+      <p className="hero-count">{ready ? `${cafes} cafes in ${cities} cities, all rated 4★ or more.` : "\u00a0"}</p>
     </div>
-    {ready && <Safe><PopUp city={city} /></Safe>}
+    {ready && <Safe><Seat city={city} /></Safe>}
   </div>
-));
+  );
+});
 
 /* ---------- 3. Where, what for, and how it works ---------- */
 // "I'm in Jaipur, in the mood for something sweet": the words are the form
@@ -100,7 +97,7 @@ function Find() {
   const city = lastCity(), found = fits(city, mood).slice(0, 4);
   return (
     <div className="find-card">
-      <div className="find-head"><h2 id="findTitle">Where are you looking?</h2><p>Pick a place and a vibe. We’ll do the hunting.</p></div>
+      <div className="find-head"><h2 id="findTitle">Where are you looking?</h2><p>Pick a place that matches your vibe. We’ll do the hunting.</p></div>
       <Sentence mood={mood} setMood={setMood} />
       {found.length ? <CafeTiles key={city + mood} list={found} deal more={found.length < 4 && <button type="button" className="tile deal-more" style={{ gridColumn: "span " + (4 - found.length) }} onClick={() => goExplore(city, "all")}><b>That’s all for {SAY[mood]} in {city}.</b><span>See every cafe in {city} <Arrow /></span></button>} /> : <p className="find-none">Nothing like that in {city} yet. Try another mood.</p>}
       <div className="find-or">
@@ -405,12 +402,12 @@ const Last = memo(() => (
   </section>
 ));
 
-// Tiles fold up off the page, like the book in the banner, the first time they come into view
+// Tiles fold up off the page, like the book in the banner, the first time they come into view. The moods pour up instead.
 const FOLDS = ".tickets, .deal, .mood-grid, .city-tiles";
 function useFolds(ready) {
   useEffect(() => {
     if (!ready || calm() || !("IntersectionObserver" in window)) return;
-    const eye = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); e.target.classList.add("up"); setTimeout(() => e.target.classList.remove("fold", "up"), 1700); } }), { rootMargin: "0px 0px -12% 0px" });
+    const eye = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); e.target.classList.add("up"); setTimeout(() => e.target.classList.remove("fold", "up"), 2100); } }), { rootMargin: "0px 0px -12% 0px" });
     document.querySelectorAll(FOLDS).forEach(el => {
       [...el.children].forEach((c, i) => c.style.setProperty("--n", i % 8));
       el.classList.add("fold");
