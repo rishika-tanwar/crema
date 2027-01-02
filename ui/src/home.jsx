@@ -118,29 +118,53 @@ function Find() {
     </div>
   );
 }
-// Asking around, or asking the one friend who knows
-const VAGUE = ["Depends what you like.", "There was one, I forgot the name.", "Just search online?"];
-const KNOWS = [["Your city, your mood", "Pick both and get a short list"], ["Only cafes rated 4★ and up", "The rest don’t make it in"], ["What to order, and who’s open", "Know before you go"]];
+// The questions people really ask: what everyone says (crossed out), and what Crema says
+const ASKS = [
+  { q: "First day in Jaipur. Where’s the good coffee?", they: "Depends what you like.", id: "jp-curious", why: "Single-origin coffee in a room full of plants.", get: "Order the cold brew tonic." },
+  { q: "First date in Delhi. Where won’t feel awkward?", they: "Somewhere nice?", id: "dl-diggin", why: "Fairy lights and garden tables.", get: "Share a wood-fired pizza." },
+  { q: "Four hours of work in Mumbai. Who won’t mind?", they: "Any cafe, no?", id: "mb-bluetokai", why: "Made for long work sessions.", get: "Get a pour over and banana bread." },
+  { q: "Sunset in Goa. Which table?", they: "There was one, I forgot the name.", id: "go-thalassa", why: "A Greek place on a cliff. Book a sunset table.", get: "Order the moussaka." }
+];
+const KNOWS = ["Only 4★ and up", "What to order", "Who’s open now"];
+const Tick = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" /></svg>;
 function Friend({ ready }) {
-  const ref = useRef(), [seen, setSeen] = useState(false);
+  const ref = useRef(), [n, setN] = useState(0), [seen, setSeen] = useState(false), [mine, setMine] = useState(false);
   useEffect(() => {
     if (!ready) return;
-    const eye = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); eye.disconnect(); } }, { threshold: .4 });
+    const eye = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: .4 });
     eye.observe(ref.current);
     return () => eye.disconnect();
   }, [ready]);
+  // It asks the next question by itself, until you point at it or pick one
+  useEffect(() => {
+    if (!seen || mine || calm()) return;
+    const t = setTimeout(() => setN((n + 1) % ASKS.length), 5200);
+    return () => clearTimeout(t);
+  }, [seen, mine, n]);
+  const c = ready && cafeById(ASKS[n].id), open = c && openStatus(c);
   return (
-    <div className={"friend" + (seen ? " seen" : "")} ref={ref}>
+    <div className="friend" ref={ref} onPointerEnter={() => setMine(true)} onFocus={() => setMine(true)}>
       <div className="friend-old">
-        <h3>Asking a hundred people</h3>
-        <ul>{VAGUE.map((v, i) => <li key={v} style={{ "--i": i }}><span>“{v}”</span></li>)}</ul>
+        <h3>Ask a hundred people</h3>
+        {ASKS.map((a, i) => (
+          <button type="button" key={a.id} className="ask-q" aria-pressed={i === n} onClick={() => { setMine(true); setN(i); }}>
+            <b>{a.q}</b><s>“{a.they}”</s>
+          </button>
+        ))}
       </div>
       <div className="friend-new">
-        <h2><Mark className="friend-cup" />Ask Crema</h2>
-        <p>Good cafes in {ready ? CITY_LIST.length : 58} cities, all in one place.</p>
-        <ul>{KNOWS.map(([a, b], i) => (
-          <li key={a} style={{ "--i": i }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" pathLength="1" /></svg><span><b>{a}</b>{b}</span></li>
-        ))}</ul>
+        <h2><Mark className="friend-cup" key={n} />Ask Crema</h2>
+        <p className="friend-usp">Good cafes in {ready ? CITY_LIST.length : 58} cities, all in one place.</p>
+        <div className="friend-answer">
+          {c && (
+            <button type="button" className="answer" key={n} onClick={() => openCafe(c.id)}>
+              <b>{c.name}</b>
+              <span>{ASKS[n].why} {ASKS[n].get}</span>
+              <small><span>{c.area}, {c.city}</span><span>{ratingOf(c)}★</span><span>{open ? "Open now" : c.hours.replace("–", "to")}</span></small>
+            </button>
+          )}
+        </div>
+        <ul>{KNOWS.map(k => <li key={k}><Tick />{k}</li>)}</ul>
       </div>
     </div>
   );

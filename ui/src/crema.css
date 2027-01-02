@@ -273,37 +273,44 @@
 .see-ring .in { display: contents; }
 .mood-tray { background: color-mix(in srgb, var(--tone) 20%, var(--cream)); }
 
-/* Asking around gets crossed out line by line, then Crema answers */
-.friend { display: grid; grid-template-columns: 5fr 7fr; margin-bottom: 28px; border-radius: 28px; overflow: hidden; color: #f9f0e4; }
-.friend > div { padding: 34px 48px; }
-.friend-old { display: flex; flex-direction: column; justify-content: center; }
-.friend-old { background: #e6d6c0; color: #2b1d16; }
-.friend-old h3 { margin: 0 0 20px; font: 600 clamp(25px, 2.4vw, 31px)/1.15 "Playfair Display", serif; color: inherit; }
-.friend-old ul { margin: 0; padding: 0; list-style: none; }
-.friend-old li { padding: 11px 0; border-top: 1px solid #cdb999; font-size: 18px; line-height: 1.4; color: #6f5a4b; }
-.friend-old li span { text-decoration: line-through 1.5px; text-decoration-color: #6b4637; }
-.friend-new { background: #4a3026; display: flex; flex-direction: column; justify-content: center; }
-.friend-new h2 { display: flex; align-items: center; gap: 16px; margin: 0; font-size: clamp(40px, 4.9vw, 66px); line-height: 1.05; white-space: nowrap; color: inherit; }
+/* Real questions: everyone's vague answer is crossed out, Crema's is a real cafe */
+.friend { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 28px; border-radius: 28px; overflow: hidden; color: #f9f0e4; }
+.friend > div { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.friend-old { padding: 30px 26px; background: #e6d6c0; color: #2b1d16; }
+.friend-old h3 { margin: 0 18px 12px; font: 600 clamp(24px, 2.2vw, 29px)/1.15 "Playfair Display", serif; color: inherit; }
+.ask-q { display: grid; gap: 3px; width: 100%; padding: 11px 18px; border: 0; border-radius: 14px; background: none; color: inherit; font: 400 15px/1.4 Inter, sans-serif; text-align: left; cursor: pointer; transition: background-color .25s; }
+.ask-q b { font-size: 16.5px; font-weight: 600; }
+.ask-q s { color: #6f5a4b; text-decoration-color: #6b4637; }
+.ask-q:hover { background: #ded0b8; }
+.ask-q[aria-pressed=true] { background: #f9f1e5; }
+.friend-new { padding: 30px 44px; background: #4a3026; }
+.friend-new h2 { display: flex; align-items: center; gap: 16px; margin: 0; font-size: clamp(40px, 4.4vw, 60px); line-height: 1.05; white-space: nowrap; color: inherit; }
 .friend-cup { flex: none; width: 1em; height: 1em; }
-.friend-new p { margin: 12px 0 20px; font: 600 clamp(21px, 2.3vw, 30px)/1.3 "Playfair Display", serif; color: #f0d9b8; }
-.friend-new ul { margin: 0; padding: 0; list-style: none; }
-.friend-new li { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; border-top: 1px solid #70503f; font-size: 15.5px; line-height: 1.4; color: #ecdcc8; }
-.friend-new li b { display: block; font-size: 18px; font-weight: 600; color: #f9f0e4; }
-.friend-new li svg { flex: none; width: 24px; height: 24px; margin-top: 1px; fill: none; stroke: #b9cda6; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.friend-usp { margin: 10px 0 18px; font: 600 clamp(20px, 1.9vw, 25px)/1.3 "Playfair Display", serif; color: #f0d9b8; text-wrap: balance; }
+.friend-answer { display: grid; min-height: 142px; }
+.answer { display: grid; align-content: center; gap: 6px; width: 100%; padding: 15px 20px; border: 0; border-radius: 16px; background: #f9f1e5; color: #2b1d16; font: 400 16px/1.45 Inter, sans-serif; text-align: left; cursor: pointer; }
+.answer:hover { background: #fffaf2; }
+.answer b { font: 600 24px/1.2 "Playfair Display", serif; }
+.answer small { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 2px; font-size: 14px; font-weight: 600; color: #6b4637; }
+.friend-new ul { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 15px; font-weight: 600; }
+.friend-new li { display: flex; align-items: center; gap: 7px; }
+.friend-new li svg { width: 19px; height: 19px; fill: none; stroke: #b9cda6; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: no-preference) {
-  .friend-old li span { text-decoration: none; background: linear-gradient(#6b4637, #6b4637) 0 56% / 0 1.5px no-repeat; transition: background-size .45s calc(.35s + var(--i) * .4s) var(--ease), color .45s calc(.35s + var(--i) * .4s); color: #2b1d16; }
-  .friend.seen .friend-old li span { background-size: 100% 1.5px; color: #6f5a4b; }
-  .friend-cup { transform: scale(.4) rotate(-50deg); transition: transform .8s 1.55s cubic-bezier(.3, 1.5, .5, 1); }
-  .friend.seen .friend-cup { transform: none; }
-  .friend-new li path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .4s calc(1.9s + var(--i) * .3s) var(--ease); }
-  .friend.seen .friend-new li path { stroke-dashoffset: 0; }
+  .answer { animation: answerIn .45s var(--ease) both; }
+  .friend-cup { animation: cupNod .6s var(--ease); }
 }
-@media (max-width: 760px) {
+@keyframes answerIn { from { opacity: 0; transform: translateX(-26px); } }
+@keyframes cupNod { 40% { transform: rotate(-16deg) scale(1.06); } }
+@media (max-width: 900px) {
   .friend { grid-template-columns: minmax(0, 1fr); }
-  .friend > div { padding: 26px 22px; }
-  .friend-old h3 { margin-bottom: 14px; }
-  .friend-old li { font-size: 16.5px; }
-  .friend-new p { margin-bottom: 14px; }
+  .friend-old { padding: 22px 10px 14px; }
+  .friend-old h3 { margin: 0 12px 8px; }
+  .ask-q { padding: 9px 12px; }
+  .ask-q b { font-size: 15px; }
+  .ask-q:not([aria-pressed=true]) s { display: none; } /* the answer has to fit on the same screen */
+  .friend-new { padding: 20px 22px; }
+  .friend-usp { margin: 6px 0 14px; }
+  .friend-answer { min-height: 168px; }
 }
 #page-home .cp-home .cp-note { margin-top: -14px; font-size: 14.5px; text-wrap: balance; }
 #page-home .cp-home p:not(.cp-tag, .cp-note) { font-size: 17px; }
