@@ -139,13 +139,13 @@ export const Seat = memo(({ city }) => {
         <Lamp x={178} y={62} tone="#8d5a42" i={0} /><Lamp x={514} y={46} tone="#c9a070" i={1} />
         <Shelf />
         <rect x="52" y="346" width="900" height="300" fill="#6b4535" /><rect x="52" y="346" width="900" height="8" fill="#4d2f23" /><rect x="40" y="330" width="920" height="20" rx="5" fill="#9a6a4b" />
-        <Steam x={188} y={272} /><Cup x={188} y={328} s={1.12} body="#fffaf0" /><Cup x={292} y={330} s={.8} body="#c9a070" />
+        <Steam x={188} y={272} /><Cup x={188} y={328} s={1.12} body="#fffaf0" /><g className="seat-spare"><Cup x={292} y={330} s={.8} body="#c9a070" /></g>
         <g transform="translate(428 330)">
           <ellipse rx="56" ry="7" fill="#fbf3e5" /><path d="M-36-5q-4-20 14-25 20-9 42 0 18 5 15 25Z" fill="#c08a5a" />
           <path d="M-22-9q-2-14 6-19M-4-9q-3-16 2-23M14-9q3-14-2-22" stroke="#94613c" strokeWidth="4" fill="none" strokeLinecap="round" />
           <path d="M-47-3v-32q0-42 47-42t47 42v32Z" fill="#fff" fillOpacity=".16" stroke="#fff" strokeOpacity=".55" strokeWidth="2" /><circle cy="-80" r="5" fill="#fbf3e5" />
         </g>
-        <g transform="translate(556 331)">
+        <g className="seat-spare" transform="translate(556 331)">
           <path d="M-24-62h48v56q0 6-6 6h-36q-6 0-6-6Z" fill="#f1e2ca" opacity=".6" /><path d="M-21-46h42v38q0 5-5 5h-32q-5 0-5-5Z" fill="#53301f" />
           <rect x="-27" y="-74" width="54" height="14" rx="4" fill="#c9a070" /><rect x="-19" y="-35" width="38" height="20" rx="3" fill="#f8ecd7" /><text y="-20.500" textAnchor="middle" fontSize="13">Beans</text>
         </g>

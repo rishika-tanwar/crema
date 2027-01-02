@@ -77,13 +77,13 @@ function Sentence({ mood, setMood }) {
   return (
     <div className="ask">
       <div className="ask-line">
-        <span>I’m in</span>
+        <span className="ask-bit"><span>I’m in</span>
         <Selector controlClassName="word" variant="ghost" size="lg" label="City" isLabelHidden hasSearch searchPlaceholder="Search cities" emptySearchText="No city by that name yet"
           options={cityNames().map(c => ({ value: c, label: c }))} value={city} onChange={setHomeCity}
-          renderOption={o => <span className="opt"><span>{o.label}</span><small>{cafesIn(o.value).length || ""}</small></span>} />
-        <span>and in the mood for</span>
+          renderOption={o => <span className="opt"><span>{o.label}</span><small>{cafesIn(o.value).length || ""}</small></span>} /></span>
+        <span className="ask-bit"><span><span className="ask-and">and </span>looking for</span>
         <Selector controlClassName="word" variant="ghost" size="lg" label="Mood" isLabelHidden options={moods.map(m => ({ value: m.kind, label: m.title }))} renderValue={o => SAY[o.value] || o.label} value={mood} onChange={setMood}
-          renderOption={o => <span className="opt">{moodIcon(o.value)}<span>{moods.find(x => x.kind === o.value).title}</span></span>} />
+          renderOption={o => <span className="opt">{moodIcon(o.value)}<span>{moods.find(x => x.kind === o.value).title}</span></span>} /></span>
       </div>
       <div className="ask-go">
         <Button size="lg" variant="primary" label={n ? `Show ${plural(n, "cafe")}` : `See all cafes in ${city}`} endContent={<Arrow />} onClick={() => goExplore(city, n ? mood : "all")} />

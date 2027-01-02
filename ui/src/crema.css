@@ -319,6 +319,7 @@
 @media (hover: hover) { .ask .word:hover::after { translate: 0 2px; } }
 .ask { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; margin: 18px 0 24px; }
 .ask-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 11px; font: 500 clamp(21px, 2.1vw, 28px)/1.3 var(--display); }
+.ask-bit { display: inline-flex; align-items: baseline; gap: 9px; white-space: nowrap; }
 .ask-go button { height: 50px; padding-inline: 22px; border-radius: 12px; font-weight: 600; font-size: 16px; white-space: nowrap; }
 .seek-in { height: 48px; border: 1.5px solid var(--caramel); border-radius: 12px; background: var(--milk); font-size: 16px; }
 .seek-in:focus-within { border-color: var(--crema); box-shadow: 0 0 0 3px rgb(var(--focus) / .2); }
@@ -574,3 +575,26 @@
 .jazz .jazz-x { width: 36px; height: 36px; margin-top: -4px; font-size: 18px; line-height: 1; color: var(--ink-3); } .jazz .jazz-x:hover { color: var(--ink); }
 [data-theme="dark"] .jazz { background: #33231b; border-color: #553c2f; }
 @media (prefers-reduced-motion: reduce) { .jazz { transition: opacity .2s; transform: none; } }
+
+/* ---------- Phones: fewer things at once ---------- */
+@media (max-width: 760px) {
+  /* One slim line above the tabs, so it never sits on the ads or a heading */
+  .jazz { top: auto; bottom: calc(var(--tabbar) + 10px); right: 50%; translate: 50% 0; align-items: center; gap: 0; padding: 0 0 0 16px; transform: translateY(8px); transform-origin: 50% 100%; }
+  .jazz-go { min-height: 44px; } .jazz .jazz-x { width: 44px; height: 44px; margin: 0; }
+  .jazz-go b { font-size: 15.5px; } .jazz-go small { margin: 0; font-size: 14px; }
+  .jazz.waiting .jazz-go small, .jazz:not(.waiting) .jazz-go b { display: none; }
+  /* The banner: headline, one line, buttons, window */
+  .hero .hero-note, .seat-spare, .seat-birds { display: none; }
+  .hero .hero-text > .row { flex-wrap: nowrap; gap: 10px; } .hero .hero-text > .row .btn { flex: 1; width: auto; padding-inline: 10px; white-space: nowrap; }
+  .ticket { gap: 10px; } .ticket-stub { min-width: 0; padding: 0 12px; } .ticket-text { overflow: hidden; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+  /* Only the front card of the fan carries words */
+  .fan-card:not([data-front]) > :not(.fan-photo), .fan-card:not([data-front]) .fan-photo > :not(img) { opacity: 0; }
+  .fan-card > *, .fan-photo > * { transition: opacity .25s; }
+  /* The takeaway cup sat on the line under the pass */
+  .cp-home .cup3d.is-togo { display: none; }
+  /* "I'm in Jaipur, looking for anything good": two even lines, one thought each */
+  .ask { grid-template-columns: minmax(0, 1fr); gap: 22px; margin: 16px 0 24px; } .ask-and { display: none; }
+  .ask-line { display: grid; justify-items: start; gap: 8px; font-size: clamp(17px, 5.5vw, 24px); } .ask-bit { gap: 7px; }
+  /* Mood tiles: the name and the drawing */
+  .mood-grid .mood > .mood-line { display: none; }
+}

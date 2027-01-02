@@ -443,7 +443,7 @@ function showJazz() {
   p.hidden = false;
   void p.offsetWidth;
   p.classList.add("show");
-  jazzTimer = setTimeout(hideJazz, 20000);
+  jazzTimer = setTimeout(hideJazz, b.width ? 20000 : 7000); // shorter on a phone, where room is tight
 }
 function hideJazz() {
   var p = $("#jazz");
