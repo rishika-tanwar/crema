@@ -228,22 +228,29 @@ export function toy(el, { kind, calm, night, ...more }) {
 
   /* ---------- Feedback: a paper plane and a letter box ---------- */
   function post() {
-    const cam = new PerspectiveCamera(20, 1, .1, 60), red = mat("#a2525a", { roughness: .5 }), dark = mat("#7f3d45", { roughness: .55 }), pillar = new Group();
-    sun.position.set(-4, 6, 7); scene.add(pillar);
-    const turned = (pts, m, y = 0) => { const a = mesh(new LatheGeometry(pts.map(q => new Vector2(...q)), 64), m, 0, y); pillar.add(a); return a; };
-    turned([[0, 0], [.74, 0], [.74, .16], [.66, .24], [.6, .24]], dark);
-    turned([[.6, .2], [.6, 1.95], [.64, 1.98], [.64, 2.06], [.6, 2.08]], red);
-    turned([[.78, 2.06], [.8, 2.1], [.8, 2.18], [.72, 2.26], [.5, 2.38], [.2, 2.45], [0, 2.46]], dark);
-    turned([[0, 2.44], [.09, 2.44], [.11, 2.52], [.07, 2.6], [0, 2.62]], brass(.35));
-    // The slot, its lip, and a card that says what it's for
-    const mouth = mesh(new RoundedBoxGeometry(.66, .15, .12, 3, .05), dark, 0, 1.68, .58), gap = mesh(new BoxGeometry(.54, .055, .05), mat("#1f1210"), 0, 1.67, .63);
-    const sign = mesh(new PlaneGeometry(.62, .56), mat("#fff", { roughness: .85, map: print(372, 336, (g, w, h) => { g.fillStyle = "#fbf3e7"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c79a4b"; g.lineWidth = 5; g.strokeRect(16, 16, w - 32, h - 32); g.textAlign = "center"; g.fillStyle = "#4b2f25"; g.font = '400 74px "DM Serif Display", serif'; g.fillText("Ideas", w / 2, 148); g.font = '500 33px Inter, sans-serif'; g.fillText("and cafes", w / 2, 222); }) }), 0, 1.06, .622);
-    pillar.add(mouth, gap, sign);
+    const cam = new PerspectiveCamera(12, 1, .1, 60), green = mat("#4f6a4c", { roughness: .5 }), deep = mat("#3b523b", { roughness: .55 }), gold = brass(.35), pillar = new Group();
+    sun.position.set(-4, 6, 8); sun.intensity = 2.1; scene.add(pillar);
+    const turned = (pts, m) => pillar.add(mesh(new LatheGeometry(pts.map(q => new Vector2(...q)), 72), m));
+    // A slim pillar on a stepped foot, two brass bands, and a round dome
+    turned([[0, 0], [.58, 0], [.6, .03], [.6, .13], [.57, .16], [.52, .18], [.5, .26], [.45, .3]], deep);
+    turned([[.45, .28], [.45, 2.08]], green);
+    for (const y of [.36, 1.98]) turned([[.45, y - .03], [.475, y - .02], [.475, y + .02], [.45, y + .03]], gold);
+    turned([[.45, 2.04], [.57, 2.07], [.59, 2.1], [.59, 2.16], [.56, 2.19]], deep);
+    turned([[.56, 2.18], [.54, 2.28], [.47, 2.39], [.35, 2.48], [.2, 2.535], [0, 2.55]], green);
+    turned([[0, 2.53], [.06, 2.54], [.045, 2.59], [.08, 2.64], [.085, 2.68], [.05, 2.73], [0, 2.745]], gold);
+    // A brass mouth with a flap that swings when a note goes in, and a label under it
+    const mouth = mesh(new RoundedBoxGeometry(.6, .2, .1, 4, .045), gold, 0, 1.66, .44), gap = mesh(new BoxGeometry(.46, .09, .02), mat("#1d1712"), 0, 1.66, .486), flap = new Group();
+    flap.position.set(0, 1.705, .5); flap.add(mesh(new BoxGeometry(.45, .085, .012), gold, 0, -.043, 0));
+    const sign = mesh(new PlaneGeometry(.62, .62), mat("#fff", { roughness: .85, map: print(496, 496, (g, w, h) => {
+      g.fillStyle = "#fbf3e7"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c79a4b"; g.lineWidth = 7; g.strokeRect(20, 20, w - 40, h - 40);
+      g.textAlign = "center"; g.fillStyle = "#3b2a21"; g.font = '400 116px "DM Serif Display", serif'; g.fillText("Drop us", w / 2, 222); g.fillText("a line", w / 2, 340);
+    }) }), 0, 1.06, .462);
+    pillar.add(mouth, gap, flap, sign);
     const floor = mesh(new PlaneGeometry(14, 8), new ShadowMaterial({ opacity: .18 })); floor.rotation.x = -Math.PI / 2; floor.castShadow = false; scene.add(floor);
     // The plane: one sheet, folded
     const P = { n: [0, 0, .62], l: [-.44, .1, -.46], a: [-.07, .08, -.46], k: [0, -.17, -.42], b: [.07, .08, -.46], r: [.44, .1, -.46] };
     const sheet = new BufferGeometry(); sheet.setAttribute("position", new Float32BufferAttribute(["n", "l", "a", "n", "a", "k", "n", "k", "b", "n", "b", "r"].flatMap(i => P[i]), 3)); sheet.computeVertexNormals();
-    const plane = mesh(sheet, mat("#fffaf0", { side: DoubleSide, roughness: .8 })); scene.add(plane);
+    const plane = mesh(sheet, mat("#fffdf8", { side: DoubleSide, roughness: .8, emissive: "#fff4e0", emissiveIntensity: .28 })); scene.add(plane);
     const dot = new SphereGeometry(.022, 8, 6), ink = new MeshBasicMaterial({ color: "#6b4637" }), trail = Array.from({ length: 30 }, () => { const d = new Mesh(dot, ink); scene.add(d); return d; });
     let path, side = 1, t = 2, quick = false;
     const at = new Vector3(), ahead = new Vector3(), LONG = 5.2, WAIT = 1.6;
@@ -252,22 +259,23 @@ export function toy(el, { kind, calm, night, ...more }) {
       cam, can: { send() { t = 0; quick = true; wake(); } },
       size(w, h) {
         cam.aspect = w / h;
-        const tall = 3.35, d = tall / (2 * Math.tan(10 * Math.PI / 180)); cam.position.set(0, 2.1, d); cam.lookAt(0, 1.33, 0); cam.updateProjectionMatrix();
-        side = tall * cam.aspect / 2; const x = side - 1.15; pillar.position.x = x; pillar.rotation.y = -.3;
+        const tall = 3.3, d = tall / (2 * Math.tan(6 * Math.PI / 180)); cam.position.set(0, 2.5, d); cam.lookAt(0, 1.36, 0); cam.updateProjectionMatrix();
+        side = tall * cam.aspect / 2; Object.assign(sun.shadow.camera, { left: -side - 1, right: side + 1 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.mapSize.set(2048, 1024); const x = side - 1.2; pillar.position.x = x; pillar.rotation.y = -.28;
         const loop = Math.min(.62, side * .28), cx = Math.max(-side * .35, x - 2.5);
         const ring = [0, 1, 2, 3, 4].map(i => { const a = -Math.PI / 2 + i * Math.PI / 2; return new Vector3(cx + Math.cos(a) * loop + i * .1, 1.55 + Math.sin(a) * loop, .5 - i * .06); });
-        path = new CatmullRomCurve3([new Vector3(cx - loop * 1.9, -.7, 1), new Vector3(cx - loop * 1.15, .35, .8), ...ring, new Vector3((cx + x) / 2 + .1, 1.75, 1.2), new Vector3(x - .55, 1.98, 1.35), new Vector3(x - .19, 1.67, .62)], false, "centripetal");
+        path = new CatmullRomCurve3([new Vector3(cx - loop * 1.9, -.7, 1), new Vector3(cx - loop * 1.15, .35, .8), ...ring, new Vector3((cx + x) / 2 + .1, 1.75, 1.2), new Vector3(x - .62, 1.86, 1.25), new Vector3(x - .15, 1.66, .5)], false, "centripetal");
       },
       step(dt, time, still) {
         t += dt * (quick ? 1.25 : 1);
         if (t > LONG + WAIT) { t = 0; quick = false; }
-        const p = still ? .44 : clamp(t / LONG), e = p * (1.25 - .25 * p), end = smooth((p - .93) / .07);
+        const p = still ? .44 : clamp(t / LONG), e = p * (1.25 - .25 * p), end = smooth((p - .92) / .07);
         path.getPointAt(clamp(e), at); path.getPointAt(clamp(e + .012), ahead); if (e > .985) path.getPointAt(1, ahead).add(new Vector3(.02, -.03, -.1));
         plane.position.copy(at); plane.lookAt(ahead); plane.rotateZ(Math.sin(p * 11) * .35);
         plane.scale.setScalar(Math.max(.001, .95 - end * .95)); plane.visible = p < 1;
         trail.forEach((d, i) => { const b = e - .03 - i * .016; d.visible = b > 0 && p < 1; if (d.visible) { path.getPointAt(b, d.position); d.scale.setScalar((1 - i / 30) * (1 - end)); } });
         // The box gives a little hop when a note lands
         const hop = still ? 0 : Math.max(0, 1 - Math.abs(t - LONG - .16) / .22);
+        flap.rotation.x = still ? 0 : -Math.max(0, Math.sin(clamp((t - LONG + .35) / .75) * Math.PI)) * 1.1;
         pillar.scale.set(1 + hop * .035, 1 - hop * .045, 1 + hop * .035);
       }
     };
