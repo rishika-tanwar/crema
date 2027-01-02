@@ -119,57 +119,83 @@ function Find() {
   );
 }
 // What Crema is for: one line, and a phone that goes through real cafes, city by city
-const SHOWN = ["jp-palladio", "dl-bigchill", "mb-kgc", "go-thalassa"];
-const Screen = memo(({ id }) => {
+// One cafe for every city and mood, each with a dish that suits the mood
+const SHOWN = {
+  Jaipur: { romantic: "jp-palladio", work: "jp-anokhi", dessert: "jp-nibs" },
+  Delhi: { romantic: "dl-bigchill", work: "dl-triveni", dessert: "dl-ama" },
+  Mumbai: { romantic: "mb-suzette", work: "mb-pantry", dessert: "mb-kgc" },
+  Goa: { romantic: "go-thalassa", work: "go-artjuna", dessert: "go-baba" }
+};
+const CITIES = Object.keys(SHOWN), FEEL = { romantic: "Cozy date", work: "Work", dessert: "Sweet tooth" }, FEELS = Object.keys(FEEL);
+const Screen = memo(({ id, mood }) => {
   const c = cafeById(id), open = openStatus(c);
   return (
     <button type="button" className="ps-screen" onClick={() => openCafe(id)}>
-      <span className="ps-city"><Li name="map" />Cafes in {c.city}</span>
-      <Html as="span" className="ps-photo" html={photoHtml(c, 520, 260, true)} />
+      <span className="ps-city"><Li name="map" />{c.city}, for {SAY[mood]}</span>
+      <Html as="span" className="ps-photo" html={photoHtml(c, 520, 260)} />
       <span className="ps-name"><b>{c.name}</b><i>{ratingOf(c)}★</i></span>
       <span className="ps-meta"><span>{c.area}</span><span>{open ? "Open now" : c.hours}</span></span>
-      <span className="ps-try">Try<b>{c.dishes[0]}</b></span>
+      <span className="ps-try" key={id}>Try<b>{c.dishes[0]}</b></span>
     </button>
   );
 });
 function Purpose({ ready }) {
-  const ref = useRef(), [seen, setSeen] = useState(false), [n, setN] = useState(0), [hold, setHold] = useState(false), [picked, setPicked] = useState(false);
+  const ref = useRef(), phone = useRef(), [seen, setSeen] = useState(false), [pick, setPick] = useState({ city: "Jaipur", mood: "romantic" }), [hold, setHold] = useState(false), [picked, setPicked] = useState(false);
   useEffect(() => {
     if (!ready) return;
     const eye = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: .4 });
     eye.observe(ref.current);
     return () => eye.disconnect();
   }, [ready]);
-  // The next city slides in by itself, and waits while you point at the phone
+  // Fetch every photo once, so a tap never waits for one
+  useEffect(() => {
+    if (seen) for (const city of CITIES) for (const m of FEELS) { const src = /src="([^"]+)"/.exec(photoHtml(cafeById(SHOWN[city][m]), 520, 260)); if (src) new Image().src = src[1].replace(/&amp;/g, "&"); }
+  }, [seen]);
+  // The next city comes up by itself, until you pick one
   useEffect(() => {
     if (!seen || hold || picked || calm()) return;
-    const t = setTimeout(() => setN((n + 1) % SHOWN.length), 3600);
+    const t = setTimeout(() => setPick(({ city, mood }) => ({ city: CITIES[(CITIES.indexOf(city) + 1) % CITIES.length], mood: FEELS[(FEELS.indexOf(mood) + 1) % FEELS.length] })), 3600);
     return () => clearTimeout(t);
-  }, [seen, hold, picked, n]);
-  // The phone leans towards the pointer
-  const lean = e => {
-    if (e.pointerType !== "mouse" || calm()) return;
-    const b = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty("--px", ((e.clientX - b.left) / b.width - .5).toFixed(3));
-    ref.current.style.setProperty("--py", ((e.clientY - b.top) / b.height - .5).toFixed(3));
-  };
-  const rest = () => { ref.current.style.removeProperty("--px"); ref.current.style.removeProperty("--py"); };
+  }, [seen, hold, picked, pick]);
+  // The phone leans towards the pointer: one small move per frame, on the phone alone
+  useEffect(() => {
+    const box = ref.current, el = phone.current;
+    if (!seen || calm() || !matchMedia("(hover: hover)").matches) return;
+    let x = 0, y = 0, tx = 0, ty = 0, raf = 0, b;
+    const step = () => {
+      x += (tx - x) * .16; y += (ty - y) * .16;
+      const done = Math.abs(tx - x) + Math.abs(ty - y) < .004;
+      el.style.transform = `perspective(1100px) rotateX(${(9 - y * 9).toFixed(2)}deg) rotateY(${(-17 + x * 26).toFixed(2)}deg)`;
+      raf = done ? 0 : requestAnimationFrame(step);
+    };
+    const go = () => { raf = raf || requestAnimationFrame(step); };
+    const measure = () => { b = box.getBoundingClientRect(); };
+    const move = e => { if (!b) measure(); tx = (e.clientX - b.left) / b.width - .5; ty = (e.clientY - b.top) / b.height - .5; go(); };
+    const rest = () => { tx = ty = 0; b = null; go(); };
+    const scroll = () => { b = null; };
+    box.addEventListener("pointermove", move, { passive: true }); box.addEventListener("pointerleave", rest); addEventListener("scroll", scroll, { passive: true });
+    return () => { cancelAnimationFrame(raf); box.removeEventListener("pointermove", move); box.removeEventListener("pointerleave", rest); removeEventListener("scroll", scroll); };
+  }, [seen]);
+  const choose = next => { setPicked(true); setPick(p => ({ ...p, ...next })); };
   return (
-    <div className="purpose" ref={ref} onPointerMove={lean} onPointerLeave={rest}>
+    <div className="purpose" ref={ref}>
       <h2>Whichever city you’re in, <span>Crema finds you a good cafe.</span></h2>
       <div className="purpose-a">
-        <p>Pick your city.</p>
-        <div className="ps-cities" role="group" aria-label="See a cafe in">
-          {ready && SHOWN.map((id, i) => <button type="button" key={id} aria-pressed={i === n} onClick={() => { setPicked(true); setN(i); }}><Li name="map" />{cafeById(id).city}</button>)}
+        <p>Pick your city, match your mood.</p>
+        <div className="ps-cities" role="group" aria-label="City">
+          {ready && CITIES.map(c => <button type="button" key={c} aria-pressed={c === pick.city} onClick={() => choose({ city: c })}><Li name="map" />{c}</button>)}
+        </div>
+        <div className="ps-cities ps-moods" role="group" aria-label="Mood">
+          {FEELS.map(m => <button type="button" key={m} aria-pressed={m === pick.mood} onClick={() => choose({ mood: m })}>{FEEL[m]}</button>)}
         </div>
       </div>
-      <div className="ps-phone" onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+      <div className="ps-phone" ref={phone} onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
         <span className="ps-top" aria-hidden="true"><Mark className="ps-logo" /><span className="brand-name">Cr<i>e</i>ma</span></span>
-        {ready && <Screen key={n} id={SHOWN[n]} />}
+        {ready && <Screen id={SHOWN[pick.city][pick.mood]} mood={pick.mood} />}
       </div>
       <div className="purpose-b">
         <p>Crema shows you where to go and what to order.</p>
-        <Button size="lg" variant="primary" label="Show me cafes" endContent={<Arrow />} onClick={() => goExplore(picked ? cafeById(SHOWN[n]).city : lastCity(), "all")} />
+        <Button size="lg" variant="primary" label="Show me cafes" endContent={<Arrow />} onClick={() => picked ? goExplore(pick.city, pick.mood) : goExplore(lastCity(), "all")} />
       </div>
     </div>
   );

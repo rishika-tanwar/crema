@@ -24,12 +24,20 @@ function canvas(w, h, draw) {
   t.anisotropy = 8;
   return t;
 }
-// Loose grains, so flat colour looks like paper
+// Loose grains, so flat colour looks like paper. One patch is speckled once and laid like a tile: speckling every new city from scratch held the page up
+const patches = new Map();
 function grains(g, w, h, n, dark = "60,38,26", light = "255,250,240") {
-  for (let i = 0; i < n; i++) {
-    g.fillStyle = `rgba(${i % 2 ? dark : light},${(Math.random() * .13).toFixed(3)})`;
-    g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
+  const S = 320, many = Math.round(n * S * S / (w * h)), key = [many, dark, light].join();
+  let tile = patches.get(key);
+  if (!tile) {
+    patches.set(key, tile = document.createElement("canvas")); tile.width = tile.height = S;
+    const t = tile.getContext("2d");
+    for (let i = 0; i < many; i++) {
+      t.fillStyle = `rgba(${i % 2 ? dark : light},${(Math.random() * .13).toFixed(3)})`;
+      t.fillRect(Math.random() * S, Math.random() * S, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
+    }
   }
+  g.fillStyle = g.createPattern(tile, "repeat"); g.fillRect(0, 0, w, h);
 }
 
 // How wide and how high the notebook is, and how far we look down on it
@@ -377,7 +385,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
   const drop = () => { el.dataset.moved = drag && drag.moved ? 1 : ""; drag = null; };
   on(el, "pointerup", drop); on(el, "pointercancel", drop);
   on(document, "visibilitychange", wake);
-  const size = new ResizeObserver(() => { view(); draw(); }), eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); });
+  const size = new ResizeObserver(() => { view(); draw(); }), eye = new IntersectionObserver(([e]) => { seen = e.intersectionRatio > .35; wake(); }, { threshold: [0, .35, .4] }); // rests once it is mostly off screen, so the page below stays smooth
   size.observe(el); eye.observe(el);
   view();
   return {

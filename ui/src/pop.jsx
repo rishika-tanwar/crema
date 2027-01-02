@@ -84,7 +84,7 @@ export const PopUp = memo(({ city }) => {
 
   useEffect(() => {
     let gone = false, timer, seen = false;
-    const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
+    const eye = new IntersectionObserver(([e]) => { seen = e.intersectionRatio > .35; }, { threshold: [0, .35, .4] });
     eye.observe(box.current);
     const night = new MutationObserver(() => pop.current && pop.current.night(isNight()));
     (async () => {
