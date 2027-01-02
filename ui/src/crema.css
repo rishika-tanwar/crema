@@ -217,7 +217,7 @@
 .seat-art :is(.l, .k, .beam) { fill: none; stroke: #f6e0c4; stroke-width: .7; } .seat-art .k { stroke: #6b4333; stroke-width: .5; opacity: .7; }
 .seat-art .beam { stroke: #dcb592; stroke-width: unset; stroke-linejoin: round; } .seat-art .beam.a { stroke: #f6e0c4; } .seat-art .beam.c { stroke: #b98363; }
 .seat-art .leaf { fill: #8b8a62; } .seat-art .leaf.lit { fill: #a3a07a; } .seat-art .trunk { fill: #8d5f45; } .seat-art .water { fill: #cfa783; }
-.seat-sky { fill: #ead2b0; transition: fill .6s; } .seat-sun { fill: #f9edd6; } .seat-far * { fill: #d9b892; } .seat-road { fill: #cba27b; }
+.seat-sky { fill: #ead2b0; } .seat-sun { fill: #f9edd6; } .seat-far * { fill: #d9b892; } .seat-road { fill: #cba27b; }
 .seat-beam { fill: url(#seatFall); opacity: .2; } .seat-bulb { fill: #ffe3ae; }
 .seat-out { transform: translateX(calc(var(--lean) * -9px)); transition: transform .5s ease-out; }
 .seat-far, .seat-land { transition: opacity .6s ease-out; }
@@ -229,11 +229,11 @@
 @keyframes seatLamp { from { rotate: -1.7deg; } to { rotate: 1.7deg; } }
 .seat-ride { animation: seatRide 13s linear infinite; }
 @keyframes seatRide { 0%, 12% { transform: translateX(0); } 78%, 100% { transform: translateX(640px); } }
-.seat-cloud { fill: #fbf1df; opacity: .6; animation: seatCloud 26s calc(var(--i) * -9s) ease-in-out infinite alternate; } [data-theme="dark"] .seat-cloud { opacity: .1; }
+.seat-cloud { fill: #fbf1df; opacity: .6; animation: seatCloud 26s calc(var(--i) * -9s) ease-in-out infinite alternate; }
 @keyframes seatCloud { from { transform: translateX(-46px); } to { transform: translateX(120px); } }
 .seat-birds { transform: translate(446px, 190px); animation: seatBirds 15s linear infinite; }
 @keyframes seatBirds { from { transform: translate(620px, 196px); } 50% { transform: translate(330px, 112px); } 85%, to { transform: translate(10px, 128px); } }
-.seat-wing { fill: none; stroke: #5a3526; stroke-width: 2.6; stroke-linecap: round; animation: seatWing .46s calc(var(--i) * -.17s) ease-in-out infinite alternate; } [data-theme="dark"] .seat-wing { stroke: #f0dcc0; }
+.seat-wing { fill: none; stroke: #5a3526; stroke-width: 2.6; stroke-linecap: round; animation: seatWing .46s calc(var(--i) * -.17s) ease-in-out infinite alternate; }
 @keyframes seatWing { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
 .seat-kite { transform-origin: 588px 306px; animation: seatKite 6.4s ease-in-out infinite alternate; }
 @keyframes seatKite { from { transform: rotate(-13deg); } 45% { transform: rotate(1deg) translateY(9px); } to { transform: rotate(7deg) translateY(-7px); } }
@@ -248,9 +248,16 @@
 .seat-go b { font: 400 23px/1 "DM Serif Display", serif; } .seat-go span { font-size: 13.5px; }
 .seat-turn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* Evening: the street goes quiet and the lamps do the work */
-[data-theme="dark"] .seat-sky { fill: #4d372c; } [data-theme="dark"] .seat-sun { fill: #e9d6b4; } [data-theme="dark"] .seat-far * { fill: #634638; } [data-theme="dark"] .seat-road { fill: #3d281f; }
-[data-theme="dark"] .seat-art .a { fill: #b08467; } [data-theme="dark"] .seat-art .b { fill: #93694f; } [data-theme="dark"] .seat-art .c { fill: #75503c; } [data-theme="dark"] .seat-art .d { fill: #3a231a; } [data-theme="dark"] .seat-art .w { fill: #ffd68c; }
-[data-theme="dark"] .seat-art .l { stroke: #b08467; } [data-theme="dark"] .seat-beam { opacity: .3; } [data-theme="dark"] .seat-art .leaf { fill: #55543c; } [data-theme="dark"] .seat-art .leaf.lit { fill: #66644a; }
+/* Day and night take turns outside the window, in both themes */
+.seat-sky, .seat-road, .seat-far *, .seat-land *, .seat-beam, .seat-cloud path, .seat-wing { transition: fill 2.6s ease-in-out, stroke 2.6s ease-in-out, opacity 2.6s ease-in-out; }
+.seat-sun { transition: transform 2.8s ease-in, opacity 2.2s ease-in; } .seat-moon { transform: translateY(190px); opacity: 0; transition: transform 2.8s ease-in, opacity 1.4s; }
+.seat-stars { fill: #fff3da; opacity: 0; transition: opacity 2.2s; } .seat-stars circle { animation: seatStar 2.8s calc(var(--i) * -.9s) ease-in-out infinite alternate; }
+@keyframes seatStar { from { opacity: .35; } to { opacity: 1; } }
+.night .seat-sky { fill: #34251f; } .night .seat-sun { transform: translateY(190px); opacity: 0; } .night .seat-far * { fill: #513a2e; } .night .seat-road { fill: #2c1d17; }
+.night .seat-moon { transform: none; opacity: 1; transition: transform 3s .7s cubic-bezier(.2,.7,.3,1), opacity 1.6s .7s; } .night .seat-stars { opacity: 1; transition-delay: 1s; }
+.night .seat-cloud path { opacity: .16; } .night .seat-wing { stroke: #f0dcc0; } .night .seat-kite > path { stroke: #d9bf9d; }
+.seat.night .seat-art .a { fill: #b08467; } .seat.night .seat-art .b { fill: #93694f; } .seat.night .seat-art .c { fill: #75503c; } .seat.night .seat-art .d { fill: #3a231a; } .seat.night .seat-art .w { fill: #ffd68c; }
+.seat.night .seat-art .l { stroke: #b08467; } .night .seat-beam { opacity: .3; } .seat.night .seat-art .leaf { fill: #55543c; } .seat.night .seat-art .leaf.lit { fill: #66644a; }
 @media (prefers-reduced-motion: reduce) { .seat * { animation: none !important; transition: none !important; } .seat-steam path { opacity: .7; } .seat-ride { transform: translateX(420px); } }
 
 @media (min-width: 761px) and (max-width: 1160px) {

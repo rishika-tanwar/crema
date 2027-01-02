@@ -4,6 +4,8 @@ import { memo, useEffect, useRef, useState } from "react";
 import { far } from "./pop.jsx";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DAY = 15000; // how long the window stays light or dark before the other comes
+const late = () => { const h = new Date().getHours(); return h >= 17 || h < 5; };
 const TURN = 7200, FADE = 420; // how long a city stays, and how long it takes to fade out
 
 // Drawn by our own files in js/, never by visitors
@@ -20,6 +22,14 @@ const Outside = memo(({ city }) => (
 ));
 // Something is always moving outside: clouds, a few birds, and a kite over the rooftops on the right
 const Clouds = memo(() => [[150, 118, 1], [400, 102, .8]].map(([x, y, k], i) => <g key={i} className="seat-cloud" style={{ "--i": i }}><path transform={`translate(${x} ${y}) scale(${k})`} d="M-44 12a12 12 0 0 1 4-23 20 20 0 0 1 37-6 15 15 0 0 1 24 8 11 11 0 0 1 15 21Z" /></g>));
+// By night the moon comes up with a few stars, drawn once and faded in
+const STARS = [[118, 128, 1.6], [150, 176, 1.1], [186, 118, 1.3], [224, 150, 1], [246, 108, 1.7], [286, 126, 1.1], [352, 104, 1.2], [392, 122, 1.6], [418, 168, 1], [444, 112, 1.3], [540, 112, 1.2], [574, 138, 1.6], [566, 196, 1.1], [132, 218, 1.2], [584, 232, 1.2], [528, 214, 1]];
+const Night = memo(() => (
+  <>
+    <g className="seat-stars">{STARS.map(([x, y, r], i) => <circle key={i} style={{ "--i": i % 5 }} cx={x} cy={y} r={r} />)}</g>
+    <g className="seat-moon"><circle cx="482" cy="140" r="92" fill="url(#seatHalo)" /><circle cx="482" cy="140" r="38" fill="#f6e9d0" /><g fill="#e2cfae"><circle cx="470" cy="128" r="8" /><circle cx="494" cy="148" r="10" /><circle cx="474" cy="156" r="5" /><circle cx="497" cy="122" r="4" /></g></g>
+  </>
+));
 const Sky = memo(() => (
   <>
     <g className="seat-birds">{[[0, 0, 1], [25, -11, .8], [30, 11, .85], [54, -3, .7]].map(([x, y, k], i) => <g key={i} transform={`translate(${x} ${y}) scale(${k})`}><path className="seat-wing" style={{ "--i": i }} d="M-12-6Q-5-7 0 0 5-7 12-6" /></g>)}</g>
@@ -73,7 +83,7 @@ const Arrow = ({ back }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 
 export const Seat = memo(({ city }) => {
   const box = useRef(), wait = useRef(), held = useRef(false), first = useRef(true), at = useRef(city);
-  const [named, setNamed] = useState(city), [seen, setSeen] = useState(city), [gone, setGone] = useState(false);
+  const [named, setNamed] = useState(city), [seen, setSeen] = useState(city), [gone, setGone] = useState(false), [night, setNight] = useState(false);
   const tour = () => [...new Set([lastCity(), ...TOP_CITIES])];
   const show = c => {
     if (c === at.current) return;
@@ -91,20 +101,24 @@ export const Seat = memo(({ city }) => {
     const eye = new IntersectionObserver(([e]) => { near = e.intersectionRatio > .35; el.classList.toggle("still", !e.isIntersecting); }, { threshold: [0, .35, .4] });
     eye.observe(el);
     const timer = calm() ? 0 : setInterval(() => { if (near && !document.hidden && !held.current && !el.matches(":hover, :focus-within")) { const t = tour(); show(t[(t.indexOf(at.current) + 1) % t.length]); } }, TURN);
+    // It opens on the visitor's own time of day, then day and night take turns
+    setNight(late());
+    const sky = calm() ? 0 : setInterval(() => near && !document.hidden && setNight(n => !n), DAY);
     // Lean a little and you see a little more of the street
     const lean = e => { if (e.pointerType !== "mouse" || calm()) return; const r = hero.getBoundingClientRect(); el.style.setProperty("--lean", ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); };
     hero.addEventListener("pointermove", lean);
-    return () => { clearInterval(timer); clearTimeout(wait.current); eye.disconnect(); hero.removeEventListener("pointermove", lean); };
+    return () => { clearInterval(timer); clearInterval(sky); clearTimeout(wait.current); eye.disconnect(); hero.removeEventListener("pointermove", lean); };
   }, []);
   // A city chosen elsewhere on the page shows here too
   useEffect(() => { if (first.current) return void (first.current = false); held.current = true; show(city); }, [city]);
 
   const many = cafesIn(named).length;
   return (
-    <div className={"seat" + (gone ? " gone" : "")} ref={box}>
+    <div className={"seat" + (gone ? " gone" : "") + (night ? " night" : "")} ref={box}>
       <svg className="seat-art" viewBox="0 0 660 432" aria-hidden="true" onClick={() => goExplore(at.current, "all")}>
         <defs>
           <radialGradient id="seatWarm"><stop offset="0" stopColor="#ffcf86" stopOpacity=".62" /><stop offset=".22" stopColor="#ffc473" stopOpacity=".3" /><stop offset=".55" stopColor="#ffb860" stopOpacity=".09" /><stop offset="1" stopColor="#ffb860" stopOpacity="0" /></radialGradient>
+          <radialGradient id="seatHalo"><stop offset=".4" stopColor="#f6e6c8" stopOpacity=".3" /><stop offset="1" stopColor="#f6e6c8" stopOpacity="0" /></radialGradient>
           <radialGradient id="seatLit" cy=".62"><stop offset="0" stopColor="#fffbee" /><stop offset=".55" stopColor="#ffe9b8" /><stop offset="1" stopColor="#ffcb7c" /></radialGradient>
           <linearGradient id="seatFall" x2="0" y2="1"><stop offset="0" stopColor="#ffd3a0" /><stop offset="1" stopColor="#ffd3a0" stopOpacity="0" /></linearGradient>
           <clipPath id="seatGlass"><rect x="96" y="52" width="500" height="268" rx="8" /></clipPath></defs>
@@ -112,6 +126,7 @@ export const Seat = memo(({ city }) => {
         <g clipPath="url(#seatGlass)">
           <rect className="seat-sky" x="96" y="52" width="500" height="268" />
           <g className="seat-out">
+            <Night />
             <circle className="seat-sun" cx="482" cy="140" r="44" />
             <Clouds />
             <Outside city={seen} />
