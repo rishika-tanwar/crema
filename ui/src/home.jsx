@@ -42,16 +42,10 @@ const Offers = memo(() => (
 
 /* ---------- 2. What Crema is, in the live site's own words ---------- */
 const NOTE = '<svg viewBox="5 3 38 43"><path d="M9 21h25v7a11 11 0 0 1-11 11h-3A11 11 0 0 1 9 28ZM34 23h3a5 5 0 0 1 0 10h-4M6 44h32"/><path d="M17 14c-3-4 3-5 0-9M26 14c-3-4 3-5 0-9"/></svg>';
-// The brick wall around the window, kept quiet so the words and the window stand out
-const BRICKS = Array.from({ length: 60 }, (_, n) => {
-  const c = n % 12, r = Math.floor(n / 12), x = 350 + c * 104 + r * 34, y = 18 + r * 124 - c * 7, w = 88 - (n * 7 % 3) * 9, h = 102 - (n * 5 % 4) * 8;
-  return `M${x} ${y}l${w} -6l${Math.round(h * .27)} ${h}l${-w} 6z`;
-}).join("");
-const Wall = memo(() => <svg className="hero-map" viewBox="0 0 1440 580" preserveAspectRatio="xMaxYMid slice"><path className="hm-brick" d={BRICKS} /></svg>);
 const Banner = memo(({ ready, city, cafes, cities }) => {
   return (
   <div className="hero">
-    <div className="hero-photo" aria-hidden="true"><Wall /></div>
+    <div className="hero-photo" aria-hidden="true" />
     <div className="hero-text">
       <p className="hero-note"><Html as="span" style={{ display: "contents" }} html={NOTE} aria-hidden="true" />Hand-picked cafes, just for you</p>
       <h1>Find the cafes<br />worth <em>the&nbsp;trip.</em></h1>

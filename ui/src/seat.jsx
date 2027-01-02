@@ -38,6 +38,19 @@ const Lamp = ({ x, y, tone, i }) => (
     <path d={`M${x - 30} ${y + 28}q3-29 30-30 27 1 30 30Z`} fill={tone} /><ellipse className="seat-bulb" cx={x} cy={y + 28} rx="30" ry="5" />
   </g>
 );
+// A trailing plant: each stem is a list of leaves down a line that bends a little
+const stem = (x, y, n, lean) => Array.from({ length: n }, (_, i) => { const t = i / n; return [x + lean * Math.sin(t * 2.2) * 26, y + i * 15, i % 2 ? 1 : -1, 1 - t * .45]; });
+const Plant = ({ x, y, stems }) => (
+  <g className="seat-plant">
+    <path d={`M${x}-400V${y - 52}M${x} ${y - 52}L${x - 27} ${y}M${x} ${y - 52}L${x + 27} ${y}`} stroke="#2b1a13" strokeWidth="2" fill="none" />
+    {stems.map(([dx, n, lean], k) => { const L = stem(x + dx, y + 2, n, lean); return <g key={k}>
+      <path d={"M" + L.map(l => l[0] + " " + l[1]).join("L")} fill="none" stroke="#5f6a47" strokeWidth="2" />
+      {L.map(([a, b, d, s], i) => <path key={i} className={i % 3 ? "pl" : "pl lit"} d="M0 0C4-11 18-13 25-4 20 8 7 9 0 0Z" transform={`translate(${a} ${b}) scale(${d * s} ${s}) rotate(28)`} />)}
+    </g>; })}
+    {[-62, -35, -8, 22, 50].map((r, i) => <path key={r} className={i % 2 ? "pl lit" : "pl"} d="M0 0C5-14 20-16 31-5 24 9 8 11 0 0Z" transform={`translate(${x + (i - 2) * 9} ${y - 4}) rotate(${r - 90 + 20})`} />)}
+    <path d={`M${x - 29} ${y - 3}h58l-7 34q-2 8-10 8h-24q-8 0-10-8Z`} fill="#c9a070" /><rect x={x - 32} y={y - 6} width="64" height="11" rx="4" fill="#dcb98c" />
+  </g>
+);
 const Arrow = ({ back }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={back ? "M14.5 5.5 8 12l6.5 6.500" : "M9.500 5.500 16 12l-6.500 6.500"} /></svg>;
 
 export const Seat = memo(({ city }) => {
@@ -90,6 +103,7 @@ export const Seat = memo(({ city }) => {
         </g>
         <path d="M262 52V320M430 52V320" stroke="#2f1c14" strokeWidth="7" />
         <Lamp x={178} y={62} tone="#8d5a42" i={0} /><Lamp x={514} y={46} tone="#c9a070" i={1} />
+        <Plant x={12} y={92} stems={[[-20, 9, -1], [20, 7, 1]]} />
         <rect x="52" y="346" width="900" height="300" fill="#6b4535" /><rect x="52" y="346" width="900" height="8" fill="#4d2f23" /><rect x="40" y="330" width="920" height="20" rx="5" fill="#9a6a4b" />
         <Steam x={188} y={272} /><Cup x={188} y={328} s={1.12} body="#fffaf0" /><Cup x={292} y={330} s={.8} body="#c9a070" />
         <g transform="translate(428 330)">
