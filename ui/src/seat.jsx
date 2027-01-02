@@ -112,7 +112,6 @@ export const Seat = memo(({ city }) => {
   // A city chosen elsewhere on the page shows here too
   useEffect(() => { if (first.current) return void (first.current = false); held.current = true; show(city); }, [city]);
 
-  const many = cafesIn(named).length;
   return (
     <div className={"seat" + (gone ? " gone" : "") + (night ? " night" : "")} ref={box}>
       <svg className="seat-art" viewBox="0 0 660 432" aria-hidden="true" onClick={() => goExplore(at.current, "all")}>
@@ -152,7 +151,7 @@ export const Seat = memo(({ city }) => {
       </svg>
       <div className="seat-turn">
         <button type="button" aria-label="Previous city" onClick={() => turn(-1)}><Arrow back /></button>
-        <button type="button" className="seat-go" onClick={() => goExplore(named, "all")} aria-label={`See ${named}`}><b>{named}</b>{many > 0 && <span>{plural(many, "cafe")}</span>}</button>
+        <button type="button" className="seat-go" onClick={() => goExplore(named, "all")} aria-label={`See ${named}`}><b>{named}</b></button>
         <button type="button" aria-label="Next city" onClick={() => turn(1)}><Arrow /></button>
       </div>
     </div>
