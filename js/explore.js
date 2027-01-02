@@ -26,7 +26,7 @@ function readExploreParams() {
 }
 function filtered() {
   if (!state.city) return [];
-  var q = state.q.toLowerCase();
+  var q = finder.plain(state.q).trim().replace(/\s+/g, " ");
   var list = CAFES.filter(function (c) {
     if (c.city !== state.city) return false;
     if (state.kind !== "all" && c.kinds.indexOf(state.kind) < 0) return false;
@@ -34,7 +34,7 @@ function filtered() {
     if (state.open && openStatus(c) !== true) return false;
     if (q) {
       var com = community(c.id);
-      var hay = (
+      var hay = finder.plain(
         c.name +
         " " +
         c.area +
@@ -44,7 +44,7 @@ function filtered() {
         c.dishes.join(" ") +
         " " +
         (com.top || "")
-      ).toLowerCase();
+      );
       if (hay.indexOf(q) < 0) return false;
     }
     return true;

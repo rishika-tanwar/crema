@@ -14,12 +14,15 @@ const finder = (() => {
   }
 
   /* ---------- Matching ---------- */
-  // "café Mondégar" and "cafe mondegar" should find each other
+  // "CAFÉ Mondégar's" and "cafe mondegars" should find each other: big or small letters,
+  // accents, apostrophes and dashes make no difference
   const plain = text =>
     String(text || "")
       .toLowerCase()
       .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[-–—/]/g, " ")
+      .replace(/[^\p{L}\p{N}\p{M}\s]/gu, "");
 
   // Higher is better: starts with it, then a word starts with it, then it's in there somewhere
   function score(text, query) {
@@ -41,7 +44,7 @@ const finder = (() => {
   }
 
   function search(text) {
-    const query = plain(text).trim();
+    const query = plain(text).trim().replace(/\s+/g, " ");
     const here = lastCity();
 
     const cities = CITY_LIST.map(c => ({ c, s: Math.max(score(c.city, query), score(c.state, query) - 1) }))
@@ -77,7 +80,7 @@ const finder = (() => {
     }, 100);
   }
 
-  return { remember, search, marked, suggestThis };
+  return { remember, search, marked, plain, suggestThis };
 })();
 
 function focusFinder() {

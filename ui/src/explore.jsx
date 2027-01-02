@@ -9,6 +9,7 @@ import { TabList, Tab } from "@astryxdesign/core/TabList";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { Html, Ico, Li, Save } from "./bits.jsx";
+import { Paper } from "./pop.jsx";
 
 const TICK = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const GRID = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg>';
@@ -81,9 +82,9 @@ function Toolbar({ here }) {
         {filtering && <Button size="lg" variant="ghost" className="clear" label="Clear filters" onClick={() => { clearTimeout(wait.current); wait.current = 0; setText(""); clearFilters(); }} />}
         <span className="tb-gap" />
         <SegmentedControl className="as" size="lg" label="Show cafes as" value={viewAs(true)} onChange={show}>
-          <SegmentedControlItem value="cards" label="Cards" isLabelHidden icon={<Ico html={GRID} />} />
-          <SegmentedControlItem value="list" label="List" isLabelHidden icon={<Ico html={ROWS} />} />
-          {small && <SegmentedControlItem value="map" label="Map" isLabelHidden icon={<Ico html={MAP} />} />}
+          <SegmentedControlItem value="cards" label="Cards" icon={<Ico html={GRID} />} />
+          <SegmentedControlItem value="list" label="List" icon={<Ico html={ROWS} />} />
+          {small && <SegmentedControlItem value="map" label="Map" icon={<Ico html={MAP} />} />}
         </SegmentedControl>
         <Button size="lg" variant="secondary" className="go" label="Surprise me" icon={<Ico html={SPARK} />} onClick={surpriseCafe} />
       </div>
@@ -164,6 +165,15 @@ function Results({ list, here }) {
     );
   if (state.kind !== "all" && !state.best && !state.open && !state.q)
     return <Nothing title={`No ${moodName(state.kind).toLowerCase()} cafes in ${state.city} yet`} text="We haven't found one we'd recommend here. Try another kind of cafe, or see them all.">{all}</Nothing>;
+  // Not in this city, but perhaps in another one
+  const away = state.q ? finder.search(state.q).filter(r => r.type === "cafe" && r.cafe.city !== state.city).slice(0, 3) : [];
+  if (away.length)
+    return (
+      <Nothing title={`Nothing called “${state.q}” in ${state.city}`} text="We did find it somewhere else.">
+        {away.map(({ cafe: c }) => <Button key={c.id} size="lg" variant="secondary" label={`${c.name}, ${c.city}`} onClick={() => { clearFilters(); goExplore(c.city, "all", c.id); }} />)}
+        {all}
+      </Nothing>
+    );
   return <Nothing title="No cafes match" text={state.q ? `Nothing here matches “${state.q}” with these filters.` : `Nothing in ${state.city} fits all of these filters at once.`}>{all}</Nothing>;
 }
 
@@ -229,6 +239,7 @@ const MapSide = memo(() => (
 export const Explore = memo(({ ready, list, here }) => (
     <>
       <div className="explore-head">
+        {ready && state.city && <Paper kind="map" city={state.city} />}
         <div>
           <h1 id="exploreTitle">Cafes</h1>
           <p className="muted" id="exploreSub" aria-live="polite" />

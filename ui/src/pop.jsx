@@ -1,5 +1,4 @@
-// The pop-up book in the banner (src/pop.js holds the 3D). It turns from city to city by
-// itself; once you choose one, here or under "Where are you looking?", it stays there.
+// The paper pop-ups (src/pop.js holds the 3D): the book in the banner, and one for each tab.
 import { memo, useEffect, useRef, useState } from "react";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -15,6 +14,46 @@ const roast = city => {
 const far = city => (/<path class="far"[^>]*>/.exec(SKYLINES[city] || SKYLINES.Jaipur) || [""])[0];
 const isNight = () => document.documentElement.dataset.theme === "dark";
 
+// The 3D comes as a file of its own, once the page has settled. No WebGL: nothing opens, and what's behind it stays.
+let works;
+async function load() {
+  if (works === undefined) {
+    const probe = document.createElement("canvas").getContext("webgl2"), lose = probe && probe.getExtension("WEBGL_lose_context");
+    works = !!probe;
+    if (lose) lose.loseContext();
+  }
+  if (!works) throw new Error("No 3D here");
+  await new Promise(f => (window.requestIdleCallback || setTimeout)(f, { timeout: 900 }));
+  const [{ open }] = await Promise.all([import(new URL("js/vendor/crema-pop.js?v=" + POP_V, document.baseURI).href), document.fonts.load('40px "DM Serif Display"').catch(() => 0)]);
+  return open;
+}
+const art = () => ({ monument: c => monument(c), far, roast, count: c => plural(cafesIn(c).length, "cafe"), night: isNight(), calm: calm() });
+
+// One scene for one tab: "map", "street", "room" or "journal". It opens the first time you see it.
+export const Paper = memo(({ kind, city }) => {
+  const box = useRef(), pop = useRef(), at = useRef(city), [on, setOn] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    const night = new MutationObserver(() => pop.current && pop.current.night(isNight()));
+    const eye = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      eye.disconnect();
+      load().then(open => {
+        if (gone) return;
+        pop.current = open(box.current.querySelector("canvas"), { kind, ...art(), onCity: () => setOn(true) });
+        night.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        pop.current.show(at.current);
+      }).catch(() => {});
+    });
+    eye.observe(box.current);
+    return () => { gone = true; eye.disconnect(); night.disconnect(); if (pop.current) pop.current.close(); pop.current = null; };
+  }, []);
+  useEffect(() => { at.current = city; if (pop.current && city) pop.current.show(city); }, [city]);
+  return <div className={"paper is-" + kind + (on ? " on" : "")} ref={box} aria-hidden="true"><canvas /></div>;
+});
+
+// The book in the banner. It turns from city to city by itself; once you choose one, here or
+// under "Where are you looking?", it stays there.
 export const PopUp = memo(({ city }) => {
   const box = useRef(), pop = useRef(), at = useRef(city), held = useRef(false), [on, setOn] = useState(""), first = useRef(true);
   const tour = () => [...new Set([lastCity(), ...TOP_CITIES])];
@@ -27,17 +66,13 @@ export const PopUp = memo(({ city }) => {
     eye.observe(box.current);
     const night = new MutationObserver(() => pop.current && pop.current.night(isNight()));
     (async () => {
-      const probe = document.createElement("canvas").getContext("webgl2");
-      if (!probe) return;
-      const lose = probe.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
-      await new Promise(f => (window.requestIdleCallback || setTimeout)(f, { timeout: 900 }));
-      const [{ open }] = await Promise.all([import(new URL("js/vendor/crema-pop.js?v=" + POP_V, document.baseURI).href), document.fonts.load('40px "DM Serif Display"').catch(() => 0)]);
+      const open = await load();
       if (gone) return;
-      pop.current = open(box.current.querySelector("canvas"), { monument: c => monument(c), far, roast, count: c => plural(cafesIn(c).length, "cafe"), night: isNight(), calm: calm(), onCity: setOn });
+      pop.current = open(box.current.querySelector("canvas"), { ...art(), onCity: setOn });
       night.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
       show(at.current);
       if (!calm()) timer = setInterval(() => { if (seen && !document.hidden && !held.current && !box.current.matches(":hover, :focus-within")) { const t = tour(); show(t[(t.indexOf(at.current) + 1) % t.length]); } }, 7800);
-    })().catch(() => {}); // no 3D here: the cafe photo stands on its own
+    })().catch(() => {}); // no 3D here: the street map stands on its own
     return () => { gone = true; clearInterval(timer); eye.disconnect(); night.disconnect(); if (pop.current) pop.current.close(); pop.current = null; };
   }, []);
   // A city chosen elsewhere on the page opens here too

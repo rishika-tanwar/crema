@@ -41,9 +41,22 @@ const Offers = memo(() => (
 
 /* ---------- 2. What Crema is, in the live site's own words ---------- */
 const NOTE = '<svg viewBox="5 3 38 43"><path d="M9 21h25v7a11 11 0 0 1-11 11h-3A11 11 0 0 1 9 28ZM34 23h3a5 5 0 0 1 0 10h-4M6 44h32"/><path d="M17 14c-3-4 3-5 0-9M26 14c-3-4 3-5 0-9"/></svg>';
+// The streets behind the book: every cafe in the book is somewhere on a map
+const PIN = "M0 0C-3-9-13-15-13-27a13 13 0 0 1 26 0C13-15 3-9 0 0Z", PINS = [[655, 96, 0], [606, 372, 1], [1010, 112, 2], [1392, 452, 3]];
+const ways = [...Array.from({ length: 13 }, (_, i) => `M${i * 132 - 180}-20L${i * 132 + 40} 600`), ...Array.from({ length: 6 }, (_, i) => `M-20 ${i * 112 + 20}C380 ${i * 112 + 96} 900 ${i * 112 - 60} 1460 ${i * 112 + 30}`)].join("");
+const Streets = memo(() => (
+  <svg className="hero-map" viewBox="0 0 1440 580" preserveAspectRatio="xMidYMid slice">
+    <path className="hm-park" d="M470 30q90-34 150 8l26 84q-80 40-160 10ZM1180 430l150-22 44 96-164 30Z" />
+    <path className="hm-river" d="M-20 470C240 380 420 560 700 470S1180 300 1460 360" />
+    <path className="hm-way" d={ways} />
+    <path className="hm-main" d="M-20 250C320 330 520 120 820 210S1240 190 1460 90" />
+    <path className="hm-trip" d="M606 372C520 260 560 130 655 96S900 150 1010 112s330 60 382 340" />
+    {PINS.map(([x, y, i]) => <g key={i} transform={`translate(${x} ${y})`}><g className="hm-pin" style={{ "--i": i }}><path d={PIN} /><circle cy="-27" r="5" /></g></g>)}
+  </svg>
+));
 const Banner = memo(({ ready, city }) => (
   <div className="hero">
-    <div className="hero-photo" aria-hidden="true"><div className="hero-img" /></div>
+    <div className="hero-photo" aria-hidden="true"><Streets /></div>
     <div className="hero-text">
       <p className="hero-note"><Html as="span" style={{ display: "contents" }} html={NOTE} aria-hidden="true" />Hand-picked cafes, just for you</p>
       <h1>Find the cafes<br />worth <em>the&nbsp;trip.</em></h1>
@@ -103,7 +116,7 @@ function Find() {
 }
 const Friend = memo(() => (
   <div className="section-head friend"><h2>You have a <span className="wavy">friend in every city</span></h2>
-    <p>Even if you don’t know anyone there. Crema tells you the best cafes around you, what to order and what’s open, so you don’t have to ask a hundred people.</p></div>
+    <p>The kind who knows which cafe is worth the walk, what to order once you’re there, and who’s still open.</p></div>
 ));
 
 /* ---------- 4. Brew Pass (demo) ---------- */
@@ -270,8 +283,8 @@ export const Home = memo(({ ready }) => {
         <Friend />
         {ready ? <Find /> : <div className="find-card" />}
       </section>
-      <Pass />
       {ready && <Moods />}
+      <Pass />
       <Cities ready={ready} />
       <Last />
     </>

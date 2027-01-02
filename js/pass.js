@@ -86,8 +86,8 @@ var coffeePass = (function(){
   }
   function startView(){
     var cities = CITY_LIST.map(function(c){ return c.city; }).sort(), now = lastCity();
-    return '<div class="cp-intro"><div><h1>' + NAME + '</h1><p class="cp-tag">One pass. Coffee at cafes across your city.</p>' +
-        '<p class="cp-lead">You pay Crema once. Then you walk into any cafe on the pass, show one code and get your coffee without paying there.</p>' +
+    return '<div class="cp-intro"><div><h2>Pay once. Walk in anywhere.</h2>' +
+        '<p class="cp-lead">Your coffees are already paid for. Pick any cafe on the pass, show one code at the counter and your cup is on its way.</p>' +
         '<form id="cpStart"><fieldset class="cp-plans"><legend class="cp-sr">Choose a pass</legend>' + Object.keys(PLANS).map(function(k){
           var x = PLANS[k];
           return '<label class="tile"><input type="radio" name="cpPlan" value="' + k + '"' + (k === chosen ? " checked" : "") + "><span><b>" + esc(x.name) + ", " + rupees(x.price) + "</b><small>" + esc(x.note) + "</small></span></label>";
@@ -117,7 +117,7 @@ var coffeePass = (function(){
     if (finished(p)) return '<div class="cp-head">' + card(p) + '</div><section class="cp-block"><h2>' + (left(p) > 0 ? "Your 30 days are up" : "That was your last coffee") + "</h2>" + totals(p) +
       '<div class="row"><button type="button" class="btn btn-primary" data-cp="end">Start again</button></div></section>' + interest();
     var t = todays(p);
-    return '<div class="cp-now"><div>' + card(p) + "</div><div><h1>" + (t ? "Enjoy it. <em>See you tomorrow.</em>" : "Today's coffee is <em>ready.</em>") + "</h1>" +
+    return '<div class="cp-now"><div>' + card(p) + "</div><div><h2>" + (t ? "Enjoy it. <em>See you tomorrow.</em>" : "Today's coffee is <em>ready.</em>") + "</h2>" +
         '<p class="cp-lead">' + (t ? "You had today's coffee at " + esc(cafe(t.cafe).name) + (left(p) > 0 ? ". You can have the next one tomorrow." : ". It was the last one on this pass.") : "Pick the cafe you’re in. Your code opens, and that’s all you show.") + "</p>" +
         '<div class="row">' + (t ? '<button type="button" class="btn btn-primary" data-cp="skip">Skip to tomorrow</button>' : '<button type="button" class="btn btn-primary" data-cp="pick">Choose a cafe</button><button type="button" class="btn btn-ghost" data-cp="skip">Skip today</button>') +
         '<button type="button" class="btn btn-ghost" data-cp="end">End the demo</button></div><button type="button" class="linklike hw-open" data-how>How does it work?</button></div></div>' +
@@ -128,7 +128,7 @@ var coffeePass = (function(){
         }).join("") + "</div></section>") +
       '<section class="cp-block" aria-labelledby="cpWeek7"><h2 id="cpWeek7">Your week in coffee</h2>' + week(p) + totals(p) + "</section>" + (typeof tenCups !== "undefined" ? tenCups.html(p.log, SAMPLE_CAFES) : "");
   }
-  function gift(){ return typeof giftPass !== "undefined" ? giftPass.html() : ""; }
+  function gift(){ return typeof giftPass !== "undefined" ? giftPass.html(SCENE, cupsLeft(null, PLANS.ten)) : ""; }
   // Seven days: the last six and today, or the first seven when the pass is new
   function week(p){
     var today = iso(dayOf(p)), first = dayOf(p), out = "", i, d, day, hit;

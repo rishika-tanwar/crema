@@ -1,6 +1,10 @@
-// The pop-up book in "Where are you looking?". Every city is a page: turn it, and its
-// landmark, its trees and a small cafe fold up out of the paper. Built as its own file
-// (js/vendor/crema-pop.js) and fetched only when the section is close to the screen.
+// Crema's paper pop-ups, in 3D. One file, five scenes:
+//   book    the banner on Home: every page is a city, with its landmark and its cafes
+//   map     Explore: a folded map of the city that opens, with pins on it
+//   street  Brew Pass: one pin that goes from cafe to cafe, and the lights come on
+//   room    Sip & Swipe: a paper street behind the cafes
+//   journal My journal: a notebook with pictures standing up in it
+// Built as its own file (js/vendor/crema-pop.js) and fetched only when one is close to the screen.
 import {
   ACESFilmicToneMapping, AmbientLight, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry,
   DirectionalLight, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera,
@@ -33,7 +37,11 @@ function grains(g, w, h, n, dark = "60,38,26", light = "255,250,240") {
   }
 }
 
-export function open(el, { monument, far, roast, count, night = false, calm = false, onCity }) {
+// How wide and how high each scene is, and how far we look down on it
+const VIEW = { map: { w: 8.2, h: 3.0, y: 1.12, down: .27 }, street: { w: 7.3, h: 2.35, y: .98, down: .16 }, room: { w: 15.4, h: 3.35, y: 1.42, down: .1 }, journal: { w: 7.6, h: 4.3, y: .95, down: .46 } };
+
+export function open(el, { kind = "book", monument, far, roast, count, night = false, calm = false, onCity }) {
+  const paged = kind === "book", bound = paged || kind === "journal"; // it has pages; it is a book
   const gl = new WebGLRenderer({ canvas: el, antialias: true, alpha: true, powerPreference: "low-power" });
   let ratio = Math.min(2, devicePixelRatio || 1), slow = .016, frames = 0;
   gl.setPixelRatio(ratio);
@@ -63,8 +71,8 @@ export function open(el, { monument, far, roast, count, night = false, calm = fa
   const mesh = (geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; return m; };
 
   /* ---------- The book ---------- */
-  const cover = mesh(new BoxGeometry(W * 2 + .34, .07, D + .3), paper("#55352a"), 0, .0, 0);
-  book.add(cover);
+  const cover = bound && mesh(new BoxGeometry(W * 2 + .34, .07, D + .3), paper(paged ? "#55352a" : "#8d4a4f"), 0, .0, 0);
+  if (bound) book.add(cover);
   function leaf(side, tone) {
     const s = new Shape(), n = 26;
     s.moveTo(0, .03);
@@ -76,12 +84,13 @@ export function open(el, { monument, far, roast, count, night = false, calm = fa
     return mesh(g, paper(tone, { side: DoubleSide }));
   }
   const PAGE = "#f4e6cf";
-  book.add(leaf(-1, PAGE), leaf(1, PAGE));
+  if (bound) book.add(leaf(-1, PAGE), leaf(1, PAGE));
   // The edges of the pages underneath
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) book.add(mesh(new BoxGeometry(.012, .014, D - .02), paper("#cdb594"), s * (W + .004), .065 + i * .045, 0, false));
-  const ribbon = mesh(new BoxGeometry(.16, .012, .8), paper("#8d4a4f"), .5, .045, D / 2 + .36);
+  if (bound) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) book.add(mesh(new BoxGeometry(.012, .014, D - .02), paper("#cdb594"), s * (W + .004), .065 + i * .045, 0, false));
+  const ribbon = mesh(new BoxGeometry(.16, .012, .8), paper(paged ? "#8d4a4f" : "#d9b46f"), .5, .045, D / 2 + .36);
   ribbon.rotation.y = .1;
-  book.add(ribbon);
+  if (bound) book.add(ribbon);
+  const ground = x => (bound ? lie(x) : 0);
 
   // The page that turns between two cities
   const turnGeo = new PlaneGeometry(W, D - .04, 28, 1); turnGeo.rotateX(FLAT); turnGeo.translate(W / 2, 0, 0);
@@ -131,29 +140,68 @@ export function open(el, { monument, far, roast, count, night = false, calm = fa
     g.globalCompositeOperation = "source-atop"; grains(g, w, h, 6000);
   });
 
-  // The cafe on the corner
-  function cafe(tone) {
-    const g = new Group(), w = 1.75, h = 1.12, d = .72, wall = "#f3dfc3";
-    g.add(mesh(new BoxGeometry(w, h, d), paper(wall), 0, h / 2, 0));
-    g.add(mesh(new BoxGeometry(w + .12, .07, d + .12), paper(mix(tone, "#2b1d16", .25)), 0, h + .03, 0));
+  // Small cafes, each built its own way: a flat roof with a sign, a gable, or a terrace on top
+  function cafe(tone, sign, top = "flat", w = 1.2, h = .84) {
+    const g = new Group(), d = .58, ink = mix(tone, "#2b1d16", .35), frame = paper(ink), wall = paper(mix(tone, "#f8e9d2", .84)), roof = paper(mix(tone, "#2b1d16", .18));
     const glass = new MeshStandardMaterial({ color: "#ffd9a0", emissive: "#ffa64d", emissiveIntensity: .35, roughness: .5 });
-    const frame = paper(mix(tone, "#2b1d16", .35));
-    g.add(mesh(new BoxGeometry(.98, .56, .03), frame, -.27, .47, d / 2 + .006), mesh(new BoxGeometry(.9, .48, .03), glass, -.27, .47, d / 2 + .014, false));
-    for (const x of [-.42, -.12]) g.add(mesh(new BoxGeometry(.025, .48, .02), frame, x, .47, d / 2 + .034, false));
-    g.add(mesh(new BoxGeometry(.42, .76, .03), frame, .53, .38, d / 2 + .006), mesh(new BoxGeometry(.3, .44, .03), glass, .53, .48, d / 2 + .014, false));
-    const aw = new PlaneGeometry(w + .1, .46), shade = mesh(aw, new MeshStandardMaterial({ map: stripes("#fbf1df", tone), alphaTest: .5, side: DoubleSide, roughness: .95 }), 0, .88, d / 2 + .18);
+    const board = (cw, ch, words, bg, fg) => canvas(cw * 400, ch * 400, (c, x, y) => { c.fillStyle = bg; c.fillRect(0, 0, x, y); c.strokeStyle = fg; c.lineWidth = 5; c.strokeRect(10, 10, x - 20, y - 20); c.fillStyle = fg; c.font = `400 ${y * .56}px "DM Serif Display", serif`; c.textAlign = "center"; c.fillText(words, x / 2, y * .69); grains(c, x, y, 5000); });
+    g.add(mesh(new BoxGeometry(w, h, d), wall, 0, h / 2, 0));
+    const ww = w * .46, wx = -w * .17, dx = w * .3, front = d / 2;
+    g.add(mesh(new BoxGeometry(ww + .07, .44, .03), frame, wx, .36, front + .006), mesh(new BoxGeometry(ww, .37, .03), glass, wx, .36, front + .014, false), mesh(new BoxGeometry(.022, .37, .02), frame, wx, .36, front + .034, false));
+    g.add(mesh(new BoxGeometry(.3, .58, .03), frame, dx, .29, front + .006), mesh(new BoxGeometry(.2, .33, .03), glass, dx, .37, front + .014, false));
+    const shade = mesh(new PlaneGeometry(w + .08, .36), new MeshStandardMaterial({ map: stripes("#fbf1df", tone), alphaTest: .5, side: DoubleSide, roughness: .95 }), 0, .67, front + .14);
     shade.rotation.x = -.95;
     g.add(shade);
-    // The sign on the roof
-    const sign = new Group(), ink = mix(tone, "#2b1d16", .35);
-    const face = canvas(640, 200, (c, cw, ch) => { c.fillStyle = "#fbf1df"; c.fillRect(0, 0, cw, ch); c.strokeStyle = ink; c.lineWidth = 7; c.strokeRect(14, 14, cw - 28, ch - 28); c.fillStyle = ink; c.font = '400 128px "DM Serif Display", serif'; c.textAlign = "center"; c.fillText("Crema", cw / 2, 142); grains(c, cw, ch, 9000); });
-    sign.add(mesh(new BoxGeometry(1.06, .33, .05), [frame, frame, frame, frame, new MeshStandardMaterial({ map: face, roughness: .95 }), frame], 0, .27, 0));
-    for (const x of [-.36, .36]) sign.add(mesh(new CylinderGeometry(.018, .018, .14, 8), frame, x, .07, 0));
-    sign.position.set(-.1, h + .06, .16);
-    g.add(sign);
-    g.userData = { glass, sign };
+    if (top === "gable") {
+      const s = new Shape(); s.moveTo(-w / 2 - .09, 0); s.lineTo(0, .5); s.lineTo(w / 2 + .09, 0); s.lineTo(-w / 2 - .09, 0);
+      const e = new ExtrudeGeometry(s, { depth: d + .1, bevelEnabled: false }); e.translate(0, h, -d / 2 - .05);
+      g.add(mesh(e, roof), mesh(new CylinderGeometry(.11, .11, .03, 24).rotateX(Math.PI / 2), glass, 0, h + .19, front + .06, false), mesh(new BoxGeometry(.13, .36, .13), frame, w * .28, h + .36, -.08));
+    } else {
+      g.add(mesh(new BoxGeometry(w + .1, .06, d + .1), roof, 0, h + .03, 0));
+      if (top === "terrace") {
+        for (let i = 0; i <= 6; i++) g.add(mesh(new BoxGeometry(.018, .17, .018), frame, -w / 2 + i * w / 6, h + .14, front));
+        g.add(mesh(new BoxGeometry(w + .04, .022, .024), frame, 0, h + .23, front));
+        const t = table(tone); t.scale.setScalar(.62); t.position.set(-w * .2, h + .06, -.02); g.add(t);
+        const t2 = table("#55703f"); t2.scale.setScalar(.56); t2.position.set(w * .24, h + .06, -.06); g.add(t2);
+      } else {
+        g.add(mesh(new BoxGeometry(w * .78, .26, .05), [frame, frame, frame, frame, new MeshStandardMaterial({ map: board(w * .78, .26, sign, "#fbf1df", ink), roughness: .95 }), frame], 0, h + .25, .12));
+        for (const x of [-.28, .28]) g.add(mesh(new CylinderGeometry(.015, .015, .12, 8), frame, x * w, h + .1, .12));
+      }
+    }
+    if (top !== "flat") g.add(mesh(new BoxGeometry(w * .62, .18, .03), [frame, frame, frame, frame, new MeshStandardMaterial({ map: board(w * .62, .18, sign, ink, "#fbf1df"), roughness: .95 }), frame], top === "gable" ? 0 : 0, h - .06, front + .03, false));
+    g.userData.glass = glass;
     return g;
   }
+  // A map pin cut out of thick paper
+  function pin(tone, r = .2) {
+    const g = new Group(), s = new Shape(), a = .62;
+    s.moveTo(0, 0); s.quadraticCurveTo(r * .35, r * 1.1, r * Math.cos(a * .2), r * 1.75); s.absarc(0, r * 2.1, r, -.36, Math.PI + .36, false); s.quadraticCurveTo(-r * .35, r * 1.1, 0, 0);
+    const e = new ExtrudeGeometry(s, { depth: .07, bevelEnabled: false, curveSegments: 20 }); e.translate(0, 0, -.035);
+    g.add(mesh(e, paper(tone)), mesh(new CylinderGeometry(r * .46, r * .46, .084, 24).rotateX(Math.PI / 2), paper("#fff6e6"), 0, r * 2.1, 0, false));
+    return g;
+  }
+  // A folded sheet with the streets of a town on it
+  function sheet(tone) {
+    const w = 8, d = 3.5, folds = 6, base = mix(tone, "#f6e6cd", .8), road = "#fffaf0", edge = mix(tone, "#e2c9a8", .55);
+    const print = canvas(1600, 700, (g, cw, ch) => {
+      g.fillStyle = base; g.fillRect(0, 0, cw, ch);
+      g.fillStyle = mix("#7d8f63", "#f6e6cd", .45); g.beginPath(); g.roundRect(1130, 90, 250, 190, 30); g.fill(); g.beginPath(); g.roundRect(180, 430, 210, 150, 26); g.fill();
+      const ways = (lw, color) => { g.strokeStyle = color; g.lineWidth = lw; g.lineCap = "round"; g.beginPath();
+        for (let i = -3; i < 15; i++) { g.moveTo(i * 130, -20); g.lineTo(i * 130 + 150, ch + 20); }
+        for (let i = 0; i < 7; i++) { g.moveTo(-20, 30 + i * 118); g.bezierCurveTo(500, 90 + i * 118, 1000, i * 118 - 40, cw + 20, 50 + i * 112); } g.stroke(); };
+      ways(21, edge); ways(15, road);
+      const main = (lw, c) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(-20, 560); g.bezierCurveTo(420, 430, 760, 620, 1120, 430); g.bezierCurveTo(1320, 330, 1500, 380, cw + 20, 300); g.stroke(); };
+      main(46, edge); main(36, "#f3d6a4");
+      grains(g, cw, ch, 50000);
+    });
+    const geo = new PlaneGeometry(w, d, folds, 1); geo.rotateX(FLAT);
+    const pos = geo.attributes.position; for (let i = 0; i < pos.count; i++) pos.setY(i, Math.round((pos.getX(i) + w / 2) / (w / folds)) % 2 ? .17 : .02);
+    const flat = geo.toNonIndexed(); flat.computeVertexNormals();
+    const g = new Group(); g.add(mesh(flat, new MeshStandardMaterial({ map: print, roughness: .95, side: DoubleSide })));
+    return g;
+  }
+  // An instant photo of a landmark
+  const photo = (city, css) => cut("photo" + city, 150, 170, css + `.bg{fill:${mix(roast(city), "#fbe6d2", .12)}}`, `<rect width="150" height="170" rx="4" fill="#fffaf0"/><rect class="bg" x="10" y="10" width="130" height="122"/><svg x="10" y="62" width="130" height="70" viewBox="40 0 220 140" preserveAspectRatio="xMidYMax slice">${monument(city)}</svg><path d="M36 150h78" stroke="#b3967a" stroke-width="3" stroke-linecap="round"/>`);
   function table(tone) {
     const g = new Group(), wood = paper("#7a5240");
     g.add(mesh(new CylinderGeometry(.2, .2, .03, 24), paper("#fbf1df"), 0, .27, 0), mesh(new CylinderGeometry(.018, .018, .98, 8), wood, 0, .49, 0), mesh(new CylinderGeometry(.1, .11, .02, 18), wood, 0, .01, 0));
@@ -198,30 +246,75 @@ export function open(el, { monument, far, roast, count, night = false, calm = fa
     const a = mix(tone, "#fbe6d2", .62), b = mix(tone, "#f3d9c4", .38), c = mix(tone, "#f3d9c4", .12), d = mix(tone, "#1c1310", .34);
     const css = `.a{fill:${a}}.b{fill:${b}}.c{fill:${c}}.d{fill:${d}}.w{fill:#ffdca6}.l,.k{fill:none;stroke:${a};stroke-width:.7}.k{stroke:${d};stroke-width:.5;opacity:.75}.beam{fill:none;stroke:${b};stroke-linejoin:round}.beam.a{stroke:${a}}.beam.c{stroke:${c}}.leaf{fill:${leafy}}.leaf.lit{fill:${mix(leafy, "#e9e3c8", .2)}}.trunk{fill:${c}}.water{fill:${mix(tone, "#1c1310", .2)}}`;
     const dark = css.replace(/#[0-9a-f]{6}/g, "#000000").replace(".w{fill:#000000}", ".w{fill:#ffffff}");
-    const ride = RIDE[city] || "auto", art = monument(city);
+    const ride = RIDE[city] || "auto", art = monument(city), palm = PALMS.includes(city), glass = [], pins = [];
+    // when: how long after the page lands it starts to rise
+    const add = (o, when, x, z, hinge = 1) => { const f = new Group(); f.position.set(x, ground(x), z); o.position.set(0, 0, 0); f.add(o); g.add(f); parts.push({ f, when, hinge }); return o; };
+    const shop = (x, z, when, size, ...look) => { const c = cafe(...look); c.scale.setScalar(size); glass.push(c.userData.glass); return add(c, when, x, z); };
+    const drop = (x, y, z, when, color, r) => { const p = pin(color, r), f = new Group(); f.position.set(x, ground(x) + y, z); f.add(p); g.add(f); pins.push({ f, p, when, x }); return f; };
+    const bulb = new MeshStandardMaterial({ color: "#ffe2b0", emissive: "#ffb765", emissiveIntensity: .8 });
+    const lights = (A, B, sag, n, posts) => { const wire = new Group(), pts = Array.from({ length: n }, (_, i) => { const t = i / (n - 1); return new Vector3().lerpVectors(A, B, t).setY(A.y + (B.y - A.y) * t - Math.sin(Math.PI * t) * sag); });
+      wire.add(mesh(new TubeGeometry(new CatmullRomCurve3(pts), n * 2, .007, 5), paper("#4b2f25")));
+      for (const p of posts) wire.add(mesh(new CylinderGeometry(.022, .03, p.y + .04, 10), paper("#4b2f25"), p.x, p.y / 2, p.z));
+      pts.slice(1, -1).forEach(p => wire.add(mesh(new SphereGeometry(.036, 12, 10), bulb, p.x, p.y - .04, p.z, false))); return wire; };
+    const end = more => { g.userData = { parts, pins, glass, bulb, ...more }; return g; };
+    const green = "#5d7350", mocha = "#7a5240", rose = "#a2525a", sand = "#b98a5c";
+
+    if (kind === "street") {
+      // Five different cafes, and one pin that visits them all
+      const row = [[-2.75, "Cafe", "flat", rose], [-1.38, "Bakery", "gable", sand], [0, "Roastery", "terrace", green], [1.38, "Chai", "gable", mocha], [2.75, "Coffee", "flat", "#8a6a86"]];
+      row.forEach(([x, sign, top, color], i) => shop(x, 0, .1 + i * .13, .98, color, sign, top));
+      [-2.08, -.69, .69, 2.08].forEach((x, i) => add(tree(.62 + (i % 2) * .16, i % 2 ? "#7d8f63" : "#a9b48a"), .5 + i * .1, x, .2));
+      const visit = drop(0, 1.6, .1, .9, "#d9b46f", .2);
+      return end({ visit, stops: row.map(x => x[0]) });
+    }
+    if (kind === "room") {
+      const back = await cut("far" + city, 300, 130, `path{fill:${mix(tone, "#f3dcc4", .5)}}`, far(city));
+      for (const x of [-5.3, 5.3]) add(stand(back, 5.4, 2.3, 0, { sheets: 2 }), .05, x, -1.1);
+      shop(-6.2, 0, .3, 1.3, rose, "Cafe", "flat"); shop(6.15, 0, .4, 1.3, green, "Roastery", "gable");
+      shop(-4.5, -.35, .45, 1.1, sand, "Bakery", "gable"); shop(4.45, -.35, .5, 1.1, mocha, "Chai", "terrace");
+      for (const [x, h] of [[-7.25, 1.3], [-5.25, .95], [5.2, 1], [7.2, 1.35], [-3.5, 1.1], [3.5, 1.1]]) add(tree(h, leafy, palm), .6 + h * .1, x, .25);
+      add(table(tone), .9, -5.35, .7); add(table(green), .95, 5.3, .7);
+      add(lights(new Vector3(-7.4, 2.62, .3), new Vector3(7.4, 2.62, .3), .42, 41, [new Vector3(-7.4, 2.62, .3), new Vector3(7.4, 2.62, .3)]), .7, 0, 0);
+      drop(-6.2, 1.75, .2, 1, "#d9b46f", .2); drop(4.45, 1.9, 0, 1.2, rose, .2);
+      return end({});
+    }
+    if (kind === "journal") {
+      const near = [city, "Mumbai", "Delhi", "Jaipur", "Kolkata"].filter((c, i, a) => a.indexOf(c) === i).slice(0, 3), shots = await Promise.all(near.map(c => { const t = roast(c), m = n => mix(t, "#fbe6d2", n); return photo(c, `.a{fill:${m(.8)}}.b{fill:${m(.62)}}.c{fill:${m(.4)}}.d{fill:${mix(t, "#1c1310", .4)}}.w{fill:#ffdca6}.l,.k{fill:none;stroke:${m(.8)};stroke-width:.7}.beam{fill:none;stroke:${m(.62)}}.leaf{fill:#8b9a7c}.trunk{fill:${m(.4)}}.water{fill:${m(.2)}}`); }));
+      const at = [[-2.15, -1.0, .2, .22], [-.05, -1.35, .05, 0], [2.1, -1.0, .3, -.22]];
+      shots.forEach((t, i) => { const q = add(stand(t, 1.72, 1.95, 0, { sheets: 5 }), at[i][2], at[i][0], at[i][1]); q.rotation.y = at[i][3]; q.rotation.z = [.05, -.02, -.05][i]; });
+      shop(-1.25, .35, .55, .95, rose, "Cafe", "flat"); shop(1.3, .3, .68, .95, green, "Bakery", "gable");
+      add(tree(.8, leafy), .7, -2.5, .2); add(tree(.9, leafy), .8, 2.55, .2); add(table(sand), .8, .05, .45);
+      drop(-1.25, 1.42, .35, 1, "#d9b46f", .17); drop(1.3, 1.5, .3, 1.15, rose, .17);
+      // Ruled lines and a pencil on the open pages
+      const rule = canvas(1400, 400, (x, w, h) => { x.strokeStyle = "rgba(109,76,60,.42)"; x.lineWidth = 4; for (const from of [60, 760]) for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(from, 70 + i * 84); x.lineTo(from + (i === 3 ? 330 : 580), 70 + i * 84); x.stroke(); } });
+      const lines = mesh(new PlaneGeometry(6.1, 1.15), new MeshStandardMaterial({ map: rule, transparent: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4 }), 0, .285, 1.5, false); lines.rotation.x = FLAT; g.add(lines);
+      const pencil = new Group(); pencil.add(mesh(new CylinderGeometry(.055, .055, 1.5, 6), paper("#d9b46f"), 0, 0, 0), mesh(new ConeGeometry(.055, .16, 6), paper("#f3dfc3"), 0, -.83, 0), mesh(new CylinderGeometry(.057, .057, .12, 6), paper(rose), 0, .8, 0));
+      pencil.rotation.set(Math.PI / 2, 0, 1.15); pencil.position.set(2.1, .36, 1.5); g.add(pencil);
+      return end({});
+    }
     const [main, lit, back, car] = await Promise.all([
       cut("m" + city, 300, 140, css, art), cut("w" + city, 300, 140, dark, art),
       cut("far" + city, 300, 130, `path{fill:${mix(tone, "#f6e3cb", .66)}}`, far(city)),
       cut("ride-" + ride, 114, 60, "", RIDES[ride] + AXLES[ride].map(x => wheel(x)).join(""))
     ]);
-    // when: how long after the page lands it starts to rise
-    const add = (o, when, x, z, hinge = 1) => { const f = new Group(); f.position.set(x, lie(x), z); o.position.set(0, 0, 0); f.add(o); g.add(f); parts.push({ f, when, hinge }); return o; };
+    const rider = new Group(); rider.add(stand(car, 1.06, .56, 0, { sheets: 5 }));
+    rider.children[0].position.y = .02;
+    if (kind === "map") {
+      const s = add(sheet(tone), 0, 0, 0); parts[0].sheet = true;
+      const land = add(stand(main, 4.9, 2.29, 0, { lit }), .3, .1, -.75);
+      shop(-2.75, .2, .55, .8, green, "Cafe", "flat"); shop(2.85, .1, .65, .8, sand, "Bakery", "gable"); shop(-1.25, .75, .75, .66, mocha, "Chai", "gable"); shop(1.45, .75, .8, .66, rose, "Coffee", "terrace");
+      for (const [x, z, h] of [[-3.55, -.3, 1], [3.6, -.35, 1.05], [-2, -.1, .7], [2.1, -.2, .72]]) add(tree(h, leafy, palm), .6, x, z);
+      drop(-2.75, 1.2, .2, .95, "#d9b46f", .19); drop(2.85, 1.3, .1, 1.1, "#d9b46f", .19); drop(-1.25, 1.1, .75, 1.2, "#d9b46f", .16); drop(1.45, 1.05, .75, 1.3, "#d9b46f", .16);
+      return end({ land, road: add(rider, 1.0, 0, 1.35) });
+    }
     const disc = new Group(); disc.add(mesh(new CylinderGeometry(1.12, 1.12, .03, 64).rotateX(Math.PI / 2), paper("#fbf1df"), 0, 1.5, 0), mesh(new CylinderGeometry(.98, .98, .035, 64).rotateX(Math.PI / 2), paper(mix(tone, "#f2cfa4", .72)), 0, 1.5, .012));
     add(disc, .0, 1.15, -1.85);
     add(stand(back, 6.3, 2.5, 0, { sheets: 2 }), .1, 0, -1.5);
     const land = add(stand(main, 5.5, 2.57, 0, { lit }), .24, 0, -.78);
-    const palm = PALMS.includes(city);
-    add(tree(1.15, leafy, palm), .46, -2.95, -.2); add(tree(.86, leafy, palm), .54, -2.45, .2); add(tree(1.25, leafy, palm), .5, 2.95, -.15); add(tree(.8, leafy, palm), .6, 2.5, .25);
-    const shop = add(cafe(tone), .62, -1.15, .5);
-    add(table(tone), .84, .35, .78); add(table(tone), .94, 1.4, .62);
-    // Lights strung from the cafe to a lamp post
-    const wire = new Group(), A = new Vector3(-.35, 1.24, .1), B = new Vector3(2.15, 1.3, .1), pts = Array.from({ length: 15 }, (_, i) => { const t = i / 14; return new Vector3().lerpVectors(A, B, t).setY(A.y + (B.y - A.y) * t - Math.sin(Math.PI * t) * .2); });
-    const bulb = new MeshStandardMaterial({ color: "#ffe2b0", emissive: "#ffb765", emissiveIntensity: .8 });
-    wire.add(mesh(new TubeGeometry(new CatmullRomCurve3(pts), 30, .007, 5), paper("#4b2f25")), mesh(new CylinderGeometry(.022, .03, 1.34, 10), paper("#4b2f25"), 2.15, .67, .1));
-    pts.slice(1, -1).forEach(p => wire.add(mesh(new SphereGeometry(.036, 12, 10), bulb, p.x, p.y - .04, p.z, false)));
-    add(wire, .78, 0, .1);
-    const rider = new Group(); rider.add(stand(car, 1.06, .56, 0, { sheets: 5 }));
-    rider.children[0].position.y = .02; rider.position.x = 1.5;
+    add(tree(1.15, leafy, palm), .46, -3.05, -.25); add(tree(1.25, leafy, palm), .5, 3.05, -.25); add(tree(.72, leafy, palm), .6, -1.5, .1); add(tree(.72, leafy, palm), .6, 1.55, .1);
+    // Crema isn't a cafe: it's the many small ones, each with its own pin
+    shop(-2.3, .42, .6, .98, green, "Cafe", "flat"); shop(-.72, .62, .72, .86, sand, "Bakery", "gable"); shop(.78, .62, .82, .86, mocha, "Roastery", "terrace"); shop(2.32, .42, .92, .98, tone, "Chai", "gable");
+    drop(-2.3, 1.38, .42, 1.05, "#d9b46f", .19); drop(-.72, 1.28, .62, 1.18, rose, .17); drop(.78, 1.3, .62, 1.3, "#d9b46f", .17); drop(2.32, 1.5, .42, 1.42, rose, .19);
     const road = add(rider, 1.0, 0, 1.3);
     // The name, printed on the page
     const words = canvas(1400, 260, (x, w, h) => {
@@ -233,8 +326,7 @@ export function open(el, { monument, far, roast, count, night = false, calm = fa
     const name = mesh(new PlaneGeometry(6.1, 1.13), new MeshStandardMaterial({ map: words, transparent: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4 }), 0, .285, 1.72, false);
     name.rotation.x = FLAT;
     g.add(name);
-    g.userData = { parts, name, land, glass: shop.userData.glass, sign: shop.userData.sign, bulb, road };
-    return g;
+    return end({ name, land, road });
   }
   const cities = new Map(), city = c => { if (!cities.has(c)) cities.set(c, build(c)); return cities.get(c); };
 
@@ -244,26 +336,30 @@ export function open(el, { monument, far, roast, count, night = false, calm = fa
   const UP = 2.3, DOWN = .55, TURN = .95;
   // p goes from 0 (folded flat) to UP (everything standing)
   function rise(g, s, down) {
-    for (const { f, when } of g.userData.parts) {
+    for (const { f, when, sheet } of g.userData.parts) {
       const x = down ? 1 - smooth(s / DOWN - when * .25) : spring((s - when) / 1.15);
       f.visible = x > .02;
+      if (sheet) { f.scale.set(Math.max(.02, Math.min(1, .15 + x * .85)), 1, 1); continue; } // a map unfolds sideways
       f.rotation.x = FLAT * (1 - x);
       f.scale.set(1, Math.max(.02, x > 1 ? 1 : .35 + .65 * x), 1);
     }
-    g.userData.name.material.opacity = down ? clamp(1 - s / .3) : clamp((s - .1) * 2);
+    for (const { f, p, when } of g.userData.pins) { const x = down ? 1 - smooth(s / .3) : clamp((s - when) / .5); f.visible = x > .01; f.scale.setScalar(Math.max(.01, Math.min(1, x * 1.6))); p.position.y = down ? 0 : Math.abs(Math.cos(x * Math.PI * 1.5)) * (1 - x) * .9; }
+    if (g.userData.name) g.userData.name.material.opacity = down ? clamp(1 - s / .3) : clamp((s - .1) * 2);
   }
   function light() {
     const k = dark;
     sky.intensity = 1.5 - k * .95; all.intensity = .3 - k * .1; sun.intensity = 3.4 - k * 2.5;
     sun.color.set("#ffe2bd").lerp(new Color("#a9a4c9"), k);
     glow.intensity = (.8 + k * 7) * (stage === "turn" ? 0 : stage === "down" ? clamp(1 - t / .3) : stage === "up" ? clamp(t - .6) : 1);
-    if (now) { const u = now.userData; u.glass.emissiveIntensity = .35 + k * 1.5; u.bulb.emissiveIntensity = .9 + k * 2.4; u.land.userData.lit.emissiveIntensity = k * 1.5; }
+    if (now) { const u = now.userData; u.glass.forEach((m, i) => { m.emissiveIntensity = .35 + k * 1.5 + (u.at === i ? 1.5 : 0); }); u.bulb.emissiveIntensity = .9 + k * 2.4; if (u.land) u.land.userData.lit.emissiveIntensity = k * 1.5; }
   }
   function view() {
     const w = el.clientWidth, h = el.clientHeight;
     if (!w || !h) return;
     gl.setSize(w, h, false);
     cam.aspect = w / h;
+    const v = VIEW[kind];
+    if (v) { const half = 2 * Math.tan(cam.fov * Math.PI / 360), far = Math.max(v.h / half, v.w / half / cam.aspect) + 1.2; cam.position.set(0, v.y + Math.sin(v.down) * far, Math.cos(v.down) * far); cam.lookAt(0, v.y, 0); return cam.updateProjectionMatrix(); }
     // Far enough back that the whole book fits, however narrow the space is
     const far = Math.max(11.6, 17.2 / Math.max(.5, cam.aspect));
     cam.position.set(0, far * .47, far * .9);
@@ -276,7 +372,7 @@ export function open(el, { monument, far, roast, count, night = false, calm = fa
     const g = await city(c).catch(() => null);
     if (off || want !== c || !g) return;
     book.add(g);
-    if (still) { if (now && now !== g) now.visible = false; now = g; g.visible = true; rise(g, 9); g.userData.road.position.set(1.7, lie(1.7) - lie(0), 0); light(); draw(); return onCity && onCity(c); }
+    if (still) { if (now && now !== g) now.visible = false; now = g; g.visible = true; rise(g, 9); if (g.userData.road) g.userData.road.position.set(1.7, ground(1.7) - ground(0), 0); if (g.userData.visit) { g.userData.visit.position.x = 0; g.userData.at = 2; } light(); draw(); return onCity && onCity(c); }
     next = g; g.visible = now === g;
     if (!now) { now = g; next = null; g.visible = true; stage = "up"; t = 0; onCity && onCity(c); }
     else if (stage !== "down" && stage !== "turn") { stage = "down"; t = 0; }
@@ -287,7 +383,8 @@ export function open(el, { monument, far, roast, count, night = false, calm = fa
     t += dt;
     if (stage === "down") {
       rise(now, t, true);
-      if (t > DOWN + .12) { stage = "turn"; t = 0; turning.visible = true; onCity && onCity(want); }
+      if (t > DOWN + .12 && !paged) { if (next) { now.visible = false; now = next; next = null; } now.visible = true; stage = "up"; t = 0; rise(now, 0); onCity && onCity(want); }
+      else if (t > DOWN + .12) { stage = "turn"; t = 0; turning.visible = true; onCity && onCity(want); }
     } else if (stage === "turn") {
       const p = clamp(t / TURN);
       bend(p);
@@ -298,17 +395,28 @@ export function open(el, { monument, far, roast, count, night = false, calm = fa
       if (t > UP) stage = "";
     }
     if (now) {
-      const u = now.userData, x = ((time * .42) % 8.4) - 4.2, edge = clamp((3.15 - Math.abs(x)) * 3);
-      u.road.position.x = x; u.road.position.y = lie(x) - lie(0) + Math.abs(Math.sin(time * 9)) * .012;
-      u.road.scale.setScalar(Math.max(.001, edge)); u.road.visible = edge > .01;
+      const u = now.userData;
+      if (u.road) {
+        const x = ((time * .42) % 8.4) - 4.2, edge = clamp(((bound ? 3.15 : 3.7) - Math.abs(x)) * 3);
+        u.road.position.x = x; u.road.position.y = ground(x) - ground(0) + Math.abs(Math.sin(time * 9)) * .012;
+        u.road.scale.setScalar(Math.max(.001, edge)); u.road.visible = edge > .01;
+      }
+      if (stage !== "down") u.pins.forEach(({ p, f }, i) => { if (f !== u.visit) { p.rotation.y = Math.sin(time * 1.1 + i * 1.7) * .5; if (!stage) p.position.y = Math.max(0, Math.sin(time * 1.6 + i * 1.3)) * .07; } });
+      // From door to door, there and back again
+      if (u.visit && t > 1.4) {
+        const n = u.stops.length - 1, k = (time * .62) % (n * 2), i = Math.floor(k), f = smooth(clamp((k - i - .45) / .55)), stop = j => u.stops[j <= n ? j : n * 2 - j];
+        u.visit.position.x = stop(i) + (stop(i + 1) - stop(i)) * f; u.visit.position.y = 1.6 + Math.sin(f * Math.PI) * .42; u.visit.rotation.y = f * Math.PI * 2;
+        u.at = f < .25 ? (i <= n ? i : n * 2 - i) : f > .8 ? (i + 1 <= n ? i + 1 : n * 2 - i - 1) : -1;
+      }
     }
     dark += (toDark - dark) * Math.min(1, dt * 2.2);
     light();
     lean.x += (aim.x - lean.x) * Math.min(1, dt * 3.4); lean.y += (aim.y - lean.y) * Math.min(1, dt * 3.4);
     if (!drag) twist += -twist * Math.min(1, dt * 2.6);
-    book.rotation.y = -.1 + Math.sin(time * .5) * .05 + lean.x * .3 + twist;
+    const calmly = bound ? 1 : kind === "room" ? .25 : .7;
+    book.rotation.y = (bound ? -.1 : 0) + Math.sin(time * .5) * .05 * calmly + lean.x * .3 * calmly + twist;
     book.rotation.x = lean.y * .08;
-    book.position.y = Math.sin(time * .9) * .025;
+    book.position.y = bound ? Math.sin(time * .9) * .025 : 0;
   }
   const draw = () => { gl.render(scene, cam); };
   function run(ms) {
@@ -321,7 +429,7 @@ export function open(el, { monument, far, roast, count, night = false, calm = fa
     draw();
     requestAnimationFrame(run);
   }
-  function wake() { if (still) { book.rotation.y = -.12; light(); return draw(); } if (!busy && seen && !off) { busy = true; last = performance.now(); requestAnimationFrame(run); } }
+  function wake() { if (still) { book.rotation.y = bound ? -.12 : 0; light(); return draw(); } if (!busy && seen && !off) { busy = true; last = performance.now(); requestAnimationFrame(run); } }
   const box = el.parentElement;
   const on = (who, type, f, o) => { who.addEventListener(type, f, o); undo.push(() => who.removeEventListener(type, f, o)); }, undo = [];
   on(box, "pointermove", e => { const r = box.getBoundingClientRect(); if (drag) { twist = clamp(drag.twist + (e.clientX - drag.x) / 190, -1.1, 1.1); drag.moved ||= Math.abs(e.clientX - drag.x) > 6; } else if (e.pointerType === "mouse") aim = { x: (e.clientX - r.left) / r.width * 2 - 1, y: (e.clientY - r.top) / r.height * 2 - 1 }; });

@@ -13,7 +13,7 @@ const PLACES = [
 const item = (r, q) => r.type === "city"
   ? { id: "city:" + r.city, label: r.city, auxiliaryData: { group: "Cities", icon: "pin", sub: r.state, side: plural(cafesIn(r.city).length, "cafe"), q, run: () => goExplore(r.city, "all") } }
   : { id: "cafe:" + r.cafe.id, label: r.cafe.name, auxiliaryData: { group: q ? "Cafes" : "You looked at these", icon: "cup", dish: r.dish, sub: `${r.cafe.area}, ${r.cafe.city}`, side: "★ " + ratingLabel(r.cafe), q, run: () => goExplore(r.cafe.city, "all", r.cafe.id) } };
-const places = q => PLACES.filter(p => !q || p[0].toLowerCase().includes(q.toLowerCase()))
+const places = q => PLACES.filter(p => !q || finder.plain(p[0]).includes(finder.plain(q).trim()))
   .map(([label, sub, icon, run]) => ({ id: "go:" + label, label, auxiliaryData: { group: "Go to", icon, sub, side: "", q, run } }));
 const recent = n => store.get("recent", []).map(cafeById).filter(Boolean).slice(0, n).map(cafe => item({ type: "cafe", cafe }, ""));
 

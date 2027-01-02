@@ -38,10 +38,10 @@ export function App({ v }) {
       <ProfileMenu />
       <main id="main" tabIndex={-1}>
         <Page name="home" page={page}><Home ready={ready} on={page === "home"} tick={v.tick} /></Page>
-        <Page name="swipe" page={page}><Swipe /></Page>
+        <Page name="swipe" page={page}><Swipe ready={ready} /></Page>
         <Page name="explore" page={page}><Explore ready={ready} on={page === "explore"} list={v.list} here={v.here} tick={v.tick} /></Page>
-        <Page name="favourites" page={page} wide=" narrow"><Journal /></Page>
-        <Page name="pass" page={page}><Pass /></Page>
+        <Page name="favourites" page={page} wide=" narrow"><Journal ready={ready} /></Page>
+        <Page name="pass" page={page}><Pass ready={ready} /></Page>
       </main>
       <Gate />
       <Splash />

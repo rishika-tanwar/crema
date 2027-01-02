@@ -1,9 +1,11 @@
 // My journal. js/journal.js, js/book.js and js/suggest.js fill it in.
 import { memo } from "react";
+import { Paper } from "./pop.jsx";
 
-export const Journal = memo(() => (
+export const Journal = memo(({ ready }) => (
     <>
-      <div className="journal-head">
+      <div className="journal-head plate">
+        {ready && <Paper kind="journal" city={lastCity()} />}
         <div>
           <h1 id="favTitle">Your cafe journal</h1>
           <p className="muted">Your saved cafes, your photos, your little notes. Only you can see this.</p>

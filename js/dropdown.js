@@ -68,10 +68,10 @@ function fancySelect(sel, opts) {
     return Array.prototype.slice.call(list.querySelectorAll(".cdrop-item"));
   }
   function render() {
-    var q = search ? search.value.trim().toLowerCase() : "";
+    var q = search ? finder.plain(search.value).trim() : "";
     var html = options()
       .filter(function (o) {
-        return (!opts.hideEmpty || o.value !== "") && (!q || o.textContent.toLowerCase().indexOf(q) > -1);
+        return (!opts.hideEmpty || o.value !== "") && (!q || finder.plain(o.textContent).indexOf(q) > -1);
       })
       .map(function (o) {
         var on = o.value === sel.value;
