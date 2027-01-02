@@ -56,8 +56,8 @@ const Banner = memo(({ ready, city, cafes, cities }) => {
       <p className="hero-note"><Html as="span" style={{ display: "contents" }} html={NOTE} aria-hidden="true" />Hand-picked cafes, just for you</p>
       <h1>Find the cafes<br />worth <em>the&nbsp;trip.</em></h1>
       <p className="lead">New in town or tired of the usual? The best‑loved cafes in every city are just a click away.</p>
-      <div className="row"><a href="#cities" className="btn btn-cream" onClick={goTo("cities")}>Choose your city</a><a href="#/explore" className="btn btn-outline">See the map</a>
-      <p className="hero-count">{ready ? `${cafes} cafes in ${cities} cities. Only 4★+ cafes.` : "\u00a0"}</p></div>
+      <div className="row"><a href="#cities" className="btn btn-cream" onClick={goTo("cities")}>Choose your city</a><a href="#/explore" className="btn btn-outline">See the map</a></div>
+      <p className="hero-count">{ready ? `${cafes} cafes in ${cities} cities, all rated 4★ or more.` : "\u00a0"}</p>
     </div>
     {ready && <Safe><Seat city={city} /></Safe>}
   </div>
