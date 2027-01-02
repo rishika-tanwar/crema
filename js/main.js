@@ -29,7 +29,7 @@ live.start(function (why) {
     if (currentPage() === "explore") renderResults();
   } else refreshLiveViews();
 });
+startJazz();
 runSplash(function () {
-  if ($("#gate").hidden) startJazz();
-  else focusGate();
+  if (!$("#gate").hidden) focusGate();
 });

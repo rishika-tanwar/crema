@@ -404,9 +404,11 @@ function toggleSound(e) {
   toast(on ? "Jazz on. Tap the speaker any time to stop it." : "Jazz off");
 }
 
-/* The jazz starts by itself, unless this person stopped it before. Browsers stay silent until the
-   first click, tap or key, so if the page may not play yet, that first one starts it. */
-var STARTS = ["click", "touchend", "keydown"],
+/* The jazz ("Slow Pour", played by the code above) starts by itself when the site opens, unless this
+   person stopped it before. Some browsers stay silent until the first click, tap or key. Then the
+   pop-up asks for that tap, and wherever it lands the music starts. */
+var STARTS = ["pointerdown", "pointerup", "click", "touchend", "keydown"],
+  quiet = false,
   jazzTimer;
 function stopWaiting() {
   STARTS.forEach(function (n) {
@@ -414,7 +416,7 @@ function stopWaiting() {
   });
 }
 function firstTouch(e) {
-  if (e.target.closest && e.target.closest("#soundBtn")) return; // the button does its own work
+  if (e.target.closest && e.target.closest("#soundBtn, #jazzKeep")) return; // these do their own work
   ambience.allowed(); // iPhones only listen during the tap itself
   setTimeout(tryJazz, 60);
 }
@@ -422,20 +424,25 @@ function tryJazz() {
   if (ambience.isOn()) return stopWaiting();
   ambience.allowed();
   setTimeout(function () {
-    if (ambience.isOn() || store.get("soundOn", true) === false || document.hidden || !ambience.allowed()) return;
+    if (quiet || ambience.isOn() || store.get("soundOn", true) === false || document.hidden || !ambience.allowed()) return;
     stopWaiting();
     setCafeSound(true, 0.5);
     showJazz();
-  }, 150);
+  }, 120);
 }
 function showJazz() {
+  clearTimeout(jazzTimer);
+  if (!$("#splash").hidden) return (jazzTimer = setTimeout(showJazz, 200)); // after the opening screen
   var p = $("#jazz"),
+    on = ambience.isOn(),
     b = $("#soundBtn").getBoundingClientRect();
+  p.classList.toggle("waiting", !on);
+  $("#jazzLine").textContent = on ? "Soft cafe jazz, now playing" : "Soft cafe jazz. Tap anywhere to hear it";
+  $("#jazzStop").textContent = on ? "Stop" : "Play";
   p.style.right = b.width ? Math.max(12, innerWidth - b.right - 60) + "px" : "";
   p.hidden = false;
   void p.offsetWidth;
   p.classList.add("show");
-  clearTimeout(jazzTimer);
   jazzTimer = setTimeout(hideJazz, 12000);
 }
 function hideJazz() {
@@ -446,25 +453,41 @@ function hideJazz() {
     p.hidden = true;
   }, 400);
 }
+function startJazz() {
+  if (store.get("soundOn", true) === false || ambience.isOn()) return;
+  stopWaiting();
+  STARTS.forEach(function (n) {
+    document.addEventListener(n, firstTouch, true);
+  });
+  tryJazz();
+  setTimeout(function () {
+    if (!ambience.isOn()) showJazz();
+  }, 400);
+}
 function bindSound() {
-  window.startJazz = function () {
-    if (store.get("soundOn", true) === false || ambience.isOn()) return;
-    stopWaiting();
-    STARTS.forEach(function (n) {
-      document.addEventListener(n, firstTouch, true);
-    });
-    tryJazz();
+  var play = false;
+  $("#jazzStop").onpointerdown = function () {
+    play = $("#jazz").classList.contains("waiting");
   };
   $("#jazzStop").onclick = function () {
+    // "Play": the tap itself has started it, even if the word changed under the finger
+    if (play || $("#jazz").classList.contains("waiting")) return (play = false);
     setCafeSound(false);
     store.set("soundOn", false);
     hideJazz();
     toast("Jazz off. Tap the speaker to bring it back.");
   };
-  $("#jazzKeep").onclick = hideJazz;
+  $("#jazzKeep").onclick = function () {
+    if (!ambience.isOn()) {
+      quiet = true; // closed before it began: silent for this visit
+      stopWaiting();
+    }
+    hideJazz();
+  };
   // Quiet while another tab or app is in front
   document.addEventListener("visibilitychange", function () {
     ambience.pause(document.hidden);
+    if (!document.hidden && !ambience.isOn() && $("#jazz").hidden) tryJazz();
   });
 }
 
