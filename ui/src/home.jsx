@@ -58,19 +58,34 @@ const Streets = memo(() => (
     {PINS.map(([x, y, i]) => <g key={i} transform={`translate(${x} ${y})`}><g className="hm-pin" style={{ "--i": i }}><path d={PIN} /><circle cy="-27" r="5" /></g></g>)}
   </svg>
 ));
-const Banner = memo(({ ready, city, cafes, cities }) => (
+// Beside the book: the best-rated cafe in the city it is open at
+const Loved = memo(({ city }) => {
+  const c = fits(city, "all")[0];
+  return c && (
+    <button type="button" className="loved" key={c.id} onClick={() => openCafe(c.id)}>
+      <Html as="span" className="loved-photo" html={photoHtml(c, 300, 260)} />
+      <span className="loved-text"><small>Loved in {city}</small><b>{c.name}</b><span>{ratingOf(c).toFixed(1)}★{c.dishes && c.dishes[0] ? <> · Try the {c.dishes[0]}</> : c.area ? " · " + c.area : ""}</span></span>
+      <Arrow />
+    </button>
+  );
+});
+const Banner = memo(({ ready, city, cafes, cities }) => {
+  const [open, setOpen] = useState("");
+  return (
   <div className="hero">
     <div className="hero-photo" aria-hidden="true"><Streets /></div>
     <div className="hero-text">
       <p className="hero-note"><Html as="span" style={{ display: "contents" }} html={NOTE} aria-hidden="true" />Hand-picked cafes, just for you</p>
       <h1>Find the cafes<br />worth <em>the&nbsp;trip.</em></h1>
       <p className="lead">New in town or tired of the usual? The best‑loved cafes in every city are just a click away.</p>
-      <div className="row"><a href="#cities" className="btn btn-cream" onClick={goTo("cities")}>Choose your city</a><a href="#/explore" className="btn btn-outline">See the map</a></div>
-      <p className="hero-count">{ready ? `${cafes} cafes in ${cities} cities. Only 4★+ cafes.` : "\u00a0"}</p>
+      <div className="row"><a href="#cities" className="btn btn-cream" onClick={goTo("cities")}>Choose your city</a><a href="#/explore" className="btn btn-outline">See the map</a>
+      <p className="hero-count">{ready ? `${cafes} cafes in ${cities} cities. Only 4★+ cafes.` : "\u00a0"}</p></div>
+      {ready && <Loved city={open || city} />}
     </div>
-    {ready && <Safe><PopUp city={city} /></Safe>}
+    {ready && <Safe><PopUp city={city} onShow={setOpen} /></Safe>}
   </div>
-));
+  );
+});
 
 /* ---------- 3. Where, what for, and how it works ---------- */
 // "I'm in Jaipur, in the mood for something sweet": the words are the form

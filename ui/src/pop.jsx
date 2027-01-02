@@ -76,10 +76,10 @@ export const Toy = memo(({ kind, handle, ...more }) => {
 
 // The book in the banner. It turns from city to city by itself; once you choose one, here or
 // under "Where are you looking?", it stays there.
-export const PopUp = memo(({ city }) => {
+export const PopUp = memo(({ city, onShow }) => {
   const box = useRef(), pop = useRef(), at = useRef(city), held = useRef(false), [on, setOn] = useState(""), first = useRef(true);
   const tour = () => [...new Set([lastCity(), ...TOP_CITIES])];
-  const show = c => { at.current = c; if (pop.current) pop.current.show(c); };
+  const show = c => { at.current = c; if (onShow) onShow(c); if (pop.current) pop.current.show(c); };
   const turn = by => { held.current = true; const t = tour(), i = t.indexOf(at.current); show(t[(i + by + t.length) % t.length]); };
 
   useEffect(() => {

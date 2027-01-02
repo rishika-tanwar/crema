@@ -315,7 +315,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     const v = VIEW[kind];
     if (v) { const half = 2 * Math.tan(cam.fov * Math.PI / 360), far = Math.max(v.h / half, v.w / half / cam.aspect) + 1.2; cam.position.set(0, v.y + Math.sin(v.down) * far, Math.cos(v.down) * far); cam.lookAt(0, v.y, 0); return cam.updateProjectionMatrix(); }
     // Far enough back that the whole book fits, however narrow the space is
-    const far = Math.max(11.6, 17.2 / Math.max(.5, cam.aspect));
+    const far = Math.max(12.6, 20.4 / Math.max(.5, cam.aspect));
     cam.position.set(0, far * .47, far * .9);
     cam.lookAt(0, .78, .05);
     cam.updateProjectionMatrix();
@@ -327,7 +327,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     if (off || want !== c || !g) return;
     book.add(g);
     if (still) { if (now && now !== g) now.visible = false; now = g; g.visible = true; rise(g, 9); if (g.userData.road) g.userData.road.position.set(1.7, lie(1.7) - lie(0), 0); light(); draw(); return onCity && onCity(c); }
-    next = g; g.visible = now === g;
+    next = g; g.userData.cityName = c; g.visible = now === g;
     if (!now) { now = g; next = null; g.visible = true; stage = "up"; t = 0; onCity && onCity(c); }
     else if (stage !== "down" && stage !== "turn") { stage = "down"; t = 0; }
     wake();
@@ -342,7 +342,7 @@ export function open(el, { kind = "book", monument, far, roast, count, night = f
     } else if (stage === "turn") {
       const p = clamp(t / TURN);
       bend(p);
-      if (p > .5 && next) { now.visible = false; now = next; next = null; now.visible = true; rise(now, 0); light(); }
+      if (p > .5 && next) { now.visible = false; now = next; next = null; now.visible = true; rise(now, 0); light(); onCity && onCity(now.userData.cityName); }
       if (p >= 1) { turning.visible = false; stage = "up"; t = 0; if (next) { stage = "down"; } }
     } else if (stage === "up") {
       rise(now, t);
