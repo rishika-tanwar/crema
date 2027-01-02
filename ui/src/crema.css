@@ -155,7 +155,8 @@
 /* The wooden wall around the window. The boards fade out before they reach the words */
 .hero-wall { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; mask: linear-gradient(90deg, transparent 40%, #000 64%); -webkit-mask: linear-gradient(90deg, transparent 40%, #000 64%); }
 .hero-wall rect { fill: rgb(255 228 196 / .1); } .hero-wall .seam { stroke: rgb(30 14 6 / .45); stroke-width: 3; } .hero-wall .grain { fill: none; stroke: rgb(36 17 8 / .2); stroke-width: 1.6; }
-.leaf-a { fill: #6f7a52; } .leaf-b { fill: #8f9a6a; } .seat-vine { transform-origin: 30px 190px; animation: seatLamp 6s ease-in-out infinite alternate; }
+.leaf-a { fill: #6f7a52; } .leaf-b { fill: #8f9a6a; } .seat-mug { animation: seatMug 3.6s calc(var(--i) * -1.3s) ease-in-out infinite alternate; }
+@keyframes seatMug { from { rotate: -4deg; } to { rotate: 4deg; } }
 [data-theme="dark"] .leaf-a { fill: #55603f; } [data-theme="dark"] .leaf-b { fill: #707b53; }
 .toy { position: relative; opacity: 0; transition: opacity .5s; }
 .toy.on { opacity: 1; }

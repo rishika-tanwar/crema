@@ -39,7 +39,6 @@ const Lamp = ({ x, y, tone, i }) => (
   </g>
 );
 // Two shelves on the wall beside the window
-const LEAF = "M0 0C4-11 18-13 25-4 20 8 7 9 0 0Z";
 const Board = ({ y }) => <><path d={`M-52 ${y + 9}v13q0 5 5 5h5v-18ZM46 ${y + 9}v13q0 5-5 5h-5v-18Z`} fill="#5f3c2c" /><rect x="-72" y={y} width="138" height="10" rx="3" fill="#a9764f" /><rect x="-72" y={y + 7} width="138" height="3" rx="1.500" fill="#7d5238" /></>;
 const Mug = ({ x, y, fill }) => <g transform={`translate(${x} ${y})`}><path d="M14-19q12-1 10 7-2 7-13 6" fill="none" stroke={fill} strokeWidth="4" /><path d="M-15-24h30q0 19-8 24h-14q-8-5-8-24Z" fill={fill} /></g>;
 const Shelves = () => (
@@ -53,14 +52,13 @@ const Shelves = () => (
     <g transform="translate(-22 36) scale(.5)"><Steam x={0} y={0} /></g>
     <Mug x={22} y={96} fill="#fffaf0" /><Mug x={22} y={73} fill="#c9a070" />
     <rect x="-62" y="158" width="13" height="48" rx="2" fill="#8d5a42" /><rect x="-48" y="164" width="11" height="42" rx="2" fill="#f1e2ca" /><rect x="-36" y="154" width="14" height="52" rx="2" fill="#b98363" /><path d="M-62 168h13M-36 166h14M-36 194h14" stroke="#f1e2ca" strokeWidth="2" />
-    <g className="seat-vine">
-      {[[16, 190, -24], [44, 190, 20]].map(([x, y, by], k) => <g key={k}>
-        <path d={`M${x} ${y}q${by} 4 ${by * .9} 30t${-by * .1} ${k ? 34 : 52}`} fill="none" stroke="#5f6a47" strokeWidth="2" />
-        {[0, 1, 2, 3, 4].slice(0, k ? 4 : 5).map(i => <path key={i} className={i % 2 ? "leaf-a" : "leaf-b"} d={LEAF} transform={`translate(${x + by * .92} ${y + 20 + i * 14}) scale(${(i % 2 ? 1 : -1) * (.85 - i * .07)} ${.85 - i * .07}) rotate(28)`} />)}
-      </g>)}
-    </g>
-    {[-160, -125, -92, -58, -22].map((r, i) => <path key={r} className={i % 2 ? "leaf-a" : "leaf-b"} d="M0 0C5-14 20-16 31-5 24 9 8 11 0 0Z" transform={`translate(${24 + i * 3} 184) rotate(${r})`} />)}
-    <path d="M10 180h40l-5 22q-1 4-6 4H21q-5 0-6-4Z" fill="#c9a070" /><rect x="7" y="177" width="46" height="8" rx="3" fill="#dcb98c" />
+    {[-142, -90, -38].map((r, i) => <path key={r} className={i % 2 ? "leaf-a" : "leaf-b"} d="M0 0C4-11 16-13 25-4 19 7 6 9 0 0Z" transform={`translate(${24 + i * 4} 190) rotate(${r})`} />)}
+    <path d="M14 188h28l-4 14q-1 4-5 4H23q-4 0-5-4Z" fill="#c9a070" /><rect x="12" y="185" width="32" height="6" rx="2.500" fill="#dcb98c" />
+    {/* Mugs on hooks: each hangs by its handle and swings from it */}
+    {[[-26, "#fffaf0"], [4, "#c9a070"], [34, "#e6d4b8"]].map(([x, fill], i) => <g key={x} className="seat-mug" style={{ "--i": i, transformOrigin: `${x}px 222px` }}>
+      <path d={`M${x} 216v5q0 5 4 5`} fill="none" stroke="#dcb98c" strokeWidth="2" strokeLinecap="round" />
+      <g transform={`translate(${x + 13} 245) rotate(-72) scale(.92)`}><path d="M14-19q12-1 10 7-2 7-13 6" fill="none" stroke={fill} strokeWidth="4" /><path d="M-15-24h30q0 19-8 24h-14q-8-5-8-24Z" fill={fill} /><path d="M-15-24h30l-1 6h-28Z" fill="#5a3526" opacity=".28" /></g>
+    </g>)}
   </g>
 );
 const Arrow = ({ back }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={back ? "M14.5 5.5 8 12l6.5 6.500" : "M9.500 5.500 16 12l-6.500 6.500"} /></svg>;
