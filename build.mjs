@@ -25,8 +25,7 @@ const scrambled = JavaScriptObfuscator.obfuscate(js, {
   compact: true,
   renameGlobals: false,               // files call each other's functions by name
   identifierNamesGenerator: "hexadecimal",
-  stringArray: true, stringArrayEncoding: ["base64"], stringArrayThreshold: 0.75,
-  splitStrings: true, splitStringsChunkLength: 8,
+  stringArray: false, splitStrings: false, // scrambled strings made the file 70% bigger and the page freeze longer
   controlFlowFlattening: false,       // keeps the site fast on phones
   deadCodeInjection: false, selfDefending: false, debugProtection: false,
   sourceMap: false, unicodeEscapeSequence: false

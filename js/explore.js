@@ -70,8 +70,23 @@ function filtered() {
   };
   return list.sort(sorters[state.sort] || sorters.best);
 }
+// The plate at the foot of every card: the dish to try, or what the cafe is good for
+var GOOD_FOR = {
+  rooftop: "Rooftop evenings", dessert: "Something sweet", coffee: "Serious coffee", work: "Getting work done", romantic: "A slow date",
+  heritage: "Old-world charm", aesthetic: "Pretty interiors", cozy: "A cozy date", budget: "An easy bill"
+};
+function plateOf(c) {
+  var top = community(c.id).top,
+    dish = top || (c.dishes || [])[0];
+  if (dish) return { small: top ? "People love" : "Try", big: dish };
+  var kind = Object.keys(GOOD_FOR).filter(function (k) {
+    return c.kinds.indexOf(k) > -1;
+  })[0];
+  return { small: "Good for", big: GOOD_FOR[kind] || "A coffee stop" };
+}
 function cardHtml(c, showCity) {
   var com = community(c.id),
+    plate = plateOf(c),
     fav = isFav(c.id);
   var dist = state.userLoc && state.sort === "near" ? ", " + km(state.userLoc, c).toFixed(1) + " km away" : "";
   return (
@@ -107,9 +122,11 @@ function cardHtml(c, showCity) {
     '<div class="cafe-name">' +
     esc(c.name) +
     "</div>" +
-    '<div class="cafe-area">' +
+    '<div class="cafe-area"><span>' +
     esc(c.area + (showCity ? ", " + c.city : "")) +
     dist +
+    "</span>" +
+    openBadge(c) +
     "</div>" +
     '<div class="cafe-meta">' +
     (ratingOf(c)
@@ -125,15 +142,8 @@ function cardHtml(c, showCity) {
     (com.count
       ? "<span>" + com.count + (com.count === 1 ? " person rated" : " people rated") + "</span>"
       : "") +
-    openBadge(c) +
     "</div>" +
-    (com.top || c.dishes[0]
-      ? '<span class="dish-tag">' +
-        "<small>" + (com.top ? "People love" : "Try") + "</small> <b>" + esc(com.top || c.dishes[0]) + "</b>" +
-        "</span>"
-      : '<span class="dish-tag via-google">' +
-        (c.ratingCount ? c.ratingCount.toLocaleString("en-IN") + " Google reviews" : "Found on Google Maps") +
-        "</span>") +
+    '<span class="dish-tag"><small>' + plate.small + "</small> <b>" + esc(plate.big) + "</b></span>" +
     "</div></article>"
   );
 }
