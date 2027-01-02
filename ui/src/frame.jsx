@@ -23,7 +23,9 @@ export const TopBar = memo(({ page }) => (
         </span>
       </a>
       <nav className="nav" aria-label="Main">
+        <Go to="#/" route="home" page={page}>Home</Go>
         <Go to="#/explore" route="explore" page={page} own>Explore</Go>
+        <Go to="#/pass" route="pass" page={page}>Brew Pass</Go>
         <Go to="#/swipe" route="swipe" page={page}>Sip & Swipe</Go>
         <Go to="#/favourites" route="favourites" page={page}>My journal <span className="pill" id="favCount" hidden>0</span></Go>
       </nav>
@@ -86,8 +88,7 @@ export const Footer = memo(() => (
         <nav aria-label="Your Crema">
           <h5>Your Crema</h5>
           <a href="#/favourites">Journal & passport</a>
-          <a href="#/pass">Brew Pass (demo)</a>
-          <a href="#/swipe">Mood finder</a>
+          <a href="#/" data-foot="moods">Mood finder</a>
           <a href="#/" data-foot="cities">Choose your city</a>
           <button type="button" className="linklike" data-feedback="">Send feedback</button>
         </nav>
@@ -117,6 +118,12 @@ export const TabBar = memo(({ page }) => (
           <path d="m15.5 8.5-2 5-5 2 2-5Z" />
         </svg>
         <span>Explore</span>
+      </Go>
+      <Go to="#/pass" route="pass" page={page}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Zm13 2h1.5a2.5 2.5 0 0 1 0 5H17" />
+        </svg>
+        <span>Pass</span>
       </Go>
       <Go to="#/swipe" route="swipe" page={page}>
         <svg viewBox="0 0 24 24" aria-hidden="true">

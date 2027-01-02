@@ -72,16 +72,5 @@ export const Swipe = memo(() => (
         <dialog className="duel" id="duel" aria-label="Help me choose" />
       </div>
       <Reels />
-      {/* One tap, one cafe. js/coffee.js spills the coffee, js/idea-around.js adds the cup below. */}
-      <section className="final reveal" aria-labelledby="finalTitle">
-        <div className="final-cta">
-          <div>
-            <h2 id="finalTitle">Still can’t decide?</h2>
-            <p>Let Crema pick one for you.</p>
-            <div className="row"><button type="button" className="btn btn-cream" id="finalPick">Surprise me</button></div>
-          </div>
-          <div className="cups" id="cups" data-hairline="cups" />
-        </div>
-      </section>
     </>
 ));

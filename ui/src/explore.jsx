@@ -9,6 +9,7 @@ import { TabList, Tab } from "@astryxdesign/core/TabList";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { Html, Ico, Li, Save } from "./bits.jsx";
+import { Ad } from "./home.jsx";
 
 const TICK = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const GRID = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg>';
@@ -59,7 +60,7 @@ function Toolbar({ here }) {
         <div className="kind-row">
           <TabList className="kind-tabs" aria-label="Popular picks" overflow="scroll" value={TOP_KINDS.includes(state.kind) ? state.kind : ""} onChange={k => goExplore(state.city, k)}>
             {TOP_KINDS.map(k => (
-              <Tab key={k} value={k} label={TAB_NAME[k] || KINDS[k]} icon={<Li name={KIND_ICON[k]} />} endContent={<small className="n">{k === "all" ? here.length : here.filter(c => c.kinds.includes(k)).length}</small>}
+              <Tab key={k} value={k} label={TAB_NAME[k] || KINDS[k]} icon={<Li name={KIND_ICON[k]} />}
                 className={(k === state.kind ? "active" : "") + (has(k) ? "" : " none")} title={has(k) ? undefined : `No ${KINDS[k].toLowerCase()} cafes in ${state.city} yet`} />
             ))}
           </TabList>
@@ -236,6 +237,7 @@ export const Explore = memo(({ ready, list, here }) => (
         </div>
         <div className="city-pick ui">{ready && <CityPick />}</div>
       </div>
+      {ready && <Ad />}
       <div className="toolbar ui">{ready && <Toolbar here={here} />}</div>
       <div className="explore-body" data-show={ready && viewAs(true) === "map" ? "map" : "cafes"}>
         <div className="results ui" id="results">{ready && <Results list={list} here={here} />}</div>

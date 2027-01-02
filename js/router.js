@@ -173,11 +173,14 @@ function bind() {
   $$(".site-footer [data-foot]").forEach(function (a) {
     a.onclick = function () {
       setTimeout(function () {
-        var el = $("#cities");
+        var el = $(a.dataset.foot === "moods" ? "#moods" : "#cities");
         if (el) el.scrollIntoView({ behavior: "smooth" });
       }, currentPage() === "home" ? 150 : 2200);
     };
   });
+  $("#finalCta").onclick = function () {
+    goExplore(lastCity(), "all");
+  };
   $("#themeBtn").onclick = toggleTheme;
   $("#passport").addEventListener("click", function (e) {
     var b = e.target.closest("[data-open]");

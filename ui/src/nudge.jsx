@@ -8,10 +8,12 @@ const seen = { has: k => { try { return !!sessionStorage.getItem("nudge-" + k); 
 const TIPS = {
   home: { wait: 3000 }, // a reel, a different one each visit
   explore: { wait: 8000, title: "Too many good ones?", text: "Sip & Swipe deals you ten. Keep the ones you like.", go: "Deal me in", to: "#/swipe", pic: "pick-two" },
-  swipe: { wait: 9000, title: "Found a favourite?", text: "Your journal keeps the photos, the notes and the stamps.", go: "Open my journal", to: "#/favourites", pic: "window-green" },
-  favourites: { wait: 9000, title: "A cup on the way to work?", text: "Brew Pass: a month of coffee for less. It’s a demo for now.", go: "Try the demo", to: "#/pass", pic: "pick-pour" }
+  swipe: { wait: 9000, title: "Found a favourite?", text: "Your journal keeps the photos, the notes and the stamps.", go: "Open my journal", to: "#/favourites", pic: "window-green" }
 };
 const busy = () => !!document.querySelector("dialog[open], .sound-bubble.show, .install-card:not([hidden]), .splash:not([hidden]), .gate:not([hidden]), [popover]:popover-open") || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
+
+// On Home it waits until the brew map, so it never covers the search or Brew Pass
+const early = page => page === "home" ? ((document.querySelector("#skyScene") || document.body).getBoundingClientRect().top > innerHeight * .3 || scrollY < 900) : scrollY < 320;
 
 export function Nudge({ page }) {
   const [tip, setTip] = useState(null), [away, setAway] = useState(false);
@@ -22,7 +24,7 @@ export function Nudge({ page }) {
     if (!t || seen.has(page)) return;
     const from = Date.now();
     const look = setInterval(() => {
-      if (document.hidden || busy() || scrollY < 320 || Date.now() - from < t.wait) return;
+      if (document.hidden || busy() || early(page) || Date.now() - from < t.wait) return;
       clearInterval(look);
       seen.add(page);
       if (page !== "home") return setTip(t);
@@ -40,6 +42,12 @@ export function Nudge({ page }) {
     f();
     addEventListener("scroll", f, { passive: true });
     return () => removeEventListener("scroll", f);
+  }, [tip]);
+  // Nobody asked for it, so it leaves on its own, unless you are looking at it
+  useEffect(() => {
+    if (!tip) return;
+    const t = setInterval(() => { if (!document.querySelector(".nudge:is(:hover, :focus-within)")) { clearInterval(t); setAway(true); setTimeout(() => setTip(null), 260); } }, 12000);
+    return () => clearInterval(t);
   }, [tip]);
   if (!tip) return null;
   const close = () => { setAway(true); setTimeout(() => setTip(null), 260); };

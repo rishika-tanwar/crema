@@ -11,6 +11,7 @@
     { id: "o2", at: "s5", art: "dessert", cafe: "Test Kitchen Coffee", tag: "Free cookie", what: "A free cookie with any coffee", fine: "With any coffee", when: "Every day, 3 to 6 pm", about: "Bakes in the morning, sells out by evening.", paid: false },
     { id: "o3", at: "s4", art: "rooftop", cafe: "Cafe Demo", tag: "2 for 1", what: "Two iced lattes for the price of one", fine: "On iced lattes", when: "Weekends until noon", about: "A rooftop with string lights and a long iced coffee list.", paid: true }
   ];
+  window.cafeOffers = LIST; // the ad at the top of Home and Explore (ui/src/home.jsx)
   function find(id){ return LIST.filter(function(o){ return o.id === id; })[0]; }
   function key(){ var u = currentUser(); return "cafeOffers:" + (u ? u.email : "guest"); }
   function load(){ return store.get(key(), {}) || {}; }

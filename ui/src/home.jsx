@@ -1,9 +1,9 @@
-import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
 import { Ico, Html, Li } from "./bits.jsx";
-import { Drink, ROOMS, roomOf } from "./stage.jsx";
+import { Cup3D } from "./cup.jsx";
 import { Row, source } from "./search.jsx";
 
 // How each mood sounds in the sentence; the list keeps its usual names
@@ -12,14 +12,11 @@ const moodIcon = k => { const m = MOODS.find(x => x.kind === k); return m ? <Ico
 const cityNames = () => CITY_LIST.map(c => c.city).sort((a, b) => a.localeCompare(b));
 const fits = (city, mood) => cafesIn(city).filter(c => mood === "all" || c.kinds.includes(mood)).sort((a, b) => rankOf(b) - rankOf(a));
 const Arrow = () => <Ico html='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' />;
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const goTo = id => e => { e.preventDefault(); document.getElementById(id).scrollIntoView({ behavior: calm() ? "auto" : "smooth" }); };
 
-/* ---------- Every section starts the same way: what it is, one line about it, one thing to press ---------- */
-const Head = ({ id, title, line, children }) => (
-  <div className="section-head sh">
-    <div><h2 id={id} key={title}>{title}</h2>{line && <p>{line}</p>}</div>
-    {children && <div className="sh-act">{children}</div>}
-  </div>
-);
+/* ---------- Every section starts the same way ---------- */
+const Head = ({ id, title, line }) => <div className="section-head"><h2 id={id} key={title}>{title}</h2>{line && <p>{line}</p>}</div>;
 
 // A picture that won't draw should never take the page with it
 class Safe extends Component {
@@ -28,27 +25,43 @@ class Safe extends Component {
   render() { return this.state.bad ? null : this.props.children; }
 }
 
-/* ---------- 1. The banner: one line, and the drinks taking turns until you pick a mood ---------- */
-const TURNS = Object.keys(ROOMS);
-function Opening({ ready, mood }) {
-  const [turn, setTurn] = useState(0), kind = mood === "all" ? TURNS[turn % TURNS.length] : mood;
+/* ---------- 1. The space for ads. Made-up cafes for now (js/offers.js), one at a time ---------- */
+export function Ad() {
+  const [n, setN] = useState(0), [still, setStill] = useState(false), list = window.cafeOffers || [];
   useEffect(() => {
-    if (mood !== "all" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => { if (!document.hidden && scrollY < 420) setTurn(n => n + 1); }, 5200);
+    if (still || list.length < 2 || calm()) return;
+    const t = setInterval(() => { if (!document.hidden) setN(x => x + 1); }, 6500);
     return () => clearInterval(t);
-  }, [mood]);
+  }, [still]);
+  const o = list[n % list.length];
+  if (!o) return null;
   return (
-    <div className="stage" style={{ "--tone": roomOf(kind).tone }}>
-      <Safe><Drink mood={kind} /></Safe>
-      <div className="st-copy">
-        <h1>Find the cafes<br />worth <em>the trip.</em></h1>
-        <p className="st-lead">Only 4★ and above.<br />{ready ? CITY_LIST.length + " cities. " : ""}One click.</p>
-      </div>
-    </div>
+    <button type="button" className={"ad mood-" + o.art} data-offer={o.id} onPointerEnter={() => setStill(true)} onPointerLeave={() => setStill(false)} onFocus={() => setStill(true)} onBlur={() => setStill(false)}>
+      <Html as="span" className="ad-art" key={"a" + o.id} html={TABLES[o.art]} aria-hidden="true" />
+      <span className="ad-text" key={"t" + o.id}><b>{o.what}</b><span>{o.cafe}. {o.when}.</span></span>
+      <small>Sample ad</small>
+      <span className="ad-go">See the offer <Arrow /></span>
+    </button>
   );
 }
 
-/* ---------- 2. Where are you, and what do you feel like? ---------- */
+/* ---------- 2. What Crema is, in the live site's own words ---------- */
+const NOTE = '<svg viewBox="5 3 38 43"><path d="M9 21h25v7a11 11 0 0 1-11 11h-3A11 11 0 0 1 9 28ZM34 23h3a5 5 0 0 1 0 10h-4M6 44h32"/><path d="M17 14c-3-4 3-5 0-9M26 14c-3-4 3-5 0-9"/></svg>';
+const Banner = memo(({ ready }) => (
+  <div className="hero">
+    <div className="hero-photo" aria-hidden="true"><div className="hero-img" /></div>
+    <div className="hero-text">
+      <p className="hero-note"><Html as="span" style={{ display: "contents" }} html={NOTE} aria-hidden="true" />Hand-picked cafes, just for you</p>
+      <h1>Find the cafes<br />worth <em>the&nbsp;trip.</em></h1>
+      <p className="lead">New in town or tired of the usual? We round up the best-loved cafes in every city, so the right one is just a click away.</p>
+      <div className="row"><a href="#cities" className="btn btn-cream" onClick={goTo("cities")}>Choose your city</a><a href="#/explore" className="btn btn-outline">See the map</a></div>
+      <p className="hero-count">{ready ? `${CAFES.length} cafes in ${CITY_LIST.length} cities. Only 4★+ cafes.` : "\u00a0"}</p>
+    </div>
+    <Safe><Cup3D sheet="cup" w={460} h={395} beans steam /></Safe>
+  </div>
+));
+
+/* ---------- 3. Where, what for, and how it works ---------- */
 // "I'm in Jaipur, in the mood for something sweet": the words are the form
 function Sentence({ mood, setMood }) {
   const city = lastCity(), n = fits(city, mood).length;
@@ -71,58 +84,123 @@ function Sentence({ mood, setMood }) {
   );
 }
 
-// Or search by name
-function Find({ mood, setMood }) {
-  const from = useMemo(source, []), [q, setQ] = useState("");
+function Find() {
+  const from = useMemo(source, []), [q, setQ] = useState(""), [mood, setMood] = useState("all");
   return (
-    <section className="seek" id="search" aria-label="Find a cafe">
+    <div className="find-card">
+      <div className="find-head"><h2 id="findTitle">Where are you looking?</h2><p>Pick a place and a vibe. We’ll do the hunting.</p></div>
       <Sentence mood={mood} setMood={setMood} />
-      <div className="seek-low">
-      <div className="seek-box">
-        <label htmlFor="finderInput" id="findTitle"><b>Already have something in mind?</b></label>
-        <Typeahead id="finderInput" label="Search a cafe, a city or a dish" isLabelHidden size="lg" width="100%" controlClassName="seek-in" startIcon={<Ico html='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg>' />}
-          placeholder="Search a cafe, a city or a dish" searchSource={from} value={null} debounceMs={60} hasEntriesOnFocus maxMenuItems={8} onChangeQuery={setQ}
-          emptySearchText={<span className="seek-none">Nothing called “{q}” yet. Try a shorter word, or <a href="#/favourites" onMouseDown={e => e.preventDefault()} onClick={() => finder.suggestThis(q)}>tell us about it</a>.</span>}
-          renderItem={x => <Row x={x} />} onChange={x => x && x.auxiliaryData.run()} />
+      <div className="find-or">
+        <label htmlFor="finderInput"><b>Already have something in mind?</b><span>Search for it, or start with a city people love.</span></label>
+        <div className="find-search">
+          <Typeahead id="finderInput" label="Search a cafe, a city or a dish" isLabelHidden size="lg" width="100%" controlClassName="seek-in" startIcon={<Ico html='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg>' />}
+            placeholder="Search a cafe, a city or a dish" searchSource={from} value={null} debounceMs={60} hasEntriesOnFocus maxMenuItems={8} onChangeQuery={setQ}
+            emptySearchText={<span className="seek-none">Nothing called “{q}” yet. Try a shorter word, or <a href="#/favourites" onMouseDown={e => e.preventDefault()} onClick={() => finder.suggestThis(q)}>tell us about it</a>.</span>}
+            renderItem={x => <Row x={x} />} onChange={x => x && x.auxiliaryData.run()} />
+          <div className="top-cities" role="group" aria-label="Top cities">
+            {TOP_CITIES.map(c => <button type="button" key={c} onClick={() => goExplore(c, "all")}><Li name="map" /><span>{c}</span></button>)}
+          </div>
+        </div>
       </div>
-      <div className="top-cities" role="group" aria-label="Top cities">
-        {TOP_CITIES.map(c => <button type="button" key={c} onClick={() => goExplore(c, "all")}><Li name="map" /><span>{c}</span></button>)}
-      </div>
-      </div>
-    </section>
+    </div>
   );
 }
+const STEPS = [
+  ["Pick a city and a mood", "From a Jaipur rooftop at sunset to a quiet Bengaluru work nook.", "moka", { href: "#moods", onClick: e => goTo("moods")(e) }],
+  ["Explore on the map", "Filter by vibe, open now or top rated, and get directions in a tap.", "iced", { href: "#/explore" }],
+  ["Sip and collect stamps", "Log visits, keep private photos and fill your Cafe Passport.", "latte", { href: "#/favourites" }]
+];
+const Steps = memo(() => (
+  <>
+  <div className="section-head friend"><h2>You have a <span className="wavy">friend in every city</span></h2>
+    <p>Even if you don’t know anyone there. Crema tells you the best cafes around you, what to order and what’s open, so you don’t have to ask a hundred people.</p></div>
+  <ol className="cup-steps" aria-label="How Crema works">
+    {STEPS.map(([title, text, pic, link], i) => <li key={title}><a className="tile step" {...link}><img className="step-3d" src={`stage/step-${pic}.webp`} alt="" draggable="false" style={{ "--i": i }} /><small>Step {["one", "two", "three"][i]}</small><b>{title}</b><span>{text}</span></a></li>)}
+  </ol>
+  </>
+));
 
-/* ---------- 2. The best five for that city and mood ---------- */
+/* ---------- 4. Brew Pass (demo) ---------- */
+const CardSlot = memo(() => <div id="cpHomeCard" />); // js/pass.js draws the card
+const Pass = memo(() => (
+  <section className="cp-home reveal" aria-labelledby="cpHomeTitle">
+    <div><h2 id="cpHomeTitle"><span className="cp-name">Br<i>e</i>w Pass</span></h2><p className="cp-tag">One pass. Coffee at cafes across your city.</p>
+      <p>A coffee every day, and no time to spare? Pay for ten at once, then show one code at any cafe on the pass and go.</p>
+      <p className="cp-note">It isn’t on sale yet. This is a demo to play with, so tell us what you think.</p>
+      <a className="btn btn-primary" href="#/pass">Try the demo</a></div>
+    <div className="cp-side"><CardSlot /><Safe><Cup3D sheet="togo" w={300} h={372} /></Safe></div>
+  </section>
+));
+
 const Photo = memo(({ id, w = 760, h = 560 }) => <Html as="span" className="ph" html={photoHtml(cafeById(id), w, h, true)} />);
 
-function Picks({ mood }) {
-  const [wide, setWide] = useState(0);
-  const strip = useRef();
-  const city = lastCity(), five = fits(city, mood).slice(0, 5);
-  const ids = five.map(c => c.id).join();
-  useLayoutEffect(() => { setWide(0); realPhotos.hydrate(strip.current); strip.current.scrollLeft = 0; }, [ids]);
+/* ---------- A cafe as a tile, used by the mood trays ---------- */
+function CafeTile({ cafe: c }) {
+  const dish = (c.dishes || [])[0], hours = hoursLine(c);
   return (
-    <section className="picks reveal" aria-labelledby="picksTitle">
-      <Head id="picksTitle" title={`Our top picks in ${city}`} line={five.length ? `For ${SAY[mood] || "your mood"}, we’d start with ${five[0].name}.` : "We’re still tasting our way through this one."}>
-        <Button size="lg" variant="ghost" className="more" label={`See all of ${city}`} endContent={<Arrow />} onClick={() => goExplore(city, "all")} />
-      </Head>
-      <div className="ask-strip" ref={strip} data-n={five.length}>
-        {five.map((c, i) => (
-          <button type="button" key={c.id} className={"ask-cafe cafe-tile" + (i === wide ? " wide" : "")} style={{ background: grad(c.name), "--i": i }}
-            onPointerEnter={e => e.pointerType === "mouse" && setWide(i)} onFocus={() => setWide(i)} onClick={() => openCafe(c.id)}
-            aria-label={`${c.name}, ${c.area}${ratingOf(c) ? `, rated ${ratingLabel(c)}` : ""}`}>
-            <Photo id={c.id} />
-            <span className="ask-name"><b>{c.name}</b><small>{c.area}{ratingOf(c) ? ` · ★ ${ratingLabel(c)}` : ""}</small></span>
-          </button>
-        ))}
-        {!five.length && <p className="ask-none">Nothing in {city} for that yet. Try another mood?</p>}
+    <button type="button" className="tile cafe-tile" onClick={() => openCafe(c.id)}>
+      <span className="photo" style={{ background: grad(c.name) }}><Photo id={c.id} w={480} h={360} /></span>
+      <span className="cafe-tile-text">
+        <b>{c.name}</b>
+        <span><Html as="i" className="st" html={ICON.star} />{ratingLabel(c)} · {c.area}</span>
+        {dish && <span>Try the {dish}</span>}
+        {hours && <em className={openStatus(c) ? "" : "later"}>{hours}</em>}
+      </span>
+    </button>
+  );
+}
+function CafeTiles({ list }) {
+  const ref = useRef(), ids = list.map(c => c.id).join();
+  useLayoutEffect(() => { realPhotos.hydrate(ref.current); }, [ids]);
+  return <div className="cafe-tiles" ref={ref}>{list.map(c => <CafeTile key={c.id} cafe={c} />)}</div>;
+}
+
+/* ---------- 5. Browse by mood: tap a table and its cafes open underneath ---------- */
+const narrow = matchMedia("(max-width: 1020px)");
+const useNarrow = () => useSyncExternalStore(f => (narrow.addEventListener("change", f), () => narrow.removeEventListener("change", f)), () => narrow.matches);
+
+function Tray({ mood: m }) {
+  const ref = useRef(), home = lastCity();
+  useLayoutEffect(() => { ref.current.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" }); }, []);
+  // Nothing for this mood at home? Show the city that has the most.
+  const count = city => moodCafes(m.kind, city).length;
+  const city = count(home) ? home : cityNames().sort((a, b) => count(b) - count(a))[0];
+  const list = moodCafes(m.kind, city);
+  return (
+    <div className={`mood-tray mood-${m.kind}`} ref={ref}>
+      <div className="tray-head">
+        <h3>{m.title} in {city}</h3>
+        {city !== home && <p>Nothing like this in {home} yet, so here’s {city}.</p>}
+        <button type="button" className="see-all" onClick={() => goExplore(city, m.kind)}>
+          <span className="see-ring"><Html as="i" className="in" html={COFFEE_RING} />{list.length}</span>
+          {list.length > 4 ? "See them all" : "On the map"}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+        </button>
       </div>
+      <CafeTiles list={list.slice(0, 4)} />
+    </div>
+  );
+}
+function Moods() {
+  const [open, setOpen] = useState(""), city = lastCity(), cols = useNarrow() ? 2 : 4;
+  const at = MOODS.findIndex(m => m.kind === open), rowEnd = at < 0 ? -1 : Math.min(Math.floor(at / cols) * cols + cols - 1, MOODS.length - 1);
+  const tap = m => { if (!loginFirst(`the ${m.title} picks open`, () => setOpen(m.kind))) setOpen(open === m.kind ? "" : m.kind); };
+  return (
+    <section className="moods reveal" id="moods" aria-labelledby="moodsTitle">
+      <Head id="moodsTitle" title="What are you in the mood for?" line={`Tap a table to see our picks in ${city}.`} />
+      <div className="mood-grid" id="moodGrid">
+        {MOODS.flatMap((m, i) => [
+          <button type="button" key={m.kind} className={`tile mood mood-${m.kind}`} aria-expanded={m.kind === open} onClick={() => tap(m)}
+            dangerouslySetInnerHTML={{ __html: `<b>${esc(m.title)}</b><span class="mood-line">${esc(m.line)}</span>${TABLES[m.kind]}` }} />,
+          i === rowEnd && <Tray key={"tray-" + open + city} mood={MOODS[at]} />
+        ])}
+      </div>
+      <p className="mood-swipe">Can’t decide? <a href="#/swipe">Sip & Swipe through them</a></p>
     </section>
   );
 }
 
-/* ---------- 3. Browse by city ---------- */
+/* ---------- 6. Browse by city: every one of them, always showing ---------- */
 // Grains that gather into a landmark, under the sun or the moon. js/sky.js draws them.
 const Sky = memo(() => (
   <div className="sky-scene" id="skyScene">
@@ -149,55 +227,49 @@ function CityTile({ city }) {
   );
 }
 function Cities({ ready }) {
-  const [all, setAll] = useState(false);
   const drawn = ready ? CITY_LIST.map(c => c.city).filter(c => SKYLINES[c]) : [];
   return (
-    <section className="cities sheet reveal" id="cities" aria-labelledby="citiesTitle">
-      <Head id="citiesTitle" title="One brew map, just for you" line={ready ? `${plural(CAFES.length, "cafe")} in ${CITY_LIST.length} cities. Tap yours to see them on the map.` : " "}>
-        {ready && <Button size="lg" variant="ghost" className="more" label={all ? "Hide the cities" : "Show all cities"} aria-expanded={all} onClick={() => setAll(!all)} />}
-      </Head>
+    <section className="cities reveal" id="cities" aria-labelledby="citiesTitle">
+      <Head id="citiesTitle" title="One brew map, just for you" line="Tap a city to see every cafe on the map." />
       <Sky />
-      {all && <div className="city-tiles" id="cityCards">
+      <div className="city-tiles" id="cityCards">
         {drawn.map(c => <CityTile key={c} city={c} />)}
-        <button type="button" className="tile city-more" id="cityMore" onClick={focusFinder}
-            dangerouslySetInnerHTML={{ __html: `<b>Somewhere else?</b><span>${CITY_LIST.length - drawn.length} more cities, from Agra to Imphal. Search for yours.</span>${TABLES.coffee}` }} />
-      </div>}
+        {ready && <button type="button" className="tile city-more" id="cityMore" onClick={focusFinder}
+          dangerouslySetInnerHTML={{ __html: `<b>Somewhere else?</b><span>${CITY_LIST.length - drawn.length} more cities, from Agra to Imphal. Search for yours.</span>${TABLES.coffee}` }} />}
+      </div>
     </section>
   );
 }
 
-/* ---------- 3. How it works, in three sips ---------- */
-const CUP = "M12 22h34v12a17 17 0 0 1-17 17 17 17 0 0 1-17-17Z";
-const Cup = ({ n, y }) => (
-  <svg className="cup-art" viewBox="0 0 64 64" aria-hidden="true">
-    <defs><clipPath id={"cupClip" + n}><path d={CUP} /></clipPath></defs>
-    <rect className="cup-coffee" clipPath={`url(#cupClip${n})`} x="10" y={y} width="40" height="40" />
-    <path className="cup-line" d={CUP + "M46 26h3.5a6.5 6.5 0 0 1 0 13H45M6 57h46"} />
-    {n === 3 && <path className="cup-steam" d="M22 16c-2-3 2-5 0-8M29 16c-2-3 2-5 0-8M36 16c-2-3 2-5 0-8" />}
-  </svg>
-);
-const STEPS = [
-  ["Name your mood.", "A quiet desk, a rooftop at sunset, something sweet.", 40],
-  ["See what’s worth it.", "Ratings, prices, what to order and what’s open.", 31],
-  ["Go sip.", "Directions in a tap. Your journal keeps the memory.", 22]
-];
-const How = memo(() => (
-  <section className="how reveal" aria-labelledby="howTitle">
-    <h2 id="howTitle">Your next cafe, in three sips</h2>
-    <ol className="sips">{STEPS.map(([title, text, y], i) => <li key={title}><Cup n={i + 1} y={y} /><div><b>{title}</b><span>{text}</span></div></li>)}</ol>
+/* ---------- 7. The last call ---------- */
+const Last = memo(() => (
+  <section className="final reveal" aria-labelledby="finalTitle">
+    <div className="final-cta">
+      <div>
+        <h2 id="finalTitle">Your next favourite cafe is waiting.</h2>
+        <p>Browse every cafe on the map, filter by vibe and save the ones you love.</p>
+        <div className="row">
+          <button type="button" className="btn btn-cream" id="finalCta">Take me to Explore</button>
+          <button type="button" className="btn btn-outline" id="finalPick">Surprise me</button>
+        </div>
+      </div>
+      <div className="cups" id="cups" data-hairline="cups" />
+    </div>
   </section>
 ));
 
 // While you're on another page there's nothing here to redraw
-export const Home = memo(({ ready }) => {
-  const [mood, setMood] = useState("all");
-  return (
-    <>
-      <Opening ready={ready} mood={mood} />
-      {ready ? <Find mood={mood} setMood={setMood} /> : <section className="seek" id="search" />}
-      <How />
-      {ready && <Picks mood={mood} />}
-      <Cities ready={ready} />
-    </>
-  );
-}, (was, now) => was.ready && !now.on);
+export const Home = memo(({ ready }) => (
+  <>
+    {ready && <Ad />}
+    <Banner ready={ready} />
+    <section className="find reveal" id="search" aria-labelledby="findTitle">
+      {ready ? <Find /> : <div className="find-card" />}
+      <Steps />
+    </section>
+    <Pass />
+    <Cities ready={ready} />
+    {ready && <Moods />}
+    <Last />
+  </>
+), (was, now) => was.ready && !now.on);

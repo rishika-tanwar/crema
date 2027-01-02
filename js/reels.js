@@ -906,7 +906,7 @@ const reels = (() => {
   function start() {
     const section = $("#reels");
     section.innerHTML = `
-        <div class="section-head sh"><div><h2 id="reelsTitle">Reels you can touch</h2><p>Play one, and it ends at a cafe.</p></div></div>
+        <div class="section-head"><h2 id="reelsTitle">Reels you can touch</h2><p>Wipe, pick, pour and send. Each one ends at a cafe.</p></div>
         <div class="rl-pins">${LIST.map(r => `
           <button type="button" class="rl-pin" data-reel-open="${r.id}">
             <span class="rc rc-${r.id}" aria-hidden="true">${r.cover}</span>
