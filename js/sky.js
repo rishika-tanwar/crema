@@ -402,7 +402,18 @@ dim: ESPRESSO, mid: mix(COFFEE, NIGHT, s.night * 0.12), bright: mix(CREAM, NIGHT
   };
 
   /* ==================== Home: grains gather into one city after another ==================== */
+  // It is far down the page, so it's built when someone gets near it, not while the page opens
   function home() {
+    const box = $("#skyScene");
+    if (!("IntersectionObserver" in window)) return scene();
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      window.requestIdleCallback ? requestIdleCallback(scene, { timeout: 700 }) : setTimeout(scene);
+    }, { rootMargin: "1400px 0px" });
+    near.observe(box);
+  }
+  function scene() {
     const box = $("#skyScene"), canvas = $("canvas", box), hello = $("#skyHello"), name = $("#skyCity"), line = $("#skyLine");
     const cities = CITY_LIST.map(c => c.city).filter(c => SKYLINES[c]);
     let i = Math.max(0, cities.indexOf(lastCity())), started = false, own = false, over = false, next = 0;

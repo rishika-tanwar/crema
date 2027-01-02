@@ -5,6 +5,7 @@
    finds are added next to them. The last download is kept in this browser so
    pages open instantly and still work offline.
    ========================================================================== */
+var cityCafes = null; // the cafes by city, kept by cafesIn in js/home.js
 var live = (function () {
   /* Hand-picked cafes: add the moods their own write-up already points to
      (a "rooftop" in the address, "books" or "Wi-Fi" in the note, cakes on the menu…). */
@@ -68,19 +69,27 @@ var live = (function () {
     c.lng0 = c.lng;
     c.hours0 = c.hours;
   });
+  // Worked out once: thousands of Google cafes are compared with these on every visit
+  var byCity = {},
+    plain = new Map();
+  HANDPICKED.forEach(function (c) {
+    (byCity[c.city] = byCity[c.city] || []).push(c);
+    plain.set(c, norm(c.name));
+  });
   function onlyOne(c) {
-    var n = norm(c.name);
+    var n = plain.get(c);
     return (
-      HANDPICKED.filter(function (x) {
-        return x.city === c.city && norm(x.name) === n;
+      byCity[c.city].filter(function (x) {
+        return plain.get(x) === n;
       }).length === 1
     );
   }
   function sameCafe(c, r) {
     if (c.city !== r.city) return false;
-    var d = km({ lat: c.lat0 != null ? c.lat0 : c.lat, lng: c.lng0 != null ? c.lng0 : c.lng }, r),
-      n = norm(r.name),
-      cn = norm(c.name);
+    var d = km({ lat: c.lat0 != null ? c.lat0 : c.lat, lng: c.lng0 != null ? c.lng0 : c.lng }, r);
+    if (d >= 8) return false;
+    var n = norm(r.name),
+      cn = plain.get(c);
     if (d < 0.06) return true;
     if (!n || !cn) return false;
     if (d < 1.5 && (n === cn || n.indexOf(cn) > -1 || cn.indexOf(n) > -1)) return true;
@@ -90,7 +99,8 @@ var live = (function () {
   // A Google find that's really one of our hand-picked cafes is not listed twice;
   // its Google rating is shown on the hand-picked cafe instead.
   function handpickedFor(r) {
-    for (var i = 0; i < HANDPICKED.length; i++) if (sameCafe(HANDPICKED[i], r)) return HANDPICKED[i];
+    var here = byCity[r.city] || [];
+    for (var i = 0; i < here.length; i++) if (sameCafe(here[i], r)) return here[i];
     return null;
   }
   function isHandpicked(r) {
@@ -257,6 +267,7 @@ var live = (function () {
       .map(toCafe);
     CAFES.length = 0;
     Array.prototype.push.apply(CAFES, HANDPICKED.concat(extra));
+    cityCafes = null; // js/home.js sorts them by city again
     // Only list cities that have cafes. The others appear on their own once the nightly sync fills them.
     var hasCafes = {};
     CAFES.forEach(function (c) {
@@ -321,9 +332,10 @@ var live = (function () {
         "cafes?select=id,city,name,area,address,lat,lng,rating,rating_count,price,hours_week,kinds,maps_url,last_seen&rating=gte.4&order=rating.desc,id.asc"
       )
     ]).then(function (r) {
-      var old = readCache() || {};
-      var data = { at: Date.now(), cities: r[0] && r[0].length ? r[0] : old.cities || [], cafes: r[1] };
-      writeCache(data);
+      var data = { at: Date.now(), cities: r[0] && r[0].length ? r[0] : (readCache() || {}).cities || [], cafes: r[1] };
+      whenQuiet(function () {
+        writeCache(data);
+      });
       return data;
     });
   }
@@ -339,6 +351,7 @@ var live = (function () {
   var busy = null,
     filling = false,
     doneThisVisit = 0,
+    found = 0,
     onChangeCb = function () {};
   var CAFE_TYPES = [
     "cafe",
@@ -633,7 +646,14 @@ var live = (function () {
   function currentCity() {
     return typeof state !== "undefined" && currentPage() === "explore" ? state.city : null;
   }
+  // The list is fetched again once, after every city that was due
+  function showFound() {
+    if (!found) return;
+    found = 0;
+    return api.refresh();
+  }
   function fill() {
+    if (!filling && (doneThisVisit >= PER_VISIT || quotaOut())) showFound();
     if (
       filling ||
       doneThisVisit >= PER_VISIT ||
@@ -654,7 +674,7 @@ var live = (function () {
       .sort(function (a, b) {
         return (b.city === cur) - (a.city === cur) || (a.synced || 0) - (b.synced || 0) || 0;
       });
-    if (!due.length) return;
+    if (!due.length) return void showFound();
     var m = due[0];
     m.tried = true;
     filling = true;
@@ -662,7 +682,8 @@ var live = (function () {
     refreshCity(m)
       .then(function (n) {
         filling = false;
-        if (n) return api.refresh();
+        found += n || 0;
+        if (currentPage() === "explore") return showFound(); // they may be waiting for it
       })
       .catch(function (e) {
         filling = false;
@@ -674,6 +695,17 @@ var live = (function () {
       });
   }
 
+  // One thing at a time, with room for a scroll or a tap in between
+  function whenQuiet(f) {
+    if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 3000 });
+    else setTimeout(f, 200);
+  }
+  function use(d, then) {
+    whenQuiet(function () {
+      apply(d);
+      whenQuiet(then);
+    });
+  }
   var timer = null;
   var api = {
     busyCity: function () {
@@ -687,8 +719,7 @@ var live = (function () {
     refresh: function () {
       return download()
         .then(function (d) {
-          apply(d);
-          onChangeCb();
+          use(d, onChangeCb);
         })
         .catch(function () {});
     },
@@ -768,9 +799,8 @@ var live = (function () {
       var run = function () {
         download()
           .then(function (d) {
-            apply(d);
-            onChange();
-            setTimeout(fill, 4000);
+            use(d, onChange);
+            setTimeout(fill, 15000); // well after someone has started using the page
           })
           .catch(function (e) {
             console.warn("Crema: couldn't load the latest cafes, showing the saved list.", e);

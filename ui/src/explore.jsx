@@ -106,7 +106,7 @@ function show(v) {
 const Photo = memo(({ id }) => <Html className="ph" html={photoHtml(cafeById(id), 520, 325, true)} />);
 function Card({ cafe: c }) {
   const ref = useRef();
-  const com = community(c.id), dish = com.top || c.dishes[0];
+  const com = community(c.id), plate = plateOf(c);
   const away = state.userLoc && state.sort === "near" ? `, ${km(state.userLoc, c).toFixed(1)} km away` : "";
   useLayoutEffect(() => { ref.current.classList.toggle("hl", c.id === state.activeId); }, [c.id]);
   return (
@@ -123,17 +123,14 @@ function Card({ cafe: c }) {
       <div className="cafe-info">
         {!!ratingOf(c) && <span className="cc-stamp" aria-hidden="true"><Html as="i" html={COFFEE_RING} />{ratingLabel(c)}<small>of 5</small></span>}
         <div className="cafe-name">{c.name}</div>
-        <div className="cafe-area">{c.area + away}</div>
+        <div className="cafe-area"><span>{c.area + away}</span><Html as="span" className="od" html={openBadge(c)} /></div>
         <div className="cafe-meta">
           {!ratingOf(c) && <span className="stars-pill new-find">New find</span>}
           <span className="g-pill" data-grating={c.id} hidden title="Google rating" />
           <Html as="span" html={priceText(c.price)} /><span className="pp">{PRICE_PP[c.price]}</span>
           {!!com.count && <span>{com.count} {com.count === 1 ? "person" : "people"} rated</span>}
-          <Html as="span" className="od" html={openBadge(c)} />
         </div>
-        {dish
-          ? <span className="dish-tag"><small>{com.top ? "People love" : "Try"}</small> <b>{dish}</b></span>
-          : <span className="dish-tag via-google">{c.ratingCount ? c.ratingCount.toLocaleString("en-IN") + " Google reviews" : "Found on Google Maps"}</span>}
+        <span className="dish-tag"><small>{plate.small}</small> <b>{plate.big}</b></span>
       </div>
     </ClickableCard>
   );

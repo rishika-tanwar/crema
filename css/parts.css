@@ -52,7 +52,7 @@ html[data-theme="dark"] .chip-check:not(:has(:checked)), html[data-theme="dark"]
 .cafe-card .cafe-meta { margin: 4px 0 16px; gap: 4px 8px; }
 .cafe-card .open-dot { margin-left: auto; font-size: 13px; }
 .cafe-card .pp { font-size: 13px; }
-.cafe-card .dish-tag:not(.via-google) { padding: 12px 16px 14px; border-radius: 10px; }
+.cafe-card .dish-tag { padding: 12px 16px 14px; border-radius: 10px; }
 .cafe-card .dish-tag b { font-size: 20px; }
 :is(.heart, .wish):not(.inline)::after { content: ""; position: absolute; inset: -4px; } /* a 44px target for fingers */
 @media (hover: hover) { .cafe-card:hover .photo img { transform: none; } }

@@ -53,7 +53,12 @@
 
 .ui .cafe-card { overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); background: var(--paper); padding: 8px 8px 0; transition: translate .25s var(--ease), box-shadow .25s var(--ease), opacity .5s, transform .5s var(--ease); }
 .ui .cafe-card .cc-stamp i { display: contents; }
-.ui .cafe-card .od { margin-left: auto; }
+/* Beside a longer name the photo grows a little, so no card has an empty line and the rows line up */
+.results:not(.as-list) .cafe-card:not(.waiting) > .photo { flex: 1 0 auto; }
+.results:not(.as-list) .cafe-card:not(.waiting) > .cafe-info { flex: none; }
+.cafe-card .cafe-area { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cafe-card .cafe-area > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cafe-card .cafe-area > :last-child:not(:first-child) { flex: none; }
 .ui .photo .save-sm { position: absolute; z-index: 2; top: 8px; width: 40px; min-width: 0; height: 40px; padding: 0; border: 0; border-radius: 10px; background: rgb(var(--milk-rgb) / .94); color: #57443a; }
 .ui .photo .save-sm.is-heart { right: 8px; }
 .ui .photo .save-sm.is-wish { right: 54px; }
@@ -76,8 +81,8 @@
 .results.as-list .cc-stamp { top: 50%; right: 8px; translate: 0 -50%; }
 .results.as-list .cafe-name { font-size: 20px; }
 .results.as-list .cafe-meta { margin: 2px 0 6px; }
-.results.as-list .od { margin-left: 0; }
-.results.as-list .dish-tag:not(.via-google) { align-self: start; display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 12px; border-radius: 8px; }
+.results.as-list .cafe-area { justify-content: flex-start; }
+.results.as-list .dish-tag { align-self: start; display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 12px; border-radius: 8px; }
 .results.as-list .dish-tag b { font-size: 16px; }
 
 .results.ui .empty { grid-column: 1 / -1; display: grid; justify-items: center; padding: 32px 20px 40px; border: 1px solid var(--line); border-radius: 20px; }
@@ -120,7 +125,15 @@
   .toolbar.ui .go { grid-column: 1 / -1; }
   .toolbar.ui .as > * { flex: 1; }
   .results.as-list .cafe-card { grid-template-columns: 104px minmax(0, 1fr); }
-  .results.as-list .cafe-info { padding-right: 68px; padding-left: 12px; }
+  /* On a phone the open sign sits beside the price, so the area has the line to itself */
+  .results.as-list .cafe-info { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: 10px; padding-right: 68px; padding-left: 12px; }
+  .results.as-list .cafe-info > :not(.cc-stamp) { grid-column: 1 / -1; order: 1; }
+  .results.as-list .cafe-info > .cafe-name:not(.cc-stamp) { order: 0; }
+  .results.as-list .cafe-area { display: contents; }
+  .results.as-list .cafe-area > span:first-child { grid-column: 1 / -1; order: 0; }
+  .results.as-list .cafe-area > .od { order: 3; margin: 2px 0 6px; }
+  .results.as-list .cafe-info > .cafe-meta:not(.cc-stamp) { grid-column: 1; order: 2; }
+  .results.as-list .cafe-info > .dish-tag:not(.cc-stamp) { order: 4; justify-self: start; }
   .results.as-list .pp { display: none; }
   .cafe-page .d-hero { height: 200px; }
 }
@@ -251,7 +264,7 @@
 /* Day and night take turns outside the window, in both themes */
 .seat-sky, .seat-road, .seat-far *, .seat-land *, .seat-beam, .seat-cloud path, .seat-wing { transition: fill 2.6s ease-in-out, stroke 2.6s ease-in-out, opacity 2.6s ease-in-out; }
 .seat-sun { transition: transform 2.8s ease-in, opacity 2.2s ease-in; } .seat-moon { transform: translateY(190px); opacity: 0; transition: transform 2.8s ease-in, opacity 1.4s; }
-.seat-stars { fill: #fff3da; opacity: 0; transition: opacity 2.2s; } .seat-stars circle { animation: seatStar 2.8s calc(var(--i) * -.9s) ease-in-out infinite alternate; }
+.seat-stars { fill: #fff3da; opacity: 0; transition: opacity 2.2s; } .night .seat-stars circle { animation: seatStar 2.8s calc(var(--i) * -.9s) ease-in-out infinite alternate; }
 @keyframes seatStar { from { opacity: .35; } to { opacity: 1; } }
 .night .seat-sky { fill: #34251f; } .night .seat-sun { transform: translateY(190px); opacity: 0; } .night .seat-far * { fill: #513a2e; } .night .seat-road { fill: #2c1d17; }
 .night .seat-moon { transform: none; opacity: 1; transition: transform 3s .7s cubic-bezier(.2,.7,.3,1), opacity 1.6s .7s; } .night .seat-stars { opacity: 1; transition-delay: 1s; }

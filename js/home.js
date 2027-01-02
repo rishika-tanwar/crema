@@ -19,7 +19,14 @@ const CITY_NICK = {
 };
 
 const plural = (n, word) => `${n.toLocaleString("en-IN")} ${word}${n === 1 ? "" : "s"}`;
-const cafesIn = city => CAFES.filter(c => c.city === city);
+// cityCafes is cleared in js/live.js when the list changes
+const cafesIn = city => {
+  if (!cityCafes) {
+    cityCafes = new Map();
+    CAFES.forEach(c => (cityCafes.has(c.city) ? cityCafes.get(c.city).push(c) : cityCafes.set(c.city, [c])));
+  }
+  return (cityCafes.get(city) || []).slice();
+};
 
 /* ---------------- Home ---------------- */
 const TOP_CITIES = ["Jaipur", "Delhi", "Mumbai", "Bengaluru", "Goa"]; // under the search box
