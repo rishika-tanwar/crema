@@ -129,22 +129,66 @@
 
 /* ---------- Home: the live site's page, drawn by React ---------- */
 #page-home { padding-top: 12px; }
-.ad { --wash: 20%; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 60px; margin: 0 0 12px; padding: 0 20px 0 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--tone) 34%, var(--paper)); border-radius: 16px; background: color-mix(in srgb, var(--tone) var(--wash), var(--paper)); color: var(--ink); text-align: left; transition: box-shadow .2s, translate .3s var(--ease); }
-[data-theme="dark"] .ad { --wash: 46%; }
-@media (hover: hover) { .ad:hover { translate: 0 -2px; box-shadow: var(--shadow); } }
-.ad-art { position: relative; flex: none; align-self: stretch; width: 92px; overflow: hidden; animation: adIn .6s var(--ease); }
-.ad-art svg { position: absolute; left: -22px; top: 50%; width: 112px; height: 112px; margin-top: -56px; stroke: none; }
-.ad-text { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 10px 0; font-size: 14.5px; line-height: 1.4; animation: adIn .6s var(--ease); }
-.ad-text b { font: 600 18px/1.25 var(--display); font-variant-numeric: lining-nums; }
-.ad-text > span { color: var(--ink-2); }
-@keyframes adIn { from { opacity: 0; transform: translateY(14px); } }
-.ad > small { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
-.ad-go { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14.5px; white-space: nowrap; }
-.ad-go .ico { width: 18px; height: 18px; }
-#page-explore .ad { margin: 14px 0; }
+/* Three tickets: what, when, and what you save, torn along the dots */
+.tickets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 12px; }
+.ticket { --wash: 24%; --hole: var(--cream); position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 0; overflow: hidden; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--tone) var(--wash), var(--paper)); color: var(--ink); text-align: left; transition: translate .35s var(--ease), box-shadow .25s; }
+[data-theme="dark"] .ticket { --wash: 46%; }
+.ticket-art { position: relative; align-self: stretch; overflow: hidden; }
+.ticket-art svg { position: absolute; left: -24px; top: 50%; width: 88px; height: 88px; margin-top: -44px; stroke: none; transition: rotate .7s var(--ease); }
+.ticket-text { min-width: 0; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
+.ticket-text b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 16.5px/1.3 var(--display); color: var(--ink); }
+.ticket-stub { position: relative; align-self: stretch; display: grid; align-content: center; justify-items: center; min-width: 108px; padding: 0 14px; border-left: 2px dotted color-mix(in srgb, var(--ink) 34%, transparent); text-align: center; }
+.ticket-stub::before, .ticket-stub::after { content: ""; position: absolute; left: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--hole); }
+.ticket-stub::before { top: -8px; }
+.ticket-stub::after { bottom: -8px; }
+.ticket-stub b { font: 400 20px/1.1 var(--logo); font-variant-numeric: lining-nums; white-space: nowrap; }
+.ticket-stub small { font-size: 12px; color: var(--ink-2); }
+@media (hover: hover) { .ticket:hover { translate: 0 -3px; box-shadow: var(--shadow); } .ticket:hover .ticket-art svg { rotate: -24deg; } }
 
-/* The cup: small, in the corner of the banner, always turning */
-.hero { min-height: clamp(420px, calc(100vh - 172px), 540px); align-items: center; }
+/* The pop-up book in the banner */
+.hero { min-height: clamp(420px, calc(100vh - 172px), 560px); align-items: center; }
+.hero-photo::after { content: ""; position: absolute; inset: 0; background: rgb(34 21 15 / .4); opacity: 0; transition: opacity 1s; }
+.hero:has(.pop.on) .hero-photo::after { opacity: 1; }
+.hero-text { z-index: 2; pointer-events: none; max-width: 600px; }
+.hero-text :is(a, button) { pointer-events: auto; }
+.hero .lead { text-wrap: balance; }
+.pop { position: absolute; z-index: 1; right: -14px; bottom: -6px; width: 63%; height: 104%; opacity: 0; transition: opacity .5s; }
+.pop.on { opacity: 1; }
+.pop canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; }
+.pop-turn { position: absolute; right: 38px; top: 24px; display: flex; gap: 8px; }
+.pop-turn button { min-width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid rgb(255 246 234 / .36); border-radius: 10px; background: rgb(34 21 15 / .55); color: #fff6ea; font-size: 14.5px; font-weight: 600; transition: background-color .2s; }
+.pop-turn .pop-go { min-width: 128px; padding: 0 16px; }
+.pop-turn button:hover { background: #6b4637; }
+.pop-turn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (min-width: 761px) and (max-width: 1160px) {
+  .hero-text { width: 48%; padding-right: 0; }
+  .hero h1 { font-size: clamp(36px, 4.3vw, 48px); }
+  .hero .lead { max-width: 340px; font-size: 15px; }
+  .pop { width: 60%; }
+  .ticket { grid-template-columns: minmax(0, 1fr) auto; padding-left: 16px; }
+  .ticket-art { display: none; }
+}
+/* Tiles fold up off the page */
+.fold { perspective: 1100px; }
+.fold > :not(.mood-tray) { transform: rotateX(-82deg); transform-origin: 50% 100%; opacity: 0; }
+.fold.up > :not(.mood-tray) { animation: foldUp .95s calc(var(--n, 0) * 75ms) both; }
+@keyframes foldUp { 0% { transform: rotateX(-82deg); opacity: 0; animation-timing-function: cubic-bezier(.2, .7, .3, 1); } 20% { opacity: 1; } 55% { transform: rotateX(11deg); opacity: 1; animation-timing-function: ease-in-out; } 80% { transform: rotateX(-4deg); } 100% { transform: none; opacity: 1; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
+    .hero { transform-origin: 50% 100%; animation: sink linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    @keyframes sink { to { scale: .94; opacity: .55; } }
+  }
+}
+/* What the sentence finds, dealt out under it */
+.find-card .cafe-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 26px; perspective: 1100px; }
+.deal:not(.fold) > * { animation: foldUp .8s calc(var(--n, 0) * 70ms) both; }
+.deal > :nth-child(2) { --n: 1; } .deal > :nth-child(3) { --n: 2; } .deal > :nth-child(4) { --n: 3; }
+.deal-more { display: grid; align-content: center; justify-items: center; gap: 8px; padding: 24px; border: 1.5px dashed var(--latte); background: none; box-shadow: none; text-align: center; }
+.deal-more b { max-width: 16em; font: 600 21px/1.25 var(--display); text-wrap: balance; }
+.deal-more span { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.find-none { margin: 0 0 26px; padding: 28px; border-radius: 14px; background: var(--foam); text-align: center; }
+/* The takeaway cup beside Brew Pass: it turns by itself */
 .cup3d { position: absolute; z-index: 1; right: clamp(24px, 5vw, 84px); bottom: 28px; width: clamp(210px, 20vw, 290px); aspect-ratio: 460 / 395; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; opacity: 0; transition: opacity .6s; }
 .cup3d.on { opacity: 1; }
 .cup3d:active { cursor: grabbing; }
@@ -152,20 +196,10 @@
 .c3-float { position: absolute; inset: 0; animation: c3Float 5.5s ease-in-out infinite alternate; }
 .c3-float canvas { width: 100%; height: 100%; }
 @keyframes c3Float { from { transform: translateY(5px); } to { transform: translateY(-9px); } }
-.c3-steam { position: absolute; left: 30%; top: -34%; width: 40%; height: 56%; pointer-events: none; }
-.c3-steam i { position: absolute; bottom: 0; left: calc(18% + var(--x, 0) * 1%); width: 20%; height: 100%; border-radius: 50%; background: rgb(255 246 234 / .34); filter: blur(13px); opacity: 0; animation: c3Steam 5s ease-in-out infinite; }
-.c3-steam i:nth-child(2) { --x: 26; animation-delay: 1.6s; }
-.c3-steam i:nth-child(3) { --x: 50; animation-delay: 3.1s; }
-@keyframes c3Steam { 0% { opacity: 0; transform: translateY(30%) scaleY(.5); } 35% { opacity: 1; } 100% { opacity: 0; transform: translate(12%, -26%) scaleY(1.1) skewX(-9deg); } }
 .cp-side { position: relative; }
 .cup3d.is-togo { right: auto; left: -94px; bottom: 2px; width: 132px; aspect-ratio: 300 / 372; }
-.step { position: relative; }
-.step-3d { position: absolute; right: 18px; top: 16px; width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 12px 10px rgb(43 29 22 / .2)); animation: c3Float calc(4.6s + var(--i) * .8s) ease-in-out infinite alternate; }
-.cup-steps .step { padding-top: 84px; }
 #page-home .city-more svg { width: 120px; height: 120px; }
 .hero-img { background-position: center, center 70%, center; }
-.c3-bean { position: absolute; height: auto; pointer-events: none; animation: c3Bean calc(4.6s + var(--i) * .7s) ease-in-out infinite alternate; }
-@keyframes c3Bean { from { transform: translateY(8px) rotate(-14deg); } to { transform: translateY(-12px) rotate(18deg); } }
 
 /* City and mood in one sentence, then a name to search for */
 .ask .word { width: auto; height: auto; min-height: 44px; padding: 0 2px 5px; border-radius: 6px; font: inherit; color: var(--mark); position: relative; background: none; }
@@ -191,12 +225,10 @@
 .see-ring .in { display: contents; }
 .mood-tray { background: color-mix(in srgb, var(--tone) 20%, var(--cream)); }
 
-.friend { margin-top: clamp(64px, 8vw, 104px); }
 .friend p { max-width: 62ch; margin-inline: auto; text-wrap: balance; }
 .wavy { position: relative; white-space: nowrap; }
 .wavy::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 9px; background: var(--mark); -webkit-mask: var(--zigzag) center / 100% 100% no-repeat; mask: var(--zigzag) center / 100% 100% no-repeat; }
 .friend h2 + p { margin-top: 22px; }
-.cup-steps { margin-top: 30px; }
 #page-home .cp-home .cp-note { margin-top: -14px; font-size: 14.5px; text-wrap: balance; }
 #page-home .cp-home p:not(.cp-tag, .cp-note) { font-size: 17px; }
 
@@ -209,26 +241,31 @@
 
 @media (max-width: 760px) {
   .tabbar.tabbar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .ad { gap: 12px; padding-right: 14px; }
-  .ad-art { width: 70px; }
-  .ad-art svg { left: -32px; }
-  .ad-go { display: none; }
-  .hero { padding-bottom: 176px; }
-  .cup3d { width: 200px; right: 22px; bottom: 22px; }
+  .tickets { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 92%; margin-inline: -16px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 16px; scrollbar-width: none; }
+  .ticket { scroll-snap-align: start; }
+  .pop { left: -34px; right: -34px; width: auto; bottom: 20px; height: 330px; }
+  .pop-turn { left: 50%; right: auto; translate: -50%; top: auto; bottom: 0; }
+  .pop-turn .pop-go { min-width: 110px; }
+  .deal-more { grid-column: auto !important; }
+  .find-card .cafe-tiles { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 74%; overflow-x: auto; margin-inline: -18px; padding: 4px 18px 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .hero { align-items: flex-start; padding-bottom: 292px; }
   .cup3d.is-togo { left: auto; right: 2px; bottom: -26px; width: 92px; }
-  .cup-steps .step { display: flex; flex-direction: column; align-items: flex-start; padding: 20px 20px 22px; }
-  .cup-steps .step > :not(img) { padding-right: 88px; }
-  .step-3d { width: 82px; height: 82px; right: 14px; top: 12px; }
   .ask { display: grid; }
   .ask-line { gap: 0 8px; }
   .ask-go button { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .c3-float, .c3-bean, .c3-steam i, .step-3d, .ad-art, .ad-text, .cafe-page .pane:not([hidden]) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .c3-float, .deal > *, .cafe-page .pane:not([hidden]) { animation: none; } }
 
 /* ---------- Explore: cafes first ---------- */
 /* Only the hand-drawn line marks the chosen tab */
 .toolbar.ui .kind-tabs .astryx-tab-indicator { display: none; }
-#page-explore .of-strip { margin-top: 40px; }
+/* A little something off: under the moods, before the cafes */
+#page-explore .of-strip { margin: 4px 0 22px; }
+#page-explore .of-head { margin-bottom: 10px; }
+#page-explore .of-tile { min-height: 92px; grid-template-columns: 104px minmax(0, 1fr); }
+#page-explore .of-art svg { left: -30px; width: 128px; height: 128px; margin-top: -64px; }
+#page-explore .of-text { padding: 10px 14px 10px 6px; }
+#page-explore .of-text b { font-size: 17px; }
 @media (max-width: 1100px) {
   .explore-body[data-show=cafes] .map-wrap:not(.full), .explore-body[data-show=map] .results { display: none; }
   .explore-body[data-show=map] .map-wrap:not(.full) { height: min(72vh, 620px); }

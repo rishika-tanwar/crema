@@ -1,10 +1,9 @@
-// The turning cups. Each is a real 3D model, photographed from 48 sides
-// (stage/cup.webp; the takeaway cup beside Brew Pass is stage/togo.webp), and they turn on their own. Drag one to spin it yourself.
+// The takeaway cup beside Brew Pass: a 3D model photographed from 48 sides (stage/togo.webp).
+// It turns on its own, and you can drag it.
 import { memo, useEffect, useRef } from "react";
 
 const N = 48, ACROSS = 8; // every sheet has 48 sides, 8 across
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const BEANS = [[4, 16, 40, 0, -20], [94, 30, 30, 1, 30], [88, 84, 46, 2, -35], [10, 78, 26, 1, 60]]; // left %, top %, size, which bean, lean
 
 // A shadow made of loose grains
 function shade(canvas) {
@@ -16,7 +15,7 @@ function shade(canvas) {
   }
 }
 
-export const Cup3D = memo(({ sheet: name, w: W, h: H, beans = false, steam = false, start = 0 }) => {
+export const Cup3D = memo(({ sheet: name, w: W, h: H, start = 0 }) => {
   const box = useRef(), canvas = useRef(), floor = useRef();
   useEffect(() => {
     shade(floor.current);
@@ -62,8 +61,6 @@ export const Cup3D = memo(({ sheet: name, w: W, h: H, beans = false, steam = fal
     <div className={"cup3d is-" + name} ref={box} aria-hidden="true">
       <canvas className="c3-floor" ref={floor} />
       <div className="c3-float"><canvas ref={canvas} width={W} height={H} /></div>
-      {steam && <div className="c3-steam"><i /><i /><i /></div>}
-      {beans && BEANS.map(([x, y, s, n, lean], i) => <img key={i} className="c3-bean" src={`stage/p-bean-${n}.webp`} alt="" draggable="false" style={{ left: x + "%", top: y + "%", width: s, rotate: lean + "deg", "--i": i }} />)}
     </div>
   );
 });

@@ -22,6 +22,9 @@ const book = (() => {
   // The mark a cup leaves on a page
   const CUP_MARK = '<svg class="bk-mark-ring" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8c31-2 53 22 52 52-1 30-24 53-53 52C29 111 7 88 8 59 9 31 31 9 58 8"/><path d="M64 14c24 2 42 21 42 46 0 26-20 46-46 46"/><path d="M15 66c2 20 14 34 32 39"/></svg>';
 
+  // The city's landmark, printed along the foot of a page (js/monuments.js)
+  const town = city => `<span class="bk-town band-near city-${city.toLowerCase().replace(/\W+/g, "-")}" aria-hidden="true"><svg viewBox="0 0 300 136">${monument(city)}</svg></span>`;
+
   /* ---------- What's on each page ---------- */
   const photo = (e, own) => `
     <button type="button" class="bk-photo" data-bk-open="${e.c.id}" aria-label="Open ${esc(e.c.name)}">
@@ -46,7 +49,7 @@ const book = (() => {
     const been = list.filter(e => e.m.visited), best = been.filter(e => e.m.rating).sort((a, b) => b.m.rating - a.m.rating)[0];
     const index = {
       html: `<h3>${list[0].sample ? "How it could look" : "Cafes in this book"}</h3>
-        <ol class="bk-list">${list.map((e, i) => `<li><button type="button" data-bk-to="${i}"><span>${esc(e.c.name)}</span><i></i><span>${i + 1}</span></button></li>`).join("")}</ol>
+        <ol class="bk-list">${list.map((e, i) => `<li><button type="button" data-bk-to="${i}"><span class="bk-thumb" style="background:${grad(e.c.name)}">${photoHtml(e.c, 120, 120)}</span><span>${esc(e.c.name)}<small>${esc(e.c.area)}</small></span><i></i><span>${i + 1}</span></button></li>`).join("")}</ol>
         ${list[0].sample ? '<p class="bk-note">Tap the heart on a cafe and it gets a page here, or write one with the button below.</p>' : best && list.length < 10 ? `<p class="bk-note">Best cup so far: ${esc(best.c.name)}.</p>` : ""}`
     };
     // The last two pages: cafes to try next, and a page waiting to be written
@@ -56,7 +59,7 @@ const book = (() => {
       <button type="button" data-bk-open="${c.id}"><span style="background:${grad(c.name)}">${photoHtml(c, 160, 160)}</span><span><b>${esc(c.name)}</b>${esc(c.area)}</span></button>`).join("")}</div>` };
     const blank = { cls: "bk-blank", html: `${CUP_MARK}<h3>${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</h3><p class="bk-lines">Today I had…</p><button type="button" class="btn btn-primary btn-sm" data-bk-new>Write this page</button>` };
     if (single) return [cover, index, ...list.map((e, i) => ({ cls: "bk-one", html: badge(e) + photo(e, mine[e.c.id]) + `<div>${about(e) + words(e, i)}</div>` })), where, blank];
-    const plate = { cls: "bk-plate", html: `<div class="bk-mid bk-name">${LI("cup")}<p class="bk-note">This book belongs to</p><h3>${who}</h3>${list[0].sample ? "" : `<p class="bk-where">${plural(been.length, "cafe")} visited, ${plural(new Set(been.map(e => e.c.city)).size, "city").replace("citys", "cities")}</p>`}</div>` };
+    const plate = { cls: "bk-plate", html: `<div class="bk-mid bk-name">${LI("cup")}<p class="bk-note">This book belongs to</p><h3>${who}</h3>${list[0].sample ? "" : `<p class="bk-where">${plural(been.length, "cafe")} visited, ${plural(new Set(been.map(e => e.c.city)).size, "city").replace("citys", "cities")}</p>`}</div>${town(lastCity())}` };
     return [cover, plate, index, ...list.flatMap((e, i) => [{ cls: "bk-pic", html: photo(e, mine[e.c.id]) }, { html: CUP_MARK + badge(e) + about(e) + words(e, i) }]), where, blank];
   }
 

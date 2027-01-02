@@ -9,7 +9,6 @@ import { TabList, Tab } from "@astryxdesign/core/TabList";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { Html, Ico, Li, Save } from "./bits.jsx";
-import { Ad } from "./home.jsx";
 
 const TICK = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const GRID = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg>';
@@ -237,13 +236,12 @@ export const Explore = memo(({ ready, list, here }) => (
         </div>
         <div className="city-pick ui">{ready && <CityPick />}</div>
       </div>
-      {ready && <Ad />}
       <div className="toolbar ui">{ready && <Toolbar here={here} />}</div>
+      {/* Offers from cafes (demo), filled in by js/offers.js */}
+      <section className="of-strip" id="offerStrip" aria-labelledby="offerTitle" />
       <div className="explore-body" data-show={ready && viewAs(true) === "map" ? "map" : "cafes"}>
         <div className="results ui" id="results">{ready && <Results list={list} here={here} />}</div>
         <MapSide />
       </div>
-      {/* Offers from cafes (demo), filled in by js/offers.js */}
-      <section className="of-strip" id="offerStrip" aria-labelledby="offerTitle" />
     </>
 ), (was, now) => was.ready && !now.on);
