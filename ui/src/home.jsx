@@ -178,26 +178,44 @@ function Purpose({ ready }) {
     const move = e => {
       if (!grab) return;
       const dx = e.clientX - grab.x;
-      if (!grab.moved && Math.abs(dx) < 7) return;
+      if (!grab.moved && Math.abs(dx) < 4) return;
       if (!grab.moved) { grab.moved = true; el.setPointerCapture(e.pointerId); el.classList.add("held"); }
       grab.v = (e.clientX - grab.px) / Math.max(1, e.timeStamp - grab.t); grab.px = e.clientX; grab.t = e.timeStamp;
-      to = grab.from - dx / 210; go();
+      to = grab.from - dx / 190; go();
     };
     const up = () => {
       if (!grab) return;
       const g = grab; grab = null; el.classList.remove("held");
-      if (g.moved) { fan.current.dragged = performance.now(); turn(Math.round(to - Math.max(-1, Math.min(1, g.v * .7)))); }
+      if (!g.moved) return;
+      fan.current.dragged = performance.now();
+      // Even a short pull brings the next card, and a flick goes a little further
+      const gone = to - g.from, flick = Math.max(-1, Math.min(1, g.v * .7));
+      let p = Math.round(to - flick);
+      if (p === g.from && Math.abs(gone) > .12) p = g.from + Math.sign(gone);
+      turn(p);
     };
     el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
-    fan.current = { dragged: 0, open() { if (!shown) { shown = true; born = performance.now(); } go(); }, over(i) { over = i; go(); }, next: by => turn(Math.round(to) + by), bring: i => turn(Math.round(to) + Math.round(away(i, Math.round(to)))) };
+    // Two fingers sideways on a touchpad
+    let swept = 0, sweptAt = 0, rested = 0;
+    const wheel = e => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (e.timeStamp - sweptAt > 180) swept = rested = 0;
+      sweptAt = e.timeStamp;
+      if (e.timeStamp < rested) return;
+      swept += e.deltaX;
+      if (Math.abs(swept) > 50) { turn(Math.round(to) + Math.sign(swept)); swept = 0; rested = e.timeStamp + 320; }
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    fan.current = { dragged: 0, open() { if (!shown) { shown = true; born = performance.now(); } go(); }, over(i) { over = i; go(); }, next: by => { if (!grab) turn(Math.round(to) + by); }, bring: i => turn(Math.round(to) + Math.round(away(i, Math.round(to)))) };
     lay();
-    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("wheel", wheel); el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
   }, [ready]);
   useEffect(() => { if (seen) fan.current.open(); }, [seen]);
   useEffect(() => {
     if (!seen || hold || calm()) return;
-    const t = setTimeout(() => fan.current.next(1), 2800);
-    return () => clearTimeout(t);
+    const t = setInterval(() => fan.current.next(1), 2800);
+    return () => clearInterval(t);
   }, [seen, hold, front]);
   const tap = i => { if (performance.now() - fan.current.dragged < 250) return; i === front ? openCafe(HAND[i]) : fan.current.bring(i); };
   const keys = e => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); fan.current.next(by); } };
